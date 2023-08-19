@@ -24,13 +24,15 @@ pipeline {
                 script {
                     withCredentials([file(credentialsId: "settings-xml-file", variable: 'settingsXmlFile')]) {
                         // do something with the file, for instance
-                        sh "mvn clean"
-                        sh "mvn -U -s $settingsXmlFile -Duser.home=/var/maven package"
+                        sh "mvn -U -s $settingsXmlFile -Duser.home=/var/maven clean package"
                     }
                 }
             }
         }
         stage('Build') {
+            when {
+                branch 'main'
+            }
             steps {
                 script {
                     // Build the Docker image
@@ -42,6 +44,9 @@ pipeline {
             }
         }
         stage('Push') {
+            when {
+                branch 'main'
+            }
             steps {
                 script {
                     // Push the Docker image to a Docker registry
