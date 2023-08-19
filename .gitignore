@@ -14,7 +14,6 @@ target/
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
 *.iws
 *.iml
 *.ipr
@@ -29,3 +28,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### @tuana9a ###
+*.env
+*tmp*
+.idea/
+.mvn/

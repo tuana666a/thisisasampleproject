@@ -1,0 +1,82 @@
+package vn.parkngo.cloud.backend.controllers;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.exceptions.TspLicenseActivatedException;
+import vn.parkngo.cloud.backend.payloads.ActivateTspLicenseRequest;
+import vn.parkngo.cloud.backend.payloads.ActivateTspLicenseResponse;
+import vn.parkngo.cloud.backend.services.TspLicenseService;
+import vn.parkngo.cloud.backend.exceptions.NotFoundException;
+import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.QTspLicense;
+import vn.parkngo.cloud.backend.models.TspLicense;
+import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
+import com.tuana9a.automapperjava.exceptions.AutoMapperException;
+import com.tuana9a.automapperjava.interfaces.AutoMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+import java.time.LocalDate;
+import java.time.ZoneId;
+
+@RestController
+@RequestMapping("/api/public")
+@Validated
+public class PublicTspLicenceController {
+    @Autowired
+    private SimpleTspLicenseRepository simpleTspLicenseRepository;
+
+    @Autowired
+    private AutoMapper autoMapper;
+
+    @Autowired
+    private TspLicenseService tspLicenseService;
+
+    @PutMapping("/tsp-licenses/{tspLicenseId}/activate")
+    public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> activate(
+            @PathVariable("tspLicenseId") String tspLicenseId,
+            @Valid @RequestBody ActivateTspLicenseRequest body
+    ) throws AutoMapperException, SafeException, JsonProcessingException {
+        TspLicense tspLicense = simpleTspLicenseRepository.findById(tspLicenseId)
+                .orElseThrow(() -> new NotFoundException(NS.create().tspLicenses(tspLicenseId)));
+        if (tspLicense.getToken() != null && !tspLicense.getToken().isEmpty()) {
+            throw new TspLicenseActivatedException(NS.create().tspLicenses(tspLicenseId).build());
+        }
+
+        LocalDate startedAt = LocalDate.now();
+        LocalDate expiredAt = startedAt.plusMonths(tspLicense.getDuration_months());
+        tspLicense.setStarted_at(startedAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        tspLicense.setExpired_at(expiredAt.atTime(23, 59, 59).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        if (body.getComputer_name() != null) tspLicense.setComputer_name(body.getComputer_name());
+        if (body.getCompany_name() != null) tspLicense.setCompany_name(body.getCompany_name());
+        if (body.getCustomer() != null) tspLicense.setCustomer(body.getCustomer());
+        if (body.getMac_address() != null) tspLicense.setMac_address(body.getMac_address());
+        if (body.getPhone_number() != null) tspLicense.setPhone_number(body.getPhone_number());
+        if (body.getType() != null) tspLicense.setType(body.getType());
+
+        String token = tspLicenseService.activate(tspLicense);
+        tspLicense.setToken(token);
+        simpleTspLicenseRepository.save(tspLicense);
+
+        ActivateTspLicenseResponse response = new ActivateTspLicenseResponse();
+        response.setToken(token);
+        response.setSecret(tspLicense.getSecret());
+        return ResponseEntity.ok(BaseResponse.success(response));
+    }
+
+    @GetMapping("/tsp-licenses/{tspLicenseId}/token")
+    public ResponseEntity<BaseResponse<String>> getToken(
+            @PathVariable("tspLicenseId") String tspLicenseId
+    ) throws AutoMapperException, SafeException, JsonProcessingException {
+        QTspLicense q = QTspLicense.tspLicense;
+        TspLicense tspLicense = simpleTspLicenseRepository.findById(tspLicenseId)
+                .orElseThrow(() -> new NotFoundException(NS.create().tspLicenses(tspLicenseId)));
+        String token = tspLicense.getToken();
+
+        return ResponseEntity.ok(BaseResponse.success(token));
+    }
+}

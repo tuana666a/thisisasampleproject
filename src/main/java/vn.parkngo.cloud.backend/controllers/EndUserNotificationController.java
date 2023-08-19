@@ -1,0 +1,50 @@
+package vn.parkngo.cloud.backend.controllers;
+
+import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.EndUserNotification;
+import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import com.tuana9a.automapperjava.interfaces.AutoMapper;
+import com.tuana9a.merij.QueryExecutor;
+import com.tuana9a.merij.exceptions.MerijException;
+import com.tuana9a.merij.requests.CriteriaRequest;
+import org.bson.types.ObjectId;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/end-users")
+public class EndUserNotificationController {
+    @Autowired
+    private MongoTemplate mongoTemplate;
+
+    @Autowired
+    private AutoMapper autoMapper;
+
+    @GetMapping("/current/notifications")
+    public ResponseEntity<BaseResponse<List<EndUserNotification>>> find(
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+    ) throws SafeException, MerijException {
+        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        List<EndUserNotification> notifications = new QueryExecutor<>(EndUserNotification.class)
+                .queries(queries)
+                .dropKey("endUserAccountId")
+                .and(CriteriaRequest.from("endUserAccountId", "==", accountObjectId))
+                .sorts(sorts)
+                .page(page).size(size)
+                .find();
+        return ResponseEntity.ok(BaseResponse.success(notifications));
+    }
+}

@@ -1,0 +1,11 @@
+package vn.parkngo.cloud.backend.payloads;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class SupportResourceResponse {
+    private String id;
+    private String code;
+}

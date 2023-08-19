@@ -1,0 +1,62 @@
+package vn.parkngo.cloud.backend.cronjobs;
+
+import vn.parkngo.cloud.backend.constants.ParkingBillStatus;
+import vn.parkngo.cloud.backend.constants.QueueName;
+import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.payloads.ManyMessage;
+import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingBillRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleEndUserNotificationRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingBillRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+
+@Component
+@Slf4j
+public class NotifyUnpaidParkingBillJob {
+    @Autowired
+    private SimpleParkingBillRepository simpleParkingBillRepository;
+
+    @Autowired
+    private SimpleEndUserHasParkingBillRepository simpleEndUserHasParkingBillRepository;
+
+    @Autowired
+    private SimpleEndUserNotificationRepository simpleEndUserNotificationRepository;
+
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+
+    @Scheduled(cron = "0 0 8 14 * *") // every 14th of the month at 5:00 p.m
+    public void notifyEndUsers() {
+        for (ParkingBill bill : simpleParkingBillRepository.findAll(QParkingBill.parkingBill.status.eq(ParkingBillStatus.UNPAID))) {
+            List<EndUserNotification> notifications = new LinkedList<>();
+            QEndUserHasParkingBill q = QEndUserHasParkingBill.endUserHasParkingBill;
+            for (EndUserHasParkingBill has : simpleEndUserHasParkingBillRepository.findAll(q.parkingBillId.eq(bill.getId()))) {
+                EndUserNotification endUserNotification = new EndUserNotification();
+                endUserNotification.setEndUserAccountId(has.getEndUserAccountId());
+                endUserNotification.setTitle("Unpaid Bill"); // TODO get from settings by locale
+                // TODO: image
+                endUserNotification.setBody(String.valueOf(bill.getValue()));
+                LinkedHashMap<String, String> data = new LinkedHashMap<>();
+                data.put("parkingBillId", String.valueOf(bill.getId()));
+                data.put("parkingBillValue", String.valueOf(bill.getValue()));
+                endUserNotification.setData(data);
+                endUserNotification.setCreatedAt(System.currentTimeMillis());
+                notifications.add(endUserNotification);
+            }
+
+            simpleEndUserNotificationRepository.saveAll(notifications);
+
+            ManyMessage<EndUserNotification> manyMessage = new ManyMessage<>();
+            manyMessage.setData(notifications);
+            log.info("notify unpaid bill {} time {}", bill.getId(), bill.getBillTimeId());
+            rabbitTemplate.convertAndSend(QueueName.SEND_MANY_END_USER_PUSH_NOTIFICATION, manyMessage);
+        }
+    }
+}

@@ -2,37 +2,67 @@
 
 A super cloud backend application for ParkingX
 
-# Refs
+this project contains multiple module but there are main modules
 
-## Spring Boot Rest API Architecture with Spring Security
+- parkingx-cloud-api-gateway: handle web requests
+- parkingx-cloud-cron-worker: run cronjob: create revenue report daily, monthly, ...
+- parkingx-cloud-background-worker: run background job, async processing, ... 
+- parkingx-cloud-base: base module containing: data model, entities, ...
 
-You can have an overview of our Spring Boot Server with the diagram below:
+## Setup database
 
-For more detail, please visit:
-> [Spring Boot, MongoDB: JWT Authentication with Spring Security](https://bezkoder.com/spring-boot-jwt-auth-mongodb/)
+Create root user
 
-Working with Front-end:
-> [Vue](https://www.bezkoder.com/jwt-vue-vuex-authentication/)
+```js
+use admin
+db.createUser(
+  {
+    user: "root",
+    pwd: "password",
+    roles: [ { role: "root", db: "admin" } ]
+  }
+)
+```
 
-> [Angular 8](https://www.bezkoder.com/angular-jwt-authentication/)
-> / [Angular 10](https://www.bezkoder.com/angular-10-jwt-auth/)
-> / [Angular 11](https://www.bezkoder.com/angular-11-jwt-auth/)
-> / [Angular 12](https://www.bezkoder.com/angular-12-jwt-auth/)
-> / [Angular 13](https://www.bezkoder.com/angular-13-jwt-auth/)
+Create parkingxcloud user
 
-> [React](https://www.bezkoder.com/react-jwt-auth/) / [React Redux](https://www.bezkoder.com/react-redux-jwt-auth/)
+```js
+use parkingxcloud
+db.createUser(
+  {
+    user: "parkingxcloud",
+    pwd:  "password",
+    roles: [ { role: "readWrite", db: "parkingxcloud" } ]
+  }
+)
+```
 
-More Practice:
-> [Spring Boot with MongoDB CRUD example using Spring Data](https://www.bezkoder.com/spring-boot-mongodb-crud/)
+## Setup message queue
 
-> [Spring Boot MongoDB Pagination & Filter example](https://www.bezkoder.com/spring-boot-mongodb-pagination/)
+```shell
+rabbitmqctl add_user "parkingxcloud" "password"
+```
 
-> [Spring Boot + GraphQL + MongoDB example](https://www.bezkoder.com/spring-boot-graphql-mongodb-example-graphql-java/)
+```
+rabbitmqctl add_vhost "parkingxcloud"
+```
 
-Run both Back-end & Front-end in one place:
-> [Integrate Angular with Spring Boot Rest API](https://www.bezkoder.com/integrate-angular-spring-boot/)
+```
+rabbitmqctl set_permissions -p "parkingxcloud" "parkingxcloud" ".*" ".*" ".*"
+```
 
-> [Integrate React with Spring Boot Rest API](https://www.bezkoder.com/integrate-reactjs-spring-boot/)
+## Add maven config in `~/.m2/settings.xml`
 
-> [Integrate Vue with Spring Boot Rest API](https://www.bezkoder.com/integrate-vue-spring-boot/)
-
+```xml
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+  <servers>
+    <server>
+      <id>parkngo-devops-nexus</id>
+      <username>xxx</username>
+      <password>yyy</password>
+    </server>
+  </servers>
+</settings>
+```

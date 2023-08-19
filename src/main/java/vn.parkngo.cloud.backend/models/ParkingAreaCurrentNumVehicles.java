@@ -1,0 +1,30 @@
+package vn.parkngo.cloud.backend.models;
+
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.bson.types.ObjectId;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+@Getter
+@Setter
+@Document(collection = "parkingAreaCurrentNumVehicles")
+@NoArgsConstructor
+public class ParkingAreaCurrentNumVehicles {
+    @Id
+    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    private ObjectId id;
+    private Long currentNumVehicles = 0L;
+    private Long currentNumPetrolMotorbikes = 0L;
+    private Long currentNumElectricMotorbikes = 0L;
+    private Long currentNumPetrolCars = 0L;
+    private Long currentNumElectricCars = 0L;
+    private Long currentNumBikes = 0L;
+
+    public ParkingAreaCurrentNumVehicles(ObjectId id) {
+        this.id = id;
+    }
+}

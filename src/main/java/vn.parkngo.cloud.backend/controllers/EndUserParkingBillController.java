@@ -1,0 +1,105 @@
+package vn.parkngo.cloud.backend.controllers;
+
+import vn.parkngo.cloud.backend.payloads.Authentication;
+import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.constants.ParkingBillStatus;
+import vn.parkngo.cloud.backend.exceptions.NotFoundException;
+import vn.parkngo.cloud.backend.exceptions.ParkingBillNotBelongToEndUserException;
+import vn.parkngo.cloud.backend.exceptions.ParkingBillPaidException;
+import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.EndUserAccount;
+import vn.parkngo.cloud.backend.models.ParkingBill;
+import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.repositories.*;
+import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.validations.NotNullObjectId;
+import com.tuana9a.automapperjava.interfaces.AutoMapper;
+import com.tuana9a.merij.QueryExecutor;
+import com.tuana9a.merij.exceptions.MerijException;
+import com.tuana9a.merij.requests.CriteriaRequest;
+import org.bson.types.ObjectId;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Objects;
+
+@RestController
+@RequestMapping("/api/end-users")
+@Validated
+public class EndUserParkingBillController {
+    @Autowired
+    private SimpleParkingBookingRepository simpleParkingBookingRepository;
+
+    @Autowired
+    private SimpleParkingSlotRepository simpleParkingSlotRepository;
+
+    @Autowired
+    private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
+
+    @Autowired
+    private SimpleParkingBillRepository simpleParkingBillRepository;
+
+    @Autowired
+    private AutoMapper autoMapper;
+
+    @Autowired
+    private MongoTemplate mongoTemplate;
+
+    @Autowired
+    private SimpleEndUserHasParkingBillRepository simpleEndUserHasParkingBillRepository;
+
+    @PostMapping("/current/pay-parking-bills/{billId}")
+    // TODO: async processing, payment gateway
+    public ResponseEntity<BaseResponse<String>> payBill(
+            @NotNullObjectId @PathVariable("billId") String billId
+    ) throws SafeException {
+        Authentication token = SecurityContextUtils.getAuthentication();
+        String accountId = token.accountId();
+
+        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId billObjectId = ObjectIdUtils.requireObjectId(billId);
+
+        if (!simpleEndUserHasParkingBillRepository.existsByEndUserAccountIdAndParkingBillId(billObjectId, accountObjectId)) {
+            throw new ParkingBillNotBelongToEndUserException(billId, accountId);
+        }
+        ParkingBill parkingBill = simpleParkingBillRepository.findById(billObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().parkingBills(billId)));
+
+        if (!Objects.equals(parkingBill.getStatus(), ParkingBillStatus.PAID)) {
+            throw new ParkingBillPaidException(billId);
+        }
+
+        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(accountObjectId)), new Update().inc("balance", -(parkingBill.getValue())), EndUserAccount.class);
+        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(billObjectId)), Update.update("status", ParkingBillStatus.PAID), ParkingBill.class);
+
+        return ResponseEntity.ok(BaseResponse.success(billId));
+    }
+
+    @GetMapping("/current/parking-bills")
+    public ResponseEntity<BaseResponse<List<ParkingBill>>> findCurrentBills(
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+    ) throws SafeException, MerijException {
+        Authentication token = SecurityContextUtils.getAuthentication();
+        String accountId = token.accountId();
+        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        List<ParkingBill> bills = new QueryExecutor<>(ParkingBill.class)
+                .queries(queries)
+                .dropKey("endUserAccountId")
+                .sorts(sorts)
+                .page(page).size(size)
+                .and(CriteriaRequest.from("endUserAccountId", "==", accountObjectId))
+                .find();
+        return ResponseEntity.ok(BaseResponse.success(bills));
+    }
+}
