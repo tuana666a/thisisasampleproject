@@ -1,6 +1,6 @@
 package vn.parkngo.cloud.backend.constants;
 
-public class PrivilegeCode {
+public class ActionCode {
     public static final String ALL = ".*";
     public static final String CREATE = "c";
     public static final String READ = "r";

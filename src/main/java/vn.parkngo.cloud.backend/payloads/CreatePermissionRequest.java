@@ -11,19 +11,16 @@ import javax.validation.constraints.NotBlank;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class UpdateAccountHasPrivilegeRequest {
+public class CreatePermissionRequest {
     private String nameSpace;
-
     private String nameSpaceId;
-
+    private String accountNameSpace;
+    private Integer type;
     @NotBlank
     private String accountId;
-
     @NotBlank
-    private String privilegeCode;
-
+    private String action;
     @NotBlank
     private String resourceType;
-
     private String resource;
 }

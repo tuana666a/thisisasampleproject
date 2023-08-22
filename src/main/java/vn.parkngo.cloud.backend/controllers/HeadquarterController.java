@@ -1,25 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
-import vn.parkngo.cloud.backend.constants.NS;
-import vn.parkngo.cloud.backend.services.NeedResourcePrivilegeProcessor;
-import vn.parkngo.cloud.backend.utils.AccountHasPrivilegeUtils;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.constants.FeeUnit;
-import vn.parkngo.cloud.backend.constants.PrivilegeCode;
-import vn.parkngo.cloud.backend.exceptions.*;
-import vn.parkngo.cloud.backend.models.AccountHasPrivilege;
-import vn.parkngo.cloud.backend.models.Headquarter;
-import vn.parkngo.cloud.backend.models.HeadquarterLinking;
-import vn.parkngo.cloud.backend.models.HeadquarterManageHeadquarter;
-import vn.parkngo.cloud.backend.payloads.*;
-import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterLinkingRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterManageHeadquarterRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
-import vn.parkngo.cloud.backend.services.HeadquarterService;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 import com.tuana9a.merij.QueryExecutor;
 import com.tuana9a.merij.exceptions.MerijException;
 import org.bson.Document;
@@ -36,6 +17,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import vn.parkngo.cloud.backend.constants.ActionCode;
+import vn.parkngo.cloud.backend.constants.FeeUnit;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.exceptions.*;
+import vn.parkngo.cloud.backend.models.Headquarter;
+import vn.parkngo.cloud.backend.models.HeadquarterLinking;
+import vn.parkngo.cloud.backend.models.HeadquarterManageHeadquarter;
+import vn.parkngo.cloud.backend.payloads.*;
+import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterLinkingRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterManageHeadquarterRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
+import vn.parkngo.cloud.backend.services.HeadquarterService;
+import vn.parkngo.cloud.backend.services.PermissionService;
+import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -59,8 +56,6 @@ public class HeadquarterController {
     @Autowired
     private GridFsTemplate gridFsTemplate;
 
-    private @Autowired NeedResourcePrivilegeProcessor needResourcePrivilegeProcessor;
-
     @Autowired
     private HeadquarterService headquarterService;
 
@@ -69,6 +64,8 @@ public class HeadquarterController {
 
     @Autowired
     private SimpleHeadquarterManageHeadquarterRepository simpleHeadquarterManageHeadquarterRepository;
+
+    private @Autowired PermissionService permissionService;
 
     @PostMapping()
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
@@ -117,10 +114,7 @@ public class HeadquarterController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, MerijException {
-        AccountHasPrivilege canRead = AccountHasPrivilegeUtils.fromSecurityContext();
-        canRead.setResource(NS.create().headquarters(".*").build());
-        canRead.setPrivilegeCode(PrivilegeCode.READ);
-        needResourcePrivilegeProcessor.require(canRead);
+        permissionService.verifyRegex(ActionCode.READ, NS.create().headquarters(".*").build());
         List<Headquarter> headquarters = new QueryExecutor<>(Headquarter.class)
                 .queries(queries)
                 .sorts(sorts)

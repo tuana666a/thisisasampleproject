@@ -20,7 +20,7 @@ public class BaseResponseCode {
     public static final int WRONG_PASSWORD_FOR_USERNAME = 1015;
     public static final int LOGIN_FAILED = 1016;
 
-    public static final int ACCOUNT_HAS_PRIVILEGE_NOT_FOUND = 2002;
+    public static final int PERMISSION_NOT_FOUND = 2002;
 
     public static final int HEADQUARTER_CODE_EXISTED = 3001;
     public static final int HEADQUARTER_LINKING_EXISTED = 3002;
