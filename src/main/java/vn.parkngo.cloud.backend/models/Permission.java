@@ -1,19 +1,19 @@
 package vn.parkngo.cloud.backend.models;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 
-@Document(collection = "accountHasPrivilege")
+@Document(collection = "permission")
 @NoArgsConstructor
 @Getter
 @Setter
-public class AccountHasPrivilege {
+public class Permission {
     @Id
     @JsonSerialize(using = ObjectIdToStringSerializer.class)
     private ObjectId id;
@@ -22,7 +22,7 @@ public class AccountHasPrivilege {
     private String accountType; // NameSpace.HEADQUARTER_ACCOUNT, NameSpace.SOFTWARE_ACCOUNT
     private String accountNameSpace; // headquarters/id/accounts/id
     // op code
-    private String privilegeCode; // c,r,u,d,*
+    private String action; // c,r,u,d,*
     // resource
     private String resourceType; // NameSpace.WEBPAGE, NameSpace.PARKING_STATION
     private String resourceId; // parking station id, headquarter id, account id

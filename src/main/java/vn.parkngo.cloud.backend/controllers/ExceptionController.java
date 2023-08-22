@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
-import vn.parkngo.cloud.backend.exceptions.NeedPrivilegeException;
+import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 
 import javax.servlet.http.HttpServletRequest;
@@ -77,8 +77,8 @@ public class ExceptionController {
     }
 
     @ExceptionHandler
-    public ResponseEntity<BaseResponse<?>> NeedPrivilegeException(NeedPrivilegeException e) {
-        return ResponseEntity.ok(BaseResponse.failed(e.getAsString()).message(e.getMessage()));
+    public ResponseEntity<BaseResponse<?>> NeedPermissionException(NeedPermissionException e) {
+        return ResponseEntity.ok(BaseResponse.failed(e.getList()).message(e.getMessage()));
     }
 
     @ExceptionHandler

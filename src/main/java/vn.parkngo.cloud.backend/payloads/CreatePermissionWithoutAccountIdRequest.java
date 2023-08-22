@@ -11,13 +11,13 @@ import javax.validation.constraints.NotBlank;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class CreatePrivilegeWithoutAccountIdRequest {
+public class CreatePermissionWithoutAccountIdRequest {
     private String nameSpace;
 
     private String nameSpaceId;
 
     @NotBlank
-    private String privilegeCode;
+    private String action;
 
     @NotBlank
     private String resourceType;

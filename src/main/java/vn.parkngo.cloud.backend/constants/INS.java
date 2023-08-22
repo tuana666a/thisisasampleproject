@@ -34,13 +34,11 @@ public interface INS {
 
     INS endUsersRegisterParkingStation();
 
-    INS accountHasPrivilege();
+    INS permission();
 
     INS tspParkingDevice();
 
     INS parkingArea();
-
-    INS privilege();
 
     INS parkingGate();
 

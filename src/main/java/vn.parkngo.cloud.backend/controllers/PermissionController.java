@@ -1,0 +1,137 @@
+package vn.parkngo.cloud.backend.controllers;
+
+import com.tuana9a.automapperjava.exceptions.AutoMapperException;
+import com.tuana9a.merij.QueryExecutor;
+import com.tuana9a.merij.exceptions.MerijException;
+import org.bson.types.ObjectId;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.exceptions.NotFoundException;
+import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.Permission;
+import vn.parkngo.cloud.backend.payloads.*;
+import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
+import vn.parkngo.cloud.backend.services.PermissionService;
+import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.validations.NotNullObjectId;
+
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/permissions")
+@Validated
+public class PermissionController {
+    @Autowired
+    private PermissionService permissionService;
+
+    @Autowired
+    private SimplePermissionRepository simplePermissionRepository;
+
+    private @Autowired MongoTemplate mongoTemplate;
+
+    @PostMapping
+    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
+            @Valid @RequestBody ManyRequest<CreatePermissionRequest> bodies
+    ) throws SafeException {
+        Authentication token = SecurityContextUtils.getAuthentication();
+        String accountId = token.accountId();
+        List<Permission> toBeInserted = new LinkedList<>();
+        List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
+            Permission permission = new Permission();
+            permission.setAccountNameSpace(body.getAccountNameSpace());
+            permission.setAccountId(body.getAccountId());
+            permission.setAction(body.getAction());
+            permission.setResourceType(body.getResourceType());
+            permission.setResource(body.getResource());
+            permission.setType(body.getType());
+            permission.setCreatedAt(System.currentTimeMillis());
+            permission.setUpdatedAt(System.currentTimeMillis());
+            Permission formatted = PermissionService.format(permission);
+            toBeInserted.add(formatted);
+            return BaseResponse.success();
+        }).collect(Collectors.toList());
+        simplePermissionRepository.saveAll(toBeInserted);
+        return ResponseEntity.ok(BaseResponse.success(responses));
+    }
+
+    @PutMapping("/{permissionId}")
+    public ResponseEntity<BaseResponse<Permission>> update(
+            @NotNullObjectId @PathVariable("permissionId") String permissionId,
+            @Valid @RequestBody UpdatePermissionRequest body
+    ) throws AutoMapperException, SafeException {
+        ObjectId permissionObjectId = ObjectIdUtils.requireObjectId(permissionId);
+        Permission permission = simplePermissionRepository
+                .findById(permissionObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().permissions(permissionId)));
+
+        permission.setAccountNameSpace(body.getNameSpace());
+        permission.setAccountId(body.getAccountId());
+        permission.setAction(body.getAction());
+        permission.setResourceType(body.getResourceType());
+        permission.setResource(body.getResource());
+        permission.setUpdatedAt(System.currentTimeMillis());
+
+        permission = simplePermissionRepository.save(permission);
+
+        return ResponseEntity.ok(BaseResponse.success(permission));
+    }
+
+    @DeleteMapping("/ids")
+    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteMany(
+            @Valid @NotNullObjectId @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        List<Permission> toBeDeleted = new LinkedList<>();
+        List<BaseResponse<?>> responses = ids.stream().map(id -> {
+            try {
+                ObjectId objectId = ObjectIdUtils.requireObjectId(id);
+                Permission p = simplePermissionRepository
+                        .findById(objectId)
+                        .orElseThrow(() -> new NotFoundException(NS.create().permissions(id)));
+                toBeDeleted.add(p);
+                return BaseResponse.success();
+            } catch (SafeException e) {
+                return e.toResponse();
+            }
+        }).collect(Collectors.toList());
+        simplePermissionRepository.deleteAll(toBeDeleted);
+        return ResponseEntity.ok(BaseResponse.success(responses));
+    }
+
+    @DeleteMapping("/{permissionId}")
+    public ResponseEntity<BaseResponse<Permission>> deleteById(
+            @NotNullObjectId @PathVariable("permissionId") String permissionId
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        ObjectId permissionObjectId = ObjectIdUtils.requireObjectId(permissionId);
+        Permission permission = simplePermissionRepository
+                .findById(permissionObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().permissions(permissionId)));
+        simplePermissionRepository.deleteById(permissionObjectId);
+        return ResponseEntity.ok(BaseResponse.success(permission));
+    }
+
+    @GetMapping
+    public ResponseEntity<BaseResponse<List<Permission>>> find(
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "createdAt=-1") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+    ) throws SafeException, MerijException {
+        List<Permission> permissions = new QueryExecutor<>(Permission.class)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .find();
+        return ResponseEntity.ok(BaseResponse.success(permissions));
+    }
+}

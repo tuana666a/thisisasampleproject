@@ -2,8 +2,8 @@ package vn.parkngo.cloud.backend.exceptions;
 
 import lombok.Getter;
 
+@Getter
 public class NotImplementedException extends SafeException {
-    @Getter
     private final Object data;
 
     public NotImplementedException(Object data) {

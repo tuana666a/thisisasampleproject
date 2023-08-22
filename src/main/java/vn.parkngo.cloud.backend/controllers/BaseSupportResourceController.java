@@ -4,7 +4,7 @@ import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.exceptions.ResourceCodeExistedException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.*;
-import vn.parkngo.cloud.backend.services.AccountHasPrivilegeService;
+import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.services.BaseSupportResourceService;
 import com.tuana9a.automapperjava.exceptions.AutoMapperException;
 import com.tuana9a.automapperjava.interfaces.AutoMapper;
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 public class BaseSupportResourceController<T, ID> {
     private final BaseSupportResourceService<T, ID> supportResourceService;
     @Autowired
-    private AccountHasPrivilegeService accountHasPrivilegeService;
+    private PermissionService permissionService;
     @Autowired
     private AutoMapper autoMapper;
 
