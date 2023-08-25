@@ -21,6 +21,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountReposit
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserPreferenceRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterAccountService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
+import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.HeadquarterUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
@@ -220,7 +221,7 @@ public class HeadquarterHeadquarterAccountController {
 
         HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
-        headquarterAccountService.updateAllowPageCodesOf(existAccount, body.getValue());
+        headquarterAccountService.updateAllowPageCodes(PermissionService.createAccountNS(existAccount), String.valueOf(existAccount.getId()), body.getValue());
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -235,7 +236,7 @@ public class HeadquarterHeadquarterAccountController {
 
         HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
-        return ResponseEntity.ok(BaseResponse.success(headquarterAccountService.findAllowPageCodesOf(existAccount)));
+        return ResponseEntity.ok(BaseResponse.success(headquarterAccountService.findAllowPageCodes(PermissionService.createAccountNS(existAccount), String.valueOf(existAccount.getId()))));
     }
 
     @PutMapping("/{headquarterId}/accounts/{accountId}/default-page-code")

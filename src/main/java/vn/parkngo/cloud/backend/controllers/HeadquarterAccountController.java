@@ -28,6 +28,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountReposit
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserPreferenceRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterAccountService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
+import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.HeadquarterUserPreferenceUtils;
@@ -163,7 +164,7 @@ public class HeadquarterAccountController {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.requireObjectId(accountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
-        return ResponseEntity.ok(BaseResponse.success(headquarterAccountService.findAllowPageCodesOf(account)));
+        return ResponseEntity.ok(BaseResponse.success(headquarterAccountService.findAllowPageCodes(PermissionService.createAccountNS(account), String.valueOf(account.getId()))));
     }
 
     @GetMapping("/current/default-page-code")

@@ -1,5 +1,6 @@
 package vn.parkngo.cloud.backend.services;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
@@ -10,22 +11,25 @@ import vn.parkngo.cloud.backend.models.Settings;
 import java.util.LinkedList;
 import java.util.Random;
 
+import static java.util.Objects.isNull;
+
 @Service
+@Slf4j
 public class SettingsService {
     private @Autowired MongoTemplate mongoTemplate;
 
     public Settings init() {
         boolean isNeedToSave = false;
         Settings settings = mongoTemplate.findOne(new Query(), Settings.class);
-        if (settings == null) {
+        if (isNull(settings)) {
             settings = new Settings();
             isNeedToSave = true;
         }
-        if (StringUtils.isEmpty(settings.getBaseUrl())) {
+        if (isNull(settings.getBaseUrl())) {
             settings.setBaseUrl("");
             isNeedToSave = true;
         }
-        if (StringUtils.isEmpty(settings.getVipQrBaseUrl())) {
+        if (isNull(settings.getVipQrBaseUrl())) {
             settings.setVipQrBaseUrl("");
             isNeedToSave = true;
         }
@@ -37,16 +41,16 @@ public class SettingsService {
             settings.setInitDataRootAccountPassword(String.valueOf(new Random().nextLong()));
             isNeedToSave = true;
         }
-        if (StringUtils.isEmpty(settings.getInitDataRootAllowPageCodes())) {
+        if (isNull(settings.getInitDataRootAllowPageCodes())) {
             settings.setInitDataRootAllowPageCodes("");
             isNeedToSave = true;
         }
-        if (StringUtils.isEmpty(settings.getInitDataRootDefaultPageCode())) {
+        if (isNull(settings.getInitDataRootDefaultPageCode())) {
             settings.setInitDataRootDefaultPageCode("");
             isNeedToSave = true;
         }
         if (isNeedToSave) {
-            System.out.println(true);
+            log.info("Save: {}", settings);
             settings = mongoTemplate.save(settings);
         }
         return settings;
