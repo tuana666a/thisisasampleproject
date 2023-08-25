@@ -1,0 +1,178 @@
+package vn.parkngo.cloud.backend.controllers;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import org.bson.types.ObjectId;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import vn.parkngo.cloud.automapper.exceptions.AutoMapperException;
+import vn.parkngo.cloud.automapper.interfaces.AutoMapper;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.exceptions.NotFoundException;
+import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.exceptions.TspLicenseActivatedException;
+import vn.parkngo.cloud.backend.models.QTspLicense;
+import vn.parkngo.cloud.backend.models.TspLicense;
+import vn.parkngo.cloud.backend.payloads.*;
+import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
+import vn.parkngo.cloud.backend.services.TspLicenseService;
+import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.validations.NotNullObjectId;
+import vn.parkngo.cloud.mongodb.QueryExecutor;
+import vn.parkngo.cloud.mongodb.exceptions.QueryException;
+import vn.parkngo.cloud.mongodb.requests.CriteriaRequest;
+
+import javax.validation.Valid;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/headquarters")
+@Validated
+public class HeadquarterTspLicenseController {
+    @Autowired
+    private MongoTemplate mongoTemplate;
+
+    @Autowired
+    private SimpleTspLicenseRepository simpleTspLicenseRepository;
+
+    @Autowired
+    private AutoMapper autoMapper;
+
+    @Autowired
+    private TspLicenseService tspLicenseService;
+
+    @PostMapping("/{headquarterId}/tsp-licenses")
+    public ResponseEntity<BaseResponse<List<TspLicense>>> createMany(
+            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @Valid @RequestBody ManyRequest<CreateTspLicenseRequest> bodies
+    ) throws SafeException, QueryException {
+        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        List<TspLicense> tspLicenses = bodies.getData().stream().map(body -> {
+            TspLicense l = new TspLicense();
+            l.setId(UUID.randomUUID().toString());
+            l.setAlgorithm("HS256");
+            l.setHeadquarter_id(headquarterObjectId);
+            l.setDuration_months(body.getDuration_months());
+            l.setCompany_name(body.getCompany_name());
+            l.setType(body.getType());
+            l.setPhone_number(body.getPhone_number());
+            l.setCustomer(body.getCustomer());
+            l.setMac_address(body.getMac_address());
+            l.setComputer_name(body.getComputer_name());
+            l.setSecret(body.getSecret());
+            return l;
+        }).collect(Collectors.toList());
+        simpleTspLicenseRepository.saveAll(tspLicenses);
+        return ResponseEntity.ok(BaseResponse.success(tspLicenses));
+    }
+
+    @GetMapping("/{headquarterId}/tsp-licenses")
+    public ResponseEntity<BaseResponse<List<TspLicense>>> find(
+            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+    ) throws SafeException, QueryException, AutoMapperException {
+        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        List<TspLicense> tspLicenses = new QueryExecutor<>(TspLicense.class)
+                .queries(queries)
+                .dropKey("headquarter_id")
+                .and(CriteriaRequest.from("headquarter_id", "==", headquarterObjectId))
+                .sorts(sorts)
+                .page(page).size(size)
+                .find();
+        return ResponseEntity.ok(BaseResponse.success(tspLicenses));
+    }
+
+    @PutMapping("/{headquarterId}/tsp-licenses/{tspLicenseId}/activate")
+    public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> activate(
+            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("tspLicenseId") String tspLicenseId,
+            @Valid @RequestBody ActivateTspLicenseRequest body
+    ) throws AutoMapperException, SafeException, JsonProcessingException {
+        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+
+        QTspLicense q = QTspLicense.tspLicense;
+        TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.headquarter_id.eq(headquarterObjectId).and(q.id.eq(tspLicenseId)))
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).tspLicenses(tspLicenseId)));
+        if (tspLicense.getToken() != null && !tspLicense.getToken().isEmpty()) {
+            throw new TspLicenseActivatedException(NS.create().headquarters(headquarterId).tspLicenses(tspLicenseId).build());
+        }
+
+        LocalDate startedAt = LocalDate.now();
+        LocalDate expiredAt = startedAt.plusMonths(tspLicense.getDuration_months());
+        tspLicense.setStarted_at(startedAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        tspLicense.setExpired_at(expiredAt.atTime(23, 59, 59).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        tspLicense.setStartedAt(startedAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        tspLicense.setExpiredAt(expiredAt.atTime(23, 59, 59).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        if (body.getComputer_name() != null) tspLicense.setComputer_name(body.getComputer_name());
+        if (body.getCompany_name() != null) tspLicense.setCompany_name(body.getCompany_name());
+        if (body.getCustomer() != null) tspLicense.setCustomer(body.getCustomer());
+        if (body.getMac_address() != null) tspLicense.setMac_address(body.getMac_address());
+        if (body.getPhone_number() != null) tspLicense.setPhone_number(body.getPhone_number());
+        if (body.getType() != null) tspLicense.setType(body.getType());
+        String token = tspLicenseService.activate(tspLicense);
+        tspLicense.setToken(token);
+        simpleTspLicenseRepository.save(tspLicense);
+        ActivateTspLicenseResponse response = new ActivateTspLicenseResponse();
+        response.setToken(token);
+        response.setSecret(tspLicense.getSecret());
+        return ResponseEntity.ok(BaseResponse.success(response));
+    }
+
+    @PutMapping("/{headquarterId}/tsp-licenses/{tspLicenseId}/re-activate")
+    public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> reActivate(
+            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("tspLicenseId") String tspLicenseId,
+            @Valid @RequestBody ActivateTspLicenseRequest body
+    ) throws AutoMapperException, SafeException, JsonProcessingException {
+        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+
+        QTspLicense q = QTspLicense.tspLicense;
+        TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.headquarter_id.eq(headquarterObjectId).and(q.id.eq(tspLicenseId)))
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).tspLicenses(tspLicenseId)));
+
+        LocalDate startedAt = LocalDate.now();
+        LocalDate expiredAt = startedAt.plusMonths(tspLicense.getDuration_months());
+        tspLicense.setStarted_at(startedAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        tspLicense.setExpired_at(expiredAt.atTime(23, 59, 59).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        tspLicense.setStartedAt(startedAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        tspLicense.setExpiredAt(expiredAt.atTime(23, 59, 59).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        if (body.getComputer_name() != null) tspLicense.setComputer_name(body.getComputer_name());
+        if (body.getCompany_name() != null) tspLicense.setCompany_name(body.getCompany_name());
+        if (body.getCustomer() != null) tspLicense.setCustomer(body.getCustomer());
+        if (body.getMac_address() != null) tspLicense.setMac_address(body.getMac_address());
+        if (body.getPhone_number() != null) tspLicense.setPhone_number(body.getPhone_number());
+        if (body.getType() != null) tspLicense.setType(body.getType());
+        String token = tspLicenseService.activate(tspLicense);
+        tspLicense.setToken(token);
+        simpleTspLicenseRepository.save(tspLicense);
+
+        ActivateTspLicenseResponse response = new ActivateTspLicenseResponse();
+        response.setToken(token);
+        response.setSecret(tspLicense.getSecret());
+        return ResponseEntity.ok(BaseResponse.success(response));
+    }
+
+    @GetMapping("/{headquarterId}/tsp-licenses/{tspLicenseId}/token")
+    public ResponseEntity<BaseResponse<String>> getToken(
+            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("tspLicenseId") String tspLicenseId
+    ) throws SafeException {
+        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+
+        QTspLicense q = QTspLicense.tspLicense;
+        TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.headquarter_id.eq(headquarterObjectId).and(q.id.eq(tspLicenseId)))
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).tspLicenses(tspLicenseId)));
+        String token = tspLicense.getToken();
+
+        return ResponseEntity.ok(BaseResponse.success(token));
+    }
+}

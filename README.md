@@ -1,13 +1,12 @@
-# ParkingX Cloud Backend
+# ParknGo Cloud Backend
 
-A super cloud backend application for ParkingX
+monolithic - mono love
 
-this project contains multiple module but there are main modules
+## (OPTIONAL) Setup .env
 
-- parkingx-cloud-api-gateway: handle web requests
-- parkingx-cloud-cron-worker: run cronjob: create revenue report daily, monthly, ...
-- parkingx-cloud-background-worker: run background job, async processing, ... 
-- parkingx-cloud-base: base module containing: data model, entities, ...
+Install .env plugin support ![./imgs/dotenv-plugin.png](./imgs/dotenv-plugin.png)
+
+Create `dev.env` from `.env.example`
 
 ## Setup database
 
@@ -24,15 +23,15 @@ db.createUser(
 )
 ```
 
-Create parkingxcloud user
+Create parkngocloud user
 
 ```js
-use parkingxcloud
+use parkngocloud
 db.createUser(
   {
-    user: "parkingxcloud",
+    user: "parkngocloud",
     pwd:  "password",
-    roles: [ { role: "readWrite", db: "parkingxcloud" } ]
+    roles: [ { role: "readWrite", db: "parkngocloud" } ]
   }
 )
 ```
@@ -40,15 +39,15 @@ db.createUser(
 ## Setup message queue
 
 ```shell
-rabbitmqctl add_user "parkingxcloud" "password"
+rabbitmqctl add_user "parkngocloud" "password"
 ```
 
-```
-rabbitmqctl add_vhost "parkingxcloud"
+```shell
+rabbitmqctl add_vhost "parkngocloud"
 ```
 
-```
-rabbitmqctl set_permissions -p "parkingxcloud" "parkingxcloud" ".*" ".*" ".*"
+```shell
+rabbitmqctl set_permissions -p "parkngocloud" "parkngocloud" ".*" ".*" ".*"
 ```
 
 ## Add maven config in `~/.m2/settings.xml`
@@ -65,4 +64,46 @@ rabbitmqctl set_permissions -p "parkingxcloud" "parkingxcloud" ".*" ".*" ".*"
     </server>
   </servers>
 </settings>
+```
+
+## Drop old indexes
+
+```java
+class Main {
+    public static void main(String[] args) {
+        mongoTemplate.indexOps(Notification.class).dropIndex("_id_1_headquarterId_1");
+        mongoTemplate.indexOps(Notification.class).dropIndex("_id_1_headquarterId_1_parkingStationId_1");
+        mongoTemplate.indexOps(Notification.class).dropIndex("_id_1_parkingStationId_1");
+        mongoTemplate.indexOps(VIP_QR.class).dropIndex("headquarterId_1_parkingStationId_1");
+        mongoTemplate.indexOps(ParkingHistory.class).dropIndex("customerPhoneNumber_1_createdAt_1");
+        mongoTemplate.indexOps(ParkingHistory.class).dropIndex("parkingStationId_1_createdAt_1");
+        mongoTemplate.indexOps(ParkingHistory.class).dropIndex("tspParkingHistoryId_1_type_1");
+        mongoTemplate.indexOps(ParkingStationDailyRevenue.class).dropIndex("parkingStationId_1_reportTimeCode_1");
+        mongoTemplate.indexOps(ParkingStationNotification.class).dropIndex("_id_1_headquarterId_1");
+        mongoTemplate.indexOps(ParkingStationNotification.class).dropIndex("_id_1_parkingStationId_1_headquarterId_1");
+        mongoTemplate.indexOps(TspParkingArea.class).dropIndex("parking_station_id_1__id_1");
+        mongoTemplate.indexOps(TspParkingArea.class).dropIndex("parking_station_id_1_alias_1");
+        mongoTemplate.indexOps(TspParkingStationDevice.class).dropIndex("parking_station_id_1__id_1");
+        mongoTemplate.indexOps(TspUserVehicleOpLog.class).dropIndex("_id_1_parking_station_id_1");
+    }
+}
+```
+
+```js
+use parkingxcloud
+
+db.notification.dropIndex("_id_1_headquarterId_1")
+db.notification.dropIndex("_id_1_headquarterId_1_parkingStationId_1")
+db.notification.dropIndex("_id_1_parkingStationId_1")
+db.VIP_QR.dropIndex("headquarterId_1_parkingStationId_1")
+db.parkingHistory.dropIndex("customerPhoneNumber_1_createdAt_1")
+db.parkingHistory.dropIndex("parkingStationId_1_createdAt_1")
+db.parkingHistory.dropIndex("tspParkingHistoryId_1_type_1")
+db.parkingStationDailyRevenue.dropIndex("parkingStationId_1_reportTimeCode_1")
+db.parkingStationNotification.dropIndex("_id_1_headquarterId_1")
+db.parkingStationNotification.dropIndex("_id_1_parkingStationId_1_headquarterId_1")
+db.tspParkingArea.dropIndex("parking_station_id_1__id_1")
+db.tspParkingArea.dropIndex("parking_station_id_1_alias_1")
+db.tspParkingStationDevice.dropIndex("parking_station_id_1__id_1")
+db.tspUserVehicleOpLog.dropIndex("_id_1_parking_station_id_1")
 ```
