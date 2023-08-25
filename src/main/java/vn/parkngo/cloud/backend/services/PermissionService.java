@@ -7,8 +7,10 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.PermissionType;
 import vn.parkngo.cloud.backend.exceptions.ForbiddenException;
 import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
+import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
 import vn.parkngo.cloud.backend.models.Permission;
 import vn.parkngo.cloud.backend.models.QPermission;
+import vn.parkngo.cloud.backend.models.SystemAccount;
 import vn.parkngo.cloud.backend.payloads.Authentication;
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
 import vn.parkngo.cloud.backend.utils.JSUtils;
@@ -62,5 +64,13 @@ public class PermissionService extends SimpleService<Permission, ObjectId> {
         QPermission q = QPermission.permission;
         Iterable<Permission> permissions = simplePermissionRepository.findAll(q.accountNameSpace.eq(ns).and(q.type.eq(PermissionType.REGEX)));
         if (!isContains(permissions, action, resource)) throw new NeedPermissionException(String.join(DEFAULT_DELIMITER, ns, action, resource));
+    }
+
+    public static NS createAccountNS(HeadquarterUserAccount account) {
+        return NS.create().headquarters(account.getHeadquarterId()).accounts(account.getId());
+    }
+
+    public static NS createAccountNS(SystemAccount account) {
+        return NS.create().systemUsers(account.getId());
     }
 }

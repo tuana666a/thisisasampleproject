@@ -17,7 +17,7 @@ public class Config {
     @Value("${server.port}")
     public String PORT;
 
-    @Value("${app.db_read_limit}")
+    @Value("${app.db.read_limit}")
     public Long DB_READ_LIMIT;
 
     @Value("${spring.data.mongodb.database}")
@@ -37,4 +37,7 @@ public class Config {
 
     @Value("${app.jwt.duration}")
     public int JWT_DURATION_MS;
+
+    @Value("${app.init.system_root_password}")
+    public String INIT_SYSTEM_ROOT_PASSWORD;
 }

@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import lombok.extern.slf4j.Slf4j;
+import org.bson.types.ObjectId;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
@@ -12,6 +13,9 @@ import org.springframework.data.mongodb.core.index.*;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.MongoPersistentEntity;
 import org.springframework.data.mongodb.core.mapping.MongoPersistentProperty;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -27,9 +31,9 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountReposit
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserPreferenceRepository;
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterAccountService;
+import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.services.SettingsService;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
-import vn.parkngo.cloud.backend.utils.HeadquarterUserPreferenceUtils;
 
 import javax.validation.constraints.NotNull;
 import java.lang.reflect.Field;
@@ -52,6 +56,7 @@ public class SystemController {
     private @Autowired SimplePermissionRepository simplePermissionRepository;
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired RabbitAdmin rabbitAdmin;
+    private @Autowired PermissionService permissionService;
 
     @PutMapping("/settings/vip-qr-base-url")
     public ResponseEntity<BaseResponse<Settings>> updateSettings(@NotNull @RequestBody UpdateVipQrBaseUrlRequest body) {
@@ -62,54 +67,63 @@ public class SystemController {
     }
 
     @PostMapping("/init-root-headquarter")
-    public ResponseEntity<?> initRootAccount(@RequestParam(value = "force", defaultValue = "false") boolean force) {
+    public ResponseEntity<?> initRootHeadquarter(@RequestParam(value = "resetPassword", defaultValue = "false") boolean resetPassword) {
         Settings settings = settingsService.load();
         // create headquarter
         Headquarter headquarter = simpleHeadquarterRepository.findOne(QHeadquarter.headquarter.code.eq("root")
-                .or(QHeadquarter.headquarter.headquarterCode.eq("root"))).orElse(new Headquarter());
-        headquarter.setName("root");
-        headquarter.setCode("root");
-        headquarter.setHeadquarterCode("root");
-        Headquarter savedHeadquarter = simpleHeadquarterRepository.save(headquarter);
+                .or(QHeadquarter.headquarter.headquarterCode.eq("root"))).orElseGet(() -> {
+            Headquarter n = new Headquarter();
+            n.setName("root");
+            n.setCode("root");
+            n.setHeadquarterCode("root");
+            n = simpleHeadquarterRepository.save(n);
+            return n;
+        });
+        ObjectId headquarterId = headquarter.getId();
+        boolean isNeedToSaveAccount = false;
         // create account
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository
                 .findOne(QHeadquarterUserAccount.headquarterUserAccount.username.eq("root"))
-                .orElse(new HeadquarterUserAccount());
-        account.setUsername("root");
-        account.setFullName("root");
-        // set password
-        if (account.getPassword() == null) {
+                .orElseGet(() -> {
+                    HeadquarterUserAccount n = new HeadquarterUserAccount();
+                    n.setUsername("root");
+                    n.setFullName("root");
+                    n.setPassword(EncodeUtils.sha256().update(settings.initDataRootAccountPassword).hex());
+                    n.setHeadquarterId(headquarter.getId());
+                    n = mongoTemplate.save(n);
+                    return n;
+                });
+        if (resetPassword) {
             account.setPassword(EncodeUtils.sha256().update(settings.initDataRootAccountPassword).hex());
+            isNeedToSaveAccount = true;
         }
-        if (force) {
-            account.setPassword(EncodeUtils.sha256().update(settings.initDataRootAccountPassword).hex());
+        if (account.getHeadquarterId() != headquarter.getId()) {
+            account.setHeadquarterId(headquarter.getId());
+            isNeedToSaveAccount = true;
         }
-        account.setHeadquarterId(savedHeadquarter.getId());
-        HeadquarterUserAccount savedAccount = simpleHeadquarterUserAccountRepository.save(account);
+        if (isNeedToSaveAccount) {
+            account = simpleHeadquarterUserAccountRepository.save(account);
+        }
+        ObjectId accountId = account.getId();
         // set allow page codes
-        headquarterAccountService.updateAllowPageCodesOf(savedAccount, settings.initDataRootAllowPageCodes);
-        QHeadquarterUserPreference qPreference = QHeadquarterUserPreference.headquarterUserPreference;
-        HeadquarterUserPreference preference = simpleHeadquarterUserPreferenceRepository
-                .findOne(qPreference.headquarterUserAccountId.eq(account.getId()))
-                .orElseGet(() -> HeadquarterUserPreferenceUtils.createWithAccountId(account.getId()));
-        preference.setDefaultPageCode(settings.initDataRootDefaultPageCode);
-        simpleHeadquarterUserPreferenceRepository.save(preference);
+        headquarterAccountService.updateAllowPageCodes(PermissionService.createAccountNS(account), String.valueOf(accountId), settings.initDataRootAllowPageCodes);
+        mongoTemplate.upsert(
+                new Query(Criteria.where("headquarterUserAccountId").is(accountId)),
+                Update.update("defaultPageCode", settings.initDataRootDefaultPageCode),
+                HeadquarterUserPreference.class);
         // set privilege
         QPermission qPermission = QPermission.permission;
         Permission permission = null;
-        for (Permission p : simplePermissionRepository.findAll(qPermission.accountNameSpace.eq(NS.create().headquarters(savedHeadquarter.getId()).accounts(savedAccount.getId()).build()))) {
-            if (Objects.equals(p.getResource(), ".*") && Objects.equals(p.getAction(), ".*")) {
+        for (Permission p : simplePermissionRepository.findAll(qPermission.accountNameSpace.eq(PermissionService.createAccountNS(account).build()))) {
+            if (Objects.equals(p.getResource(), NS.HEADQUARTER + ".*") && Objects.equals(p.getAction(), ".*")) {
                 permission = p;
             }
         }
         if (permission == null) {
             Permission a = new Permission();
-            a.setAccountNameSpace(NS.create()
-                    .headquarters(savedHeadquarter.getId())
-                    .accounts(savedAccount.getId())
-                    .build());
-            a.setAccountId(savedAccount.getId().toHexString());
-            a.setResource(".*");
+            a.setAccountNameSpace(PermissionService.createAccountNS(account).build());
+            a.setAccountId(String.valueOf(accountId));
+            a.setResource(NS.HEADQUARTER + ".*");
             a.setAction(".*");
             a.setType(PermissionType.REGEX);
             simplePermissionRepository.save(a);
@@ -117,7 +131,7 @@ public class SystemController {
         return ResponseEntity.ok("ok");
     }
 
-    @PostMapping("/ensure-indexes")
+    @PostMapping("/auto-ensure-indexes")
     public ResponseEntity<?> ensureIndexes() {
         MappingContext<? extends MongoPersistentEntity<?>, MongoPersistentProperty> mappingContext = mongoTemplate.getConverter().getMappingContext();
         IndexResolver resolver = new MongoPersistentEntityIndexResolver(mappingContext);
@@ -139,7 +153,7 @@ public class SystemController {
         return ResponseEntity.ok("ok");
     }
 
-    @PostMapping("/v1/ensure-indexes")
+    @PostMapping("/ensure-indexes")
     public ResponseEntity<String> ensureIndexesV1() {
         mongoTemplate.indexOps(Permission.class).ensureIndex(new Index("accountNameSpace", Direction.ASC));
         mongoTemplate.indexOps(EndUserFirebaseMessagingToken.class).ensureIndex(new Index("endUserAccountId", Direction.ASC));

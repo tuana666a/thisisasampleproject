@@ -26,12 +26,13 @@ public class HeadquarterAccountService extends SimpleService<HeadquarterUserAcco
         super(NS.HEADQUARTER_USER);
     }
 
-    public String findAllowPageCodesOf(HeadquarterUserAccount account) {
+    public String findAllowPageCodes(NS accountNS, String accountId) {
         Permission zeroAllowPageCodes = new Permission();
         zeroAllowPageCodes.setResource("");
         QPermission q = QPermission.permission;
         return simplePermissionRepository
-                .findOne(q.accountId.eq(account.getId().toString())
+                .findOne(q.accountNameSpace.eq(accountNS.build())
+                        .and(q.accountId.eq(accountId))
                         .and(q.accountType.eq(NS.HEADQUARTER_USER))
                         .and(q.resourceType.eq(NS.WEBPAGE))
                         .and(q.action.eq(ActionCode.READ)))
@@ -39,18 +40,19 @@ public class HeadquarterAccountService extends SimpleService<HeadquarterUserAcco
                 .getResource();
     }
 
-    public void updateAllowPageCodesOf(HeadquarterUserAccount account, String allowPageCodes) {
+    public void updateAllowPageCodes(NS accountNS, String accountId, String allowPageCodes) {
         QPermission q = QPermission.permission;
         Permission permission = simplePermissionRepository
-                .findOne(q.accountId.eq(account.getId().toString())
+                .findOne(q.accountNameSpace.eq(accountNS.build())
+                        .and(q.accountId.eq(accountId))
                         .and(q.accountType.eq(NS.HEADQUARTER_USER))
                         .and(q.resourceType.eq(NS.WEBPAGE))
                         .and(q.action.eq(ActionCode.READ)))
                 .orElseGet(() -> {
                     Permission init = new Permission();
                     init.setAccountType(NS.HEADQUARTER_USER);
-                    init.setAccountNameSpace(NS.create().headquarters(account.getHeadquarterId()).accounts(account.getId()).build());
-                    init.setAccountId(account.getId().toString());
+                    init.setAccountNameSpace(accountNS.build());
+                    init.setAccountId(accountId);
                     init.setAction(ActionCode.READ);
                     init.setResourceType(NS.WEBPAGE);
                     init.setCreatedAt(System.currentTimeMillis());
