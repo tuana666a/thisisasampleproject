@@ -6,7 +6,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.automapper.interfaces.AutoMapper;
+import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.exceptions.ExistedException;
@@ -20,9 +20,9 @@ import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.mongodb.QueryExecutor;
-import vn.parkngo.cloud.mongodb.exceptions.QueryException;
-import vn.parkngo.cloud.mongodb.requests.CriteriaRequest;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import javax.validation.Valid;
 import java.time.Instant;
@@ -47,7 +47,7 @@ public class HeadquarterParkingCardController {
     private HeadquarterService headquarterService;
 
     @Autowired
-    private AutoMapper autoMapper;
+    private IAutoMapper autoMapper;
 
     @Autowired
     private MongoTemplate mongoTemplate;
@@ -112,7 +112,7 @@ public class HeadquarterParkingCardController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryException {
+    ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);

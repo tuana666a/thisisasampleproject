@@ -8,8 +8,8 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
-import vn.parkngo.cloud.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.automapper.interfaces.AutoMapper;
+import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
+import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.OperationType;
 import vn.parkngo.cloud.backend.constants.QueueName;
@@ -33,7 +33,7 @@ public class TspUserVehicleOpLogConsumer {
     private SimpleTspUserVehicleOpLogRepository simpleTspUserVehicleOpLogRepository;
 
     @Autowired
-    private AutoMapper autoMapper;
+    private IAutoMapper autoMapper;
 
     @RabbitListener(bindings = {
             @QueueBinding(value = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_UPDATED_OP_LOG, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.UPDATED),

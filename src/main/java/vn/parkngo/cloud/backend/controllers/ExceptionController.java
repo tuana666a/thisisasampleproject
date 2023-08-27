@@ -19,7 +19,7 @@ import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.InvalidRequestBodyResponse;
-import vn.parkngo.cloud.mongodb.exceptions.QueryException;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.ConstraintViolationException;
@@ -117,7 +117,7 @@ public class ExceptionController {
     }
 
     @ExceptionHandler
-    public ResponseEntity<BaseResponse<?>> QueryException(QueryException e) {
+    public ResponseEntity<BaseResponse<?>> QueryException(QueryResolverException e) {
         return ResponseEntity.ok(BaseResponse.failed(e.getMessage()).message("QUERY_EXCEPTION"));
     }
 }

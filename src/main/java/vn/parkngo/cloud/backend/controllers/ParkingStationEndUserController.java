@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vn.parkngo.cloud.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.automapper.interfaces.AutoMapper;
+import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
+import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -33,7 +33,7 @@ public class ParkingStationEndUserController {
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
 
     @Autowired
-    private AutoMapper autoMapper;
+    private IAutoMapper autoMapper;
 
     @GetMapping("/{parkingStationId}/registered-end-users")
     public ResponseEntity<BaseResponse<List<EndUserAccountResponse>>> find(
