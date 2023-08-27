@@ -31,8 +31,8 @@ import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.mongodb.QueryExecutor;
-import vn.parkngo.cloud.mongodb.exceptions.QueryException;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -113,7 +113,7 @@ public class HeadquarterController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryException {
+    ) throws SafeException, QueryResolverException {
         permissionService.verifyRegex(ActionCode.READ, NS.create().headquarters(".*").build());
         List<Headquarter> headquarters = new QueryExecutor<>(Headquarter.class)
                 .queries(queries)

@@ -13,9 +13,9 @@ import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.models.SimpleAd;
 import vn.parkngo.cloud.backend.payloads.ManyMessage;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserNotificationRepository;
-import vn.parkngo.cloud.mongodb.QueryExecutor;
-import vn.parkngo.cloud.mongodb.exceptions.QueryException;
-import vn.parkngo.cloud.mongodb.requests.CriteriaRequest;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,7 +53,7 @@ public class SimpleAdConsumer {
             ManyMessage<EndUserNotification> manyMessage = new ManyMessage<>();
             manyMessage.setData(endUserNotifications);
             rabbitTemplate.convertAndSend(QueueName.SEND_MANY_END_USER_PUSH_NOTIFICATION, manyMessage);
-        } catch (QueryException e) {
+        } catch (QueryResolverException e) {
             log.error("notifyOne", e);
         }
     }

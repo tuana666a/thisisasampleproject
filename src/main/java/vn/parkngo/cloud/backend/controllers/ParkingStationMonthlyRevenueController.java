@@ -6,8 +6,8 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.automapper.interfaces.AutoMapper;
+import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
+import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStationMonthlyRevenue;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -16,9 +16,9 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.mongodb.QueryExecutor;
-import vn.parkngo.cloud.mongodb.exceptions.QueryException;
-import vn.parkngo.cloud.mongodb.requests.CriteriaRequest;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 
@@ -34,7 +34,7 @@ public class ParkingStationMonthlyRevenueController {
     private SimpleParkingStationMonthlyRevenueRepository simpleParkingStationMonthlyRevenueRepository;
 
     @Autowired
-    private AutoMapper autoMapper;
+    private IAutoMapper autoMapper;
 
     @Autowired
     private MongoTemplate mongoTemplate;
@@ -46,7 +46,7 @@ public class ParkingStationMonthlyRevenueController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryException, AutoMapperException {
+    ) throws SafeException, QueryResolverException, AutoMapperException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         List<ParkingStationMonthlyRevenue> reports = new QueryExecutor<>(ParkingStationMonthlyRevenue.class)

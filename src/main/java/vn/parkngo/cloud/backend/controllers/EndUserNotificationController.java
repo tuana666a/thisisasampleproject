@@ -8,15 +8,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import vn.parkngo.cloud.automapper.interfaces.AutoMapper;
+import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.mongodb.QueryExecutor;
-import vn.parkngo.cloud.mongodb.exceptions.QueryException;
-import vn.parkngo.cloud.mongodb.requests.CriteriaRequest;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 
@@ -27,7 +27,7 @@ public class EndUserNotificationController {
     private MongoTemplate mongoTemplate;
 
     @Autowired
-    private AutoMapper autoMapper;
+    private IAutoMapper autoMapper;
 
     @GetMapping("/current/notifications")
     public ResponseEntity<BaseResponse<List<EndUserNotification>>> find(
@@ -35,7 +35,7 @@ public class EndUserNotificationController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryException {
+    ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
         List<EndUserNotification> notifications = new QueryExecutor<>(EndUserNotification.class)

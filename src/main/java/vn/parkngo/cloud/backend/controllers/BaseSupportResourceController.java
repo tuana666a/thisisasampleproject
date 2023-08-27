@@ -3,8 +3,8 @@ package vn.parkngo.cloud.backend.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.automapper.interfaces.AutoMapper;
+import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
+import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.ResourceCodeExistedException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.*;
@@ -21,7 +21,7 @@ public class BaseSupportResourceController<T, ID> {
     @Autowired
     private PermissionService permissionService;
     @Autowired
-    private AutoMapper autoMapper;
+    private IAutoMapper autoMapper;
 
     public BaseSupportResourceController(BaseSupportResourceService<T, ID> supportResourceService) {
         this.supportResourceService = supportResourceService;

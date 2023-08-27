@@ -10,9 +10,9 @@ import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
-import vn.parkngo.cloud.mongodb.QueryExecutor;
-import vn.parkngo.cloud.mongodb.exceptions.QueryException;
-import vn.parkngo.cloud.mongodb.requests.CriteriaRequest;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -77,7 +77,7 @@ public class SimpleAdJob {
                 simpleAd.setAlreadyBroadcastToEndUser(true);
                 simpleSimpleAdRepository.save(simpleAd);
                 log.info("send simple ads {} to {} end users", simpleAd.getId(), endUserSimpleAds.size());
-            } catch (QueryException e) {
+            } catch (QueryResolverException e) {
                 log.error("", e);
             }
         }
