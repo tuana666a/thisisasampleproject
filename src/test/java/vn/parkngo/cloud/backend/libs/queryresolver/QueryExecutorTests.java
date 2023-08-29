@@ -20,7 +20,7 @@ public class QueryExecutorTests {
         List<String> queries = new LinkedList<>();
         queries.add("age>5");
         queries.add("age<10");
-        Criteria criteria = new QueryExecutor<>(Person.class)
+        Criteria criteria = new QueryBuilder()
                 .queries(queries)
                 .and(CriteriaBuilder.from("age", "!=", 8))
                 .criteria();
@@ -33,7 +33,7 @@ public class QueryExecutorTests {
         queries.add("age>5");
         queries.add("age<10");
         queries.add("name==tuana9a");
-        Criteria criteria = new QueryExecutor<>(Person.class)
+        Criteria criteria = new QueryBuilder()
                 .queries(queries)
                 .and(CriteriaBuilder.from("age", "!=", 8))
                 .criteria();
@@ -51,7 +51,7 @@ public class QueryExecutorTests {
         queries.add("age<10");
         queries.add("name==tuana9a");
         queries.add("name*=tuana9a");
-        Criteria criteria = new QueryExecutor<>(Person.class)
+        Criteria criteria = new QueryBuilder()
                 .queries(queries)
                 .dropKey("name")
                 .and(CriteriaBuilder.from("age", "!=", 8))
@@ -91,7 +91,7 @@ public class QueryExecutorTests {
         CriteriaBuilder.DEFAULT_REGEX_OPTIONS = "i";
         List<String> queries = new LinkedList<>();
         queries.add("name*=tuana9a");
-        Criteria criteria = new QueryExecutor<>(Person.class).queries(queries).criteria();
+        Criteria criteria = new QueryBuilder().queries(queries).criteria();
         Criteria desiredCriteria = Criteria.where("name").regex("tuana9a", "i");
         String document = criteria.getCriteriaObject().toJson();
         String desiredDocument = desiredCriteria.getCriteriaObject().toJson();
