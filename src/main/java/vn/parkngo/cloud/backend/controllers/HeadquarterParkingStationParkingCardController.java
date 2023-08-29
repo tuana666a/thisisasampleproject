@@ -15,12 +15,15 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.constants.ParkingCardUsingStatus;
 import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.*;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingCard;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
@@ -29,9 +32,6 @@ import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import javax.validation.Valid;
 import java.time.Instant;
@@ -54,9 +54,6 @@ public class HeadquarterParkingStationParkingCardController {
 
     @Autowired
     private HeadquarterService headquarterService;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private MongoTemplate mongoTemplate;
@@ -190,12 +187,12 @@ public class HeadquarterParkingStationParkingCardController {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
 
         List<ParkingCard> parkingCards = new QueryExecutor<>(ParkingCard.class)
-                .queries(queries)
-                .dropKey("parkingStationId", "headquarterId")
-                .and(CriteriaRequest.from("headquarterId", "==", headquarterObjectId))
-                .and(CriteriaRequest.from("parkingStationId", "==", parkingStationObjectId))
-                .page(page).size(size)
-                .sorts(sorts)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("parkingStationId", "headquarterId")
+                        .and(CriteriaBuilder.from("headquarterId", "==", headquarterObjectId))
+                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId))
+                        .page(page).size(size)
+                        .sorts(sorts))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingCards));

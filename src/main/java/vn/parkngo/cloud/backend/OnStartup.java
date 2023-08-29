@@ -7,14 +7,14 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.PermissionType;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSystemAccountRepository;
 import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.services.SettingsService;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.Objects;
 
@@ -37,8 +37,8 @@ public class OnStartup implements CommandLineRunner {
     }
 
     private void setupQueryResolver() {
-        CriteriaRequest.DEFAULT_REGEX_OPTIONS = "i";
-        QueryExecutor.DEFAULT_MONGO_TEMPLATE = mongoTemplate;
+        CriteriaBuilder.DEFAULT_REGEX_OPTIONS = "i";
+        QueryExecutor.DEFAULT_TEMPLATE = mongoTemplate;
     }
 
     private void initSystemRootAccount() {

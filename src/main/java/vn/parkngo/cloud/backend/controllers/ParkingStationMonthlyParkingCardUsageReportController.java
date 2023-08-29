@@ -6,21 +6,19 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationMonthlyParkingCardUsageReport;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingCardUsageReportRequest;
-import vn.parkngo.cloud.backend.payloads.ParkingStationParkingCardUsageReportResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationMonthlyParkingCardUsageReportRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 
@@ -34,9 +32,6 @@ public class ParkingStationMonthlyParkingCardUsageReportController {
 
     @Autowired
     private SimpleParkingStationMonthlyParkingCardUsageReportRepository simpleParkingStationMonthlyParkingCardUsageReportRepository;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private MongoTemplate mongoTemplate;
@@ -58,23 +53,23 @@ public class ParkingStationMonthlyParkingCardUsageReportController {
     }
 
     @GetMapping("/{parkingStationId}/monthly-parking-card-usage-reports")
-    public ResponseEntity<BaseResponse<List<ParkingStationParkingCardUsageReportResponse>>> find(
+    public ResponseEntity<BaseResponse<List<ParkingStationMonthlyParkingCardUsageReport>>> find(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException, AutoMapperException {
+    ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         List<ParkingStationMonthlyParkingCardUsageReport> usageReports = new QueryExecutor<>(ParkingStationMonthlyParkingCardUsageReport.class)
-                .queries(queries)
-                .dropKey("parkingStationId")
-                .and(CriteriaRequest.from("parkingStationId", "==", parkingStationObjectId))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("parkingStationId")
+                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convertList(usageReports, ParkingStationParkingCardUsageReportResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(usageReports));
     }
 }

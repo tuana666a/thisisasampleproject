@@ -7,15 +7,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.UsernameTakenException;
 import vn.parkngo.cloud.backend.models.SystemAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.payloads.SignupWithUserNameAndPasswordRequest;
-import vn.parkngo.cloud.backend.payloads.SystemAccountResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleSystemAccountRepository;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
@@ -31,9 +28,6 @@ import java.util.stream.Collectors;
 public class SystemAccountController {
     @Autowired
     private SimpleSystemAccountRepository simpleSystemAccountRepository;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
 
     @PostMapping()
@@ -55,11 +49,9 @@ public class SystemAccountController {
                 account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
 
                 toBeInserted.add(account);
-                return BaseResponse.success(autoMapper.convert(account, SystemAccountResponse.class));
+                return BaseResponse.success(account);
             } catch (SafeException e) {
                 return e.toResponse();
-            } catch (AutoMapperException e) {
-                return (BaseResponse.failed().message(e.getMessage()));
             }
         }).collect(Collectors.toList());
 

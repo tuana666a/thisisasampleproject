@@ -8,15 +8,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 
@@ -25,9 +25,6 @@ import java.util.List;
 public class EndUserNotificationController {
     @Autowired
     private MongoTemplate mongoTemplate;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @GetMapping("/current/notifications")
     public ResponseEntity<BaseResponse<List<EndUserNotification>>> find(
@@ -39,11 +36,11 @@ public class EndUserNotificationController {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
         List<EndUserNotification> notifications = new QueryExecutor<>(EndUserNotification.class)
-                .queries(queries)
-                .dropKey("endUserAccountId")
-                .and(CriteriaRequest.from("endUserAccountId", "==", accountObjectId))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("endUserAccountId")
+                        .and(CriteriaBuilder.from("endUserAccountId", "==", accountObjectId))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }

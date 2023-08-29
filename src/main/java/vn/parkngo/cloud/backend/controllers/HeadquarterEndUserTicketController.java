@@ -5,10 +5,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserTicket;
 import vn.parkngo.cloud.backend.models.QEndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -16,9 +19,6 @@ import vn.parkngo.cloud.backend.payloads.IntegerStatusRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserTicketRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 
@@ -27,9 +27,6 @@ import java.util.List;
 public class HeadquarterEndUserTicketController {
     @Autowired
     private MongoTemplate mongoTemplate;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private SimpleEndUserTicketRepository simpleEndUserTicketRepository;
@@ -44,11 +41,11 @@ public class HeadquarterEndUserTicketController {
     ) throws SafeException, QueryResolverException {
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         List<EndUserTicket> data = new QueryExecutor<>(EndUserTicket.class)
-                .queries(queries)
-                .dropKey("headquarterId")
-                .and(CriteriaRequest.from("headquarterId", "==", headquarterObjectId))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("headquarterId")
+                        .and(CriteriaBuilder.from("headquarterId", "==", headquarterObjectId))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
         return ResponseEntity.ok(BaseResponse.success(data));
     }

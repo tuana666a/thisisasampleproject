@@ -9,13 +9,16 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.ParkingBillStatus;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.ParkingBillNotBelongToEndUserException;
 import vn.parkngo.cloud.backend.exceptions.ParkingBillPaidException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.ParkingBill;
 import vn.parkngo.cloud.backend.payloads.Authentication;
@@ -24,9 +27,6 @@ import vn.parkngo.cloud.backend.repositories.*;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 import java.util.Objects;
@@ -46,9 +46,6 @@ public class EndUserParkingBillController {
 
     @Autowired
     private SimpleParkingBillRepository simpleParkingBillRepository;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private MongoTemplate mongoTemplate;
@@ -94,11 +91,11 @@ public class EndUserParkingBillController {
         String accountId = token.accountId();
         ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
         List<ParkingBill> bills = new QueryExecutor<>(ParkingBill.class)
-                .queries(queries)
-                .dropKey("endUserAccountId")
-                .sorts(sorts)
-                .page(page).size(size)
-                .and(CriteriaRequest.from("endUserAccountId", "==", accountObjectId))
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("endUserAccountId")
+                        .sorts(sorts)
+                        .page(page).size(size)
+                        .and(CriteriaBuilder.from("endUserAccountId", "==", accountObjectId)))
                 .find();
         return ResponseEntity.ok(BaseResponse.success(bills));
     }

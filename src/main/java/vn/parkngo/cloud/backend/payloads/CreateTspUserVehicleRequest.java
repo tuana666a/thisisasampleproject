@@ -2,6 +2,9 @@ package vn.parkngo.cloud.backend.payloads;
 
 import lombok.Getter;
 import lombok.Setter;
+import vn.parkngo.cloud.backend.models.TspTicket;
+import vn.parkngo.cloud.backend.models.TspUser;
+import vn.parkngo.cloud.backend.models.TspVehicle;
 
 @Getter
 @Setter

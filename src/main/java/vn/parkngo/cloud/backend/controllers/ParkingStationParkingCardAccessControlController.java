@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.ParkingCardAccessControlExistedException;
@@ -45,9 +44,6 @@ public class ParkingStationParkingCardAccessControlController {
 
     @Autowired
     private SimpleHeadquarterRepository simpleHeadquarterRepository;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @PostMapping("/{parkingStationId}/parking-cards/{parkingCardId}/parking-station-access-controls")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createAccessParkingStations(

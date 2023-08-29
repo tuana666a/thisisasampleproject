@@ -8,10 +8,13 @@ import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationNotification;
 import vn.parkngo.cloud.backend.models.QParkingStationNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -22,9 +25,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -44,9 +44,6 @@ public class HeadquarterParkingStationParkingStationNotificationController {
 
     @Autowired
     private HeadquarterService headquarterService;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private MongoTemplate mongoTemplate;
@@ -103,12 +100,12 @@ public class HeadquarterParkingStationParkingStationNotificationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
 
         List<ParkingStationNotification> notifications = new QueryExecutor<>(ParkingStationNotification.class)
-                .queries(queries)
-                .dropKey("parkingStationId", "headquarterId")
-                .and(CriteriaRequest.from("headquarterId", "==", headquarterObjectId))
-                .and(CriteriaRequest.from("parkingStationId", "==", parkingStationObjectId))
-                .page(page).size(size)
-                .sorts(sorts)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("parkingStationId", "headquarterId")
+                        .and(CriteriaBuilder.from("headquarterId", "==", headquarterObjectId))
+                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId))
+                        .page(page).size(size)
+                        .sorts(sorts))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(notifications));

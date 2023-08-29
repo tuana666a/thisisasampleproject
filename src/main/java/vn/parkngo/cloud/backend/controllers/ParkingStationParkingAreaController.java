@@ -5,8 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
@@ -34,9 +32,6 @@ public class ParkingStationParkingAreaController {
     private SimpleParkingAreaRepository simpleParkingAreaRepository;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
     @Autowired
@@ -55,7 +50,7 @@ public class ParkingStationParkingAreaController {
     public ResponseEntity<BaseResponse<List<ParkingArea>>> createMany(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingAreaRequest> bodies
-    ) throws AutoMapperException, SafeException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
@@ -87,7 +82,7 @@ public class ParkingStationParkingAreaController {
     public ResponseEntity<BaseResponse<List<ParkingArea>>> updateMany(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateParkingAreaRequest> bodies
-    ) throws AutoMapperException, SafeException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)

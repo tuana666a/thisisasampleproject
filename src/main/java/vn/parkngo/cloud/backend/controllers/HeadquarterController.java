@@ -19,6 +19,9 @@ import vn.parkngo.cloud.backend.constants.ActionCode;
 import vn.parkngo.cloud.backend.constants.FeeUnit;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Headquarter;
 import vn.parkngo.cloud.backend.models.HeadquarterLinking;
 import vn.parkngo.cloud.backend.models.HeadquarterManageHeadquarter;
@@ -31,8 +34,6 @@ import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -116,10 +117,10 @@ public class HeadquarterController {
     ) throws SafeException, QueryResolverException {
         permissionService.verifyRegex(ActionCode.READ, NS.create().headquarters(".*").build());
         List<Headquarter> headquarters = new QueryExecutor<>(Headquarter.class)
-                .queries(queries)
-                .sorts(sorts)
-                .page(page)
-                .size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .sorts(sorts)
+                        .page(page)
+                        .size(size))
                 .find();
         return ResponseEntity.ok(BaseResponse.success(headquarters));
     }

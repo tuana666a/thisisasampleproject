@@ -5,8 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.ParkingSlotStatus;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -34,9 +32,6 @@ public class ParkingStationParkingSlotController {
     private SimpleParkingSlotRepository simpleParkingSlotRepository;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
     @GetMapping("/{parkingStationId}/parking-slots")
@@ -52,7 +47,7 @@ public class ParkingStationParkingSlotController {
     public ResponseEntity<BaseResponse<List<?>>> createMany(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingSlotRequest> bodies
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)

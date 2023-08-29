@@ -13,11 +13,14 @@ import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
 import vn.parkngo.cloud.backend.models.QParkingHistory;
@@ -28,9 +31,6 @@ import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 
@@ -45,9 +45,6 @@ public class EndUserParkingHistoryController {
 
     @Autowired
     private MongoTemplate mongoTemplate;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private SimpleGridFsService simpleGridFsService;
@@ -69,11 +66,11 @@ public class EndUserParkingHistoryController {
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
 
         List<ParkingHistory> parkingHistories = new QueryExecutor<>(ParkingHistory.class)
-                .queries(queries)
-                .dropKey("customerPhoneNumber")
-                .and(CriteriaRequest.from("customerPhoneNumber", "==", endUserAccount.getPhoneNumber()))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("customerPhoneNumber")
+                        .and(CriteriaBuilder.from("customerPhoneNumber", "==", endUserAccount.getPhoneNumber()))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));

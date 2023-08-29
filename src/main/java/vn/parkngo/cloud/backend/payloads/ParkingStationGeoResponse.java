@@ -2,26 +2,11 @@ package vn.parkngo.cloud.backend.payloads;
 
 import lombok.Getter;
 import lombok.Setter;
+import vn.parkngo.cloud.backend.models.ParkingStation;
 
 @Getter
 @Setter
-public class ParkingStationGeoResponse {
-    private String id;
-    private String parkingStationCode;
-    private String name;
-
-    private String address;
-    private Double latitude;
-    private Double longitude;
-
-    private String headquarterId;
-
-    private String avatarUrl;
-    private String parkingStationImageUrl;
-
-    private Long createdAt;
-    private Long updatedAt;
-
+public class ParkingStationGeoResponse extends ParkingStation {
     private Double distance;
     private String metric;
 }
