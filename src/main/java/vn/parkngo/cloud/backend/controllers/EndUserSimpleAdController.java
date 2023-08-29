@@ -15,12 +15,15 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.QEndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
@@ -30,9 +33,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -46,7 +46,9 @@ public class EndUserSimpleAdController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired GridFsTemplate gridFsTemplate;
-    private @Autowired IAutoMapper autoMapper;
+
+    public EndUserSimpleAdController() {
+    }
 
     @GetMapping("/current/simple-ads")
     public ResponseEntity<BaseResponse<List<SimpleAd>>> getCurrentSimpleAds(
@@ -59,12 +61,12 @@ public class EndUserSimpleAdController {
         ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
 
         List<SimpleAd> simpleAds = new QueryExecutor<>(EndUserSimpleAd.class)
-                .queries(queries)
-                .dropKey("endUserAccountId")
-                .and(CriteriaRequest.from("endUserAccountId", "==", accountObjectId))
-                .sorts(sorts)
-                .page(page)
-                .size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("endUserAccountId")
+                        .and(CriteriaBuilder.from("endUserAccountId", "==", accountObjectId))
+                        .sorts(sorts)
+                        .page(page)
+                        .size(size))
                 .find()
                 .stream()
                 .map(x -> {

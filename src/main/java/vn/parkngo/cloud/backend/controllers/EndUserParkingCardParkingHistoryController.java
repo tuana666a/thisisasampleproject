@@ -6,18 +6,18 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.EndUserAccountNotHaveParkingCardException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 
@@ -30,9 +30,6 @@ public class EndUserParkingCardParkingHistoryController {
 
     @Autowired
     private MongoTemplate mongoTemplate;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @GetMapping("/current/parking-cards/{parkingCardId}/parking-histories")
     public ResponseEntity<BaseResponse<List<ParkingHistory>>> find(
@@ -51,11 +48,11 @@ public class EndUserParkingCardParkingHistoryController {
         }
 
         List<ParkingHistory> parkingHistories = new QueryExecutor<>(ParkingHistory.class)
-                .queries(queries)
-                .dropKey("parkingCardId")
-                .and(CriteriaRequest.from("parkingCardId", "==", parkingCardObjectId))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("parkingCardId")
+                        .and(CriteriaBuilder.from("parkingCardId", "==", parkingCardObjectId))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));

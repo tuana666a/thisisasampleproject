@@ -22,7 +22,7 @@ public class QueryExecutorTests {
         queries.add("age<10");
         Criteria criteria = new QueryExecutor<>(Person.class)
                 .queries(queries)
-                .and(CriteriaRequest.from("age", "!=", 8))
+                .and(CriteriaBuilder.from("age", "!=", 8))
                 .criteria();
         Assertions.assertEquals(criteria, Criteria.where("age").gt(5).lt(10).ne(8));
     }
@@ -35,7 +35,7 @@ public class QueryExecutorTests {
         queries.add("name==tuana9a");
         Criteria criteria = new QueryExecutor<>(Person.class)
                 .queries(queries)
-                .and(CriteriaRequest.from("age", "!=", 8))
+                .and(CriteriaBuilder.from("age", "!=", 8))
                 .criteria();
         Criteria desiredCriteria = Criteria.where("age").gt(5).lt(10).ne(8)
                 .and("name").is("tuana9a");
@@ -54,7 +54,7 @@ public class QueryExecutorTests {
         Criteria criteria = new QueryExecutor<>(Person.class)
                 .queries(queries)
                 .dropKey("name")
-                .and(CriteriaRequest.from("age", "!=", 8))
+                .and(CriteriaBuilder.from("age", "!=", 8))
                 .criteria();
         Criteria desiredCriteria = Criteria.where("age").gt(5).lt(10).ne(8);
         Document document = criteria.getCriteriaObject();
@@ -73,13 +73,12 @@ public class QueryExecutorTests {
         sorts.add("age=-1");
         sorts.add("name=1");
         sorts.add("address=1");
-        QueryExecutor<?> queryExecutor = new QueryExecutor<>(Person.class)
-                .queries(queries)
+        QueryBuilder queryBuilder = new QueryBuilder().queries(queries)
                 .dropKey("name")
                 .sorts(sorts)
-                .and(CriteriaRequest.from("age", "!=", 8));
-        Criteria criteria = queryExecutor.criteria();
-        Sort sort = queryExecutor.sort();
+                .and(CriteriaBuilder.from("age", "!=", 8));
+        Criteria criteria = queryBuilder.criteria();
+        Sort sort = queryBuilder.sort();
         Criteria desiredCriteria = Criteria.where("age").gt(5).lt(10).ne(8);
         Document document = criteria.getCriteriaObject();
         Document desiredDocument = desiredCriteria.getCriteriaObject();
@@ -89,7 +88,7 @@ public class QueryExecutorTests {
 
     @Test
     public void test4() throws QueryPatternNotMatchException, CriteriaOperationNotSupported {
-        CriteriaRequest.DEFAULT_REGEX_OPTIONS = "i";
+        CriteriaBuilder.DEFAULT_REGEX_OPTIONS = "i";
         List<String> queries = new LinkedList<>();
         queries.add("name*=tuana9a");
         Criteria criteria = new QueryExecutor<>(Person.class).queries(queries).criteria();
@@ -110,11 +109,11 @@ public class QueryExecutorTests {
         sorts.add("age=-1");
         sorts.add("name=1");
         sorts.add("address=1");
-        QueryExecutor<?> queryExecutor = new QueryExecutor<>(Person.class)
+        QueryBuilder queryExecutor = new QueryBuilder()
                 .queries(queries)
                 .dropKey("name")
                 .sorts(sorts)
-                .and(CriteriaRequest.from("name", "==", "tuandeptrai"));
+                .and(CriteriaBuilder.from("name", "==", "tuandeptrai"));
         Criteria criteria = queryExecutor.criteria();
         Sort sort = queryExecutor.sort();
         Criteria desiredCriteria = Criteria.where("name").is("tuandeptrai").and("age").gt(5).lt(10);

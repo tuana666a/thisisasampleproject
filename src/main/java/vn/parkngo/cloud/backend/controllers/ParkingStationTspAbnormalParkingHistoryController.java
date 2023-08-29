@@ -15,12 +15,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QTspAbnormalParkingHistory;
 import vn.parkngo.cloud.backend.models.TspAbnormalParkingHistory;
@@ -32,9 +35,6 @@ import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.io.IOException;
 import java.util.List;
@@ -93,15 +93,15 @@ public class ParkingStationTspAbnormalParkingHistoryController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException, AutoMapperException {
+    ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         List<TspAbnormalParkingHistory> parkingHistories = new QueryExecutor<>(TspAbnormalParkingHistory.class)
-                .queries(queries)
-                .dropKey("parking_station_id")
-                .and(CriteriaRequest.from("parking_station_id", "==", parkingStationObjectId))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("parking_station_id")
+                        .and(CriteriaBuilder.from("parking_station_id", "==", parkingStationObjectId))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));
@@ -112,7 +112,7 @@ public class ParkingStationTspAbnormalParkingHistoryController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
             @RequestParam("file") MultipartFile file
-    ) throws SafeException, IOException, AutoMapperException {
+    ) throws SafeException, IOException {
         if (file == null) {
             throw new NoFileUploadException("file");
         }
@@ -179,7 +179,7 @@ public class ParkingStationTspAbnormalParkingHistoryController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
             @RequestParam("file") MultipartFile file
-    ) throws SafeException, IOException, AutoMapperException {
+    ) throws SafeException, IOException {
         if (file == null) {
             throw new NoFileUploadException("file");
         }

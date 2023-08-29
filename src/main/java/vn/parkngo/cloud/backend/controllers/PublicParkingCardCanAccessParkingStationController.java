@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
@@ -32,9 +31,6 @@ public class PublicParkingCardCanAccessParkingStationController {
 
     @Autowired
     private SimpleHeadquarterRepository simpleHeadquarterRepository;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @GetMapping("/codes/{parkingCardCode}/can-access-parking-stations/codes/{parkingStationCode}")
     public ResponseEntity<BaseResponse<?>> canAccess1(

@@ -14,22 +14,20 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.payloads.EndUserAccountResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateEndUserLevelRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 
@@ -37,8 +35,6 @@ import java.util.List;
 @RequestMapping("/api/headquarters")
 @Validated
 public class HeadquarterEndUserController {
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
@@ -50,23 +46,23 @@ public class HeadquarterEndUserController {
     private MongoTemplate mongoTemplate;
 
     @GetMapping("/{headquarterId}/end-users")
-    public ResponseEntity<BaseResponse<List<EndUserAccountResponse>>> find(
+    public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, AutoMapperException, QueryResolverException {
+    ) throws SafeException, QueryResolverException {
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         List<EndUserAccount> accounts = new QueryExecutor<>(EndUserAccount.class)
-                .queries(queries)
-                .dropKey("headquarterId")
-                .and(CriteriaRequest.from("headquarterId", "==", headquarterObjectId))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("headquarterId")
+                        .and(CriteriaBuilder.from("headquarterId", "==", headquarterObjectId))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convertList(accounts, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(accounts));
     }
 
     @GetMapping("/{headquarterId}/end-users/{endUserId}/citizen-id-card-1/file")

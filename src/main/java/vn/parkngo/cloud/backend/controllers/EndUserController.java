@@ -17,11 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
-import vn.parkngo.cloud.backend.models.ParkingVehicle;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountPreferenceRepository;
@@ -54,9 +51,6 @@ public class EndUserController {
     private SimpleEndUserFirebaseMessagingTokenRepository simpleEndUserFirebaseMessagingTokenRepository;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private GridFsTemplate gridFsTemplate;
 
     @Autowired
@@ -68,10 +62,10 @@ public class EndUserController {
     private @Autowired MongoTemplate mongoTemplate;
 
     @PutMapping("/{otherAccountId}")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> update(
+    public ResponseEntity<BaseResponse<EndUserAccount>> update(
             @NotNullObjectId @PathVariable("otherAccountId") String otherAccountId,
             @Valid @RequestBody UpdateEndUserRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
 
@@ -89,14 +83,14 @@ public class EndUserController {
 
         simpleEndUserAccountRepository.save(endUserAccount);
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(endUserAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
     }
 
     @PutMapping("/{endUserId}/headquarter-id")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> setHeadquarterId(
+    public ResponseEntity<BaseResponse<EndUserAccount>> setHeadquarterId(
             @NotNullObjectId @PathVariable("endUserId") String endUserId,
             @Valid @RequestBody HeadquarterIdRequest body
-    ) throws AutoMapperException, SafeException {
+    ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         // TODO check privilege
         ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(endUserId);
@@ -106,18 +100,18 @@ public class EndUserController {
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(endUserId)));
         endUserAccount.setHeadquarterId(headquarterObjectId);
         simpleEndUserAccountRepository.save(endUserAccount);
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(endUserAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
     }
 
     @GetMapping("/current")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> getCurrentUserByToken() throws AutoMapperException, SafeException {
+    public ResponseEntity<BaseResponse<EndUserAccount>> getCurrentUserByToken() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(ObjectIdUtils.requireObjectId(accountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(endUserAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
     }
 
     @PutMapping("/current/password")
@@ -141,9 +135,9 @@ public class EndUserController {
     }
 
     @PutMapping("/current")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> updateCurrent(
+    public ResponseEntity<BaseResponse<EndUserAccount>> updateCurrent(
             @Valid @RequestBody UpdateEndUserRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
@@ -157,7 +151,7 @@ public class EndUserController {
 
         simpleEndUserAccountRepository.save(endUserAccount);
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(endUserAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
     }
 
     @PutMapping("/current/avatar/file")
@@ -335,9 +329,9 @@ public class EndUserController {
     }
 
     @PutMapping("/current/parking-station-id")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> setParkingStationId(
+    public ResponseEntity<BaseResponse<EndUserAccount>> setParkingStationId(
             @Valid @RequestBody UpdateEndUserParkingStationIdRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         // TODO check privilege
         ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(accountId);
@@ -347,7 +341,7 @@ public class EndUserController {
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
         endUserAccount.setParkingStationId(parkingStationObjectId);
         simpleEndUserAccountRepository.save(endUserAccount);
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(endUserAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
     }
 
     @DeleteMapping("/current")
@@ -364,9 +358,9 @@ public class EndUserController {
     }
 
     @PutMapping("/current/headquarter-id")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> setCurrentHeadquarterId(
+    public ResponseEntity<BaseResponse<EndUserAccount>> setCurrentHeadquarterId(
             @Valid @RequestBody HeadquarterIdRequest body
-    ) throws AutoMapperException, SafeException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(accountId);
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(body.getHeadquarterId());
@@ -375,7 +369,7 @@ public class EndUserController {
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
         endUserAccount.setHeadquarterId(headquarterObjectId);
         simpleEndUserAccountRepository.save(endUserAccount);
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(endUserAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
     }
 
     @GetMapping("/current/preference")
@@ -425,14 +419,14 @@ public class EndUserController {
     @PutMapping("/current/preference/parking-vehicles")
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> updateParkingVehicles(
             @Valid @RequestBody UpdateEndUserPreferenceParkingVehiclesRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
 
         ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountObjectId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountObjectId));
-        endUserAccountPreference.setParkingVehicles(autoMapper.convertList(body.getParkingVehicles(), ParkingVehicle.class));
+        endUserAccountPreference.setParkingVehicles(body.getParkingVehicles());
         simpleEndUserAccountPreferenceRepository.save(endUserAccountPreference);
 
         return ResponseEntity.ok(BaseResponse.success(endUserAccountPreference));

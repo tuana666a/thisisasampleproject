@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.NotImplementedException;
@@ -33,9 +32,6 @@ import java.util.List;
 public class HeadquarterAccountPermissionController {
     @Autowired
     private PermissionService permissionService;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private SimplePermissionRepository simplePermissionRepository;

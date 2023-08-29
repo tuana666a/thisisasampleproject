@@ -5,8 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
@@ -33,15 +31,12 @@ public class ParkingStationTspParkingAreaController {
     private SimpleTspParkingAreaRepository simpleTspParkingAreaRepository;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
     @GetMapping("/{parkingStationId}/tsp/parking-areas")
     public ResponseEntity<BaseResponse<List<TspParkingArea>>> find(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         List<TspParkingArea> areas = new LinkedList<>();

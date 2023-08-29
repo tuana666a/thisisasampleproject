@@ -7,25 +7,25 @@ import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.SortPatternNotMatc
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class SortRequest {
+public class SortBuilder {
     private String key;
     private String operator;
 
-    public SortRequest() {
+    public SortBuilder() {
     }
 
-    public static SortRequest resolve(String input) throws SortPatternNotMatchException {
+    public static SortBuilder resolve(String input) throws SortPatternNotMatchException {
         Pattern pattern = Pattern.compile("(\\w+\\s*)(=)(.*)", Pattern.CASE_INSENSITIVE);
         Matcher matcher = pattern.matcher(input);
         if (!matcher.find()) {
             throw new SortPatternNotMatchException(input);
         }
-        return new SortRequest()
+        return new SortBuilder()
                 .key(matcher.group(1).trim())
                 .op(matcher.group(3).trim());
     }
 
-    public SortRequest key(String key) {
+    public SortBuilder key(String key) {
         this.key = key;
         return this;
     }
@@ -38,7 +38,7 @@ public class SortRequest {
         return this.key != null && this.operator != null;
     }
 
-    public SortRequest op(String operator) {
+    public SortBuilder op(String operator) {
         this.operator = operator;
         return this;
     }

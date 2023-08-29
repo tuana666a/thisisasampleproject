@@ -6,8 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.EndUserAlreadyRegisterParkingStationException;
@@ -16,7 +14,10 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.EndUserRegisterParkingStation;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.payloads.*;
+import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.payloads.EndUserRegisterParkingStationMessage;
+import vn.parkngo.cloud.backend.payloads.EndUserRegisterParkingStationRequest;
+import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserRegisterParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
@@ -41,9 +42,6 @@ public class EndUserParkingStationController {
 
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private RabbitTemplate rabbitTemplate;
@@ -79,14 +77,11 @@ public class EndUserParkingStationController {
 
         for (EndUserRegisterParkingStation r : toBeInserted) {
             EndUserRegisterParkingStationMessage message = new EndUserRegisterParkingStationMessage();
-            try {
-                ParkingStation parkingStation = new ParkingStation();
-                parkingStation.setId(r.getParkingStationId());
-                message.setEndUserAccountMessage(autoMapper.convert(endUserAccount, EndUserAccountMessage.class));
-                message.setParkingStationMessage(autoMapper.convert(parkingStation, ParkingStationMessage.class));
-                rabbitTemplate.convertAndSend(NS.END_USERS_REGISTER_PARKING_STATIONS, RoutingKey.CREATED, message);
-            } catch (AutoMapperException ignored) {
-            }
+            ParkingStation parkingStation = new ParkingStation();
+            parkingStation.setId(r.getParkingStationId());
+            message.setEndUserAccountId(endUserAccount.getId());
+            message.setParkingStationId(parkingStation.getId());
+            rabbitTemplate.convertAndSend(NS.END_USERS_REGISTER_PARKING_STATIONS, RoutingKey.CREATED, message);
         }
         return ResponseEntity.ok(BaseResponse.success(responses));
     }

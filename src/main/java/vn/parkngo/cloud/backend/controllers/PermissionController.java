@@ -6,10 +6,12 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Permission;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
@@ -17,8 +19,6 @@ import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
@@ -67,7 +67,7 @@ public class PermissionController {
     public ResponseEntity<BaseResponse<Permission>> update(
             @NotNullObjectId @PathVariable("permissionId") String permissionId,
             @Valid @RequestBody UpdatePermissionRequest body
-    ) throws AutoMapperException, SafeException {
+    ) throws SafeException {
         ObjectId permissionObjectId = ObjectIdUtils.requireObjectId(permissionId);
         Permission permission = simplePermissionRepository
                 .findById(permissionObjectId)
@@ -128,9 +128,9 @@ public class PermissionController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         List<Permission> permissions = new QueryExecutor<>(Permission.class)
-                .queries(queries)
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
         return ResponseEntity.ok(BaseResponse.success(permissions));
     }

@@ -11,6 +11,10 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.VIP_QRUsingStatus;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QVIP_QR;
 import vn.parkngo.cloud.backend.models.Settings;
@@ -22,9 +26,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleVIP_QRRepository;
 import vn.parkngo.cloud.backend.services.SettingsService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 
@@ -49,11 +50,11 @@ public class ParkingStationVipQrController {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
 
         List<VIP_QR> vipQrs = new QueryExecutor<>(VIP_QR.class)
-                .queries(queries)
-                .dropKey("parkingStationId")
-                .sorts(sorts)
-                .page(page).size(size)
-                .and(CriteriaRequest.from("parkingStationId", "==", parkingStationObjectId))
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("parkingStationId")
+                        .sorts(sorts)
+                        .page(page).size(size)
+                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId)))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(vipQrs));

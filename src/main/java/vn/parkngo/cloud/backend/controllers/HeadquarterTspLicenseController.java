@@ -7,12 +7,14 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.TspLicenseActivatedException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.QTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
 import vn.parkngo.cloud.backend.payloads.*;
@@ -20,9 +22,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
 import vn.parkngo.cloud.backend.services.TspLicenseService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import javax.validation.Valid;
 import java.time.LocalDate;
@@ -40,9 +39,6 @@ public class HeadquarterTspLicenseController {
 
     @Autowired
     private SimpleTspLicenseRepository simpleTspLicenseRepository;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private TspLicenseService tspLicenseService;
@@ -79,14 +75,14 @@ public class HeadquarterTspLicenseController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException, AutoMapperException {
+    ) throws SafeException, QueryResolverException {
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         List<TspLicense> tspLicenses = new QueryExecutor<>(TspLicense.class)
-                .queries(queries)
-                .dropKey("headquarter_id")
-                .and(CriteriaRequest.from("headquarter_id", "==", headquarterObjectId))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("headquarter_id")
+                        .and(CriteriaBuilder.from("headquarter_id", "==", headquarterObjectId))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
         return ResponseEntity.ok(BaseResponse.success(tspLicenses));
     }
@@ -96,7 +92,7 @@ public class HeadquarterTspLicenseController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
-    ) throws AutoMapperException, SafeException, JsonProcessingException {
+    ) throws SafeException, JsonProcessingException {
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
 
         QTspLicense q = QTspLicense.tspLicense;
@@ -118,7 +114,7 @@ public class HeadquarterTspLicenseController {
         if (body.getMac_address() != null) tspLicense.setMac_address(body.getMac_address());
         if (body.getPhone_number() != null) tspLicense.setPhone_number(body.getPhone_number());
         if (body.getType() != null) tspLicense.setType(body.getType());
-        String token = tspLicenseService.activate(tspLicense);
+        String token = TspLicenseService.activate(tspLicense);
         tspLicense.setToken(token);
         simpleTspLicenseRepository.save(tspLicense);
         ActivateTspLicenseResponse response = new ActivateTspLicenseResponse();
@@ -132,7 +128,7 @@ public class HeadquarterTspLicenseController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
-    ) throws AutoMapperException, SafeException, JsonProcessingException {
+    ) throws SafeException, JsonProcessingException {
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
 
         QTspLicense q = QTspLicense.tspLicense;
@@ -151,7 +147,7 @@ public class HeadquarterTspLicenseController {
         if (body.getMac_address() != null) tspLicense.setMac_address(body.getMac_address());
         if (body.getPhone_number() != null) tspLicense.setPhone_number(body.getPhone_number());
         if (body.getType() != null) tspLicense.setType(body.getType());
-        String token = tspLicenseService.activate(tspLicense);
+        String token = TspLicenseService.activate(tspLicense);
         tspLicense.setToken(token);
         simpleTspLicenseRepository.save(tspLicense);
 

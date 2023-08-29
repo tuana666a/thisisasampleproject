@@ -8,8 +8,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingBooking;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -26,13 +24,10 @@ public class ParkingStationParkingBookingController {
     @Autowired
     private SimpleParkingBookingRepository simpleParkingBookingRepository;
 
-    @Autowired
-    private IAutoMapper autoMapper;
-
     @GetMapping("/{parkingStationId}/parking-bookings")
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> find(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         List<ParkingBooking> bookings = simpleParkingBookingRepository.findByParkingStationId(parkingStationObjectId);
         return ResponseEntity.ok(BaseResponse.success(bookings));

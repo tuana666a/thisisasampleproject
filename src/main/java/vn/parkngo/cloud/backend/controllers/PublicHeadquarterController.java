@@ -9,13 +9,14 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Headquarter;
 import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
 import vn.parkngo.cloud.backend.payloads.Authentication;
@@ -28,8 +29,6 @@ import vn.parkngo.cloud.backend.services.HeadquarterAccountService;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -50,9 +49,6 @@ public class PublicHeadquarterController {
 
     @Autowired
     private Config config;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private SimpleHeadquarterRepository simpleHeadquarterRepository;
@@ -99,12 +95,12 @@ public class PublicHeadquarterController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "10") Integer size
-    ) throws QueryResolverException, AutoMapperException {
+    ) throws QueryResolverException {
         List<Headquarter> headquarters = new QueryExecutor<>(Headquarter.class)
-                .queries(queries)
-                .sorts(sorts)
-                .page(page)
-                .size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .sorts(sorts)
+                        .page(page)
+                        .size(size))
                 .find();
         return ResponseEntity.ok(BaseResponse.success(headquarters));
     }
@@ -112,7 +108,7 @@ public class PublicHeadquarterController {
     @GetMapping("/{headquarterId}")
     public ResponseEntity<BaseResponse<Headquarter>> findById(
             @NotBlank @NotNull @NotNullObjectId @PathVariable("headquarterId") String headquarterId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));

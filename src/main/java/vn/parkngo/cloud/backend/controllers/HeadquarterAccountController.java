@@ -15,8 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
 import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
@@ -52,9 +50,6 @@ public class HeadquarterAccountController {
     private HeadquarterService headquarterService;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private HeadquarterAccountService headquarterAccountService;
 
     @Autowired
@@ -72,9 +67,9 @@ public class HeadquarterAccountController {
     }
 
     @GetMapping("/{accountId}")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> findById(
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> findById(
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         if (!accountId.equals(otherAccountId)) {
@@ -84,79 +79,79 @@ public class HeadquarterAccountController {
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.requireObjectId(otherAccountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(otherAccountId)));
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(account, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 
     @PutMapping("/{accountId}")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> updateById(
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> updateById(
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         if (!accountId.equals(otherAccountId)) {
             throw new ForbiddenException("CAN_NOT_UPDATE_OTHER_ACCOUNT");
         }
 
-        HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.requireObjectId(otherAccountId))
+        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.requireObjectId(otherAccountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(otherAccountId)));
 
-        if (body.getPhoneNumber() != null) existAccount.setPhoneNumber(body.getPhoneNumber());
-        if (body.getName() != null) existAccount.setName(body.getName());
-        if (body.getFullName() != null) existAccount.setFullName(body.getFullName());
-        if (body.getAddress() != null) existAccount.setAddress(body.getAddress());
+        if (body.getPhoneNumber() != null) account.setPhoneNumber(body.getPhoneNumber());
+        if (body.getName() != null) account.setName(body.getName());
+        if (body.getFullName() != null) account.setFullName(body.getFullName());
+        if (body.getAddress() != null) account.setAddress(body.getAddress());
         // not allow to update headquarterId, email
-        existAccount.setUpdatedAt(System.currentTimeMillis());
-        HeadquarterUserAccount headquarterUserAccount = headquarterAccountService.save(existAccount);
+        account.setUpdatedAt(System.currentTimeMillis());
+        account = headquarterAccountService.save(account);
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(headquarterUserAccount, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 
 
     @PutMapping("/{accountId}/password")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> updatePasswordById(
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> updatePasswordById(
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody PasswordRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         if (!accountId.equals(otherAccountId)) {
             throw new ForbiddenException("CAN_NOT_UPDATE_OTHER_ACCOUNT_PASSWORD");
         }
 
-        HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.requireObjectId(otherAccountId))
+        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.requireObjectId(otherAccountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(otherAccountId)));
 
-        existAccount.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
-        HeadquarterUserAccount headquarterUserAccount = headquarterAccountService.save(existAccount);
+        account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+        account = headquarterAccountService.save(account);
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(headquarterUserAccount, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 
     @DeleteMapping("/{accountId}")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> deleteById(
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> deleteById(
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         if (!accountId.equals(otherAccountId)) {
             throw new ForbiddenException("CAN_NOT_DELETE_OTHER_ACCOUNT");
         }
 
-        HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.requireObjectId(otherAccountId))
+        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.requireObjectId(otherAccountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(otherAccountId)));
 
-        headquarterAccountService.delete(existAccount);
+        headquarterAccountService.delete(account);
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(existAccount, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 
     @GetMapping("/current")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> getCurrent() throws SafeException, AutoMapperException {
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> getCurrent() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.requireObjectId(accountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(account, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 
     @GetMapping("/current/allow-page-codes")

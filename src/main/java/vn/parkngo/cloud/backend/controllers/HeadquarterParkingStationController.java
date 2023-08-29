@@ -5,6 +5,7 @@ import com.mongodb.client.gridfs.model.GridFSFile;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -17,14 +18,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.FeeUnit;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumParkingCardsRepository;
@@ -32,13 +35,11 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumVehic
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDeviceStatusRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
+import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -68,9 +69,6 @@ public class HeadquarterParkingStationController {
     private SimpleParkingStationDeviceStatusRepository simpleParkingStationDeviceStatusRepository;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private GridFsTemplate gridFsTemplate;
 
     @Autowired
@@ -81,6 +79,7 @@ public class HeadquarterParkingStationController {
 
     @Autowired
     private SimpleGridFsService simpleGridFsService;
+    private @Autowired ParkingStationService parkingStationService;
 
     @PostMapping("/{headquarterId}/parking-stations")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
@@ -193,11 +192,11 @@ public class HeadquarterParkingStationController {
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
 
         List<ParkingStation> parkingStations = new QueryExecutor<>(ParkingStation.class)
-                .queries(queries)
-                .dropKey("headquarterId")
-                .and(CriteriaRequest.from("headquarterId", "==", headquarterObjectId))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("headquarterId")
+                        .and(CriteriaBuilder.from("headquarterId", "==", headquarterObjectId))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
@@ -466,31 +465,11 @@ public class HeadquarterParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatusResponse>> getCurrentStatus(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-
-        ParkingStationCurrentStatusResponse currentStatusResponse = new ParkingStationCurrentStatusResponse();
-
-        ParkingStation parkingStation = simpleParkingStationRepository
-                .findOne(QParkingStation.parkingStation.id.eq(parkingStationObjectId)
-                        .and(QParkingStation.parkingStation.headquarterId.eq(headquarterObjectId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
-        autoMapper.map(parkingStation, currentStatusResponse);
-
-        ParkingStationCurrentNumVehicles currentNumVehicles = simpleParkingStationCurrentNumVehiclesRepository.findById(parkingStationObjectId)
-                .orElse(new ParkingStationCurrentNumVehicles(parkingStationObjectId));
-        autoMapper.map(currentNumVehicles, currentStatusResponse);
-
-        ParkingStationCurrentNumParkingCards currentNumParkingCards = simpleParkingStationCurrentNumParkingCardsRepository.findById(parkingStationObjectId)
-                .orElse(new ParkingStationCurrentNumParkingCards(parkingStationObjectId));
-        autoMapper.map(currentNumParkingCards, currentStatusResponse);
-
-        ParkingStationDeviceStatus deviceStatus = simpleParkingStationDeviceStatusRepository.findById(parkingStationObjectId)
-                .orElse(new ParkingStationDeviceStatus(parkingStationObjectId));
-        autoMapper.map(deviceStatus, currentStatusResponse);
-
+        ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusByIdAndHeadquarterId(parkingStationObjectId, headquarterObjectId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
 

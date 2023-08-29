@@ -7,12 +7,13 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -57,9 +58,9 @@ public class SimpleAdJob {
                 String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse(""); // default all end user of headquarter
 
                 List<EndUserAccount> endUsers = new QueryExecutor<>(EndUserAccount.class)
-                        .dropKey("headquarterId")
-                        .queries(Arrays.stream(targetEndUser.split(",")).filter(x -> x != null && !x.isEmpty()).collect(Collectors.toList()))
-                        .and(CriteriaRequest.from("headquarterId", "==", simpleAd.getHeadquarterId()))
+                        .builder(new QueryBuilder().dropKey("headquarterId")
+                                .queries(Arrays.stream(targetEndUser.split(",")).filter(x -> x != null && !x.isEmpty()).collect(Collectors.toList()))
+                                .and(CriteriaBuilder.from("headquarterId", "==", simpleAd.getHeadquarterId())))
                         .find();
 
                 List<EndUserSimpleAd> endUserSimpleAds = new LinkedList<>();

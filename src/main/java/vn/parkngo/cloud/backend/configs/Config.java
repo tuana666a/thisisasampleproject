@@ -15,10 +15,10 @@ public class Config {
     public String SERVER_ADDRESS;
 
     @Value("${server.port}")
-    public String PORT;
+    public int PORT = 8080;
 
     @Value("${app.db.read_limit}")
-    public Long DB_READ_LIMIT;
+    public int DB_READ_LIMIT = 10;
 
     @Value("${spring.data.mongodb.database}")
     public String DATABASE_NAME;

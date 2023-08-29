@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.ParkingSlotStatus;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -46,9 +45,6 @@ public class EndUserParkingBookingController {
 
     @Autowired
     private SimpleParkingCardRepository simpleParkingCardRepository;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @PostMapping("/current/bookings/slots/{parkingSlotId}")
     // TODO: async processing, rate limit, check exists

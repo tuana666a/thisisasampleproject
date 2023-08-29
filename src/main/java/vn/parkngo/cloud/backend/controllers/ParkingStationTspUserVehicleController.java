@@ -7,12 +7,15 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import vn.parkngo.cloud.backend.models.QTspUserVehicle;
+import vn.parkngo.cloud.backend.models.TspUserVehicle;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateTspUserVehicleRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -21,9 +24,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleRepository;
 import vn.parkngo.cloud.backend.services.SimpleTspUserVehicleService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import javax.validation.constraints.NotBlank;
 import java.util.LinkedList;
@@ -40,9 +40,6 @@ public class ParkingStationTspUserVehicleController {
     private SimpleTspUserVehicleRepository simpleTspUserVehicleRepository;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private MongoTemplate mongoTemplate;
 
     @Autowired
@@ -52,29 +49,25 @@ public class ParkingStationTspUserVehicleController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateTspUserVehicleRequest> bodies
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         List<TspUserVehicle> toBeSaved = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
-            try {
-                TspUserVehicle userVehicle = new TspUserVehicle();
+            TspUserVehicle userVehicle = new TspUserVehicle();
 
-                userVehicle.setId(body.getId() == null ? UUID.randomUUID().toString() : body.getId());
-                userVehicle.setParking_station_id(parkingStationObjectId);
+            userVehicle.setId(body.getId() == null ? UUID.randomUUID().toString() : body.getId());
+            userVehicle.setParking_station_id(parkingStationObjectId);
 
-                userVehicle.setUser(autoMapper.convert(body.getUser(), TspUser.class));
-                userVehicle.setVehicle(autoMapper.convert(body.getVehicle(), TspVehicle.class));
-                userVehicle.setTicket(autoMapper.convert(body.getTicket(), TspTicket.class));
+            userVehicle.setUser(body.getUser());
+            userVehicle.setVehicle(body.getVehicle());
+            userVehicle.setTicket(body.getTicket());
 
-                userVehicle.setIs_disable(body.getIs_disable());
-                userVehicle.setIo_status(body.getIo_status());
-                userVehicle.setIs_lost(body.getIs_lost());
+            userVehicle.setIs_disable(body.getIs_disable());
+            userVehicle.setIo_status(body.getIo_status());
+            userVehicle.setIs_lost(body.getIs_lost());
 
-                toBeSaved.add(userVehicle);
-                return BaseResponse.success();
-            } catch (AutoMapperException e) {
-                return BaseResponse.failed().message(e.getMessage());
-            }
+            toBeSaved.add(userVehicle);
+            return BaseResponse.success();
         }).collect(Collectors.toList());
         simpleTspUserVehicleService.saveAll(toBeSaved);
         return ResponseEntity.ok(BaseResponse.success(responses));
@@ -133,11 +126,11 @@ public class ParkingStationTspUserVehicleController {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
 
         List<TspUserVehicle> uvs = new QueryExecutor<>(TspUserVehicle.class)
-                .queries(queries)
-                .dropKey("parking_station_id")
-                .sorts(sorts)
-                .page(page).size(size)
-                .and(CriteriaRequest.from("parking_station_id", "==", parkingStationObjectId))
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("parking_station_id")
+                        .sorts(sorts)
+                        .page(page).size(size)
+                        .and(CriteriaBuilder.from("parking_station_id", "==", parkingStationObjectId)))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(uvs));

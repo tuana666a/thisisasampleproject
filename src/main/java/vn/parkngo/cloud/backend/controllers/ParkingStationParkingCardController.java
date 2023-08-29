@@ -15,13 +15,15 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.constants.ParkingCardUsingStatus;
 import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.*;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingCard;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.payloads.*;
@@ -30,9 +32,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import javax.validation.Valid;
 import java.time.Instant;
@@ -52,9 +51,6 @@ public class ParkingStationParkingCardController {
 
     @Autowired
     private SimpleParkingCardRepository simpleParkingCardRepository;
-
-    @Autowired
-    private IAutoMapper autoMapper;
 
     @Autowired
     private GridFsTemplate gridFsTemplate;
@@ -176,7 +172,7 @@ public class ParkingStationParkingCardController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, AutoMapperException, QueryResolverException {
+    ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
@@ -184,11 +180,11 @@ public class ParkingStationParkingCardController {
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         List<ParkingCard> parkingCards = new QueryExecutor<>(ParkingCard.class)
-                .queries(queries)
-                .dropKey("parkingStationId")
-                .and(CriteriaRequest.from("parkingStationId", "==", parkingStation.getId()))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("parkingStationId")
+                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStation.getId()))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
@@ -289,7 +285,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
@@ -325,7 +321,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ActivateParkingCardRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
 
@@ -360,7 +356,7 @@ public class ParkingStationParkingCardController {
     public ResponseEntity<BaseResponse<ParkingCard>> deleteById(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);

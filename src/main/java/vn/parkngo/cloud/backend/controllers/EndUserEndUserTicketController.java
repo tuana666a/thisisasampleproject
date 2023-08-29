@@ -5,9 +5,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.EndUserTicketStatus;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateEndUserTicketRequest;
@@ -15,9 +18,6 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserTicketRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -30,9 +30,6 @@ public class EndUserEndUserTicketController {
     private MongoTemplate mongoTemplate;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private SimpleEndUserTicketRepository simpleEndUserTicketRepository;
 
     @GetMapping("/current/end-user-tickets")
@@ -43,13 +40,12 @@ public class EndUserEndUserTicketController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(SecurityContextUtils.getAuthentication().accountId());
-        List<CriteriaRequest> criteriaRequests = new LinkedList<>();
         List<EndUserTicket> data = new QueryExecutor<>(EndUserTicket.class)
-                .queries(queries)
-                .dropKey("endUserAccountId")
-                .and(CriteriaRequest.from("endUserAccountId", "==", endUserAccountObjectId))
-                .sorts(sorts)
-                .page(page).size(size)
+                .builder(new QueryBuilder().queries(queries)
+                        .dropKey("endUserAccountId")
+                        .and(CriteriaBuilder.from("endUserAccountId", "==", endUserAccountObjectId))
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
         return ResponseEntity.ok(BaseResponse.success(data));
     }

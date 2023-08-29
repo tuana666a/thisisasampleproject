@@ -8,14 +8,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.models.Notification;
 import vn.parkngo.cloud.backend.payloads.ManyMessage;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserNotificationRepository;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import java.util.List;
 import java.util.Optional;
@@ -35,9 +36,9 @@ public class NotificationConsumer {
         try {
             String targetEndUser = Optional.ofNullable(notification.getTargetEndUser()).orElse("" /*all end user of headquarter*/);
             List<EndUserAccount> endUsers = new QueryExecutor<>(EndUserAccount.class)
-                    .queries(targetEndUser.split(","))
-                    .dropKey("headquarterId")
-                    .and(CriteriaRequest.from("headquarterId", "==", notification.getHeadquarterId()))
+                    .builder(new QueryBuilder().queries(targetEndUser.split(","))
+                            .dropKey("headquarterId")
+                            .and(CriteriaBuilder.from("headquarterId", "==", notification.getHeadquarterId())))
                     .find();
             List<EndUserNotification> endUserNotifications = endUsers.stream().map(x -> {
                 EndUserNotification endUserNotification = new EndUserNotification();

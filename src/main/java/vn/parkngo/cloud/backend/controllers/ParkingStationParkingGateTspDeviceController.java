@@ -4,7 +4,6 @@ import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.QTspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.TspParkingStationDevice;
@@ -46,7 +45,7 @@ public class ParkingStationParkingGateTspDeviceController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("parkingGateId") String parkingGateId,
             @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
-    ) throws AutoMapperException, SafeException {
+    ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         ObjectId parkingGateObjectId = ObjectIdUtils.requireObjectId(parkingGateId);

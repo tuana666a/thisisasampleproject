@@ -10,20 +10,20 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 // TODO: check logic when parse
-public class CriteriaRequest {
+public class CriteriaBuilder {
     public static String DEFAULT_REGEX_OPTIONS = "";
 
     private String key;
     private Object value;
     private String operator;
-    private CriteriaRequest next;
+    private CriteriaBuilder next;
     private String regexOptions;
 
-    private CriteriaRequest() {
+    private CriteriaBuilder() {
         this.regexOptions = DEFAULT_REGEX_OPTIONS;
     }
 
-    public static CriteriaRequest resolve(String input) throws QueryPatternNotMatchException {
+    public static CriteriaBuilder resolve(String input) throws QueryPatternNotMatchException {
         Pattern pattern = Pattern.compile("(\\w+\\s*)(==|>=|<=|!=|\\*=|@=|>|<)(.*)", Pattern.CASE_INSENSITIVE);
         Matcher matcher = pattern.matcher(input);
         if (!matcher.find()) {
@@ -33,20 +33,20 @@ public class CriteriaRequest {
         String op = matcher.group(2).trim();
         String stringValue = matcher.group(3);
         if (op.equals("@=")) {
-            return new CriteriaRequest()
+            return new CriteriaBuilder()
                     .key(key)
                     .op(op)
                     .value(Arrays.stream(stringValue.split(";")).map(x -> Utils.resolve(x.trim())).collect(Collectors.toList()));
         }
         Object parsedValue = Utils.resolve(stringValue.trim());
-        return new CriteriaRequest().key(key).op(op).value(parsedValue);
+        return new CriteriaBuilder().key(key).op(op).value(parsedValue);
     }
 
-    public static List<CriteriaRequest> reduce(Collection<CriteriaRequest> criteriaRequests) {
-        Map<String, CriteriaRequest> criteriaRequestHashMap = new HashMap<>();
-        for (CriteriaRequest entry : criteriaRequests) {
+    public static List<CriteriaBuilder> reduce(Collection<CriteriaBuilder> criteriaBuilders) {
+        Map<String, CriteriaBuilder> criteriaRequestHashMap = new HashMap<>();
+        for (CriteriaBuilder entry : criteriaBuilders) {
             String key = entry.key();
-            CriteriaRequest existOne = criteriaRequestHashMap.get(key);
+            CriteriaBuilder existOne = criteriaRequestHashMap.get(key);
             if (existOne == null) {
                 criteriaRequestHashMap.put(key, entry);
             } else {
@@ -56,8 +56,8 @@ public class CriteriaRequest {
         return new LinkedList<>(criteriaRequestHashMap.values());
     }
 
-    public static CriteriaRequest from(String key, String op, Object value) {
-        return new CriteriaRequest()
+    public static CriteriaBuilder from(String key, String op, Object value) {
+        return new CriteriaBuilder()
                 .key(key)
                 .op(op)
                 .value(value);
@@ -67,7 +67,7 @@ public class CriteriaRequest {
         return this.key;
     }
 
-    public CriteriaRequest key(String key) {
+    public CriteriaBuilder key(String key) {
         this.key = key;
         return this;
     }
@@ -76,22 +76,22 @@ public class CriteriaRequest {
         return this.operator;
     }
 
-    public CriteriaRequest op(String operator) {
+    public CriteriaBuilder op(String operator) {
         this.operator = operator;
         return this;
     }
 
-    public CriteriaRequest value(Object value) {
+    public CriteriaBuilder value(Object value) {
         this.value = value;
         return this;
     }
 
-    public CriteriaRequest withRegexOptions(String regexOptions) {
+    public CriteriaBuilder withRegexOptions(String regexOptions) {
         this.regexOptions = regexOptions;
         return this;
     }
 
-    public Criteria toCriteria() throws CriteriaOperationNotSupported {
+    public Criteria build() throws CriteriaOperationNotSupported {
         Criteria criteria;
         switch (this.operator) {
             case "==":
@@ -122,12 +122,12 @@ public class CriteriaRequest {
                 throw new CriteriaOperationNotSupported(this.operator);
         }
         if (this.next != null) {
-            criteria = this.next.toCriteria(criteria);
+            criteria = this.next.build(criteria);
         }
         return criteria;
     }
 
-    public Criteria toCriteria(Criteria first) throws CriteriaOperationNotSupported {
+    public Criteria build(Criteria first) throws CriteriaOperationNotSupported {
         Criteria criteria;
         switch (this.operator) {
             case "==":
@@ -158,7 +158,7 @@ public class CriteriaRequest {
                 throw new CriteriaOperationNotSupported(this.operator);
         }
         if (this.next != null) {
-            criteria = this.next.toCriteria(criteria);
+            criteria = this.next.build(criteria);
         }
         return criteria;
     }
@@ -194,12 +194,12 @@ public class CriteriaRequest {
                 throw new CriteriaOperationNotSupported(this.operator);
         }
         if (this.next != null) {
-            criteria = this.next.toCriteria(criteria);
+            criteria = this.next.build(criteria);
         }
         return criteria;
     }
 
-    public CriteriaRequest next(CriteriaRequest next) {
+    public CriteriaBuilder next(CriteriaBuilder next) {
         if (this.next != null) {
             return this.next.next(next);
         }

@@ -5,8 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.ExistedException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -42,14 +40,11 @@ public class ParkingStationLinkingController {
     @Autowired
     private SimpleParkingStationLinkingRepository simpleParkingStationLinkingRepository;
 
-    @Autowired
-    private IAutoMapper autoMapper;
-
 
     @GetMapping("/{parkingStationId}/linkings")
     public ResponseEntity<BaseResponse<List<ParkingStationLinking>>> find(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         List<ParkingStationLinking> linkings = simpleParkingStationLinkingRepository.findById1(parkingStationObjectId);
@@ -60,7 +55,7 @@ public class ParkingStationLinkingController {
     @GetMapping("/{parkingStationId}/linkings/parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> findLinkedParkingStations(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         List<ParkingStation> parkingStations = parkingStationService.findLinkingParkingStations(parkingStationObjectId);

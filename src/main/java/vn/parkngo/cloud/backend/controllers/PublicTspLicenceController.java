@@ -5,8 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
@@ -31,16 +29,13 @@ public class PublicTspLicenceController {
     private SimpleTspLicenseRepository simpleTspLicenseRepository;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private TspLicenseService tspLicenseService;
 
     @PutMapping("/tsp-licenses/{tspLicenseId}/activate")
     public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> activate(
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
-    ) throws AutoMapperException, SafeException, JsonProcessingException {
+    ) throws SafeException, JsonProcessingException {
         TspLicense tspLicense = simpleTspLicenseRepository.findById(tspLicenseId)
                 .orElseThrow(() -> new NotFoundException(NS.create().tspLicenses(tspLicenseId)));
         if (tspLicense.getToken() != null && !tspLicense.getToken().isEmpty()) {
@@ -58,7 +53,7 @@ public class PublicTspLicenceController {
         if (body.getPhone_number() != null) tspLicense.setPhone_number(body.getPhone_number());
         if (body.getType() != null) tspLicense.setType(body.getType());
 
-        String token = tspLicenseService.activate(tspLicense);
+        String token = TspLicenseService.activate(tspLicense);
         tspLicense.setToken(token);
         simpleTspLicenseRepository.save(tspLicense);
 
@@ -71,7 +66,7 @@ public class PublicTspLicenceController {
     @GetMapping("/tsp-licenses/{tspLicenseId}/token")
     public ResponseEntity<BaseResponse<String>> getToken(
             @PathVariable("tspLicenseId") String tspLicenseId
-    ) throws AutoMapperException, SafeException, JsonProcessingException {
+    ) throws SafeException, JsonProcessingException {
         QTspLicense q = QTspLicense.tspLicense;
         TspLicense tspLicense = simpleTspLicenseRepository.findById(tspLicenseId)
                 .orElseThrow(() -> new NotFoundException(NS.create().tspLicenses(tspLicenseId)));

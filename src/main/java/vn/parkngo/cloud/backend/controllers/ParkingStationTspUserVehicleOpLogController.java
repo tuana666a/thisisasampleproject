@@ -11,8 +11,6 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.QTspUserVehicleOpCheckpoint;
 import vn.parkngo.cloud.backend.models.TspUserVehicleOpCheckpoint;
@@ -41,16 +39,13 @@ public class ParkingStationTspUserVehicleOpLogController {
     private MongoTemplate mongoTemplate;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private RabbitTemplate rabbitTemplate;
 
     @GetMapping("/{parkingStationId}/tsp/user-vehicles/op-logs/{opId}/nexts")
     public ResponseEntity<BaseResponse<List<TspUserVehicleOpLog>>> nexts(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("opId") String opId
-    ) throws AutoMapperException, SafeException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
         ObjectId opObjectId = ObjectIdUtils.requireObjectId(opId);
 

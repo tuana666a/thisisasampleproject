@@ -5,12 +5,11 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.EndUserLevel;
 import vn.parkngo.cloud.backend.constants.NS;
@@ -50,15 +49,12 @@ public class PublicEndUserController {
     private RabbitTemplate rabbitTemplate;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private Config config;
 
     @PostMapping("/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> login(
             @Valid @RequestBody UserNameAndPasswordLoginRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String username = body.getUsername();
         String password = body.getPassword();
         String hashedPassword = EncodeUtils.sha256().update(password).hex();
@@ -81,17 +77,18 @@ public class PublicEndUserController {
                 .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(config.JWT_SECRET));
 
-        EndUserLoginResponse result = autoMapper.convert(account, EndUserLoginResponse.class);
-        result.setToken(token);
-        result.setLanguage(preference.getLanguage());
+        EndUserLoginResponse response = new EndUserLoginResponse();
+        BeanUtils.copyProperties(account, response);
+        response.setToken(token);
+        response.setLanguage(preference.getLanguage());
 
-        return ResponseEntity.ok(BaseResponse.success(result));
+        return ResponseEntity.ok(BaseResponse.success(response));
     }
 
     @PostMapping("/phone-number/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> phoneNumberLogin(
             @Valid @RequestBody PhoneNumberAndPasswordLoginRequest body
-    ) throws SafeException, JsonProcessingException, AutoMapperException {
+    ) throws SafeException, JsonProcessingException {
 
         String phoneNumber = body.getPhoneNumber();
         String password = body.getPassword();
@@ -115,17 +112,18 @@ public class PublicEndUserController {
                 .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(config.JWT_SECRET));
 
-        EndUserLoginResponse result = autoMapper.convert(account, EndUserLoginResponse.class);
-        result.setToken(token);
-        result.setLanguage(preference.getLanguage());
+        EndUserLoginResponse response = new EndUserLoginResponse();
+        BeanUtils.copyProperties(account, response);
+        response.setToken(token);
+        response.setLanguage(preference.getLanguage());
 
-        return ResponseEntity.ok(BaseResponse.success(result));
+        return ResponseEntity.ok(BaseResponse.success(response));
     }
 
     @PostMapping("/email/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> emailLogin(
             @Valid @RequestBody EmailAndPasswordLoginRequest body
-    ) throws SafeException, JsonProcessingException, AutoMapperException {
+    ) throws SafeException, JsonProcessingException {
         String email = body.getEmail();
         String password = body.getPassword();
         String hashedPassword = EncodeUtils.sha256().update(password).hex();
@@ -149,17 +147,18 @@ public class PublicEndUserController {
                 .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(config.JWT_SECRET));
 
-        EndUserLoginResponse result = autoMapper.convert(account, EndUserLoginResponse.class);
-        result.setToken(token);
-        result.setLanguage(preference.getLanguage());
+        EndUserLoginResponse response = new EndUserLoginResponse();
+        BeanUtils.copyProperties(account, response);
+        response.setToken(token);
+        response.setLanguage(preference.getLanguage());
 
-        return ResponseEntity.ok(BaseResponse.success(result));
+        return ResponseEntity.ok(BaseResponse.success(response));
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> signup(
+    public ResponseEntity<BaseResponse<EndUserAccount>> signup(
             @Valid @RequestBody @NotInBlackListUsername SignupWithUserNameAndPasswordRequest body
-    ) throws UsernameTakenException, AutoMapperException {
+    ) throws UsernameTakenException {
         String username = body.getUsername();
 
         if (simpleEndUserAccountRepository.existsByUsername(username)) {
@@ -174,11 +173,11 @@ public class PublicEndUserController {
 
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
         rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(savedAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
     @PostMapping("/phone-number/signup")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> phoneNumberSignup(@Valid @RequestBody SignupWithPhoneNumberRequest body) throws Exception {
+    public ResponseEntity<BaseResponse<EndUserAccount>> phoneNumberSignup(@Valid @RequestBody SignupWithPhoneNumberRequest body) throws Exception {
         String phoneNumber = body.getPhoneNumber();
 
         if (simpleEndUserAccountRepository.existsByPhoneNumber(phoneNumber)) {
@@ -193,13 +192,13 @@ public class PublicEndUserController {
 
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
         rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(savedAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
     @PostMapping("/email/signup")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> emailSignup(
+    public ResponseEntity<BaseResponse<EndUserAccount>> emailSignup(
             @Valid @RequestBody SignupWithEmailRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String email = body.getEmail();
 
         if (simpleEndUserAccountRepository.existsByEmail(email)) {
@@ -215,14 +214,14 @@ public class PublicEndUserController {
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
         rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(savedAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
     @PostMapping("/headquarters/{headquarterId}/phone-number/signup")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> headquarterPhoneNumberSignup(
+    public ResponseEntity<BaseResponse<EndUserAccount>> headquarterPhoneNumberSignup(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String phoneNumber = body.getPhoneNumber();
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
 
@@ -242,14 +241,14 @@ public class PublicEndUserController {
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
         rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(savedAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
     @PostMapping("/parking-stations/{parkingStationId}/phone-number/signup")
-    public ResponseEntity<BaseResponse<EndUserAccountResponse>> parkingStationPhoneNumberSignup(
+    public ResponseEntity<BaseResponse<EndUserAccount>> parkingStationPhoneNumberSignup(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String phoneNumber = body.getPhoneNumber();
         ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
 
@@ -269,7 +268,7 @@ public class PublicEndUserController {
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
         rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(savedAccount, EndUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
     @GetMapping("/phone-numbers/{phoneNumber}/is-exists")

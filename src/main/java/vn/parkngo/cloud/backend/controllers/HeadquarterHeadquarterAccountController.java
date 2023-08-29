@@ -7,12 +7,14 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.libs.automapper.exceptions.AutoMapperException;
-import vn.parkngo.cloud.backend.libs.automapper.interfaces.IAutoMapper;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.UsernameTakenException;
+import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
+import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
 import vn.parkngo.cloud.backend.models.HeadquarterUserPreference;
 import vn.parkngo.cloud.backend.models.QHeadquarterUserPreference;
@@ -27,9 +29,6 @@ import vn.parkngo.cloud.backend.utils.HeadquarterUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaRequest;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -48,9 +47,6 @@ public class HeadquarterHeadquarterAccountController {
     private HeadquarterService headquarterService;
 
     @Autowired
-    private IAutoMapper autoMapper;
-
-    @Autowired
     private HeadquarterAccountService headquarterAccountService;
 
     @Autowired
@@ -59,10 +55,10 @@ public class HeadquarterHeadquarterAccountController {
     private @Autowired MongoTemplate mongoTemplate;
 
     @PostMapping("/{headquarterId}/account")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> createOne(
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> createOne(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateHeadquarterUserAccountRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         String username = body.getUsername();
@@ -85,8 +81,8 @@ public class HeadquarterHeadquarterAccountController {
         account.setAddress(body.getAddress());
         account.setFullName(body.getFullName());
 
-        HeadquarterUserAccount savedAccount = simpleHeadquarterUserAccountRepository.save(account);
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(savedAccount, HeadquarterUserAccountResponse.class)));
+        account = simpleHeadquarterUserAccountRepository.save(account);
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 
     @PostMapping("/{headquarterId}/accounts")
@@ -121,11 +117,9 @@ public class HeadquarterHeadquarterAccountController {
                 account.setFullName(body.getFullName());
 
                 toBeInserted.add(account);
-                return BaseResponse.success(autoMapper.convert(account, HeadquarterUserAccountResponse.class));
+                return BaseResponse.success(account);
             } catch (SafeException e) {
                 return e.toResponse();
-            } catch (AutoMapperException e) {
-                return (BaseResponse.failed().message(e.getMessage()));
             }
         }).collect(Collectors.toList());
 
@@ -134,79 +128,79 @@ public class HeadquarterHeadquarterAccountController {
     }
 
     @GetMapping("/{headquarterId}/accounts")
-    public ResponseEntity<BaseResponse<List<HeadquarterUserAccountResponse>>> find(
+    public ResponseEntity<BaseResponse<List<HeadquarterUserAccount>>> find(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws AutoMapperException, SafeException, QueryResolverException {
+    ) throws SafeException, QueryResolverException {
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        List<HeadquarterUserAccount> headquarterUserAccounts = new QueryExecutor<>(HeadquarterUserAccount.class)
-                .dropKey("headquarterId")
-                .and(CriteriaRequest.from("headquarterId", "==", headquarterObjectId))
-                .queries(queries)
-                .sorts(sorts)
-                .page(page).size(size)
+        List<HeadquarterUserAccount> accounts = new QueryExecutor<>(HeadquarterUserAccount.class)
+                .builder(new QueryBuilder().dropKey("headquarterId")
+                        .and(CriteriaBuilder.from("headquarterId", "==", headquarterObjectId))
+                        .queries(queries)
+                        .sorts(sorts)
+                        .page(page).size(size))
                 .find();
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convertList(headquarterUserAccounts, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(accounts));
     }
 
     @GetMapping("/{headquarterId}/accounts/{accountId}")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> getByAccountId(
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> getByAccountId(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
-    ) throws AutoMapperException, SafeException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.requireObjectId(otherAccountId);
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(account, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 
     @PutMapping("/{headquarterId}/accounts/{accountId}")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> updateAccountById(
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> updateAccountById(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.requireObjectId(otherAccountId);
-        HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
+        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
 
-        if (body.getPhoneNumber() != null) existAccount.setPhoneNumber(body.getPhoneNumber());
-        if (body.getName() != null) existAccount.setName(body.getName());
-        if (body.getFullName() != null) existAccount.setFullName(body.getFullName());
-        if (body.getAddress() != null) existAccount.setAddress(body.getAddress());
-        existAccount.setUpdatedAt(System.currentTimeMillis());
-        HeadquarterUserAccount result = simpleHeadquarterUserAccountRepository.save(existAccount);
+        if (body.getPhoneNumber() != null) account.setPhoneNumber(body.getPhoneNumber());
+        if (body.getName() != null) account.setName(body.getName());
+        if (body.getFullName() != null) account.setFullName(body.getFullName());
+        if (body.getAddress() != null) account.setAddress(body.getAddress());
+        account.setUpdatedAt(System.currentTimeMillis());
+        account = simpleHeadquarterUserAccountRepository.save(account);
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(result, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 
 
     @PutMapping("/{headquarterId}/accounts/{accountId}/password")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> updateAccountPassword(
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> updateAccountPassword(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody PasswordRequest body
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.requireObjectId(otherAccountId);
-        HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
+        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
 
-        existAccount.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
-        HeadquarterUserAccount result = simpleHeadquarterUserAccountRepository.save(existAccount);
+        account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+        account = simpleHeadquarterUserAccountRepository.save(account);
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(result, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 
     @PutMapping("/{headquarterId}/accounts/{accountId}/allow-page-codes")
@@ -278,19 +272,19 @@ public class HeadquarterHeadquarterAccountController {
     }
 
     @DeleteMapping("/{headquarterId}/accounts/{accountId}")
-    public ResponseEntity<BaseResponse<HeadquarterUserAccountResponse>> deleteByAccountId(
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> deleteByAccountId(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
-    ) throws SafeException, AutoMapperException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.requireObjectId(otherAccountId);
-        HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
+        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
 
         simpleHeadquarterUserAccountRepository.deleteById(ObjectIdUtils.requireObjectId(otherAccountId));
 
-        return ResponseEntity.ok(BaseResponse.success(autoMapper.convert(existAccount, HeadquarterUserAccountResponse.class)));
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 }
