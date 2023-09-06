@@ -40,4 +40,7 @@ public class Config {
 
     @Value("${app.init.system_root_password}")
     public String INIT_SYSTEM_ROOT_PASSWORD;
+
+    @Value("${spring.profiles.active}")
+    public String ACTIVE_PROFILE;
 }

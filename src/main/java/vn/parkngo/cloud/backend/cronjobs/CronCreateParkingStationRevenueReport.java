@@ -4,6 +4,7 @@ import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.*;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -24,7 +25,8 @@ import static org.springframework.data.mongodb.core.aggregation.Aggregation.newA
 
 @Component
 @Slf4j
-public class CreateParkingStationRevenueReportJob {
+@Profile("cronjob")
+public class CronCreateParkingStationRevenueReport {
     @Autowired
     private MongoTemplate mongoTemplate;
 

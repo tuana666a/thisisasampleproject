@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.cronjobs;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -23,7 +24,8 @@ import java.util.stream.Collectors;
 
 @Component
 @Slf4j
-public class SimpleAdJob {
+@Profile("cronjob")
+public class CronSimpleAd {
     @Autowired
     private MongoTemplate mongoTemplate;
 

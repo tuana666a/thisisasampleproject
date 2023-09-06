@@ -8,6 +8,7 @@ import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.NS;
@@ -25,6 +26,7 @@ import java.util.Optional;
 
 @Component
 @Slf4j
+@Profile("consumer")
 public class ParkingCardConsumer {
     private @Autowired SimpleTspUserVehicleRepository simpleTspUserVehicleRepository;
     private @Autowired SimpleTspUserVehicleOpLogRepository simpleTspUserVehicleOpLogRepository;

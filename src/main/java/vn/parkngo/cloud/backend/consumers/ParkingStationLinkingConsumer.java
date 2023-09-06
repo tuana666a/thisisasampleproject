@@ -7,6 +7,7 @@ import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
@@ -22,6 +23,7 @@ import java.util.List;
 
 @Component
 @Slf4j
+@Profile("consumer")
 public class ParkingStationLinkingConsumer {
     @Autowired
     private SimpleParkingStationLinkingRepository simpleParkingStationLinkingRepository;

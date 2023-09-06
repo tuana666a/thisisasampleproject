@@ -5,6 +5,7 @@ import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 
 @Component
 @Slf4j
+@Profile("consumer")
 public class SimpleAdConsumer {
     @Autowired
     private MongoTemplate mongoTemplate;

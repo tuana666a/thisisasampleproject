@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.cronjobs;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -16,7 +17,8 @@ import vn.parkngo.cloud.backend.utils.QQuery;
 
 @Component
 @Slf4j
-public class AutoPayParkingBillWithParkingCardBalanceJob {
+@Profile("cronjob")
+public class CronAutoPayParkingBillWithParkingCardBalance {
     @Autowired
     private SimpleParkingCardRepository simpleParkingCardRepository;
 

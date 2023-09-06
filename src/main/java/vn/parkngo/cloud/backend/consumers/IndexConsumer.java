@@ -6,6 +6,7 @@ import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.mapping.context.MappingContext;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.IndexDefinition;
@@ -27,8 +28,11 @@ import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.VIP_QR;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 
+import javax.annotation.PostConstruct;
+
 @Component
 @Slf4j
+@Profile("consumer")
 public class IndexConsumer {
     @Autowired
     private GridFsTemplate gridFsTemplate;
@@ -37,6 +41,11 @@ public class IndexConsumer {
     private MongoTemplate mongoTemplate;
 
     private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;
+
+    @PostConstruct
+    private void imAlive() {
+        log.info("loaded: consumer");
+    }
 
     @RabbitListener(queuesToDeclare = {@Queue(name = QueueName.ENSURE_INDEX, autoDelete = "false")})
     public void ensureIndex(String ignored) {

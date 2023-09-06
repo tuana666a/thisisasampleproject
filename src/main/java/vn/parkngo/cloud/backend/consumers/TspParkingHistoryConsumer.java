@@ -8,6 +8,7 @@ import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 
 @Component
 @Slf4j
+@Profile("consumer")
 public class TspParkingHistoryConsumer {
     @Autowired
     private SimpleTspUserVehicleRepository simpleTspUserVehicleRepository;
