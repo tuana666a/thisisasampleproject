@@ -16,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
@@ -27,6 +26,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverExcep
 import vn.parkngo.cloud.backend.models.EndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.QEndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
+import vn.parkngo.cloud.backend.models.UEndUserSimpleAd;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
@@ -34,6 +34,7 @@ import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
+import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,26 +59,20 @@ public class EndUserSimpleAdController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-
-        List<SimpleAd> simpleAds = new QueryExecutor<>(EndUserSimpleAd.class)
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        List<ObjectId> simpleAdObjectIds = new QueryExecutor<>(EndUserSimpleAd.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("endUserAccountId")
-                        .and(CriteriaBuilder.from("endUserAccountId", "==", accountObjectId))
+                        .dropKey(UEndUserSimpleAd.endUserAccountId)
+                        .and(CriteriaBuilder.from(UEndUserSimpleAd.endUserAccountId, "==", accountObjectId))
                         .sorts(sorts)
                         .page(page)
                         .size(size))
                 .find()
                 .stream()
-                .map(x -> {
-                    SimpleAd simpleAd = simpleSimpleAdRepository.findById(x.getSimpleAdId()).orElse(null);
-                    if (simpleAd == null) {
-                        rabbitTemplate.convertAndSend(NS.SIMPLE_AD, RoutingKey.NOT_FOUND, x.getSimpleAdId().toString());
-                    }
-                    return simpleAd;
-                })
-                .filter(x -> x != null)
+                .map(x -> x.getSimpleAdId())
                 .collect(Collectors.toList());
+        List<SimpleAd> simpleAds = new LinkedList<>();
+        simpleSimpleAdRepository.findAllById(simpleAdObjectIds).forEach(x -> simpleAds.add(x));
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 
@@ -86,8 +81,8 @@ public class EndUserSimpleAdController {
             @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.requireObjectId(simpleAdId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
 
         QEndUserSimpleAd qhas = QEndUserSimpleAd.endUserSimpleAd;
         simpleEndUserSimpleAdRepository.findOne(qhas.simpleAdId.eq(simpleAdObjectId).and(qhas.endUserAccountId.eq(accountObjectId)))
@@ -121,8 +116,8 @@ public class EndUserSimpleAdController {
             @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.requireObjectId(simpleAdId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
 
         QEndUserSimpleAd qhas = QEndUserSimpleAd.endUserSimpleAd;
         simpleEndUserSimpleAdRepository.findOne(qhas.simpleAdId.eq(simpleAdObjectId).and(qhas.endUserAccountId.eq(accountObjectId)))

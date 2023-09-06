@@ -58,9 +58,9 @@ public class SimpleAdJob {
                 String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse(""); // default all end user of headquarter
 
                 List<EndUserAccount> endUsers = new QueryExecutor<>(EndUserAccount.class)
-                        .builder(new QueryBuilder().dropKey("headquarterId")
+                        .builder(new QueryBuilder().dropKey(UEndUserAccount.headquarterId)
                                 .queries(Arrays.stream(targetEndUser.split(",")).filter(x -> x != null && !x.isEmpty()).collect(Collectors.toList()))
-                                .and(CriteriaBuilder.from("headquarterId", "==", simpleAd.getHeadquarterId())))
+                                .and(CriteriaBuilder.from(UEndUserAccount.headquarterId, "==", simpleAd.getHeadquarterId())))
                         .find();
 
                 List<EndUserSimpleAd> endUserSimpleAds = new LinkedList<>();

@@ -1,8 +1,8 @@
 package vn.parkngo.cloud.backend.constants;
 
-import vn.parkngo.cloud.namespacegenerator.NameSpaceGenerator;
+import vn.parkngo.cloud.codegenerator.GenerateNameSpace;
 
-@NameSpaceGenerator
+@GenerateNameSpace
 public interface INS {
     INS headquarterUser();
 

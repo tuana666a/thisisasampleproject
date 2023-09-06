@@ -33,7 +33,7 @@ public class ParkingStationEndUserController {
     public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         List<EndUserAccount> accounts = simpleEndUserRegisterParkingStationRepository.findByParkingStationId(parkingStationObjectId)
                 .stream()

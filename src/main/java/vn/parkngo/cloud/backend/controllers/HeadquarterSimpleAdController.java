@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
+import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.mongodb.gridfs.GridFsResource;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.MediaType;
@@ -24,8 +26,10 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.QSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
+import vn.parkngo.cloud.backend.models.USimpleAd;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
+import vn.parkngo.cloud.backend.utils.CCriteria;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
@@ -51,7 +55,7 @@ public class HeadquarterSimpleAdController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateSimpleAdRequest> bodies
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<SimpleAd> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = new LinkedList<>();
         for (CreateSimpleAdRequest body : bodies.getData()) {
@@ -61,8 +65,8 @@ public class HeadquarterSimpleAdController {
             ad.setHeadquarterId(headquarterObjectId);
             ad.setLink(body.getLink());
             ad.setLinks(body.getLinks());
-            ad.setPreviewImageFileId(ObjectIdUtils.requireObjectId(body.getPreviewImageFileId()));
-            ad.setIconFileId(ObjectIdUtils.requireObjectId(body.getIconFileId()));
+            ad.setPreviewImageFileId(ObjectIdUtils.force(body.getPreviewImageFileId()));
+            ad.setIconFileId(ObjectIdUtils.force(body.getIconFileId()));
             ad.setCreatedAt(System.currentTimeMillis());
             ad.setUpdatedAt(System.currentTimeMillis());
             ad.setStartAt(body.getStartAt());
@@ -81,15 +85,15 @@ public class HeadquarterSimpleAdController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateSimpleAdRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         SimpleAd ad = new SimpleAd();
         ad.setTitle(body.getTitle());
         ad.setContent(body.getContent());
         ad.setHeadquarterId(headquarterObjectId);
         ad.setLink(body.getLink());
         ad.setLinks(body.getLinks());
-        ad.setPreviewImageFileId(ObjectIdUtils.requireObjectId(body.getPreviewImageFileId()));
-        ad.setIconFileId(ObjectIdUtils.requireObjectId(body.getIconFileId()));
+        ad.setPreviewImageFileId(ObjectIdUtils.force(body.getPreviewImageFileId()));
+        ad.setIconFileId(ObjectIdUtils.force(body.getIconFileId()));
         ad.setCreatedAt(System.currentTimeMillis());
         ad.setUpdatedAt(System.currentTimeMillis());
         ad.setStartAt(body.getStartAt());
@@ -108,11 +112,11 @@ public class HeadquarterSimpleAdController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<SimpleAd> simpleAds = new QueryExecutor<>(SimpleAd.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("headquarterId")
-                        .and(CriteriaBuilder.from("headquarterId", "==", headquarterObjectId))
+                        .dropKey(USimpleAd.headquarterId)
+                        .and(CriteriaBuilder.from(USimpleAd.headquarterId, "==", headquarterObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -124,8 +128,8 @@ public class HeadquarterSimpleAdController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.requireObjectId(simpleAdId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
         QSimpleAd q = QSimpleAd.simpleAd;
         SimpleAd simpleAd = simpleSimpleAdRepository
                 .findOne(q.headquarterId.eq(headquarterObjectId).and(q.id.eq(simpleAdObjectId)))
@@ -134,58 +138,55 @@ public class HeadquarterSimpleAdController {
     }
 
     @PutMapping("/{headquarterId}/simple-ads/{simpleAdId}")
-    public ResponseEntity<BaseResponse<SimpleAd>> update(
+    public ResponseEntity<BaseResponse<Long>> update(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId,
             @Valid @RequestBody UpdateSimpleAdRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.requireObjectId(simpleAdId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
 
-        QSimpleAd q = QSimpleAd.simpleAd;
-        SimpleAd ad = simpleSimpleAdRepository
-                .findOne(q.headquarterId.eq(headquarterObjectId).and(q.id.eq(simpleAdObjectId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
+        Update update = new Update();
+        if (body.getTitle() != null) update.set(USimpleAd.title, body.getTitle());
+        if (body.getContent() != null) update.set(USimpleAd.content, body.getContent());
+        if (body.getLink() != null) update.set(USimpleAd.link, body.getLink());
+        if (body.getLinks() != null) update.set(USimpleAd.links, body.getLinks());
+        if (body.getPreviewImageFileId() != null) update.set(USimpleAd.previewImageFileId, ObjectIdUtils.force(body.getPreviewImageFileId()));
+        if (body.getIconFileId() != null) update.set(USimpleAd.iconFileId, ObjectIdUtils.force(body.getIconFileId()));
+        if (body.getStartAt() != null) update.set(USimpleAd.startAt, body.getStartAt());
+        if (body.getEndAt() != null) update.set(USimpleAd.endAt, body.getEndAt());
+        if (body.getPlacement() != null) update.set(USimpleAd.placement, body.getPlacement());
+        if (body.getTargetEndUser() != null) update.set(USimpleAd.targetEndUser, body.getTargetEndUser());
 
-        ad.setTitle(body.getTitle());
-        ad.setContent(body.getContent());
-        ad.setLink(body.getLink());
-        ad.setLinks(body.getLinks());
-        ad.setPreviewImageFileId(ObjectIdUtils.requireObjectId(body.getPreviewImageFileId()));
-        ad.setIconFileId(ObjectIdUtils.requireObjectId(body.getIconFileId()));
-        ad.setCreatedAt(System.currentTimeMillis());
-        ad.setUpdatedAt(System.currentTimeMillis());
-        ad.setStartAt(body.getStartAt());
-        ad.setEndAt(body.getEndAt());
-        ad.setUpdatedAt(System.currentTimeMillis());
-        ad.setPlacement(body.getPlacement());
-        ad.setTargetEndUser(body.getTargetEndUser());
+        update.set(USimpleAd.updatedAt, System.currentTimeMillis());
+        Query q = new Query(CCriteria.idIs(simpleAdObjectId).and(USimpleAd.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
+        if (updateResult.getMatchedCount() == 0) {
+            throw new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId));
+        }
 
-        SimpleAd simpleAd = simpleSimpleAdRepository.save(ad);
-
-        return ResponseEntity.ok(BaseResponse.success(simpleAd));
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
     @PutMapping("/{headquarterId}/simple-ads/{simpleAdId}/target-end-user")
-    public ResponseEntity<BaseResponse<SimpleAd>> updateTargetEndUser(
+    public ResponseEntity<BaseResponse<Long>> updateTargetEndUser(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId,
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.requireObjectId(simpleAdId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
 
-        QSimpleAd q = QSimpleAd.simpleAd;
-        SimpleAd ad = simpleSimpleAdRepository
-                .findOne(q.headquarterId.eq(headquarterObjectId).and(q.id.eq(simpleAdObjectId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
+        Update update = new Update();
+        update.set(USimpleAd.targetEndUser, body.getTargetEndUser());
+        update.set(USimpleAd.updatedAt, System.currentTimeMillis());
 
-        ad.setTargetEndUser(body.getTargetEndUser());
-        ad.setUpdatedAt(System.currentTimeMillis());
-
-        SimpleAd simpleAd = simpleSimpleAdRepository.save(ad);
-
-        return ResponseEntity.ok(BaseResponse.success(simpleAd));
+        Query q = new Query(CCriteria.idIs(simpleAdObjectId).and(USimpleAd.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
+        if (updateResult.getMatchedCount() == 0) {
+            throw new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId));
+        }
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
     @GetMapping("/{headquarterId}/simple-ads/{simpleAdId}/preview-image/file")
@@ -193,8 +194,8 @@ public class HeadquarterSimpleAdController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.requireObjectId(simpleAdId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
         SimpleAd simpleAd = simpleSimpleAdRepository
                 .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterObjectId)
                         .and(QSimpleAd.simpleAd.id.eq(simpleAdObjectId)))
@@ -225,8 +226,8 @@ public class HeadquarterSimpleAdController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.requireObjectId(simpleAdId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
         SimpleAd simpleAd = simpleSimpleAdRepository
                 .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterObjectId)
                         .and(QSimpleAd.simpleAd.id.eq(simpleAdObjectId)))
@@ -257,8 +258,8 @@ public class HeadquarterSimpleAdController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.requireObjectId(simpleAdId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
         QSimpleAd q = QSimpleAd.simpleAd;
         SimpleAd simpleAd = simpleSimpleAdRepository
                 .findOne(q.id.eq(simpleAdObjectId).and(q.headquarterId.eq(headquarterObjectId)))

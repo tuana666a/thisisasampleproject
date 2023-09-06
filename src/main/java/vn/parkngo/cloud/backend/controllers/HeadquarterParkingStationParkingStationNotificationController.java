@@ -17,6 +17,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationNotification;
 import vn.parkngo.cloud.backend.models.QParkingStationNotification;
+import vn.parkngo.cloud.backend.models.UParkingStationNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateNotificationRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -60,8 +61,8 @@ public class HeadquarterParkingStationParkingStationNotificationController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationNotification> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
@@ -96,14 +97,14 @@ public class HeadquarterParkingStationParkingStationNotificationController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         List<ParkingStationNotification> notifications = new QueryExecutor<>(ParkingStationNotification.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parkingStationId", "headquarterId")
-                        .and(CriteriaBuilder.from("headquarterId", "==", headquarterObjectId))
-                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId))
+                        .dropKey(UParkingStationNotification.parkingStationId, UParkingStationNotification.headquarterId)
+                        .and(CriteriaBuilder.from(UParkingStationNotification.headquarterId, "==", headquarterObjectId))
+                        .and(CriteriaBuilder.from(UParkingStationNotification.parkingStationId, "==", parkingStationObjectId))
                         .page(page).size(size)
                         .sorts(sorts))
                 .find();
@@ -117,15 +118,15 @@ public class HeadquarterParkingStationParkingStationNotificationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("notificationId") String notificationId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId notificationObjectId = ObjectIdUtils.requireObjectId(notificationId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
 
         if (!headquarterService.existsById(headquarterObjectId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
 
-        if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(ObjectIdUtils.requireObjectId(parkingStationId), ObjectIdUtils.requireObjectId(headquarterId))) {
+        if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(ObjectIdUtils.force(parkingStationId), ObjectIdUtils.force(headquarterId))) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
         }
 

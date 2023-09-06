@@ -16,6 +16,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.QTspUserVehicle;
 import vn.parkngo.cloud.backend.models.TspUserVehicle;
+import vn.parkngo.cloud.backend.models.UTspUserVehicle;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateTspUserVehicleRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -50,7 +51,7 @@ public class ParkingStationTspUserVehicleController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateTspUserVehicleRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<TspUserVehicle> toBeSaved = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             TspUserVehicle userVehicle = new TspUserVehicle();
@@ -79,7 +80,7 @@ public class ParkingStationTspUserVehicleController {
             @NotBlank @PathVariable("uvId") String uvId,
             @RequestBody UpdateTspUserVehicleRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         TspUserVehicle userVehicle = simpleTspUserVehicleRepository
                 .findOne(QTspUserVehicle.tspUserVehicle.parking_station_id.eq(parkingStationObjectId)
                         .and(QTspUserVehicle.tspUserVehicle.id.eq(uvId)))
@@ -107,7 +108,7 @@ public class ParkingStationTspUserVehicleController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotBlank @PathVariable("uvId") String uvId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         TspUserVehicle userVehicle = simpleTspUserVehicleRepository
                 .findOne(QTspUserVehicle.tspUserVehicle.parking_station_id.eq(parkingStationObjectId)
                         .and(QTspUserVehicle.tspUserVehicle.id.eq(uvId)))
@@ -123,14 +124,14 @@ public class ParkingStationTspUserVehicleController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws QueryResolverException, SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         List<TspUserVehicle> uvs = new QueryExecutor<>(TspUserVehicle.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parking_station_id")
+                        .dropKey(UTspUserVehicle.parking_station_id)
                         .sorts(sorts)
                         .page(page).size(size)
-                        .and(CriteriaBuilder.from("parking_station_id", "==", parkingStationObjectId)))
+                        .and(CriteriaBuilder.from(UTspUserVehicle.parking_station_id, "==", parkingStationObjectId)))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(uvs));

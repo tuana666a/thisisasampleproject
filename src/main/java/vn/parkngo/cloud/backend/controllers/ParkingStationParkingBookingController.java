@@ -28,7 +28,7 @@ public class ParkingStationParkingBookingController {
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> find(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingBooking> bookings = simpleParkingBookingRepository.findByParkingStationId(parkingStationObjectId);
         return ResponseEntity.ok(BaseResponse.success(bookings));
     }

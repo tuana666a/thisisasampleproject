@@ -46,7 +46,7 @@ public class ParkingStationLinkingController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationLinking> linkings = simpleParkingStationLinkingRepository.findById1(parkingStationObjectId);
         linkings.addAll(simpleParkingStationLinkingRepository.findById2(parkingStationObjectId));
         return ResponseEntity.ok(BaseResponse.success(linkings));
@@ -57,7 +57,7 @@ public class ParkingStationLinkingController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStation> parkingStations = parkingStationService.findLinkingParkingStations(parkingStationObjectId);
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
@@ -67,8 +67,8 @@ public class ParkingStationLinkingController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("linkingId") String linkingId
     ) throws SafeException {
-        ObjectId id = ObjectIdUtils.requireObjectId(linkingId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId id = ObjectIdUtils.force(linkingId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStationLinking linking = simpleParkingStationLinkingRepository.findByIdAndId1(id, parkingStationObjectId)
                 .orElseGet(() -> simpleParkingStationLinkingRepository.findByIdAndId2(id, parkingStationObjectId).orElse(null));
         if (linking == null) throw new NotFoundException(NS.create().parkingStations().links(linkingId));
@@ -82,11 +82,11 @@ public class ParkingStationLinkingController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationLinking> linkingsToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(linkingId -> {
             try {
-                ObjectId linkingObjectId = ObjectIdUtils.requireObjectId(linkingId);
+                ObjectId linkingObjectId = ObjectIdUtils.force(linkingId);
                 ParkingStationLinking linking = simpleParkingStationLinkingRepository.findByIdAndId1(linkingObjectId, parkingStationObjectId)
                         .orElse(simpleParkingStationLinkingRepository.findByIdAndId2(linkingObjectId, parkingStationObjectId)
                                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations().links(linkingId))));
@@ -106,11 +106,11 @@ public class ParkingStationLinkingController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationLinking> linkingsToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(otherParkingStationId -> {
             try {
-                ObjectId otherParkingStationObjectId = ObjectIdUtils.requireObjectId(otherParkingStationId);
+                ObjectId otherParkingStationObjectId = ObjectIdUtils.force(otherParkingStationId);
                 ParkingStationLinking linking1 = simpleParkingStationLinkingRepository.findById1AndId2(otherParkingStationObjectId, parkingStationObjectId).orElse(null);
                 ParkingStationLinking linking2 = simpleParkingStationLinkingRepository.findById1AndId2(otherParkingStationObjectId, parkingStationObjectId).orElse(null);
                 if (linking1 == null && linking2 == null) {
@@ -136,8 +136,8 @@ public class ParkingStationLinkingController {
             try {
                 String id1 = body.getId1();
                 String id2 = body.getId2();
-                ObjectId objectId1 = ObjectIdUtils.requireObjectId(id1);
-                ObjectId objectId2 = ObjectIdUtils.requireObjectId(id2);
+                ObjectId objectId1 = ObjectIdUtils.force(id1);
+                ObjectId objectId2 = ObjectIdUtils.force(id2);
 
                 simpleParkingStationRepository.findById(objectId1).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(id1)));
                 simpleParkingStationRepository.findById(objectId2).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(id2)));

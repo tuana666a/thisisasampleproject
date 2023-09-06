@@ -223,7 +223,7 @@ public class PublicEndUserController {
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
     ) throws SafeException {
         String phoneNumber = body.getPhoneNumber();
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         if (simpleEndUserAccountRepository.existsByPhoneNumber(phoneNumber)) {
             throw new ExistedException(NS.create().phoneNumbers(phoneNumber));
@@ -250,7 +250,7 @@ public class PublicEndUserController {
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
     ) throws SafeException {
         String phoneNumber = body.getPhoneNumber();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         if (simpleEndUserAccountRepository.existsByPhoneNumber(phoneNumber)) {
             throw new ExistedException(NS.create().phoneNumbers(phoneNumber));

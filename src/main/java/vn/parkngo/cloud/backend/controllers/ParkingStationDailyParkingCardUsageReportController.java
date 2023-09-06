@@ -12,6 +12,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationDailyParkingCardUsageReport;
+import vn.parkngo.cloud.backend.models.UParkingStationDailyParkingCardUsageReport;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingCardUsageReportRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDailyParkingCardUsageReportRepository;
@@ -41,7 +42,7 @@ public class ParkingStationDailyParkingCardUsageReportController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateParkingCardUsageReportRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStationDailyParkingCardUsageReport report = new ParkingStationDailyParkingCardUsageReport();
         report.setParkingStationId(parkingStationObjectId);
         report.setTotalDailyParkingCardsUsage(body.getTotalDailyParkingCardsUsage());
@@ -61,11 +62,11 @@ public class ParkingStationDailyParkingCardUsageReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationDailyParkingCardUsageReport> usageReports = new QueryExecutor<>(ParkingStationDailyParkingCardUsageReport.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parkingStationId")
-                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId))
+                        .dropKey(UParkingStationDailyParkingCardUsageReport.parkingStationId)
+                        .and(CriteriaBuilder.from(UParkingStationDailyParkingCardUsageReport.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

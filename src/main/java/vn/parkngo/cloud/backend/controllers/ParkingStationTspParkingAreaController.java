@@ -1,7 +1,13 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import com.mongodb.bulk.BulkWriteResult;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.BulkOperations;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +17,7 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QTspParkingArea;
 import vn.parkngo.cloud.backend.models.TspParkingArea;
+import vn.parkngo.cloud.backend.models.UTspParkingArea;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspParkingAreaRepository;
@@ -32,13 +39,14 @@ public class ParkingStationTspParkingAreaController {
 
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
+    private @Autowired MongoTemplate mongoTemplate;
 
     @GetMapping("/{parkingStationId}/tsp/parking-areas")
     public ResponseEntity<BaseResponse<List<TspParkingArea>>> find(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<TspParkingArea> areas = new LinkedList<>();
         simpleTspParkingAreaRepository
                 .findAll(QTspParkingArea.tspParkingArea.parking_station_id.eq(parkingStationObjectId))
@@ -52,7 +60,7 @@ public class ParkingStationTspParkingAreaController {
             @Valid @RequestBody ManyRequest<CreateTspParkingAreaRequest> bodies
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
@@ -77,34 +85,26 @@ public class ParkingStationTspParkingAreaController {
     }
 
     @PutMapping("/{parkingStationId}/tsp/parking-areas")
-    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> updateMany(
+    public ResponseEntity<BaseResponse<Integer>> updateMany(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateTspParkingAreaRequest> bodies
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
-        List<TspParkingArea> toBeSaved = new LinkedList<>();
 
-        QTspParkingArea q = QTspParkingArea.tspParkingArea;
-        List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
-            try {
-                TspParkingArea parkingArea = simpleTspParkingAreaRepository
-                        .findOne(q.parking_station_id.eq(parkingStationObjectId).and(q.alias.eq(body.getAlias())))
-                        .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).tspParkingAreas(body.getAlias())));
-                parkingArea.setCurrent_size(body.getCurrent_size());
-                parkingArea.setMax_size(body.getMax_size());
-                toBeSaved.add(parkingArea);
-                return BaseResponse.success();
-            } catch (SafeException e) {
-                return e.toResponse();
-            }
-        }).collect(Collectors.toList());
-
-        simpleTspParkingAreaRepository.saveAll(toBeSaved);
-        return ResponseEntity.ok(BaseResponse.success(responses));
+        BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, TspParkingArea.class);
+        for (UpdateTspParkingAreaRequest body : bodies.getData()) {
+            String alias = body.getAlias();
+            Update update = new Update();
+            if (body.getCurrent_size() != null) update.set(UTspParkingArea.current_size, body.getCurrent_size());
+            if (body.getMax_size() != null) update.set(UTspParkingArea.max_size, body.getMax_size());
+            Query q = new Query(Criteria.where(UTspParkingArea.alias).is(alias).and(UTspParkingArea.parking_station_id).is(parkingStationObjectId));
+            bulkOps.updateOne(q, update);
+        }
+        BulkWriteResult bulkResult = bulkOps.execute();
+        return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
     }
 
     @DeleteMapping("/{parkingStationId}/tsp/parking-areas/aliases")
@@ -113,7 +113,7 @@ public class ParkingStationTspParkingAreaController {
             @RequestParam("aliases") List<String> aliases
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<TspParkingArea> toBeDeleted = new LinkedList<>();
 
         QTspParkingArea q = QTspParkingArea.tspParkingArea;

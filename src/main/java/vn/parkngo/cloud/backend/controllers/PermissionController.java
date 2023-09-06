@@ -1,8 +1,10 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import com.mongodb.client.result.UpdateResult;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -13,10 +15,12 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Permission;
+import vn.parkngo.cloud.backend.models.UPermission;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
 import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.QQuery;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
@@ -64,25 +68,22 @@ public class PermissionController {
     }
 
     @PutMapping("/{permissionId}")
-    public ResponseEntity<BaseResponse<Permission>> update(
+    public ResponseEntity<BaseResponse<Long>> update(
             @NotNullObjectId @PathVariable("permissionId") String permissionId,
             @Valid @RequestBody UpdatePermissionRequest body
     ) throws SafeException {
-        ObjectId permissionObjectId = ObjectIdUtils.requireObjectId(permissionId);
-        Permission permission = simplePermissionRepository
-                .findById(permissionObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().permissions(permissionId)));
+        ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);
+        Update update = new Update();
+        if (body.getNameSpace() != null) update.set(UPermission.accountNameSpace, body.getNameSpace());
+        if (body.getAccountId() != null) update.set(UPermission.accountId, body.getAccountId());
+        if (body.getAction() != null) update.set(UPermission.action, body.getAction());
+        if (body.getResourceType() != null) update.set(UPermission.resourceType, body.getResourceType());
+        if (body.getResource() != null) update.set(UPermission.resource, body.getResource());
+        update.set(UPermission.updatedAt, System.currentTimeMillis());
 
-        permission.setAccountNameSpace(body.getNameSpace());
-        permission.setAccountId(body.getAccountId());
-        permission.setAction(body.getAction());
-        permission.setResourceType(body.getResourceType());
-        permission.setResource(body.getResource());
-        permission.setUpdatedAt(System.currentTimeMillis());
-
-        permission = simplePermissionRepository.save(permission);
-
-        return ResponseEntity.ok(BaseResponse.success(permission));
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(permissionObjectId), update, Permission.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().permissions(permissionId));
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
     @DeleteMapping("/ids")
@@ -93,7 +94,7 @@ public class PermissionController {
         List<Permission> toBeDeleted = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
-                ObjectId objectId = ObjectIdUtils.requireObjectId(id);
+                ObjectId objectId = ObjectIdUtils.force(id);
                 Permission p = simplePermissionRepository
                         .findById(objectId)
                         .orElseThrow(() -> new NotFoundException(NS.create().permissions(id)));
@@ -112,7 +113,7 @@ public class PermissionController {
             @NotNullObjectId @PathVariable("permissionId") String permissionId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId permissionObjectId = ObjectIdUtils.requireObjectId(permissionId);
+        ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);
         Permission permission = simplePermissionRepository
                 .findById(permissionObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().permissions(permissionId)));

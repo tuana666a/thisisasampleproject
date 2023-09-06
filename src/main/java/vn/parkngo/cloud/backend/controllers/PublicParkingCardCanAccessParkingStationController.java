@@ -46,7 +46,7 @@ public class PublicParkingCardCanAccessParkingStationController {
             @PathVariable("parkingCardId") String parkingCardId,
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        boolean isAccessible = simpleParkingCardAccessControlRepository.existsByParkingCardCodeAndParkingStationId(parkingCardId, ObjectIdUtils.requireObjectId(parkingStationId));
+        boolean isAccessible = simpleParkingCardAccessControlRepository.existsByParkingCardCodeAndParkingStationId(parkingCardId, ObjectIdUtils.force(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(isAccessible));
     }
 }

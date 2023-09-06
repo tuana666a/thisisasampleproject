@@ -47,12 +47,12 @@ public class PublicHeadquarterParkingStationController {
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         if (!headquarterService.existsById(headquarterObjectId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
 
-        List<ParkingStation> parkingStations = simpleParkingStationRepository.findByHeadquarterId(ObjectIdUtils.requireObjectId(headquarterId));
+        List<ParkingStation> parkingStations = simpleParkingStationRepository.findByHeadquarterId(ObjectIdUtils.force(headquarterId));
 
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
@@ -62,8 +62,8 @@ public class PublicHeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationObjectId, headquarterObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
@@ -74,8 +74,8 @@ public class PublicHeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusByIdAndHeadquarterId(parkingStationObjectId, headquarterObjectId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }

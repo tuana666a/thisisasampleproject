@@ -1,13 +1,16 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
+import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.mongodb.gridfs.GridFsResource;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.MediaType;
@@ -21,12 +24,15 @@ import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.*;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.ParkingCard;
+import vn.parkngo.cloud.backend.models.UParkingCard;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateAutoPayWithBalanceRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
+import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.QQuery;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
@@ -54,16 +60,18 @@ public class EndUserParkingCardController {
 
     @Autowired
     private RabbitTemplate rabbitTemplate;
+    private @Autowired SimpleGridFsService simpleGridFsService;
+    private @Autowired MongoTemplate mongoTemplate;
 
     @GetMapping("/current/parking-cards")
     public ResponseEntity<BaseResponse<List<ParkingCard>>> getCurrentParkingCards() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
-        if (!simpleEndUserAccountRepository.existsById(ObjectIdUtils.requireObjectId(accountId))) {
+        if (!simpleEndUserAccountRepository.existsById(ObjectIdUtils.force(accountId))) {
             throw new NotFoundException(NS.create().endUsers(accountId));
         }
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         List<ParkingCard> parkingCards = simpleEndUserHasParkingCardRepository.findByEndUserAccountId(accountObjectId)
                 .stream()
                 .map(x -> {
@@ -86,8 +94,8 @@ public class EndUserParkingCardController {
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountObjectId)
@@ -110,10 +118,12 @@ public class EndUserParkingCardController {
         metadata.append("contentType", file.getContentType());
         metadata.append("originalFileName", file.getOriginalFilename());
         metadata.append("createdAt", System.currentTimeMillis());
-        ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
-        parkingCard.setParkingVehicleRegistrationFileId1(fileId);
 
-        simpleParkingCardRepository.save(parkingCard);
+        ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
+        simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId1());
+        mongoTemplate.updateFirst(QQuery.idIs(parkingCardObjectId),
+                new Update().set(UParkingCard.parkingVehicleRegistrationFileId1, fileId),
+                ParkingCard.class);
 
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -124,8 +134,8 @@ public class EndUserParkingCardController {
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
@@ -147,10 +157,12 @@ public class EndUserParkingCardController {
         metadata.append("contentType", file.getContentType());
         metadata.append("originalFileName", file.getOriginalFilename());
         metadata.append("createdAt", System.currentTimeMillis());
-        ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
-        parkingCard.setParkingVehicleRegistrationFileId2(fileId);
 
-        simpleParkingCardRepository.save(parkingCard);
+        ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
+        simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId2());
+        mongoTemplate.updateFirst(QQuery.idIs(parkingCardObjectId),
+                new Update().set(UParkingCard.parkingVehicleRegistrationFileId2, fileId),
+                ParkingCard.class);
 
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -161,8 +173,8 @@ public class EndUserParkingCardController {
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
@@ -185,21 +197,22 @@ public class EndUserParkingCardController {
         metadata.append("originalFileName", file.getOriginalFilename());
         metadata.append("createdAt", System.currentTimeMillis());
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
-        parkingCard.setParkingVehicleImageFileId(fileId);
 
-        simpleParkingCardRepository.save(parkingCard);
-
+        simpleGridFsService.deleteById(parkingCard.getParkingVehicleImageFileId());
+        mongoTemplate.updateFirst(QQuery.idIs(parkingCardObjectId),
+                new Update().set(UParkingCard.parkingVehicleImageFileId, fileId),
+                ParkingCard.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
     @PutMapping("/current/parking-cards/{parkingCardId}/auto-pay-with-balance")
-    public ResponseEntity<BaseResponse<ParkingCard>> updateAutoPayWithBalance(
+    public ResponseEntity<BaseResponse<Long>> updateAutoPayWithBalance(
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateAutoPayWithBalanceRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
@@ -209,12 +222,11 @@ public class EndUserParkingCardController {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
         }
 
-        ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
-        parkingCard.setAutoPayWithBalance(body.getAuto());
-        simpleParkingCardRepository.save(parkingCard);
-
-        return ResponseEntity.ok(BaseResponse.success(parkingCard));
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(parkingCardObjectId),
+                Update.update(UParkingCard.autoPayWithBalance, body.getAuto()),
+                ParkingCard.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingCards(parkingCardId));
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
     @GetMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-registration-1/file")
@@ -222,8 +234,8 @@ public class EndUserParkingCardController {
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountObjectId, parkingCardObjectId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
@@ -257,8 +269,8 @@ public class EndUserParkingCardController {
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountObjectId, parkingCardObjectId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
@@ -292,8 +304,8 @@ public class EndUserParkingCardController {
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountObjectId, parkingCardObjectId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
@@ -328,8 +340,8 @@ public class EndUserParkingCardController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountObjectId, parkingCardObjectId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);

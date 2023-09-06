@@ -11,6 +11,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
+import vn.parkngo.cloud.backend.models.UParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
@@ -39,8 +40,8 @@ public class StandaloneParkingStationController {
 
         List<ParkingStation> parkingStations = new QueryExecutor<>(ParkingStation.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("headquarterId")
-                        .and(CriteriaBuilder.from("headquarterId", "==", null))
+                        .dropKey(UParkingStation.headquarterId)
+                        .and(CriteriaBuilder.from(UParkingStation.headquarterId, "==", null))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

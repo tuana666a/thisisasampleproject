@@ -54,7 +54,7 @@ public class HeadquarterSimpleAdMediaController {
             @NotNullObjectId @PathVariable("fileId") String fileId
     ) throws SafeException {
         // TODO: check privilege
-        ObjectId fileObjectId = ObjectIdUtils.requireObjectId(fileId);
+        ObjectId fileObjectId = ObjectIdUtils.force(fileId);
         gridFsTemplate.delete(new Query(Criteria.where("_id").is(fileObjectId)));
         return ResponseEntity.ok(BaseResponse.success(fileObjectId.toString()));
     }
@@ -64,7 +64,7 @@ public class HeadquarterSimpleAdMediaController {
             @NotNullObjectId @PathVariable("fileId") String fileId
     ) throws SafeException {
         // TODO: check privilege
-        ObjectId fileObjectId = ObjectIdUtils.requireObjectId(fileId);
+        ObjectId fileObjectId = ObjectIdUtils.force(fileId);
 
         GridFSFile file = gridFsTemplate.findOne(Query.query(Criteria.where("_id").is(fileObjectId)));
 

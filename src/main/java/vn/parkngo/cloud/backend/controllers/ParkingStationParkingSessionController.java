@@ -24,6 +24,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingSession;
 import vn.parkngo.cloud.backend.models.QParkingSession;
+import vn.parkngo.cloud.backend.models.UParkingSession;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSessionRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
@@ -57,11 +58,11 @@ public class ParkingStationParkingSessionController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingSession> parkingSessions = new QueryExecutor<>(ParkingSession.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parkingStationId")
-                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId))
+                        .dropKey(UParkingSession.parkingStationId)
+                        .and(CriteriaBuilder.from(UParkingSession.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -74,8 +75,8 @@ public class ParkingStationParkingSessionController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId parkingSessionObjectId = ObjectIdUtils.requireObjectId(parkingSessionId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId parkingSessionObjectId = ObjectIdUtils.force(parkingSessionId);
 
         QParkingSession q = QParkingSession.parkingSession;
         ParkingSession parkingSession = simpleParkingSessionRepository
@@ -108,8 +109,8 @@ public class ParkingStationParkingSessionController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId parkingSessionObjectId = ObjectIdUtils.requireObjectId(parkingSessionId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId parkingSessionObjectId = ObjectIdUtils.force(parkingSessionId);
 
         QParkingSession q = QParkingSession.parkingSession;
         ParkingSession parkingSession = simpleParkingSessionRepository
@@ -142,8 +143,8 @@ public class ParkingStationParkingSessionController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId parkingSessionObjectId = ObjectIdUtils.requireObjectId(parkingSessionId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId parkingSessionObjectId = ObjectIdUtils.force(parkingSessionId);
 
         QParkingSession q = QParkingSession.parkingSession;
         ParkingSession parkingSession = simpleParkingSessionRepository
@@ -176,8 +177,8 @@ public class ParkingStationParkingSessionController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId parkingSessionObjectId = ObjectIdUtils.requireObjectId(parkingSessionId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId parkingSessionObjectId = ObjectIdUtils.force(parkingSessionId);
 
         QParkingSession q = QParkingSession.parkingSession;
         ParkingSession parkingSession = simpleParkingSessionRepository

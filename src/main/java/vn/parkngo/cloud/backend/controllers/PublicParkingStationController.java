@@ -20,9 +20,6 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.ParkingStationCurrentNumParkingCards;
-import vn.parkngo.cloud.backend.models.ParkingStationCurrentNumVehicles;
-import vn.parkngo.cloud.backend.models.ParkingStationDeviceStatus;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatusResponse;
 import vn.parkngo.cloud.backend.payloads.ParkingStationGeoResponse;
@@ -114,7 +111,7 @@ public class PublicParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStation>> getById(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
@@ -124,7 +121,7 @@ public class PublicParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatusResponse>> getStatus(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusById(parkingStationObjectId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }

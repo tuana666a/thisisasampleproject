@@ -22,8 +22,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static vn.parkngo.cloud.backend.models.QParkingCard.parkingCard;
-
 @Component
 @Slf4j
 public class CreateParkingBillJob {
@@ -47,9 +45,10 @@ public class CreateParkingBillJob {
 
     @Scheduled(cron = "0 0 0 1 * *") // every first date of the month
     public void run() {
+        QParkingCard qCard = QParkingCard.parkingCard;
         simpleParkingCardRepository
-                .findAll(parkingCard.type.eq(ParkingCardType.MONTHLY_TICKET)
-                        .and(parkingCard.activateStatus.eq(ParkingCardActivateStatus.ACTIVATED)))
+                .findAll(qCard.type.eq(ParkingCardType.MONTHLY_TICKET)
+                        .and(qCard.activateStatus.eq(ParkingCardActivateStatus.ACTIVATED)))
                 .forEach(parkingCard -> {
                     ObjectId parkingCardId = parkingCard.getId();
                     LocalDate now = LocalDate.now();

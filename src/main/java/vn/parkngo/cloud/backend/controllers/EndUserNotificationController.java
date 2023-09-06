@@ -14,6 +14,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
+import vn.parkngo.cloud.backend.models.UEndUserNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
@@ -34,11 +35,11 @@ public class EndUserNotificationController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         List<EndUserNotification> notifications = new QueryExecutor<>(EndUserNotification.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("endUserAccountId")
-                        .and(CriteriaBuilder.from("endUserAccountId", "==", accountObjectId))
+                        .dropKey(UEndUserNotification.endUserAccountId)
+                        .and(CriteriaBuilder.from(UEndUserNotification.endUserAccountId, "==", accountObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

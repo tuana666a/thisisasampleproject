@@ -108,7 +108,7 @@ public class HeadquarterHeadquarterAccountPermissionController {
         List<Permission> toBeDeleted = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
-                ObjectId objectId = ObjectIdUtils.requireObjectId(id);
+                ObjectId objectId = ObjectIdUtils.force(id);
                 Permission p = simplePermissionRepository
                         .findById(objectId)
                         .orElseThrow(() -> new NotFoundException(NS.create().permissions(id)));
@@ -127,7 +127,7 @@ public class HeadquarterHeadquarterAccountPermissionController {
             @PathVariable("permissionId") String permissionId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId permissionObjectId = ObjectIdUtils.requireObjectId(permissionId);
+        ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);
         Permission permission = simplePermissionRepository
                 .findById(permissionObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().permissions(permissionId)));
