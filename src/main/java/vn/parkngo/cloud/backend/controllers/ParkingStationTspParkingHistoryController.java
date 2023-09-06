@@ -29,6 +29,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverExcep
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QTspParkingHistory;
 import vn.parkngo.cloud.backend.models.TspParkingHistory;
+import vn.parkngo.cloud.backend.models.UTspParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateTspParkingHistoryRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -76,7 +77,7 @@ public class ParkingStationTspParkingHistoryController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateTspParkingHistoryRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         List<TspParkingHistory> parkingHistories = bodies.getData().stream().map(body -> {
@@ -126,12 +127,12 @@ public class ParkingStationTspParkingHistoryController {
             throw new NoFileUploadException("file");
         }
 
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        QTspParkingHistory q = QTspParkingHistory.tspParkingHistory;
         TspParkingHistory parkingHistory = simpleTspParkingHistoryRepository
-                .findOne(QTspParkingHistory.tspParkingHistory.id.eq(parkingHistoryId)
-                        .and(QTspParkingHistory.tspParkingHistory.parking_station_id.eq(parkingStationObjectId)))
+                .findOne(q.id.eq(parkingHistoryId).and(q.parking_station_id.eq(parkingStationObjectId)))
                 .orElse(new TspParkingHistory(parkingHistoryId, parkingStationObjectId, parkingStation.getHeadquarterId()));
 
         String filename = NS.create().tspParkingHistories(parkingHistoryId).build() + "/image-in";
@@ -159,7 +160,7 @@ public class ParkingStationTspParkingHistoryController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         TspParkingHistory parkingHistory = simpleTspParkingHistoryRepository
@@ -197,12 +198,12 @@ public class ParkingStationTspParkingHistoryController {
             throw new NoFileUploadException("file");
         }
 
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        QTspParkingHistory q = QTspParkingHistory.tspParkingHistory;
         TspParkingHistory parkingHistory = simpleTspParkingHistoryRepository
-                .findOne(QTspParkingHistory.tspParkingHistory.id.eq(parkingHistoryId)
-                        .and(QTspParkingHistory.tspParkingHistory.parking_station_id.eq(parkingStationObjectId)))
+                .findOne(q.id.eq(parkingHistoryId).and(q.parking_station_id.eq(parkingStationObjectId)))
                 .orElse(new TspParkingHistory(parkingHistoryId, parkingStationObjectId, parkingStation.getHeadquarterId()));
 
         String filename = NS.create().tspParkingHistories(parkingHistoryId).build() + "/image-in";
@@ -230,7 +231,7 @@ public class ParkingStationTspParkingHistoryController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         TspParkingHistory parkingHistory = simpleTspParkingHistoryRepository
                 .findOne(QTspParkingHistory.tspParkingHistory.id.eq(parkingHistoryId)
@@ -267,12 +268,12 @@ public class ParkingStationTspParkingHistoryController {
             throw new NoFileUploadException("file");
         }
 
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        QTspParkingHistory q = QTspParkingHistory.tspParkingHistory;
         TspParkingHistory parkingHistory = simpleTspParkingHistoryRepository
-                .findOne(QTspParkingHistory.tspParkingHistory.id.eq(parkingHistoryId)
-                        .and(QTspParkingHistory.tspParkingHistory.parking_station_id.eq(parkingStationObjectId)))
+                .findOne(q.id.eq(parkingHistoryId).and(q.parking_station_id.eq(parkingStationObjectId)))
                 .orElse(new TspParkingHistory(parkingHistoryId, parkingStationObjectId, parkingStation.getHeadquarterId()));
 
         String filename = NS.create().tspParkingHistories(parkingHistoryId).build() + "/overview-image-in";
@@ -300,7 +301,7 @@ public class ParkingStationTspParkingHistoryController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         TspParkingHistory parkingHistory = simpleTspParkingHistoryRepository
                 .findOne(QTspParkingHistory.tspParkingHistory.id.eq(parkingHistoryId)
@@ -337,12 +338,12 @@ public class ParkingStationTspParkingHistoryController {
             throw new NoFileUploadException("file");
         }
 
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        QTspParkingHistory q = QTspParkingHistory.tspParkingHistory;
         TspParkingHistory parkingHistory = simpleTspParkingHistoryRepository
-                .findOne(QTspParkingHistory.tspParkingHistory.id.eq(parkingHistoryId)
-                        .and(QTspParkingHistory.tspParkingHistory.parking_station_id.eq(parkingStationObjectId)))
+                .findOne(q.id.eq(parkingHistoryId).and(q.parking_station_id.eq(parkingStationObjectId)))
                 .orElse(new TspParkingHistory(parkingHistoryId, parkingStationObjectId, parkingStation.getHeadquarterId()));
 
         String filename = NS.create().tspParkingHistories(parkingHistoryId).build() + "/image-in";
@@ -370,7 +371,7 @@ public class ParkingStationTspParkingHistoryController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         TspParkingHistory parkingHistory = simpleTspParkingHistoryRepository
                 .findOne(QTspParkingHistory.tspParkingHistory.id.eq(parkingHistoryId)
@@ -406,11 +407,11 @@ public class ParkingStationTspParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<TspParkingHistory> parkingHistories = new QueryExecutor<>(TspParkingHistory.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parking_station_id")
-                        .and(CriteriaBuilder.from("parking_station_id", "==", parkingStationObjectId))
+                        .dropKey(UTspParkingHistory.parking_station_id)
+                        .and(CriteriaBuilder.from(UTspParkingHistory.parking_station_id, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

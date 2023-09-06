@@ -17,6 +17,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.QTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
+import vn.parkngo.cloud.backend.models.UTspLicense;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
 import vn.parkngo.cloud.backend.services.TspLicenseService;
@@ -48,7 +49,7 @@ public class HeadquarterTspLicenseController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateTspLicenseRequest> bodies
     ) throws SafeException, QueryResolverException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<TspLicense> tspLicenses = bodies.getData().stream().map(body -> {
             TspLicense l = new TspLicense();
             l.setId(UUID.randomUUID().toString());
@@ -76,11 +77,11 @@ public class HeadquarterTspLicenseController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<TspLicense> tspLicenses = new QueryExecutor<>(TspLicense.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("headquarter_id")
-                        .and(CriteriaBuilder.from("headquarter_id", "==", headquarterObjectId))
+                        .dropKey(UTspLicense.headquarter_id)
+                        .and(CriteriaBuilder.from(UTspLicense.headquarter_id, "==", headquarterObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -93,7 +94,7 @@ public class HeadquarterTspLicenseController {
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         QTspLicense q = QTspLicense.tspLicense;
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.headquarter_id.eq(headquarterObjectId).and(q.id.eq(tspLicenseId)))
@@ -129,7 +130,7 @@ public class HeadquarterTspLicenseController {
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         QTspLicense q = QTspLicense.tspLicense;
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.headquarter_id.eq(headquarterObjectId).and(q.id.eq(tspLicenseId)))
@@ -162,7 +163,7 @@ public class HeadquarterTspLicenseController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @PathVariable("tspLicenseId") String tspLicenseId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         QTspLicense q = QTspLicense.tspLicense;
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.headquarter_id.eq(headquarterObjectId).and(q.id.eq(tspLicenseId)))

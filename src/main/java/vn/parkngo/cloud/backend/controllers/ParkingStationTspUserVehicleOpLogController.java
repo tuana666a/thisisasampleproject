@@ -46,8 +46,8 @@ public class ParkingStationTspUserVehicleOpLogController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("opId") String opId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId opObjectId = ObjectIdUtils.requireObjectId(opId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId opObjectId = ObjectIdUtils.force(opId);
 
         Query query = new Query(Criteria.where("_id").gt(opObjectId).and("parking_station_id").is(parkingStationObjectId)).limit(50);
         List<TspUserVehicleOpLog> opLogs = mongoTemplate.find(query, TspUserVehicleOpLog.class);
@@ -61,14 +61,13 @@ public class ParkingStationTspUserVehicleOpLogController {
             @NotNullObjectId @PathVariable("opId") String opId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId softwareAccountId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId opObjectId = ObjectIdUtils.requireObjectId(opId);
+        ObjectId softwareAccountId = ObjectIdUtils.force(accountId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId opObjectId = ObjectIdUtils.force(opId);
 
         QTspUserVehicleOpCheckpoint q = QTspUserVehicleOpCheckpoint.tspUserVehicleOpCheckpoint;
         TspUserVehicleOpCheckpoint checkpoint = simpleTspUserVehicleOpCheckpointRepository
-                .findOne(q.parking_station_id.eq(parkingStationObjectId)
-                        .and(q.software_account_id.eq(softwareAccountId)))
+                .findOne(q.parking_station_id.eq(parkingStationObjectId).and(q.software_account_id.eq(softwareAccountId)))
                 .orElse(new TspUserVehicleOpCheckpoint());
 
         checkpoint.setParking_station_id(parkingStationObjectId);
@@ -78,7 +77,8 @@ public class ParkingStationTspUserVehicleOpLogController {
         simpleTspUserVehicleOpCheckpointRepository.save(checkpoint);
 
         mongoTemplate.findAndModify(new Query(Criteria.where("_id").is(opObjectId).and("parking_station_id").is(parkingStationObjectId)),
-                Update.update("ack", true), TspUserVehicleOpLog.class);
+                Update.update("ack", true),
+                TspUserVehicleOpLog.class);
 
         return ResponseEntity.ok(BaseResponse.success(opObjectId.toString()));
     }
@@ -88,8 +88,8 @@ public class ParkingStationTspUserVehicleOpLogController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         QTspUserVehicleOpCheckpoint q = QTspUserVehicleOpCheckpoint.tspUserVehicleOpCheckpoint;
         TspUserVehicleOpCheckpoint checkpoint = simpleTspUserVehicleOpCheckpointRepository

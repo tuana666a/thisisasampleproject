@@ -15,10 +15,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.QVIP_QR;
-import vn.parkngo.cloud.backend.models.Settings;
-import vn.parkngo.cloud.backend.models.VIP_QR;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateVipQrRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
@@ -47,14 +44,14 @@ public class ParkingStationVipQrController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws QueryResolverException, SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         List<VIP_QR> vipQrs = new QueryExecutor<>(VIP_QR.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parkingStationId")
+                        .dropKey(UVIP_QR.parkingStationId)
                         .sorts(sorts)
                         .page(page).size(size)
-                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId)))
+                        .and(CriteriaBuilder.from(UVIP_QR.parkingStationId, "==", parkingStationObjectId)))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(vipQrs));
@@ -65,7 +62,7 @@ public class ParkingStationVipQrController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateVipQrRequest body
     ) throws QueryResolverException, SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         Settings settings = settingsService.load();
@@ -105,8 +102,8 @@ public class ParkingStationVipQrController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("vipQrId") String vipQrId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId vipQrObjectId = ObjectIdUtils.requireObjectId(vipQrId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId vipQrObjectId = ObjectIdUtils.force(vipQrId);
         QVIP_QR q = QVIP_QR.vIP_QR;
         VIP_QR vipQr = simpleVIPQrRepository
                 .findOne(q.parkingStationId.eq(parkingStationObjectId)

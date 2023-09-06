@@ -109,7 +109,7 @@ public class PublicHeadquarterController {
     public ResponseEntity<BaseResponse<Headquarter>> findById(
             @NotBlank @NotNull @NotNullObjectId @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
         return ResponseEntity.ok(BaseResponse.success(headquarter));

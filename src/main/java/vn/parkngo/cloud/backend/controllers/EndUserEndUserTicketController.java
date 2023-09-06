@@ -12,6 +12,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserTicket;
+import vn.parkngo.cloud.backend.models.UEndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateEndUserTicketRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -39,11 +40,11 @@ public class EndUserEndUserTicketController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(SecurityContextUtils.getAuthentication().accountId());
+        ObjectId endUserAccountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().accountId());
         List<EndUserTicket> data = new QueryExecutor<>(EndUserTicket.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("endUserAccountId")
-                        .and(CriteriaBuilder.from("endUserAccountId", "==", endUserAccountObjectId))
+                        .dropKey(UEndUserTicket.endUserAccountId)
+                        .and(CriteriaBuilder.from(UEndUserTicket.endUserAccountId, "==", endUserAccountObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -55,8 +56,8 @@ public class EndUserEndUserTicketController {
             @PathVariable("headquarterId") String headquarterId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
     ) throws SafeException {
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(SecurityContextUtils.getAuthentication().accountId());
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId accountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().accountId());
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<EndUserTicket> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             EndUserTicket ticket = new EndUserTicket();
@@ -86,8 +87,8 @@ public class EndUserEndUserTicketController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
     ) throws SafeException {
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(SecurityContextUtils.getAuthentication().accountId());
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId accountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().accountId());
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<EndUserTicket> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             EndUserTicket ticket = new EndUserTicket();
@@ -118,9 +119,9 @@ public class EndUserEndUserTicketController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
     ) throws SafeException {
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(SecurityContextUtils.getAuthentication().accountId());
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId accountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().accountId());
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<EndUserTicket> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             EndUserTicket ticket = new EndUserTicket();

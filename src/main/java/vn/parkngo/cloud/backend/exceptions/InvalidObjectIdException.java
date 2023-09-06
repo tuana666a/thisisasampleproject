@@ -1,4 +1,4 @@
-package vn.parkngo.cloud.backend.utils.exceptions;
+package vn.parkngo.cloud.backend.exceptions;
 
 import lombok.Getter;
 import vn.parkngo.cloud.backend.exceptions.SafeException;

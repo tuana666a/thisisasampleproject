@@ -56,9 +56,9 @@ public class EndUserParkingBookingController {
         String accountId = token.accountId();
         String parkingCardId = body.getParkingCardId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId slotObjectId = ObjectIdUtils.requireObjectId(parkingSlotId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId slotObjectId = ObjectIdUtils.force(parkingSlotId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId).orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
         ParkingSlot parkingSlot = simpleParkingSlotRepository.findById(slotObjectId).orElseThrow(() -> new NotFoundException(NS.create().parkingSlots(parkingSlotId)));
@@ -112,7 +112,7 @@ public class EndUserParkingBookingController {
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> findCurrentBookings() throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         List<ParkingBooking> bookings = simpleParkingBookingRepository.findByEndUserAccountId(accountObjectId);
         return ResponseEntity.ok(BaseResponse.success(bookings));
     }

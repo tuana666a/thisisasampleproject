@@ -12,6 +12,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationDailyNumVehicleReport;
+import vn.parkngo.cloud.backend.models.UParkingStationDailyNumVehicleReport;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateDailyNumVehicleReportRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDailyNumVehicleReportRepository;
@@ -41,7 +42,7 @@ public class ParkingStationDailyNumVehicleReportController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateDailyNumVehicleReportRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStationDailyNumVehicleReport report = new ParkingStationDailyNumVehicleReport();
         report.setParkingStationId(parkingStationObjectId);
         report.setDailyNumVehicles(body.getDailyNumVehicles());
@@ -64,11 +65,11 @@ public class ParkingStationDailyNumVehicleReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationDailyNumVehicleReport> reports = new QueryExecutor<>(ParkingStationDailyNumVehicleReport.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parkingStationId")
-                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId))
+                        .dropKey(UParkingStationDailyNumVehicleReport.parkingStationId)
+                        .and(CriteriaBuilder.from(UParkingStationDailyNumVehicleReport.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

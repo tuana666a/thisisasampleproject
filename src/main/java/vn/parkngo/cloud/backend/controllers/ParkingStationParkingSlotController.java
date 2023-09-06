@@ -38,7 +38,7 @@ public class ParkingStationParkingSlotController {
     public ResponseEntity<BaseResponse<List<ParkingSlot>>> find(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingSlot> parkingSlots = simpleParkingSlotRepository.findByParkingStationId(parkingStationObjectId);
         return ResponseEntity.ok(BaseResponse.success(parkingSlots));
     }
@@ -48,7 +48,7 @@ public class ParkingStationParkingSlotController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingSlotRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
@@ -82,12 +82,12 @@ public class ParkingStationParkingSlotController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingSlot> toBeDeleted = new LinkedList<>();
 
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
-                ObjectId parkingSlotObjectId = ObjectIdUtils.requireObjectId(id);
+                ObjectId parkingSlotObjectId = ObjectIdUtils.force(id);
                 ParkingSlot slot = simpleParkingSlotRepository.findByIdAndParkingStationId(parkingSlotObjectId, parkingStationObjectId)
                         .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingSlots(id)));
                 toBeDeleted.add(slot);

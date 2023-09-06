@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
+import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -25,10 +26,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountPreferenceRepos
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserFirebaseMessagingTokenRepository;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.EncodeUtils;
-import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.utils.*;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
@@ -62,45 +60,43 @@ public class EndUserController {
     private @Autowired MongoTemplate mongoTemplate;
 
     @PutMapping("/{otherAccountId}")
-    public ResponseEntity<BaseResponse<EndUserAccount>> update(
+    public ResponseEntity<BaseResponse<Long>> update(
             @NotNullObjectId @PathVariable("otherAccountId") String otherAccountId,
             @Valid @RequestBody UpdateEndUserRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
 
         if (!otherAccountId.equals(accountId)) {
             throw new ForbiddenException("ACCESS_OTHER_ACCOUNT");
         }
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository
-                .findById(accountObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-        endUserAccount.setAddress(body.getAddress());
-        endUserAccount.setName(body.getName());
-        endUserAccount.setFullName(body.getFullName());
-
-        simpleEndUserAccountRepository.save(endUserAccount);
-
-        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(otherAccountObjectId),
+                new Update().set(UEndUserAccount.address, body.getAddress())
+                        .set(UEndUserAccount.name, body.getName())
+                        .set(UEndUserAccount.fullName, body.getFullName()),
+                EndUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(otherAccountId));
+        return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
-    @PutMapping("/{endUserId}/headquarter-id")
-    public ResponseEntity<BaseResponse<EndUserAccount>> setHeadquarterId(
-            @NotNullObjectId @PathVariable("endUserId") String endUserId,
+    @PutMapping("/{otherAccountId}/headquarter-id")
+    public ResponseEntity<BaseResponse<Long>> setHeadquarterId(
+            @NotNullObjectId @PathVariable("otherAccountId") String otherAccountId,
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         // TODO check privilege
-        ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(endUserId);
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(body.getHeadquarterId());
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository
-                .findById(endUserAccountObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(endUserId)));
-        endUserAccount.setHeadquarterId(headquarterObjectId);
-        simpleEndUserAccountRepository.save(endUserAccount);
-        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(body.getHeadquarterId());
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(otherAccountObjectId),
+                new Update().set(UEndUserAccount.headquarterId, headquarterObjectId),
+                EndUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(otherAccountId));
+        return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
     @GetMapping("/current")
@@ -108,50 +104,45 @@ public class EndUserController {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
-                .findById(ObjectIdUtils.requireObjectId(accountId))
+                .findById(ObjectIdUtils.force(accountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
 
         return ResponseEntity.ok(BaseResponse.success(endUserAccount));
     }
 
     @PutMapping("/current/password")
-    public ResponseEntity<BaseResponse<?>> changePassword(
+    public ResponseEntity<BaseResponse<Long>> changePassword(
             @Valid @RequestBody ChangePasswordRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
-        QEndUserAccount q = QEndUserAccount.endUserAccount;
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         String hashedOldPassword = EncodeUtils.sha256().update(body.getOldPassword()).hex();
-        simpleEndUserAccountRepository
-                .findOne(q.id.eq(accountObjectId).and(q.password.eq(hashedOldPassword)))
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-
         String hashedNewPassword = EncodeUtils.sha256().update(body.getNewPassword()).hex();
 
-        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(accountObjectId)), Update.update("password", hashedNewPassword), EndUserAccount.class);
-
-        return ResponseEntity.ok(BaseResponse.success());
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(CCriteria.idIs(accountObjectId).and(UEndUserAccount.password).is(hashedOldPassword)),
+                Update.update(UEndUserAccount.password, hashedNewPassword),
+                EndUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
     @PutMapping("/current")
-    public ResponseEntity<BaseResponse<EndUserAccount>> updateCurrent(
+    public ResponseEntity<BaseResponse<Long>> updateCurrent(
             @Valid @RequestBody UpdateEndUserRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository
-                .findById(accountObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-        endUserAccount.setAddress(body.getAddress());
-        endUserAccount.setName(body.getName());
-        endUserAccount.setEmail(body.getEmail());
-        endUserAccount.setFullName(body.getFullName());
-
-        simpleEndUserAccountRepository.save(endUserAccount);
-
-        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(accountObjectId),
+                new Update().set(UEndUserAccount.address, body.getAddress())
+                        .set(UEndUserAccount.name, body.getName())
+                        .set(UEndUserAccount.email, body.getEmail())
+                        .set(UEndUserAccount.fullName, body.getFullName()),
+                EndUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
     @PutMapping("/current/avatar/file")
@@ -159,7 +150,7 @@ public class EndUserController {
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         if (file == null) {
             throw new NoFileUploadException("file");
@@ -178,8 +169,11 @@ public class EndUserController {
 
         simpleGridFsService.deleteById(endUserAccount.getAvatarFileId());
 
-        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(accountObjectId)), Update.update("avatarFileId", fileId), EndUserAccount.class);
-
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(accountObjectId),
+                Update.update(UEndUserAccount.avatarFileId, fileId),
+                EndUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -188,7 +182,7 @@ public class EndUserController {
             @RequestParam("file") MultipartFile file
     ) throws IOException, SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         if (file == null) {
             throw new NoFileUploadException("file");
@@ -207,8 +201,11 @@ public class EndUserController {
 
         simpleGridFsService.deleteById(endUserAccount.getCitizenIdCardFileId1());
 
-        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(accountObjectId)), Update.update("citizenIdCardFileId1", fileId), EndUserAccount.class);
-
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(accountObjectId),
+                Update.update(UEndUserAccount.citizenIdCardFileId1, fileId),
+                EndUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -217,7 +214,7 @@ public class EndUserController {
             @RequestParam("file") MultipartFile file
     ) throws IOException, SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         if (file == null) {
             throw new NoFileUploadException("file");
@@ -236,15 +233,18 @@ public class EndUserController {
 
         simpleGridFsService.deleteById(endUserAccount.getCitizenIdCardFileId2());
 
-        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(accountObjectId)), Update.update("citizenIdCardFileId2", fileId), EndUserAccount.class);
-
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(accountObjectId),
+                Update.update(UEndUserAccount.citizenIdCardFileId2, fileId),
+                EndUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
     @GetMapping("/current/avatar/file")
     public ResponseEntity<Resource> getAvatarImage_v2() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountObjectId)
@@ -273,7 +273,7 @@ public class EndUserController {
     @GetMapping("/current/citizen-id-card-1/file")
     public ResponseEntity<Resource> getCitizenIdCard1_V2() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountObjectId)
@@ -302,7 +302,7 @@ public class EndUserController {
     @GetMapping("/current/citizen-id-card-2/file")
     public ResponseEntity<Resource> getCitizenIdCard2_V2() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountObjectId)
@@ -329,26 +329,25 @@ public class EndUserController {
     }
 
     @PutMapping("/current/parking-station-id")
-    public ResponseEntity<BaseResponse<EndUserAccount>> setParkingStationId(
+    public ResponseEntity<BaseResponse<Long>> setParkingStationId(
             @Valid @RequestBody UpdateEndUserParkingStationIdRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        // TODO check privilege
-        ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(body.getParkingStationId());
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository
-                .findById(endUserAccountObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-        endUserAccount.setParkingStationId(parkingStationObjectId);
-        simpleEndUserAccountRepository.save(endUserAccount);
-        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(body.getParkingStationId());
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(accountObjectId),
+                new Update().set(UEndUserAccount.parkingStationId, parkingStationObjectId),
+                EndUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
     @DeleteMapping("/current")
     public ResponseEntity<BaseResponse<?>> selfDelete() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
         // TODO check privilege
-        ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId endUserAccountObjectId = ObjectIdUtils.force(accountId);
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(endUserAccountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
@@ -358,18 +357,18 @@ public class EndUserController {
     }
 
     @PutMapping("/current/headquarter-id")
-    public ResponseEntity<BaseResponse<EndUserAccount>> setCurrentHeadquarterId(
+    public ResponseEntity<BaseResponse<Long>> setCurrentHeadquarterId(
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(body.getHeadquarterId());
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository
-                .findById(endUserAccountObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-        endUserAccount.setHeadquarterId(headquarterObjectId);
-        simpleEndUserAccountRepository.save(endUserAccount);
-        return ResponseEntity.ok(BaseResponse.success(endUserAccount));
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(body.getHeadquarterId());
+        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(accountObjectId),
+                new Update().set(UEndUserAccount.headquarterId, headquarterObjectId),
+                EndUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
     @GetMapping("/current/preference")
@@ -377,7 +376,7 @@ public class EndUserController {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountObjectId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountObjectId));
 
@@ -391,10 +390,10 @@ public class EndUserController {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountObjectId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountObjectId));
-        endUserAccountPreference.setDefaultParkingCardId(ObjectIdUtils.requireObjectId(body.getDefaultParkingCardId()));
+        endUserAccountPreference.setDefaultParkingCardId(ObjectIdUtils.force(body.getDefaultParkingCardId()));
         simpleEndUserAccountPreferenceRepository.save(endUserAccountPreference);
 
         return ResponseEntity.ok(BaseResponse.success(endUserAccountPreference));
@@ -407,7 +406,7 @@ public class EndUserController {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountObjectId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountObjectId));
         endUserAccountPreference.setEnableQuickLoginWithFingerprint(body.isEnabled());
@@ -423,7 +422,7 @@ public class EndUserController {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountObjectId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountObjectId));
         endUserAccountPreference.setParkingVehicles(body.getParkingVehicles());
@@ -439,7 +438,7 @@ public class EndUserController {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountObjectId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountObjectId));
         ParkingVehicle parkingVehicle = new ParkingVehicle();
@@ -460,7 +459,7 @@ public class EndUserController {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.accountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountObjectId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountObjectId));
         endUserAccountPreference.setLanguage(body.getLanguage());
@@ -474,7 +473,7 @@ public class EndUserController {
             @RequestBody TokenRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         EndUserFirebaseMessagingToken token = new EndUserFirebaseMessagingToken();
         token.setEndUserAccountId(accountObjectId);
@@ -492,7 +491,7 @@ public class EndUserController {
     @GetMapping("/current/firebase-messaging-tokens")
     public ResponseEntity<BaseResponse<List<EndUserFirebaseMessagingToken>>> getTokens() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         List<EndUserFirebaseMessagingToken> tokens = simpleEndUserFirebaseMessagingTokenRepository.findByEndUserAccountId(accountObjectId);
         return ResponseEntity.ok(BaseResponse.success(tokens));
     }
@@ -500,7 +499,7 @@ public class EndUserController {
     @PostMapping("/current/firebase-messaging-token/delete")
     public ResponseEntity<BaseResponse<Integer>> deleteByToken(@RequestBody TokenRequest body) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         QEndUserFirebaseMessagingToken q = QEndUserFirebaseMessagingToken.endUserFirebaseMessagingToken;
         Iterator<EndUserFirebaseMessagingToken> i = simpleEndUserFirebaseMessagingTokenRepository.findAll(q.endUserAccountId.eq(accountObjectId)).iterator();
         List<EndUserFirebaseMessagingToken> toBeDeleted = new LinkedList<>();

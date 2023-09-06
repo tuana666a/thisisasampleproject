@@ -30,7 +30,7 @@ public class PublicVipQrController {
 
     @GetMapping("/{id}")
     public ResponseEntity<BaseResponse<VIP_QR>> getById(@PathVariable("id") String id) throws SafeException {
-        ObjectId objectId = ObjectIdUtils.requireObjectId(id);
+        ObjectId objectId = ObjectIdUtils.force(id);
         VIP_QR vipQr = simpleVIPQrRepository.findById(objectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().vipQrs(id)));
         return ResponseEntity.ok(BaseResponse.success(vipQr));
@@ -38,7 +38,7 @@ public class PublicVipQrController {
 
     @GetMapping("/{id}/confirm")
     public ResponseEntity<BaseResponse<?>> confirmById(@PathVariable("id") String id) throws SafeException {
-        ObjectId objectId = ObjectIdUtils.requireObjectId(id);
+        ObjectId objectId = ObjectIdUtils.force(id);
         VIP_QR vipQr = simpleVIPQrRepository.findById(objectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().vipQrs(id)));
         if (vipQr.getUsingStatus() == VIP_QRUsingStatus.USED) {

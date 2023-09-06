@@ -15,6 +15,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.ParkingStationSoftwareAccount;
+import vn.parkngo.cloud.backend.models.UParkingStationSoftwareAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateSoftwareAccountRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -49,11 +50,11 @@ public class ParkingStationSoftwareAccountController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationSoftwareAccount> softwareAccounts = new QueryExecutor<>(ParkingStationSoftwareAccount.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parkingStationId")
-                        .and(CriteriaBuilder.from("parkingStationId", "==", parkingStationObjectId))
+                        .dropKey(UParkingStationSoftwareAccount.parkingStationId)
+                        .and(CriteriaBuilder.from(UParkingStationSoftwareAccount.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -67,8 +68,8 @@ public class ParkingStationSoftwareAccountController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
-        ObjectId softwareAccountObjectId = ObjectIdUtils.requireObjectId(softwareAccountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId softwareAccountObjectId = ObjectIdUtils.force(softwareAccountId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStationSoftwareAccount account = simpleParkingStationSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountObjectId, parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().softwareAccounts(softwareAccountId)));
 
@@ -80,7 +81,7 @@ public class ParkingStationSoftwareAccountController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateSoftwareAccountRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
@@ -106,12 +107,12 @@ public class ParkingStationSoftwareAccountController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationSoftwareAccount> toBeDeleted = new LinkedList<>();
 
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
-                ObjectId objectId = ObjectIdUtils.requireObjectId(id);
+                ObjectId objectId = ObjectIdUtils.force(id);
                 ParkingStationSoftwareAccount account = simpleParkingStationSoftwareAccountRepository.findByIdAndParkingStationId(objectId, parkingStationObjectId)
                         .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(id)));
                 toBeDeleted.add(account);

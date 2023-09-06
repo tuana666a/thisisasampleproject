@@ -79,7 +79,7 @@ public class HeadquarterAccountPermissionController {
             @NotNullObjectId @PathVariable("permissionId") String permissionId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId permissionObjectId = ObjectIdUtils.requireObjectId(permissionId);
+        ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);
         Permission permission = simplePermissionRepository
                 .findById(permissionObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().permissions(permissionId)));

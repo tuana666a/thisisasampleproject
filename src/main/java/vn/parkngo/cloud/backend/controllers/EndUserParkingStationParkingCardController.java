@@ -61,8 +61,8 @@ public class EndUserParkingStationParkingCardController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
@@ -130,8 +130,8 @@ public class EndUserParkingStationParkingCardController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));

@@ -13,6 +13,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
+import vn.parkngo.cloud.backend.models.UParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
@@ -40,8 +41,8 @@ public class EndUserParkingCardParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.requireObjectId(parkingCardId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountObjectId, parkingCardObjectId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
@@ -49,8 +50,8 @@ public class EndUserParkingCardParkingHistoryController {
 
         List<ParkingHistory> parkingHistories = new QueryExecutor<>(ParkingHistory.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parkingCardId")
-                        .and(CriteriaBuilder.from("parkingCardId", "==", parkingCardObjectId))
+                        .dropKey(UParkingHistory.parkingCardId)
+                        .and(CriteriaBuilder.from(UParkingHistory.parkingCardId, "==", parkingCardObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

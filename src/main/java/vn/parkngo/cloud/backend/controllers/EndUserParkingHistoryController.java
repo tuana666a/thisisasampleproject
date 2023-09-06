@@ -24,6 +24,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverExcep
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
 import vn.parkngo.cloud.backend.models.QParkingHistory;
+import vn.parkngo.cloud.backend.models.UParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
@@ -60,15 +61,15 @@ public class EndUserParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         String accountId = SecurityContextUtils.getAuthentication().accountId();
-        ObjectId accountObjectId = ObjectIdUtils.requireObjectId(accountId);
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
 
         List<ParkingHistory> parkingHistories = new QueryExecutor<>(ParkingHistory.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("customerPhoneNumber")
-                        .and(CriteriaBuilder.from("customerPhoneNumber", "==", endUserAccount.getPhoneNumber()))
+                        .dropKey(UParkingHistory.customerPhoneNumber)
+                        .and(CriteriaBuilder.from(UParkingHistory.customerPhoneNumber, "==", endUserAccount.getPhoneNumber()))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -80,7 +81,7 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getImageInFile(
             @NotNullObjectId @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.requireObjectId(parkingHistoryId);
+        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
 
         QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
@@ -111,7 +112,7 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getImageOutFile(
             @NotNullObjectId @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.requireObjectId(parkingHistoryId);
+        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
 
         QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
@@ -142,7 +143,7 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getOverviewImageInFile(
             @NotNullObjectId @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.requireObjectId(parkingHistoryId);
+        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
 
         QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
@@ -173,7 +174,7 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getOverviewImageOutFile(
             @NotNullObjectId @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.requireObjectId(parkingHistoryId);
+        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
 
         QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository

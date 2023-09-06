@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
+import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.mongodb.gridfs.GridFsResource;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.MediaType;
@@ -23,9 +25,11 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
+import vn.parkngo.cloud.backend.models.UEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateEndUserLevelRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
+import vn.parkngo.cloud.backend.utils.CCriteria;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
@@ -53,11 +57,11 @@ public class HeadquarterEndUserController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<EndUserAccount> accounts = new QueryExecutor<>(EndUserAccount.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("headquarterId")
-                        .and(CriteriaBuilder.from("headquarterId", "==", headquarterObjectId))
+                        .dropKey(UEndUserAccount.headquarterId)
+                        .and(CriteriaBuilder.from(UEndUserAccount.headquarterId, "==", headquarterObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -70,8 +74,8 @@ public class HeadquarterEndUserController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("endUserId") String endUserId
     ) throws SafeException {
-        ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(endUserId);
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByIdAndHeadquarterId(endUserAccountObjectId, headquarterObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId)));
@@ -100,8 +104,8 @@ public class HeadquarterEndUserController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("endUserId") String endUserId
     ) throws SafeException {
-        ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(endUserId);
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
+        ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByIdAndHeadquarterId(endUserAccountObjectId, headquarterObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId)));
@@ -131,15 +135,13 @@ public class HeadquarterEndUserController {
             @NotNullObjectId @PathVariable("endUserId") String endUserId,
             @RequestBody UpdateEndUserLevelRequest body
     ) throws SafeException {
-        ObjectId endUserAccountObjectId = ObjectIdUtils.requireObjectId(endUserId);
-        ObjectId headquarterObjectId = ObjectIdUtils.requireObjectId(headquarterId);
-
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByIdAndHeadquarterId(endUserAccountObjectId, headquarterObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId)));
-
-        endUserAccount.setLevel(body.getLevel());
-        simpleEndUserAccountRepository.save(endUserAccount);
-
-        return ResponseEntity.ok(BaseResponse.success());
+        ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        Query q = new Query(CCriteria.idIs(endUserAccountObjectId).and(UEndUserAccount.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, Update.update(UEndUserAccount.level, body.getLevel()), EndUserAccount.class);
+        if (updateResult.getMatchedCount() == 0) {
+            throw new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId));
+        }
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 }

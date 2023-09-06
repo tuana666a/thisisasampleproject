@@ -18,6 +18,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverExcep
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
+import vn.parkngo.cloud.backend.models.UTspLicense;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
@@ -53,7 +54,7 @@ public class ParkingStationTspLicenseController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateTspLicenseRequest> bodies
     ) throws SafeException, QueryResolverException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         List<TspLicense> tspLicenses = bodies.getData().stream().map(body -> {
@@ -84,11 +85,11 @@ public class ParkingStationTspLicenseController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<TspLicense> tspLicenses = new QueryExecutor<>(TspLicense.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey("parking_station_id")
-                        .and(CriteriaBuilder.from("parking_station_id", "==", parkingStationObjectId))
+                        .dropKey(UTspLicense.parking_station_id)
+                        .and(CriteriaBuilder.from(UTspLicense.parking_station_id, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -101,7 +102,7 @@ public class ParkingStationTspLicenseController {
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         QTspLicense q = QTspLicense.tspLicense;
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.parking_station_id.eq(parkingStationObjectId).and(q.id.eq(tspLicenseId)))
@@ -138,7 +139,7 @@ public class ParkingStationTspLicenseController {
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         QTspLicense q = QTspLicense.tspLicense;
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.parking_station_id.eq(parkingStationObjectId).and(q.id.eq(tspLicenseId)))
@@ -171,7 +172,7 @@ public class ParkingStationTspLicenseController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("tspLicenseId") String tspLicenseId
     ) throws SafeException, JsonProcessingException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         QTspLicense q = QTspLicense.tspLicense;
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.parking_station_id.eq(parkingStationObjectId).and(q.id.eq(tspLicenseId)))

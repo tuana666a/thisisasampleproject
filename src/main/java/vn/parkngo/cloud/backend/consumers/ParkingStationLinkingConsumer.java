@@ -15,7 +15,7 @@ import vn.parkngo.cloud.backend.models.ParkingStationLinking;
 import vn.parkngo.cloud.backend.models.QParkingStationLinking;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationLinkingRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.utils.exceptions.InvalidObjectIdException;
+import vn.parkngo.cloud.backend.exceptions.InvalidObjectIdException;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -32,7 +32,7 @@ public class ParkingStationLinkingConsumer {
     })
     public void deleteByParkingStationId(String message) {
         try {
-            ObjectId parkingStationId = ObjectIdUtils.requireObjectId(message);
+            ObjectId parkingStationId = ObjectIdUtils.force(message);
             List<ParkingStationLinking> toBeDeleted = new LinkedList<>();
             simpleParkingStationLinkingRepository
                     .findAll(QParkingStationLinking.parkingStationLinking.id1.eq(parkingStationId)

@@ -32,8 +32,8 @@ public class ParkingStationParkingAreaTspDeviceController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("parkingAreaId") String parkingAreaId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId parkingAreaObjectId = ObjectIdUtils.requireObjectId(parkingAreaId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
         QTspParkingStationDevice q = QTspParkingStationDevice.tspParkingStationDevice;
         List<TspParkingStationDevice> devices = new LinkedList<>();
         simpleTspParkingStationDeviceRepository.findAll(q.parking_station_id.eq(parkingStationObjectId).and(q.parking_area_id.eq(parkingAreaObjectId))).forEach(x -> devices.add(x));
@@ -47,8 +47,8 @@ public class ParkingStationParkingAreaTspDeviceController {
             @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.requireObjectId(parkingStationId);
-        ObjectId parkingAreaObjectId = ObjectIdUtils.requireObjectId(parkingAreaId);
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
 
         List<TspParkingStationDevice> devices = bodies.getData()
                 .stream()

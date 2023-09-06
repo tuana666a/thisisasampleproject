@@ -43,7 +43,7 @@ public class PublicBookingController {
             @NotNullObjectId @PathVariable("parkingSlotId") String parkingSlotId,
             @Valid @RequestBody CreateAnonymousParkingBookingRequest body
     ) throws SafeException {
-        ObjectId slotObjectId = ObjectIdUtils.requireObjectId(parkingSlotId);
+        ObjectId slotObjectId = ObjectIdUtils.force(parkingSlotId);
         ParkingSlot parkingSlot = simpleParkingSlotRepository.findById(slotObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingSlots(parkingSlotId)));
 

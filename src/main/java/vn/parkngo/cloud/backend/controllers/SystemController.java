@@ -108,8 +108,8 @@ public class SystemController {
         // set allow page codes
         headquarterAccountService.updateAllowPageCodes(PermissionService.createAccountNS(account), String.valueOf(accountId), settings.initDataRootAllowPageCodes);
         mongoTemplate.upsert(
-                new Query(Criteria.where("headquarterUserAccountId").is(accountId)),
-                Update.update("defaultPageCode", settings.initDataRootDefaultPageCode),
+                new Query(Criteria.where(UHeadquarterUserPreference.headquarterUserAccountId).is(accountId)),
+                Update.update(UHeadquarterUserPreference.defaultPageCode, settings.initDataRootDefaultPageCode),
                 HeadquarterUserPreference.class);
         // set privilege
         QPermission qPermission = QPermission.permission;
@@ -155,24 +155,24 @@ public class SystemController {
 
     @PostMapping("/ensure-indexes")
     public ResponseEntity<String> ensureIndexesV1() {
-        mongoTemplate.indexOps(Permission.class).ensureIndex(new Index("accountNameSpace", Direction.ASC));
-        mongoTemplate.indexOps(EndUserFirebaseMessagingToken.class).ensureIndex(new Index("endUserAccountId", Direction.ASC));
-        mongoTemplate.indexOps(VIP_QR.class).ensureIndex(new Index("code", Direction.ASC));
-        mongoTemplate.indexOps(VIP_QR.class).ensureIndex(new Index("headquarterId", Direction.ASC));
-        mongoTemplate.indexOps(VIP_QR.class).ensureIndex(new Index("parkingStationId", Direction.ASC));
-        mongoTemplate.indexOps(Notification.class).ensureIndex(new Index("headquarterId", Direction.ASC));
-        mongoTemplate.indexOps(Notification.class).ensureIndex(new Index("parkingStationId", Direction.ASC));
-        mongoTemplate.indexOps(ParkingHistory.class).ensureIndex(new Index("tspParkingHistoryId", Direction.ASC));
-        mongoTemplate.indexOps(ParkingHistory.class).ensureIndex(new Index("parkingStationId", Direction.ASC));
-        mongoTemplate.indexOps(ParkingHistory.class).ensureIndex(new Index("customerPhoneNumber", Direction.ASC));
-        mongoTemplate.indexOps(ParkingStationDailyRevenue.class).ensureIndex(new Index("parkingStationId", Direction.ASC));
-        mongoTemplate.indexOps(ParkingStationNotification.class).ensureIndex(new Index("headquarterId", Direction.ASC));
-        mongoTemplate.indexOps(ParkingStationNotification.class).ensureIndex(new Index("parkingStationId", Direction.ASC));
-        mongoTemplate.indexOps(TspParkingArea.class).ensureIndex(new Index("parking_station_id", Direction.ASC));
-        mongoTemplate.indexOps(TspParkingStationDevice.class).ensureIndex(new Index("parking_station_id", Direction.ASC));
-        mongoTemplate.indexOps(TspUserVehicleOpLog.class).ensureIndex(new Index("parking_station_id", Direction.ASC));
-        mongoTemplate.indexOps(ParkingStation.class).ensureIndex(new Index("headquarterId", Direction.ASC));
-        mongoTemplate.indexOps(ParkingStation.class).ensureIndex(new GeospatialIndex("geoLocation").typed(GeoSpatialIndexType.GEO_2DSPHERE));
+        mongoTemplate.indexOps(Permission.class).ensureIndex(new Index(UPermission.accountNameSpace, Direction.ASC));
+        mongoTemplate.indexOps(EndUserFirebaseMessagingToken.class).ensureIndex(new Index(UEndUserFirebaseMessagingToken.endUserAccountId, Direction.ASC));
+        mongoTemplate.indexOps(VIP_QR.class).ensureIndex(new Index(UVIP_QR.code, Direction.ASC));
+        mongoTemplate.indexOps(VIP_QR.class).ensureIndex(new Index(UVIP_QR.headquarterId, Direction.ASC));
+        mongoTemplate.indexOps(VIP_QR.class).ensureIndex(new Index(UVIP_QR.parkingStationId, Direction.ASC));
+        mongoTemplate.indexOps(Notification.class).ensureIndex(new Index(UNotification.headquarterId, Direction.ASC));
+        mongoTemplate.indexOps(Notification.class).ensureIndex(new Index(UNotification.parkingStationId, Direction.ASC));
+        mongoTemplate.indexOps(ParkingHistory.class).ensureIndex(new Index(UParkingHistory.tspParkingHistoryId, Direction.ASC));
+        mongoTemplate.indexOps(ParkingHistory.class).ensureIndex(new Index(UParkingHistory.parkingStationId, Direction.ASC));
+        mongoTemplate.indexOps(ParkingHistory.class).ensureIndex(new Index(UParkingHistory.customerPhoneNumber, Direction.ASC));
+        mongoTemplate.indexOps(ParkingStationDailyRevenue.class).ensureIndex(new Index(UParkingStationDailyRevenue.parkingStationId, Direction.ASC));
+        mongoTemplate.indexOps(ParkingStationNotification.class).ensureIndex(new Index(UParkingStationNotification.headquarterId, Direction.ASC));
+        mongoTemplate.indexOps(ParkingStationNotification.class).ensureIndex(new Index(UParkingStationNotification.parkingStationId, Direction.ASC));
+        mongoTemplate.indexOps(TspParkingArea.class).ensureIndex(new Index(UTspParkingArea.parking_station_id, Direction.ASC));
+        mongoTemplate.indexOps(TspParkingStationDevice.class).ensureIndex(new Index(UTspParkingStationDevice.parking_station_id, Direction.ASC));
+        mongoTemplate.indexOps(TspUserVehicleOpLog.class).ensureIndex(new Index(UTspUserVehicleOpLog.parking_station_id, Direction.ASC));
+        mongoTemplate.indexOps(ParkingStation.class).ensureIndex(new Index(UParkingStation.headquarterId, Direction.ASC));
+        mongoTemplate.indexOps(ParkingStation.class).ensureIndex(new GeospatialIndex(UParkingStation.geoLocation).typed(GeoSpatialIndexType.GEO_2DSPHERE));
         return ResponseEntity.ok("ok");
     }
 

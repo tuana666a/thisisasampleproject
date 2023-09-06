@@ -18,7 +18,7 @@ import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.utils.exceptions.InvalidObjectIdException;
+import vn.parkngo.cloud.backend.exceptions.InvalidObjectIdException;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -94,7 +94,7 @@ public class EndUserHasParkingCardConsumer {
     })
     public void deleteWhenParkingCardNotFound(String message) {
         try {
-            ObjectId parkingCardId = ObjectIdUtils.requireObjectId(message);
+            ObjectId parkingCardId = ObjectIdUtils.force(message);
             List<EndUserHasParkingCard> toBeDeleted = new LinkedList<>();
             QEndUserHasParkingCard q = QEndUserHasParkingCard.endUserHasParkingCard;
             simpleEndUserHasParkingCardRepository.findAll(q.parkingCardId.eq(parkingCardId)).forEach(toBeDeleted::add);
