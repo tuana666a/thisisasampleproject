@@ -5,6 +5,7 @@ import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.ParkingHistoryType;
 import vn.parkngo.cloud.backend.constants.ParkingSessionStatus;
@@ -17,6 +18,7 @@ import vn.parkngo.cloud.backend.utils.TspMapperUtils;
 
 @Component
 @Slf4j
+@Profile("consumer")
 public class MapTspParkingHistoryConsumer {
     @Autowired
     private SimpleParkingHistoryRepository simpleParkingHistoryRepository;

@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.models.EndUserFirebaseMessagingToken;
@@ -17,6 +18,7 @@ import java.util.List;
 
 @Component
 @Slf4j
+@Profile("consumer")
 public class EndUserPushNotificationConsumer {
     @Autowired
     private FirebaseMessaging firebaseMessaging;
