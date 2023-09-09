@@ -10,6 +10,7 @@ import vn.parkngo.cloud.backend.models.Settings;
 
 import java.util.LinkedList;
 import java.util.Random;
+import java.util.UUID;
 
 import static java.util.Objects.isNull;
 
@@ -37,8 +38,8 @@ public class SettingsService {
             settings.setAvailableLanguages(new LinkedList<>());
             isNeedToSave = true;
         }
-        if (StringUtils.isEmpty(settings.getInitDataRootAccountPassword())) {
-            settings.setInitDataRootAccountPassword(String.valueOf(new Random().nextLong()));
+        if (!StringUtils.hasText(settings.getInitDataRootAccountPassword())) {
+            settings.setInitDataRootAccountPassword(String.valueOf(System.currentTimeMillis()));
             isNeedToSave = true;
         }
         if (isNull(settings.getInitDataRootAllowPageCodes())) {

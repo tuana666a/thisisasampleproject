@@ -38,7 +38,7 @@ pipeline {
             steps {
                 script {
                     // Build the Docker image
-                    sh 'docker build . \
+                    sh 'docker build --pull . \
                     -t $IMAGE_NAME:$BUILD_TAG_DAILY \
                     -t $IMAGE_NAME:$BUILD_TAG_MONTHLY \
                     -t $IMAGE_NAME:latest'

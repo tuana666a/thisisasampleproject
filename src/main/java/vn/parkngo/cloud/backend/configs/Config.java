@@ -26,9 +26,6 @@ public class Config {
     @Value("${spring.data.mongodb.uri}")
     public String MONGODB_URI;
 
-    @Value("${springfox.documentation.enabled}")
-    public Boolean SWAGGER_ENABLED;
-
     @Value("#{'${app.cors.allowed_origins}'.split(',')}")
     public String[] ALLOWED_ORIGINS;
 
