@@ -1,22 +1,19 @@
 package vn.parkngo.cloud.backend.payloads;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 
 @Getter
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class BaseResponse<T> {
-    private final Long timestamp;
-    @Getter
     private Boolean success;
-    @Getter
     private Integer code;
-    @Getter
     private String message;
-
-    @Getter
-    private T data;
-
-    @Getter
     private Object error;
+    private Integer page;
+    private Integer size;
+    private final Long timestamp;
+    private T data;
 
     public BaseResponse() {
         this.timestamp = System.currentTimeMillis();
@@ -77,6 +74,16 @@ public class BaseResponse<T> {
 
     public BaseResponse<T> message(String message) {
         this.message = message;
+        return this;
+    }
+
+    public BaseResponse<T> page(int page) {
+        this.page = page;
+        return this;
+    }
+
+    public BaseResponse<T> size(int size) {
+        this.size = size;
         return this;
     }
 }
