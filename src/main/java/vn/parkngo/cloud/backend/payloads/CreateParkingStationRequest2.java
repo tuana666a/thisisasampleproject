@@ -46,9 +46,9 @@ public class CreateParkingStationRequest2 {
     private Double latitude;
     private Double longitude;
 
-    private boolean supportElectricBikeCharge = false;
-    private boolean supportElectricMotorbikeCharge = false;
-    private boolean supportElectricCarCharge = false;
+    private Boolean supportElectricBikeCharge = false;
+    private Boolean supportElectricMotorbikeCharge = false;
+    private Boolean supportElectricCarCharge = false;
 
     private Integer openTime = 0;
     private Integer closedTime = 0;

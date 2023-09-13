@@ -17,7 +17,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.constants.*;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
+import vn.parkngo.cloud.backend.constants.ParkingCardUsingStatus;
+import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.ExistedException;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -27,7 +30,9 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingCard;
+import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.UParkingCard;
+import vn.parkngo.cloud.backend.models.UParkingStation;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
@@ -42,6 +47,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
@@ -75,7 +81,9 @@ public class HeadquarterParkingStationParkingCardController {
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<ParkingCard> toBeInserted = new LinkedList<>();
+        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationObjectId).and(UParkingStation.headquarterId).is(headquarterObjectId)), ParkingStation.class))
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
+        List<ParkingCard> parkingCards = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 if (!headquarterService.existsById(headquarterObjectId)) {
@@ -115,16 +123,18 @@ public class HeadquarterParkingStationParkingCardController {
                 parkingCard.setUpdatedAt(System.currentTimeMillis());
                 parkingCard.setUsingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
 
-                toBeInserted.add(parkingCard);
+                parkingCards.add(parkingCard);
                 return BaseResponse.success(parkingCard);
             } catch (SafeException e) {
                 return e.toResponse();
             }
         }).collect(Collectors.toList());
-        List<ParkingCard> savedCards = simpleParkingCardRepository.saveAll(toBeInserted);
+        List<ParkingCard> savedCards = simpleParkingCardRepository.saveAll(parkingCards);
         savedCards.forEach(x -> {
             rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, x);
-            rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, x);
+            if (parkingStation.getIsTspBackSyncEnabled()) {
+                rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, x);
+            }
         });
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
@@ -137,13 +147,8 @@ public class HeadquarterParkingStationParkingCardController {
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        if (!headquarterService.existsById(headquarterObjectId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId));
-        }
-
-        if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationObjectId, headquarterObjectId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
-        }
+        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationObjectId).and(UParkingStation.headquarterId).is(headquarterObjectId)), ParkingStation.class))
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
 
         if (simpleParkingCardRepository.existsByCode(body.getCode())) {
             throw new ExistedException(NS.create().parkingCards().codes(body.getCode()));
@@ -175,7 +180,9 @@ public class HeadquarterParkingStationParkingCardController {
         parkingCard.setUsingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
         ParkingCard savedCard = simpleParkingCardRepository.save(parkingCard);
         rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, savedCard);
-        rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, savedCard);
+        if (parkingStation.getIsTspBackSyncEnabled()) {
+            rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, savedCard);
+        }
         return ResponseEntity.ok(BaseResponse.success(parkingCard));
     }
 
@@ -216,6 +223,8 @@ public class HeadquarterParkingStationParkingCardController {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
+        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationObjectId).and(UParkingStation.headquarterId).is(headquarterObjectId)), ParkingStation.class))
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
 
         Update update = new Update();
 
@@ -243,7 +252,9 @@ public class HeadquarterParkingStationParkingCardController {
             throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
         }
         rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
-        rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
+        if (parkingStation.getIsTspBackSyncEnabled()) {
+            rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
+        }
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }

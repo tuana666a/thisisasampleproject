@@ -38,5 +38,5 @@ public class VIP_QR {
     private Long endAt;
     private Integer duration;
     private Long createdAt;
-    private Boolean isDoubleCheck = true;
+    private Boolean isDoubleCheck = false;
 }

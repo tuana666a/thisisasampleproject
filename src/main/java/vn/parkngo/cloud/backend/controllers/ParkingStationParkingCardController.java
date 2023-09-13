@@ -19,7 +19,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.constants.*;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
+import vn.parkngo.cloud.backend.constants.ParkingCardUsingStatus;
+import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.ExistedException;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -76,7 +79,7 @@ public class ParkingStationParkingCardController {
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         ObjectId headquarterId = parkingStation.getHeadquarterId();
-        List<ParkingCard> toBeInserted = new LinkedList<>();
+        List<ParkingCard> parkingCards = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 if (simpleParkingCardRepository.existsByCode(body.getCode())) {
@@ -110,17 +113,19 @@ public class ParkingStationParkingCardController {
                 parkingCard.setDescription(body.getDescription());
                 parkingCard.setUsingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
 
-                toBeInserted.add(parkingCard);
+                parkingCards.add(parkingCard);
                 return BaseResponse.success(parkingCard);
             } catch (SafeException e) {
                 return e.toResponse();
             }
         }).collect(Collectors.toList());
 
-        List<ParkingCard> savedCards = simpleParkingCardRepository.saveAll(toBeInserted);
-        savedCards.forEach(x -> {
+        List<ParkingCard> savedParkingCards = simpleParkingCardRepository.saveAll(parkingCards);
+        savedParkingCards.forEach(x -> {
             rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, x);
-            rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, x);
+            if (parkingStation.getIsTspBackSyncEnabled()) {
+                rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, x);
+            }
         });
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
@@ -284,7 +289,8 @@ public class ParkingStationParkingCardController {
 
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
-
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         Update update = new Update();
         UParkingCard.typeIfNotNull(update, body.getType());
         UParkingCard.customerEmailIfNotNull(update, body.getCustomerEmail());
@@ -303,7 +309,9 @@ public class ParkingStationParkingCardController {
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId));
         rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
-        rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
+        if (parkingStation.getIsTspBackSyncEnabled()) {
+            rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
+        }
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -316,6 +324,8 @@ public class ParkingStationParkingCardController {
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         LocalDate startedAt = Instant.ofEpochMilli(body.getStartedAt()).atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate expiredAt = startedAt.plusMonths(body.getRegisteredMonths());
 
@@ -330,7 +340,9 @@ public class ParkingStationParkingCardController {
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId));
         rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
-        rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
+        if (parkingStation.getIsTspBackSyncEnabled()) {
+            rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
+        }
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }

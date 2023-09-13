@@ -12,7 +12,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountReposit
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
 
 @Service
-public class HeadquarterAccountService extends SimpleService<HeadquarterUserAccount, ObjectId> {
+public class HeadquarterAccountService {
     @Autowired
     private SimpleHeadquarterUserAccountRepository simpleHeadquarterUserAccountRepository;
 
@@ -21,10 +21,6 @@ public class HeadquarterAccountService extends SimpleService<HeadquarterUserAcco
 
     @Autowired
     private SimplePermissionRepository simplePermissionRepository;
-
-    public HeadquarterAccountService() {
-        super(NS.HEADQUARTER_USER);
-    }
 
     public String findAllowPageCodes(NS accountNS, String accountId) {
         Permission zeroAllowPageCodes = new Permission();

@@ -9,5 +9,5 @@ import javax.validation.constraints.NotNull;
 @Setter
 public class UpdateEnabledRequest {
     @NotNull
-    private boolean enabled;
+    private Boolean enabled;
 }

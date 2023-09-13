@@ -41,9 +41,9 @@ public class CreateParkingStationRequest1 {
     @Min(0)
     private Long maxNumDailyParkingCards;
 
-    private boolean supportElectricBikeCharge;
+    private Boolean supportElectricBikeCharge;
 
-    private boolean supportElectricMotorbikeCharge;
+    private Boolean supportElectricMotorbikeCharge;
 
-    private boolean supportElectricCarCharge;
+    private Boolean supportElectricCarCharge;
 }

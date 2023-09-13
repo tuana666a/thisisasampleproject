@@ -380,6 +380,28 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
+    @PutMapping("/{parkingStationId}/enable-tsp-back-sync")
+    public ResponseEntity<BaseResponse<Long>> enableTspBackSync(
+            @PathVariable("parkingStationId") String parkingStationId
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), UParkingStation.isTspBackSyncEnabled(true), ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
+    }
+
+    @PutMapping("/{parkingStationId}/disable-tsp-back-sync")
+    public ResponseEntity<BaseResponse<Long>> disableTspBackSync(
+            @PathVariable("parkingStationId") String parkingStationId
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), UParkingStation.isTspBackSyncEnabled(false), ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
+    }
+
     @DeleteMapping("/{parkingStationId}")
     public ResponseEntity<BaseResponse<ParkingStation>> deleteById(
             @PathVariable("parkingStationId") String parkingStationId

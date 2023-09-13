@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.services;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.models.Headquarter;
 import vn.parkngo.cloud.backend.models.HeadquarterLinking;
 import vn.parkngo.cloud.backend.models.QHeadquarterLinking;
@@ -17,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
-public class HeadquarterService extends SimpleService<Headquarter, ObjectId> {
+public class HeadquarterService {
     @Autowired
     private SimpleHeadquarterManageHeadquarterRepository simpleHeadquarterManageHeadquarterRepository;
 
@@ -26,10 +25,6 @@ public class HeadquarterService extends SimpleService<Headquarter, ObjectId> {
 
     @Autowired
     private SimpleHeadquarterLinkingRepository simpleHeadquarterLinkingRepository;
-
-    public HeadquarterService() {
-        super(NS.HEADQUARTER);
-    }
 
     public List<Headquarter> findLinkingHeadquarters(ObjectId headquarterId) {
         QHeadquarterLinking q = QHeadquarterLinking.headquarterLinking;

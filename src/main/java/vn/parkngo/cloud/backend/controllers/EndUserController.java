@@ -409,7 +409,7 @@ public class EndUserController {
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountObjectId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountObjectId));
-        endUserAccountPreference.setEnableQuickLoginWithFingerprint(body.isEnabled());
+        endUserAccountPreference.setEnableQuickLoginWithFingerprint(body.getEnabled());
         endUserAccountPreference = simpleEndUserAccountPreferenceRepository.save(endUserAccountPreference);
 
         return ResponseEntity.ok(BaseResponse.success(endUserAccountPreference));
