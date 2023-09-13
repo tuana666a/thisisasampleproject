@@ -19,10 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.constants.NS;
-import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
-import vn.parkngo.cloud.backend.constants.ParkingCardUsingStatus;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
+import vn.parkngo.cloud.backend.constants.*;
 import vn.parkngo.cloud.backend.exceptions.ExistedException;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -121,7 +118,10 @@ public class ParkingStationParkingCardController {
         }).collect(Collectors.toList());
 
         List<ParkingCard> savedCards = simpleParkingCardRepository.saveAll(toBeInserted);
-        savedCards.forEach(x -> rabbitTemplate.convertAndSend(NS.PARKING_CARD, RoutingKey.CREATED, x));
+        savedCards.forEach(x -> {
+            rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, x);
+            rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, x);
+        });
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
@@ -302,7 +302,8 @@ public class ParkingStationParkingCardController {
         Query q = new Query(C.id(parkingCardObjectId).and(UParkingCard.parkingStationId).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId));
-        rabbitTemplate.convertAndSend(NS.PARKING_CARD, RoutingKey.UPDATED, parkingCardId);
+        rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
+        rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -328,7 +329,8 @@ public class ParkingStationParkingCardController {
         Query q = new Query(C.id(parkingCardObjectId).and(UParkingCard.parkingStationId).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId));
-        rabbitTemplate.convertAndSend(NS.PARKING_CARD, RoutingKey.UPDATED, parkingCardId);
+        rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
+        rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }

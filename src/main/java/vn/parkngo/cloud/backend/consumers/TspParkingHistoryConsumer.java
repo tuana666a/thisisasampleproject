@@ -2,9 +2,7 @@ package vn.parkngo.cloud.backend.consumers;
 
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
-import org.springframework.amqp.rabbit.annotation.Exchange;
 import org.springframework.amqp.rabbit.annotation.Queue;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +10,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.MapTspParkingHistoryRequest;
@@ -45,10 +42,7 @@ public class TspParkingHistoryConsumer {
     @Autowired
     private RabbitTemplate rabbitTemplate;
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_PARKING_HISTORY), key = RoutingKey.CREATED),
-            @QueueBinding(value = @Queue(name = QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_PARKING_HISTORY), key = RoutingKey.SAVED)
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY, autoDelete = "false"))
     public void mapToParkingHistory(TspParkingHistory tspParkingHistory) {
         // FIXME: bui manh truong
         try {
@@ -73,7 +67,7 @@ public class TspParkingHistoryConsumer {
                 }
                 i++;
             }
-            if (parkingSessionsToBeDeleted.size() != 0) {
+            if (!parkingSessionsToBeDeleted.isEmpty()) {
                 log.warn("mapToParkingHistory duplicate parkingSessions {}", parkingSessionsToBeDeleted.stream().map(x -> x.getId()).collect(Collectors.toList()));
             }
             simpleParkingSessionRepository.deleteAll(parkingSessionsToBeDeleted);
@@ -99,10 +93,7 @@ public class TspParkingHistoryConsumer {
         }
     }
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.UPDATE_PARKING_CARD_LAST_IMAGE_FROM_TSP_PARKING_HISTORY, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_PARKING_HISTORY), key = RoutingKey.CREATED),
-            @QueueBinding(value = @Queue(name = QueueName.UPDATE_PARKING_CARD_LAST_IMAGE_FROM_TSP_PARKING_HISTORY, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_PARKING_HISTORY), key = RoutingKey.SAVED)
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.UPDATE_PARKING_CARD_LAST_IMAGE_FROM_TSP_PARKING_HISTORY, autoDelete = "false"))
     // FIXME: bui manh truong
     // TODO: this does map last image and update time in and out of the card
     public void updateParkingCardLastImage(TspParkingHistory tspParkingHistory) {

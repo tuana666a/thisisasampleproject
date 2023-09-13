@@ -2,9 +2,7 @@ package vn.parkngo.cloud.backend.consumers;
 
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
-import org.springframework.amqp.rabbit.annotation.Exchange;
 import org.springframework.amqp.rabbit.annotation.Queue;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +11,6 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
@@ -33,9 +30,7 @@ public class ParkingCardConsumer {
     private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired MongoTemplate mongoTemplate;
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, autoDelete = "false"), exchange = @Exchange(name = NS.PARKING_CARD), key = RoutingKey.UPDATED),
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, autoDelete = "false"))
     public void createTspUserVehicleUpdatedOpLog(String parkingCardId) {
         try {
             ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
@@ -88,9 +83,7 @@ public class ParkingCardConsumer {
         }
     }
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, autoDelete = "false"), exchange = @Exchange(name = NS.PARKING_CARD), key = RoutingKey.CREATED),
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, autoDelete = "false"))
     public void createTspUserVehicleCreatedOpLog(ParkingCard parkingCard) {
         TspUserVehicle userVehicle = new TspUserVehicle();
         userVehicle.setUser(new TspUser());

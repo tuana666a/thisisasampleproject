@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
+import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.EndUserAlreadyRegisterParkingStationException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
@@ -54,7 +54,7 @@ public class EndUserParkingStationController {
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
 
-        List<EndUserRegisterParkingStation> toBeInserted = new LinkedList<>();
+        List<EndUserRegisterParkingStation> registrations = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 String parkingStationId = body.getParkingStationId();
@@ -65,22 +65,22 @@ public class EndUserParkingStationController {
                 EndUserRegisterParkingStation register = new EndUserRegisterParkingStation();
                 register.setEndUserAccountId(accountObjectId);
                 register.setParkingStationId(parkingStationObjectId);
-                toBeInserted.add(register);
+                registrations.add(register);
                 return BaseResponse.success();
             } catch (SafeException e) {
                 return e.toResponse();
             }
         }).collect(Collectors.toList());
 
-        simpleEndUserRegisterParkingStationRepository.saveAll(toBeInserted);
+        simpleEndUserRegisterParkingStationRepository.saveAll(registrations);
 
-        for (EndUserRegisterParkingStation r : toBeInserted) {
+        for (EndUserRegisterParkingStation r : registrations) {
             EndUserRegisterParkingStationMessage message = new EndUserRegisterParkingStationMessage();
             ParkingStation parkingStation = new ParkingStation();
             parkingStation.setId(r.getParkingStationId());
             message.setEndUserAccountId(endUserAccount.getId());
             message.setParkingStationId(parkingStation.getId());
-            rabbitTemplate.convertAndSend(NS.END_USERS_REGISTER_PARKING_STATIONS, RoutingKey.CREATED, message);
+            rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION, message);
         }
         return ResponseEntity.ok(BaseResponse.success(responses));
     }

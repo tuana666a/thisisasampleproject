@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import vn.parkngo.cloud.backend.authorizations.EndUserRules;
 import vn.parkngo.cloud.backend.constants.NS;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.*;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.ParkingCard;
@@ -37,7 +36,9 @@ import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.io.IOException;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -71,19 +72,14 @@ public class EndUserParkingCardController {
         }
 
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        List<ParkingCard> parkingCards = simpleEndUserHasParkingCardRepository.findByEndUserAccountId(accountObjectId)
+        Set<ObjectId> parkingCardIds = simpleEndUserHasParkingCardRepository.findByEndUserAccountId(accountObjectId)
                 .stream()
-                .map(x -> {
-                    try {
-                        return simpleParkingCardRepository.findById(x.getParkingCardId())
-                                .orElseThrow(() -> new NotFoundException(NS.create().parkingCards(x.getParkingCardId())));
-                    } catch (NotFoundException e) {
-                        rabbitTemplate.convertAndSend(NS.PARKING_CARD, RoutingKey.NOT_FOUND, x.getParkingCardId().toString());
-                    }
-                    return null;
-                })
-                .filter(x -> x != null)
-                .collect(Collectors.toList());
+                .map(x -> x.getParkingCardId())
+                .collect(Collectors.toSet());
+        List<ParkingCard> parkingCards = new LinkedList<>();
+        for (ParkingCard c : simpleParkingCardRepository.findAllById(parkingCardIds)) {
+            parkingCards.add(c);
+        }
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }
 

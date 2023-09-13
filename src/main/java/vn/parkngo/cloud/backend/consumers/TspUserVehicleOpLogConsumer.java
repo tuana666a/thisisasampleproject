@@ -1,18 +1,14 @@
 package vn.parkngo.cloud.backend.consumers;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbit.annotation.Exchange;
 import org.springframework.amqp.rabbit.annotation.Queue;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
-import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.OperationType;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.EndUserRegisterParkingStationMessage;
 import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleOpLogRepository;
@@ -30,9 +26,7 @@ public class TspUserVehicleOpLogConsumer {
     @Autowired
     private SimpleTspUserVehicleOpLogRepository simpleTspUserVehicleOpLogRepository;
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_UPDATED_OP_LOG, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.UPDATED),
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_UPDATED_OP_LOG, autoDelete = "false"))
     public void onUpdate(TspUserVehicle tspUserVehicle) {
         TspUserVehicleOp op = new TspUserVehicleOp();
         op.setType(OperationType.UPDATE);
@@ -52,9 +46,7 @@ public class TspUserVehicleOpLogConsumer {
         log.info("onUpdate {} op-logs {}", tspUserVehicle.getId(), savedOpLog.getId());
     }
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.CREATED),
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG, autoDelete = "false"))
     public void onCreate(TspUserVehicle tspUserVehicle) {
         TspUserVehicleOp op = new TspUserVehicleOp();
         op.setType(OperationType.INSERT);
@@ -74,9 +66,7 @@ public class TspUserVehicleOpLogConsumer {
         log.info("onCreate {} op-logs {}", tspUserVehicle.getId(), savedOpLog.getId());
     }
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION), exchange = @Exchange(name = NS.END_USERS_REGISTER_PARKING_STATIONS), key = RoutingKey.CREATED)
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION))
     public void onEndUserRegisterParkingStation(EndUserRegisterParkingStationMessage message) {
         EndUserAccount endUserAccount = mongoTemplate.findById(message.getEndUserAccountId(), EndUserAccount.class);
         ParkingStation parkingStation = mongoTemplate.findById(message.getParkingStationId(), ParkingStation.class);

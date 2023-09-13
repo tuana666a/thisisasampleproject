@@ -1,9 +1,7 @@
 package vn.parkngo.cloud.backend.consumers;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbit.annotation.Exchange;
 import org.springframework.amqp.rabbit.annotation.Queue;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
@@ -20,7 +18,6 @@ import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
@@ -68,9 +65,7 @@ public class IndexConsumer {
                 });
     }
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.CREATE_PARKING_HISTORY_WHEN_VIP_QR_CONFIRMED, autoDelete = "false"), exchange = @Exchange(name = NS.VIP_QR), key = RoutingKey.CONFIRMED)
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_PARKING_HISTORY_WHEN_VIP_QR_CONFIRMED, autoDelete = "false"))
     public void createParkingHistoryWhenVIP_QRConfirmed(VIP_QR vipQr) {
         try {
             ParkingStation parkingStation = simpleParkingStationRepository.findById(vipQr.getParkingStationId()).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(vipQr.getParkingStationId())));
