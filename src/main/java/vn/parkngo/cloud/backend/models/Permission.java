@@ -7,7 +7,7 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Document(collection = "permission")
 @NoArgsConstructor
@@ -15,7 +15,7 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 @Setter
 public class Permission {
     @Id
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
     // account
     private String accountId;

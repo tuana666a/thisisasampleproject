@@ -32,7 +32,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -78,7 +77,7 @@ public class EndUserSimpleAdController {
 
     @GetMapping("/current/simple-ads/{simpleAdId}/icon/file")
     public ResponseEntity<Resource> getIcon(
-            @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
+            @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
@@ -113,7 +112,7 @@ public class EndUserSimpleAdController {
 
     @GetMapping("/current/simple-ads/{simpleAdId}/preview-image/file")
     public ResponseEntity<Resource> getPreviewImage(
-            @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
+            @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);

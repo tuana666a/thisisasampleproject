@@ -28,7 +28,6 @@ import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.HeadquarterAccountService;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -107,7 +106,7 @@ public class PublicHeadquarterController {
 
     @GetMapping("/{headquarterId}")
     public ResponseEntity<BaseResponse<Headquarter>> findById(
-            @NotBlank @NotNull @NotNullObjectId @PathVariable("headquarterId") String headquarterId
+            @NotBlank @NotNull @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterObjectId)

@@ -40,7 +40,6 @@ import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.services.SimpleTspParkingHistoryService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.io.IOException;
 import java.util.List;
@@ -74,7 +73,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @PostMapping("/{parkingStationId}/tsp/parking-histories")
     public ResponseEntity<BaseResponse<?>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateTspParkingHistoryRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -119,7 +118,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @PutMapping("/{parkingStationId}/tsp/parking-histories/{parkingHistoryId}/image-in/file")
     public ResponseEntity<BaseResponse<?>> updateImageInFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
@@ -157,7 +156,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/tsp/parking-histories/{parkingHistoryId}/image-in/file")
     public ResponseEntity<Resource> getImageIn(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -190,7 +189,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @PutMapping("/{parkingStationId}/tsp/parking-histories/{parkingHistoryId}/image-out/file")
     public ResponseEntity<BaseResponse<?>> updateImageOutFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
@@ -228,7 +227,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/tsp/parking-histories/{parkingHistoryId}/image-out/file")
     public ResponseEntity<Resource> getImageOut(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -260,7 +259,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @PutMapping("/{parkingStationId}/tsp/parking-histories/{parkingHistoryId}/overview-image-in/file")
     public ResponseEntity<BaseResponse<?>> updateOverviewImageInFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
@@ -298,7 +297,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/tsp/parking-histories/{parkingHistoryId}/overview-image-in/file")
     public ResponseEntity<Resource> getOverviewImageIn(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -330,7 +329,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @PutMapping("/{parkingStationId}/tsp/parking-histories/{parkingHistoryId}/overview-image-out/file")
     public ResponseEntity<BaseResponse<?>> updateOverviewImageOutFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
@@ -368,7 +367,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/tsp/parking-histories/{parkingHistoryId}/overview-image-out/file")
     public ResponseEntity<Resource> getOverviewImageOut(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -400,7 +399,7 @@ public class ParkingStationTspParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/tsp/parking-histories")
     public ResponseEntity<BaseResponse<List<TspParkingHistory>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,

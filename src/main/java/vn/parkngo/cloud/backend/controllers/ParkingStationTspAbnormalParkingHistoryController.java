@@ -35,7 +35,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleTspAbnormalParkingHistoryRepo
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.io.IOException;
 import java.util.List;
@@ -63,7 +62,7 @@ public class ParkingStationTspAbnormalParkingHistoryController {
 
     @PostMapping("/{parkingStationId}/tsp/abnormal-parking-histories")
     public ResponseEntity<BaseResponse<?>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<TspAbnormalParkingHistory> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -89,7 +88,7 @@ public class ParkingStationTspAbnormalParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/tsp/abnormal-parking-histories")
     public ResponseEntity<BaseResponse<List<TspAbnormalParkingHistory>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -110,7 +109,7 @@ public class ParkingStationTspAbnormalParkingHistoryController {
 
     @PutMapping("/{parkingStationId}/tsp/abnormal-parking-histories/{parkingHistoryId}/image/file")
     public ResponseEntity<BaseResponse<?>> updateImage(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
@@ -144,7 +143,7 @@ public class ParkingStationTspAbnormalParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/tsp/abnormal-parking-histories/{parkingHistoryId}/image/file")
     public ResponseEntity<Resource> getImage(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -177,7 +176,7 @@ public class ParkingStationTspAbnormalParkingHistoryController {
 
     @PutMapping("/{parkingStationId}/tsp/abnormal-parking-histories/{parkingHistoryId}/overview-image/file")
     public ResponseEntity<BaseResponse<?>> updateOverviewImage(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
@@ -211,7 +210,7 @@ public class ParkingStationTspAbnormalParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/tsp/abnormal-parking-histories/{parkingHistoryId}/overview-image/file")
     public ResponseEntity<Resource> getOverviewImage(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);

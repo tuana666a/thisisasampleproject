@@ -20,9 +20,8 @@ import vn.parkngo.cloud.backend.models.UEndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.IntegerStatusRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserTicketRepository;
-import vn.parkngo.cloud.backend.utils.CCriteria;
+import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.List;
 
@@ -37,7 +36,7 @@ public class HeadquarterEndUserTicketController {
 
     @GetMapping("/{headquarterId}/end-user-tickets")
     public ResponseEntity<BaseResponse<List<EndUserTicket>>> find(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -56,14 +55,14 @@ public class HeadquarterEndUserTicketController {
 
     @PutMapping("/{headquarterId}/end-user-tickets/{ticketId}/status")
     public ResponseEntity<BaseResponse<?>> updateStatus(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("ticketId") String ticketId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("ticketId") String ticketId,
             @RequestBody IntegerStatusRequest body
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId ticketObjectId = ObjectIdUtils.force(ticketId);
-        Query q = new Query(CCriteria.idIs(ticketObjectId).and(UEndUserTicket.headquarterId).is(headquarterObjectId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, Update.update(UEndUserTicket.status, body.getStatus()), EndUserTicket.class);
+        Query q = new Query(C.id(ticketObjectId).and(UEndUserTicket.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UEndUserTicket.status(body.getStatus()), EndUserTicket.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().endUsers().tickets(ticketId));
         return ResponseEntity.ok(BaseResponse.success());
     }

@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.exceptions;
 
 import lombok.Getter;
-import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 
 @Getter

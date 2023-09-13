@@ -36,9 +36,8 @@ import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.utils.QQuery;
+import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -133,7 +132,7 @@ public class HeadquarterController {
 
     @GetMapping("/{headquarterId}")
     public ResponseEntity<BaseResponse<Headquarter>> getById(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId
+            @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -144,18 +143,18 @@ public class HeadquarterController {
 
     @PutMapping("/{headquarterId}")
     public ResponseEntity<BaseResponse<Long>> update(
-            @Valid @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @Valid @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody UpdateHeadquarterRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Update update = new Update();
-        if (body.getName() != null) update.set(UHeadquarter.name, body.getName());
-        if (body.getAddress() != null) update.set(UHeadquarter.address, body.getAddress());
-        if (body.getTotalStations() != null) update.set(UHeadquarter.totalStations, body.getTotalStations());
-        if (body.getLevel() != null) update.set(UHeadquarter.level, body.getLevel());
-        update.set(UHeadquarter.updatedAt, System.currentTimeMillis());
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(headquarterObjectId), update, Headquarter.class);
+        UHeadquarter.nameIfNotNull(update, body.getName());
+        UHeadquarter.addressIfNotNull(update, body.getAddress());
+        UHeadquarter.totalStationsIfNotNull(update, body.getTotalStations());
+        UHeadquarter.levelIfNotNull(update, body.getLevel());
+        UHeadquarter.updatedAt(update, System.currentTimeMillis());
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterObjectId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
@@ -164,7 +163,7 @@ public class HeadquarterController {
 
     @PutMapping("/{headquarterId}/photo-1/file")
     public ResponseEntity<BaseResponse<EndUserAccountResponse>> updatePhoto1Image(
-            @Valid @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @Valid @PathVariable("headquarterId") String headquarterId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
         if (file == null) {
@@ -184,8 +183,8 @@ public class HeadquarterController {
 
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
         simpleGridFsService.deleteById(existedHeadquarter.getPhoto1FileId());
-        mongoTemplate.updateFirst(QQuery.idIs(headquarterObjectId),
-                Update.update(UHeadquarter.photo1FileId, fileId),
+        mongoTemplate.updateFirst(Q.id(headquarterObjectId),
+                UHeadquarter.photo1FileId(fileId),
                 Headquarter.class);
 
         return ResponseEntity.ok(BaseResponse.success());
@@ -193,7 +192,7 @@ public class HeadquarterController {
 
     @GetMapping("/{headquarterId}/photo-1/file")
     public ResponseEntity<Resource> getPhoto1Image(
-            @Valid @NotNullObjectId @PathVariable("headquarterId") String headquarterId
+            @Valid @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Headquarter existedHeadquarter = simpleHeadquarterRepository.findById(headquarterObjectId)
@@ -221,49 +220,49 @@ public class HeadquarterController {
 
     @PutMapping("/{headquarterId}/daily-parking-fee")
     public ResponseEntity<BaseResponse<Long>> updateDailyHeadquarterParkingFee(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         Update update = new Update();
-        update.set(UHeadquarter.dailyParkingFee, body.getDailyParkingFee());
-        update.set(UHeadquarter.dailyPetrolCarParkingFee, body.getDailyPetrolCarParkingFee());
-        update.set(UHeadquarter.dailyPetrolMotorbikeParkingFee, body.getDailyPetrolMotorbikeParkingFee());
-        update.set(UHeadquarter.dailyElectricCarParkingFee, body.getDailyElectricCarParkingFee());
-        update.set(UHeadquarter.dailyElectricMotorbikeParkingFee, body.getDailyElectricMotorbikeParkingFee());
-        update.set(UHeadquarter.updatedAt, System.currentTimeMillis());
+        UHeadquarter.dailyParkingFee(update, body.getDailyParkingFee());
+        UHeadquarter.dailyPetrolCarParkingFee(update, body.getDailyPetrolCarParkingFee());
+        UHeadquarter.dailyPetrolMotorbikeParkingFee(update, body.getDailyPetrolMotorbikeParkingFee());
+        UHeadquarter.dailyElectricCarParkingFee(update, body.getDailyElectricCarParkingFee());
+        UHeadquarter.dailyElectricMotorbikeParkingFee(update, body.getDailyElectricMotorbikeParkingFee());
+        UHeadquarter.updatedAt(update, System.currentTimeMillis());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(headquarterObjectId), update, Headquarter.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterObjectId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
     @PutMapping("/{headquarterId}/monthly-parking-fee")
     public ResponseEntity<BaseResponse<Long>> updateMonthlyHeadquarterParkingFee(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         Update update = new Update();
-        update.set(UHeadquarter.monthlyParkingFee, body.getMonthlyParkingFee());
-        update.set(UHeadquarter.monthlyPetrolCarParkingFee, body.getMonthlyPetrolCarParkingFee());
-        update.set(UHeadquarter.monthlyPetrolMotorbikeParkingFee, body.getMonthlyPetrolMotorbikeParkingFee());
-        update.set(UHeadquarter.monthlyElectricCarParkingFee, body.getMonthlyElectricCarParkingFee());
-        update.set(UHeadquarter.monthlyElectricMotorbikeParkingFee, body.getMonthlyElectricMotorbikeParkingFee());
-        update.set(UHeadquarter.updatedAt, System.currentTimeMillis());
+        UHeadquarter.monthlyParkingFee(update, body.getMonthlyParkingFee());
+        UHeadquarter.monthlyPetrolCarParkingFee(update, body.getMonthlyPetrolCarParkingFee());
+        UHeadquarter.monthlyPetrolMotorbikeParkingFee(update, body.getMonthlyPetrolMotorbikeParkingFee());
+        UHeadquarter.monthlyElectricCarParkingFee(update, body.getMonthlyElectricCarParkingFee());
+        UHeadquarter.monthlyElectricMotorbikeParkingFee(update, body.getMonthlyElectricMotorbikeParkingFee());
+        UHeadquarter.updatedAt(update, System.currentTimeMillis());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(headquarterObjectId), update, Headquarter.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterObjectId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
     @DeleteMapping("/{headquarterId}")
     public ResponseEntity<BaseResponse<Headquarter>> deleteById(
-            @Valid @NotNullObjectId @PathVariable("headquarterId") String headquarterId
+            @Valid @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
@@ -321,7 +320,7 @@ public class HeadquarterController {
 
     @GetMapping("/{headquarterId}/linkings/headquarters")
     public ResponseEntity<BaseResponse<List<Headquarter>>> findLinkingHeadquarters(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId
+            @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -349,7 +348,7 @@ public class HeadquarterController {
     @DeleteMapping("/{headquarterId}/linkings/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
             @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @RequestParam("ids") List<String> ids
+            @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<HeadquarterLinking> linkingsToDelete = new LinkedList<>();
@@ -375,7 +374,7 @@ public class HeadquarterController {
     @DeleteMapping("/{headquarterId}/linkings/headquarters/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByOtherHeadquarterIds(
             @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @RequestParam("ids") List<String> ids
+            @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<HeadquarterLinking> linkingsToDelete = new LinkedList<>();
@@ -444,7 +443,7 @@ public class HeadquarterController {
 
     @GetMapping("/{rootId}/manages")
     public ResponseEntity<BaseResponse<List<HeadquarterManageHeadquarter>>> findManages(
-            @NotNullObjectId @PathVariable("rootId") String rootId
+            @PathVariable("rootId") String rootId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId rootObjectId = ObjectIdUtils.force(rootId);
@@ -455,7 +454,7 @@ public class HeadquarterController {
 
     @GetMapping("/{rootId}/manages/headquarters")
     public ResponseEntity<BaseResponse<List<Headquarter>>> findChildHeadquarters(
-            @NotNullObjectId @PathVariable("rootId") String rootId
+            @PathVariable("rootId") String rootId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId rootObjectId = ObjectIdUtils.force(rootId);
@@ -468,8 +467,8 @@ public class HeadquarterController {
 
     @DeleteMapping("/{rootId}/manages/{manageId}")
     public ResponseEntity<BaseResponse<HeadquarterManageHeadquarter>> deleteOneManage(
-            @NotNullObjectId @PathVariable("rootId") String rootId,
-            @NotNullObjectId @PathVariable("manageId") String manageId
+            @PathVariable("rootId") String rootId,
+            @PathVariable("manageId") String manageId
     ) throws SafeException {
         ObjectId id = ObjectIdUtils.force(manageId);
         ObjectId rootObjectId = ObjectIdUtils.force(rootId);
@@ -482,8 +481,8 @@ public class HeadquarterController {
 
     @DeleteMapping("/{rootId}/manages/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteManageByIds(
-            @NotNullObjectId @PathVariable("rootId") String rootId,
-            @NotNullObjectId @RequestParam("ids") List<String> ids
+            @PathVariable("rootId") String rootId,
+            @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId rootObjectId = ObjectIdUtils.force(rootId);
         List<HeadquarterManageHeadquarter> managesToDelete = new LinkedList<>();
@@ -505,8 +504,8 @@ public class HeadquarterController {
 
     @DeleteMapping("/{rootId}/manages/headquarters/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByChildIds(
-            @NotNullObjectId @PathVariable("rootId") String rootId,
-            @NotNullObjectId @RequestParam("ids") List<String> ids
+            @PathVariable("rootId") String rootId,
+            @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId rootObjectId = ObjectIdUtils.force(rootId);
         List<HeadquarterManageHeadquarter> managesToDelete = new LinkedList<>();
@@ -527,7 +526,7 @@ public class HeadquarterController {
 
     @GetMapping("/{childId}/managed-bys")
     public ResponseEntity<BaseResponse<List<HeadquarterManageHeadquarter>>> findManageBys(
-            @NotNullObjectId @PathVariable("childId") String childId
+            @PathVariable("childId") String childId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId childObjectId = ObjectIdUtils.force(childId);
@@ -537,7 +536,7 @@ public class HeadquarterController {
 
     @GetMapping("/{childId}/managed-bys/headquarters")
     public ResponseEntity<BaseResponse<List<Headquarter>>> findManageByHeadquarters(
-            @NotNullObjectId @PathVariable("childId") String childId
+            @PathVariable("childId") String childId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId childObjectId = ObjectIdUtils.force(childId);

@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.constraints.NotBlank;
 
@@ -14,9 +13,7 @@ import javax.validation.constraints.NotBlank;
 @NoArgsConstructor
 public class CreateHeadquarterLinkingRequest {
     @NotBlank
-    @NotNullObjectId
     private String id1;
     @NotBlank
-    @NotNullObjectId
     private String id2;
 }

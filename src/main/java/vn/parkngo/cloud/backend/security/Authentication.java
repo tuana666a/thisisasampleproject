@@ -11,6 +11,7 @@ import org.bson.types.ObjectId;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.BadAuthException;
 import vn.parkngo.cloud.backend.exceptions.NameSpaceNotMatchException;
+import vn.parkngo.cloud.backend.utils.JsonUtils;
 
 import java.util.Objects;
 
@@ -44,7 +45,7 @@ public class Authentication {
     public static Authentication parse(String input) throws BadAuthException {
         if (input == null) throw new BadAuthException(null);
         try {
-            return new ObjectMapper().readValue(input, Authentication.class);
+            return JsonUtils.read(input, Authentication.class);
         } catch (JsonProcessingException e) {
             throw new BadAuthException(input);
         }
@@ -75,7 +76,7 @@ public class Authentication {
     }
 
     public String toJson() throws JsonProcessingException {
-        return new ObjectMapper().writeValueAsString(this);
+        return JsonUtils.toJson(this);
     }
 
     @Override

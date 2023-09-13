@@ -32,7 +32,6 @@ import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.*;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -69,7 +68,7 @@ public class HeadquarterAccountController {
 
     @GetMapping("/{accountId}")
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> findById(
-            @NotNullObjectId @PathVariable("accountId") String otherAccountId
+            @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
@@ -85,7 +84,7 @@ public class HeadquarterAccountController {
 
     @PutMapping("/{accountId}")
     public ResponseEntity<BaseResponse<Long>> updateById(
-            @NotNullObjectId @PathVariable("accountId") String otherAccountId,
+            @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
@@ -95,13 +94,13 @@ public class HeadquarterAccountController {
         }
 
         Update update = new Update();
-        if (body.getPhoneNumber() != null) update.set(UHeadquarterUserAccount.phoneNumber, body.getPhoneNumber());
-        if (body.getName() != null) update.set(UHeadquarterUserAccount.name, body.getName());
-        if (body.getFullName() != null) update.set(UHeadquarterUserAccount.fullName, body.getFullName());
-        if (body.getAddress() != null) update.set(UHeadquarterUserAccount.address, body.getAddress());
+        UHeadquarterUserAccount.phoneNumberIfNotNull(update, body.getPhoneNumber());
+        UHeadquarterUserAccount.nameIfNotNull(update, body.getName());
+        UHeadquarterUserAccount.fullNameIfNotNull(update, body.getFullName());
+        UHeadquarterUserAccount.addressIfNotNull(update, body.getAddress());
         // not allow to update headquarterId, email
-        update.set(UHeadquarterUserAccount.updatedAt, System.currentTimeMillis());
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(otherAccountObjectId), update, HeadquarterUserAccount.class);
+        UHeadquarterUserAccount.updatedAt(update, System.currentTimeMillis());
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(otherAccountObjectId), update, HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarterUsers(otherAccountId));
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -110,7 +109,7 @@ public class HeadquarterAccountController {
 
     @PutMapping("/{accountId}/password")
     public ResponseEntity<BaseResponse<Long>> updatePasswordById(
-            @NotNullObjectId @PathVariable("accountId") String otherAccountId,
+            @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody PasswordRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
@@ -119,8 +118,8 @@ public class HeadquarterAccountController {
             throw new ForbiddenException("CAN_NOT_UPDATE_OTHER_ACCOUNT_PASSWORD");
         }
         String hashedPassword = EncodeUtils.sha256().update(body.getPassword()).hex();
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(otherAccountObjectId),
-                Update.update(UHeadquarterUserAccount.password, hashedPassword),
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(otherAccountObjectId),
+                UHeadquarterUserAccount.password(hashedPassword),
                 HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarterUsers(otherAccountId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -128,7 +127,7 @@ public class HeadquarterAccountController {
 
     @DeleteMapping("/{accountId}")
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> deleteById(
-            @NotNullObjectId @PathVariable("accountId") String otherAccountId
+            @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
@@ -198,8 +197,8 @@ public class HeadquarterAccountController {
         String oldHashedPassword = EncodeUtils.sha256().update(body.getOldPassword()).hex();
         String newHashedPassword = EncodeUtils.sha256().update(body.getNewPassword()).hex();
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(CCriteria.idIs(accountObjectId).and(UHeadquarterUserAccount.password).is(oldHashedPassword)),
-                Update.update(UHeadquarterUserAccount.password, newHashedPassword),
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountObjectId).and(UHeadquarterUserAccount.password).is(oldHashedPassword)),
+                UHeadquarterUserAccount.password(newHashedPassword),
                 HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarterUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -228,8 +227,8 @@ public class HeadquarterAccountController {
 
         simpleGridFsService.deleteById(headquarterUserAccount.getAvatarFileId());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(accountObjectId),
-                Update.update(UHeadquarterUserAccount.avatarFileId, fileId),
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountObjectId),
+                UHeadquarterUserAccount.avatarFileId(fileId),
                 HeadquarterUserAccount.class);
         return ResponseEntity.ok(BaseResponse.success());
     }

@@ -6,7 +6,7 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -16,11 +16,11 @@ import java.util.List;
 @Setter
 public class EndUserAccountPreference {
     @Id
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId endUserAccountId;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId defaultParkingCardId;
     private List<ParkingVehicle> parkingVehicles = new LinkedList<>();
     private @Deprecated Boolean isQuickLoginWithFingerprint = false;

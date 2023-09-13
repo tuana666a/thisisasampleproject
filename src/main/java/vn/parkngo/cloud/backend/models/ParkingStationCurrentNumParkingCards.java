@@ -6,14 +6,14 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Getter
 @Setter
 @Document(collection = "parkingStationCurrentNumParkingCards")
 public class ParkingStationCurrentNumParkingCards {
     @Id
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
     private Long currentNumMonthlyParkingCards = 0L;
     private Long currentNumDailyParkingCards = 0L;

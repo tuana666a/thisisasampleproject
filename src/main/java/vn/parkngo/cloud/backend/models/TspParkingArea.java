@@ -7,7 +7,7 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Document(collection = "tspParkingArea")
 @Getter
@@ -16,7 +16,7 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 public class TspParkingArea {
     @Id
     private String id;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId parking_station_id;
     private String alias;
     private Integer max_size;

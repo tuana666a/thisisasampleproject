@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.payloads;
 
 import lombok.Getter;
 import lombok.Setter;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.constraints.NotBlank;
 
@@ -10,6 +9,5 @@ import javax.validation.constraints.NotBlank;
 @Setter
 public class EndUserRegisterParkingStationRequest {
     @NotBlank
-    @NotNullObjectId
     private String parkingStationId;
 }

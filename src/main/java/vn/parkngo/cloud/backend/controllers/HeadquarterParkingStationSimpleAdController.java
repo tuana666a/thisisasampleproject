@@ -35,9 +35,8 @@ import vn.parkngo.cloud.backend.payloads.UpdateSimpleAdRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
-import vn.parkngo.cloud.backend.utils.CCriteria;
+import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -69,8 +68,8 @@ public class HeadquarterParkingStationSimpleAdController {
 
     @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/simple-ads")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateSimpleAdRequest> bodies
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -143,19 +142,19 @@ public class HeadquarterParkingStationSimpleAdController {
 
         Update update = new Update();
 
-        if (body.getTitle() != null) update.set(USimpleAd.title, body.getTitle());
-        if (body.getContent() != null) update.set(USimpleAd.content, body.getContent());
-        if (body.getLink() != null) update.set(USimpleAd.link, body.getLink());
-        if (body.getLinks() != null) update.set(USimpleAd.links, body.getLinks());
-        if (body.getPreviewImageFileId() != null) update.set(USimpleAd.previewImageFileId, ObjectIdUtils.force(body.getPreviewImageFileId()));
-        if (body.getIconFileId() != null) update.set(USimpleAd.iconFileId, ObjectIdUtils.force(body.getIconFileId()));
-        if (body.getStartAt() != null) update.set(USimpleAd.startAt, body.getStartAt());
-        if (body.getEndAt() != null) update.set(USimpleAd.endAt, body.getEndAt());
-        if (body.getPlacement() != null) update.set(USimpleAd.placement, body.getPlacement());
-        if (body.getTargetEndUser() != null) update.set(USimpleAd.targetEndUser, body.getTargetEndUser());
+        USimpleAd.titleIfNotNull(update, body.getTitle());
+        USimpleAd.contentIfNotNull(update, body.getContent());
+        USimpleAd.linkIfNotNull(update, body.getLink());
+        USimpleAd.linksIfNotNull(update, body.getLinks());
+        USimpleAd.previewImageFileIdIfNotNull(update, ObjectIdUtils.force(body.getPreviewImageFileId()));
+        USimpleAd.iconFileIdIfNotNull(update, ObjectIdUtils.force(body.getIconFileId()));
+        USimpleAd.startAtIfNotNull(update, body.getStartAt());
+        USimpleAd.endAtIfNotNull(update, body.getEndAt());
+        USimpleAd.placementIfNotNull(update, body.getPlacement());
+        USimpleAd.targetEndUserIfNotNull(update, body.getTargetEndUser());
 
-        update.set(USimpleAd.updatedAt, System.currentTimeMillis());
-        Query q = new Query(CCriteria.idIs(simpleAdObjectId)
+        USimpleAd.updatedAt(update, System.currentTimeMillis());
+        Query q = new Query(C.id(simpleAdObjectId)
                 .and(USimpleAd.parkingStationId).is(parkingStationObjectId)
                 .and(USimpleAd.headquarterId).is(headquarterObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
@@ -196,9 +195,9 @@ public class HeadquarterParkingStationSimpleAdController {
 
     @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}/preview-image/file")
     public ResponseEntity<Resource> getPreviewImage(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
+            @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -230,9 +229,9 @@ public class HeadquarterParkingStationSimpleAdController {
 
     @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}/icon/file")
     public ResponseEntity<Resource> getIcon(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
+            @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);

@@ -17,10 +17,9 @@ import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingAreaCurrentNumVehiclesRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingAreaRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.CCriteria;
+import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.utils.QQuery;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
+import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -43,7 +42,7 @@ public class ParkingStationParkingAreaController {
 
     @GetMapping("/{parkingStationId}/parking-areas")
     public ResponseEntity<BaseResponse<List<ParkingArea>>> findAll(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingArea> parkingAreas = simpleParkingAreaRepository.findByParkingStationId(parkingStationObjectId);
@@ -52,7 +51,7 @@ public class ParkingStationParkingAreaController {
 
     @PostMapping("/{parkingStationId}/parking-areas")
     public ResponseEntity<BaseResponse<List<ParkingArea>>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingAreaRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -84,7 +83,7 @@ public class ParkingStationParkingAreaController {
 
     @PutMapping("/{parkingStationId}/parking-areas")
     public ResponseEntity<BaseResponse<List<ParkingArea>>> updateMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateParkingAreaRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -116,23 +115,23 @@ public class ParkingStationParkingAreaController {
 
     @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingAreaId") String parkingAreaId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody UpdateParkingAreaRequest body
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
 
         Update update = new Update();
-        if (body.getName() != null) update.set(UParkingArea.name, body.getName());
-        if (body.getLat() != null) update.set(UParkingArea.lat, body.getLat());
-        if (body.getLng() != null) update.set(UParkingArea.lng, body.getLng());
-        if (body.getX() != null) update.set(UParkingArea.x, body.getX());
-        if (body.getY() != null) update.set(UParkingArea.y, body.getY());
-        if (body.getZ() != null) update.set(UParkingArea.z, body.getZ());
-        if (body.getParkingVehicleType() != null) update.set(UParkingArea.parkingVehicleType, body.getParkingVehicleType());
+        UParkingArea.nameIfNotNull(update, body.getName());
+        UParkingArea.latIfNotNull(update, body.getLat());
+        UParkingArea.lngIfNotNull(update, body.getLng());
+        UParkingArea.xIfNotNull(update, body.getX());
+        UParkingArea.yIfNotNull(update, body.getY());
+        UParkingArea.zIfNotNull(update, body.getZ());
+        UParkingArea.parkingVehicleTypeIfNotNull(update, body.getParkingVehicleType());
 
-        Query q = new Query(CCriteria.idIs(parkingAreaObjectId).and(UParkingArea.parkingStationId).is(parkingStationObjectId));
+        Query q = new Query(C.id(parkingAreaObjectId).and(UParkingArea.parkingStationId).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -140,8 +139,8 @@ public class ParkingStationParkingAreaController {
 
     @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/current-num-vehicles")
     public ResponseEntity<BaseResponse<?>> updateCurrentNumVehicles(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingAreaId") String parkingAreaId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody UpdateParkingStationCurrentNumVehiclesRequest body
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -150,35 +149,35 @@ public class ParkingStationParkingAreaController {
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId)));
 
         Update update = new Update();
-        if (body.getCurrentNumVehicles() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumVehicles, body.getCurrentNumVehicles());
-        if (body.getCurrentNumPetrolCars() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumPetrolCars, body.getCurrentNumPetrolCars());
-        if (body.getCurrentNumPetrolMotorbikes() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumPetrolMotorbikes, body.getCurrentNumPetrolMotorbikes());
-        if (body.getCurrentNumElectricCars() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumElectricCars, body.getCurrentNumElectricCars());
-        if (body.getCurrentNumElectricMotorbikes() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumElectricMotorbikes, body.getCurrentNumElectricMotorbikes());
-        if (body.getCurrentNumBikes() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumBikes, body.getCurrentNumBikes());
+        UParkingAreaCurrentNumVehicles.currentNumVehiclesIfNotNull(update, body.getCurrentNumVehicles());
+        UParkingAreaCurrentNumVehicles.currentNumPetrolCarsIfNotNull(update, body.getCurrentNumPetrolCars());
+        UParkingAreaCurrentNumVehicles.currentNumPetrolMotorbikesIfNotNull(update, body.getCurrentNumPetrolMotorbikes());
+        UParkingAreaCurrentNumVehicles.currentNumElectricCarsIfNotNull(update, body.getCurrentNumElectricCars());
+        UParkingAreaCurrentNumVehicles.currentNumElectricMotorbikesIfNotNull(update, body.getCurrentNumElectricMotorbikes());
+        UParkingAreaCurrentNumVehicles.currentNumBikesIfNotNull(update, body.getCurrentNumBikes());
 
-        mongoTemplate.upsert(QQuery.idIs(parkingAreaObjectId), update, ParkingAreaCurrentNumVehicles.class);
+        mongoTemplate.upsert(Q.id(parkingAreaObjectId), update, ParkingAreaCurrentNumVehicles.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
     @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/max-num-vehicles")
     public ResponseEntity<BaseResponse<Long>> updateMaxNumVehicles(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingAreaId") String parkingAreaId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody UpdateParkingStationMaxNumVehiclesRequest body
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
 
         Update update = new Update();
-        if (body.getMaxNumVehicles() != null) update.set(UParkingArea.maxNumVehicles, body.getMaxNumVehicles());
-        if (body.getMaxNumPetrolCars() != null) update.set(UParkingArea.maxNumPetrolCars, body.getMaxNumPetrolCars());
-        if (body.getMaxNumPetrolMotorbikes() != null) update.set(UParkingArea.maxNumPetrolMotorbikes, body.getMaxNumPetrolMotorbikes());
-        if (body.getMaxNumElectricCars() != null) update.set(UParkingArea.maxNumElectricCars, body.getMaxNumElectricCars());
-        if (body.getMaxNumElectricMotorbikes() != null) update.set(UParkingArea.maxNumElectricMotorbikes, body.getMaxNumElectricMotorbikes());
-        if (body.getMaxNumBikes() != null) update.set(UParkingArea.maxNumBikes, body.getMaxNumBikes());
+        UParkingArea.maxNumVehiclesIfNotNull(update, body.getMaxNumVehicles());
+        UParkingArea.maxNumPetrolCarsIfNotNull(update, body.getMaxNumPetrolCars());
+        UParkingArea.maxNumPetrolMotorbikesIfNotNull(update, body.getMaxNumPetrolMotorbikes());
+        UParkingArea.maxNumElectricCarsIfNotNull(update, body.getMaxNumElectricCars());
+        UParkingArea.maxNumElectricMotorbikesIfNotNull(update, body.getMaxNumElectricMotorbikes());
+        UParkingArea.maxNumBikesIfNotNull(update, body.getMaxNumBikes());
 
-        Query q = new Query(CCriteria.idIs(parkingAreaObjectId).and(UParkingArea.parkingStationId).is(parkingStationObjectId));
+        Query q = new Query(C.id(parkingAreaObjectId).and(UParkingArea.parkingStationId).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId));
         return ResponseEntity.ok(BaseResponse.success(body.getMaxNumVehicles()));
@@ -186,8 +185,8 @@ public class ParkingStationParkingAreaController {
 
     @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/current-num-vehicles")
     public ResponseEntity<BaseResponse<?>> updateTspCurrentNumVehicles(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingAreaId") String parkingAreaId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody TspUpdateParkingStationCurrentNumVehiclesRequest body
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -196,21 +195,21 @@ public class ParkingStationParkingAreaController {
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId)));
 
         Update update = new Update();
-        if (body.getCurrent_num_vehicles() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumVehicles, body.getCurrent_num_vehicles());
-        if (body.getCurrent_num_petrol_cars() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumPetrolCars, body.getCurrent_num_petrol_cars());
-        if (body.getCurrent_num_petrol_motorbikes() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumPetrolMotorbikes, body.getCurrent_num_petrol_motorbikes());
-        if (body.getCurrent_num_electric_cars() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumElectricCars, body.getCurrent_num_electric_cars());
-        if (body.getCurrent_num_electric_motorbikes() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumElectricMotorbikes, body.getCurrent_num_electric_motorbikes());
-        if (body.getCurrent_num_bikes() != null) update.set(UParkingAreaCurrentNumVehicles.currentNumBikes, body.getCurrent_num_bikes());
+        UParkingAreaCurrentNumVehicles.currentNumVehiclesIfNotNull(update, body.getCurrent_num_vehicles());
+        UParkingAreaCurrentNumVehicles.currentNumPetrolCarsIfNotNull(update, body.getCurrent_num_petrol_cars());
+        UParkingAreaCurrentNumVehicles.currentNumPetrolMotorbikesIfNotNull(update, body.getCurrent_num_petrol_motorbikes());
+        UParkingAreaCurrentNumVehicles.currentNumElectricCarsIfNotNull(update, body.getCurrent_num_electric_cars());
+        UParkingAreaCurrentNumVehicles.currentNumElectricMotorbikesIfNotNull(update, body.getCurrent_num_electric_motorbikes());
+        UParkingAreaCurrentNumVehicles.currentNumBikesIfNotNull(update, body.getCurrent_num_bikes());
 
-        mongoTemplate.upsert(QQuery.idIs(parkingAreaObjectId), update, ParkingAreaCurrentNumVehicles.class);
+        mongoTemplate.upsert(Q.id(parkingAreaObjectId), update, ParkingAreaCurrentNumVehicles.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
     @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/max-num-vehicles")
     public ResponseEntity<BaseResponse<Long>> updateTspMaxNumVehicles(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingAreaId") String parkingAreaId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody TspUpdateParkingStationMaxNumVehiclesRequest body
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -219,14 +218,14 @@ public class ParkingStationParkingAreaController {
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId)));
 
         Update update = new Update();
-        if (body.getMax_num_vehicles() != null) update.set(UParkingArea.maxNumVehicles, body.getMax_num_vehicles());
-        if (body.getMax_num_petrol_cars() != null) update.set(UParkingArea.maxNumPetrolCars, body.getMax_num_petrol_cars());
-        if (body.getMax_num_petrol_motorbikes() != null) update.set(UParkingArea.maxNumPetrolMotorbikes, body.getMax_num_petrol_motorbikes());
-        if (body.getMax_num_electric_cars() != null) update.set(UParkingArea.maxNumElectricCars, body.getMax_num_electric_cars());
-        if (body.getMax_num_electric_motorbikes() != null) update.set(UParkingArea.maxNumElectricMotorbikes, body.getMax_num_electric_motorbikes());
-        if (body.getMax_num_bikes() != null) update.set(UParkingArea.maxNumBikes, body.getMax_num_bikes());
+        UParkingArea.maxNumVehiclesIfNotNull(update, body.getMax_num_vehicles());
+        UParkingArea.maxNumPetrolCarsIfNotNull(update, body.getMax_num_petrol_cars());
+        UParkingArea.maxNumPetrolMotorbikesIfNotNull(update, body.getMax_num_petrol_motorbikes());
+        UParkingArea.maxNumElectricCarsIfNotNull(update, body.getMax_num_electric_cars());
+        UParkingArea.maxNumElectricMotorbikesIfNotNull(update, body.getMax_num_electric_motorbikes());
+        UParkingArea.maxNumBikesIfNotNull(update, body.getMax_num_bikes());
 
-        Query q = new Query(CCriteria.idIs(parkingAreaObjectId).and(UParkingArea.parkingStationId).is(parkingStationObjectId));
+        Query q = new Query(C.id(parkingAreaObjectId).and(UParkingArea.parkingStationId).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -234,8 +233,8 @@ public class ParkingStationParkingAreaController {
 
     @DeleteMapping("/{parkingStationId}/parking-areas/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @RequestParam("ids") List<String> ids
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingArea> toBeDeleted = new LinkedList<>();

@@ -32,9 +32,8 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardReposito
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.utils.QQuery;
+import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -90,7 +89,7 @@ public class EndUserParkingCardController {
 
     @PutMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-registration-1/file")
     public ResponseEntity<BaseResponse<Void>> updateVehicleRegistration1_v2(
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
+            @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
@@ -121,8 +120,8 @@ public class EndUserParkingCardController {
 
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId1());
-        mongoTemplate.updateFirst(QQuery.idIs(parkingCardObjectId),
-                new Update().set(UParkingCard.parkingVehicleRegistrationFileId1, fileId),
+        mongoTemplate.updateFirst(Q.id(parkingCardObjectId),
+                UParkingCard.parkingVehicleRegistrationFileId1(fileId),
                 ParkingCard.class);
 
         return ResponseEntity.ok(BaseResponse.success());
@@ -130,7 +129,7 @@ public class EndUserParkingCardController {
 
     @PutMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-registration-2/file")
     public ResponseEntity<BaseResponse<Void>> updateVehicleRegistration2_V2(
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
+            @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
@@ -160,8 +159,8 @@ public class EndUserParkingCardController {
 
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId2());
-        mongoTemplate.updateFirst(QQuery.idIs(parkingCardObjectId),
-                new Update().set(UParkingCard.parkingVehicleRegistrationFileId2, fileId),
+        mongoTemplate.updateFirst(Q.id(parkingCardObjectId),
+                UParkingCard.parkingVehicleRegistrationFileId2(fileId),
                 ParkingCard.class);
 
         return ResponseEntity.ok(BaseResponse.success());
@@ -169,7 +168,7 @@ public class EndUserParkingCardController {
 
     @PutMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-image/file")
     public ResponseEntity<BaseResponse<Void>> updateParkingVehicleImage_V2(
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
+            @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
@@ -199,15 +198,15 @@ public class EndUserParkingCardController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
 
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleImageFileId());
-        mongoTemplate.updateFirst(QQuery.idIs(parkingCardObjectId),
-                new Update().set(UParkingCard.parkingVehicleImageFileId, fileId),
+        mongoTemplate.updateFirst(Q.id(parkingCardObjectId),
+                UParkingCard.parkingVehicleImageFileId(fileId),
                 ParkingCard.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
     @PutMapping("/current/parking-cards/{parkingCardId}/auto-pay-with-balance")
     public ResponseEntity<BaseResponse<Long>> updateAutoPayWithBalance(
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
+            @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateAutoPayWithBalanceRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
@@ -222,8 +221,8 @@ public class EndUserParkingCardController {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
         }
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(parkingCardObjectId),
-                Update.update(UParkingCard.autoPayWithBalance, body.getAuto()),
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingCardObjectId),
+                UParkingCard.autoPayWithBalance(body.getAuto()),
                 ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingCards(parkingCardId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -231,7 +230,7 @@ public class EndUserParkingCardController {
 
     @GetMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-registration-1/file")
     public ResponseEntity<Resource> getParkingVehicleRegistration1_V2(
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
+            @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
@@ -266,7 +265,7 @@ public class EndUserParkingCardController {
 
     @GetMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-registration-2/file")
     public ResponseEntity<Resource> getParkingVehicleRegistration2_V2(
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
+            @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
@@ -301,7 +300,7 @@ public class EndUserParkingCardController {
 
     @GetMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-image/file")
     public ResponseEntity<Resource> getParkingVehicleImage_V2(
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
+            @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);

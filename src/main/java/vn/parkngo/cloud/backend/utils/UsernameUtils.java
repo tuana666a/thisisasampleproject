@@ -1,4 +1,4 @@
-package vn.parkngo.cloud.backend.validations;
+package vn.parkngo.cloud.backend.utils;
 
 import java.util.Arrays;
 import java.util.HashSet;

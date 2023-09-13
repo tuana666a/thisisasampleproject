@@ -4,7 +4,6 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import org.springframework.web.filter.OncePerRequestFilter;
-import vn.parkngo.cloud.backend.exceptions.BadAuthException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 

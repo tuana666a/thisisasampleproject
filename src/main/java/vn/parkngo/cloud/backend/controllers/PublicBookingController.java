@@ -19,7 +19,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingBookingRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSlotRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.Objects;
@@ -40,7 +39,7 @@ public class PublicBookingController {
     @PostMapping("/slots/{parkingSlotId}")
     // TODO: async processing, rate limit, check exists
     public ResponseEntity<BaseResponse<ParkingBooking>> book(
-            @NotNullObjectId @PathVariable("parkingSlotId") String parkingSlotId,
+            @PathVariable("parkingSlotId") String parkingSlotId,
             @Valid @RequestBody CreateAnonymousParkingBookingRequest body
     ) throws SafeException {
         ObjectId slotObjectId = ObjectIdUtils.force(parkingSlotId);

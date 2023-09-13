@@ -20,12 +20,11 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.*;
-import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.*;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -57,7 +56,7 @@ public class EndUserParkingBillController {
     @PostMapping("/current/pay-parking-bills/{billId}")
     // TODO: async processing, payment gateway
     public ResponseEntity<BaseResponse<String>> payBill(
-            @NotNullObjectId @PathVariable("billId") String billId
+            @PathVariable("billId") String billId
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
@@ -79,7 +78,7 @@ public class EndUserParkingBillController {
                 new Update().inc(UEndUserAccount.balance, -(parkingBill.getValue())),
                 EndUserAccount.class);
         mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(billObjectId)),
-                Update.update(UParkingBill.status, ParkingBillStatus.PAID),
+                UParkingBill.status(ParkingBillStatus.PAID),
                 ParkingBill.class);
 
         return ResponseEntity.ok(BaseResponse.success(billId));

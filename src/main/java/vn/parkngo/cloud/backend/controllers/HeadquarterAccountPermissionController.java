@@ -18,7 +18,6 @@ import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
 import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.Iterator;
@@ -38,7 +37,7 @@ public class HeadquarterAccountPermissionController {
 
     @GetMapping("/{accountId}/permissions")
     public ResponseEntity<BaseResponse<List<Permission>>> getPermissions(
-            @NotNullObjectId @PathVariable("accountId") String otherAccountId
+            @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
@@ -76,7 +75,7 @@ public class HeadquarterAccountPermissionController {
 
     @DeleteMapping("/permissions/{permissionId}")
     public ResponseEntity<BaseResponse<Permission>> deleteById(
-            @NotNullObjectId @PathVariable("permissionId") String permissionId
+            @PathVariable("permissionId") String permissionId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);

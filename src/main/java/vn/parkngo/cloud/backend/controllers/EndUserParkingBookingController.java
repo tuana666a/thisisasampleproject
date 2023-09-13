@@ -15,16 +15,15 @@ import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.ParkingBooking;
 import vn.parkngo.cloud.backend.models.ParkingCard;
 import vn.parkngo.cloud.backend.models.ParkingSlot;
-import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingBookingRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingBookingRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSlotRepository;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -49,7 +48,7 @@ public class EndUserParkingBookingController {
     @PostMapping("/current/bookings/slots/{parkingSlotId}")
     // TODO: async processing, rate limit, check exists
     public ResponseEntity<BaseResponse<ParkingBooking>> createOne(
-            @NotNullObjectId @PathVariable("parkingSlotId") String parkingSlotId,
+            @PathVariable("parkingSlotId") String parkingSlotId,
             @Valid @RequestBody CreateParkingBookingRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();

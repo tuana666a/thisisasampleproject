@@ -22,7 +22,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleVIP_QRRepository;
 import vn.parkngo.cloud.backend.services.SettingsService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.List;
 
@@ -38,7 +37,7 @@ public class ParkingStationVipQrController {
 
     @GetMapping("/{parkingStationId}/vip-qr-s")
     public ResponseEntity<BaseResponse<List<VIP_QR>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -59,7 +58,7 @@ public class ParkingStationVipQrController {
 
     @PostMapping("/{parkingStationId}/vip-qr")
     public ResponseEntity<BaseResponse<VIP_QR>> createOne(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateVipQrRequest body
     ) throws QueryResolverException, SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -99,8 +98,8 @@ public class ParkingStationVipQrController {
 
     @DeleteMapping("/{parkingStationId}/vip-qr-s/{vipQrId}")
     public ResponseEntity<BaseResponse<VIP_QR>> deleteOne(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("vipQrId") String vipQrId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("vipQrId") String vipQrId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId vipQrObjectId = ObjectIdUtils.force(vipQrId);

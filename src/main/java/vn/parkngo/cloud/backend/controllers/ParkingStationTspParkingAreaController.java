@@ -18,13 +18,15 @@ import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QTspParkingArea;
 import vn.parkngo.cloud.backend.models.TspParkingArea;
 import vn.parkngo.cloud.backend.models.UTspParkingArea;
-import vn.parkngo.cloud.backend.payloads.*;
+import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.payloads.CreateTspParkingAreaRequest;
+import vn.parkngo.cloud.backend.payloads.ManyRequest;
+import vn.parkngo.cloud.backend.payloads.UpdateTspParkingAreaRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspParkingAreaRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -44,7 +46,7 @@ public class ParkingStationTspParkingAreaController {
 
     @GetMapping("/{parkingStationId}/tsp/parking-areas")
     public ResponseEntity<BaseResponse<List<TspParkingArea>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -57,7 +59,7 @@ public class ParkingStationTspParkingAreaController {
 
     @PostMapping("/{parkingStationId}/tsp/parking-areas")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateTspParkingAreaRequest> bodies
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
@@ -87,7 +89,7 @@ public class ParkingStationTspParkingAreaController {
 
     @PutMapping("/{parkingStationId}/tsp/parking-areas")
     public ResponseEntity<BaseResponse<Integer>> updateMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateTspParkingAreaRequest> bodies
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
@@ -99,8 +101,8 @@ public class ParkingStationTspParkingAreaController {
         for (UpdateTspParkingAreaRequest body : bodies.getData()) {
             String alias = body.getAlias();
             Update update = new Update();
-            if (body.getCurrent_size() != null) update.set(UTspParkingArea.current_size, body.getCurrent_size());
-            if (body.getMax_size() != null) update.set(UTspParkingArea.max_size, body.getMax_size());
+            UTspParkingArea.current_sizeIfNotNull(update, body.getCurrent_size());
+            UTspParkingArea.max_sizeIfNotNull(update, body.getMax_size());
             Query q = new Query(Criteria.where(UTspParkingArea.alias).is(alias).and(UTspParkingArea.parking_station_id).is(parkingStationObjectId));
             bulkOps.updateOne(q, update);
         }
@@ -110,7 +112,7 @@ public class ParkingStationTspParkingAreaController {
 
     @DeleteMapping("/{parkingStationId}/tsp/parking-areas/aliases")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByAreas(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("aliases") List<String> aliases
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();

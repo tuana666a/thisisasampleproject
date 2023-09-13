@@ -18,7 +18,6 @@ import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -32,7 +31,7 @@ public class HeadquarterSimpleAdMediaController {
 
     @PostMapping("/{headquarterId}/simple-ads/media")
     public ResponseEntity<BaseResponse<String>> uploadOne(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @RequestParam("file") MultipartFile file
     ) throws NoFileUploadException, IOException {
         if (file == null) {
@@ -51,7 +50,7 @@ public class HeadquarterSimpleAdMediaController {
 
     @DeleteMapping("/{headquarterId}/simple-ads/medias/{fileId}")
     public ResponseEntity<BaseResponse<String>> deleteOne(
-            @NotNullObjectId @PathVariable("fileId") String fileId
+            @PathVariable("fileId") String fileId
     ) throws SafeException {
         // TODO: check privilege
         ObjectId fileObjectId = ObjectIdUtils.force(fileId);
@@ -61,7 +60,7 @@ public class HeadquarterSimpleAdMediaController {
 
     @GetMapping("/{headquarterId}/simple-ads/medias/{fileId}")
     public ResponseEntity<Resource> getById(
-            @NotNullObjectId @PathVariable("fileId") String fileId
+            @PathVariable("fileId") String fileId
     ) throws SafeException {
         // TODO: check privilege
         ObjectId fileObjectId = ObjectIdUtils.force(fileId);

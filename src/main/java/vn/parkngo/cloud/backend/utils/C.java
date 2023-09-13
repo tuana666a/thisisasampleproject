@@ -2,8 +2,8 @@ package vn.parkngo.cloud.backend.utils;
 
 import org.springframework.data.mongodb.core.query.Criteria;
 
-public class CCriteria {
-    public static Criteria idIs(Object id) {
+public class C {
+    public static Criteria id(Object id) {
         return Criteria.where("_id").is(id);
     }
 }

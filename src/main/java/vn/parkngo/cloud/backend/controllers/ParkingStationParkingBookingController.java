@@ -13,7 +13,6 @@ import vn.parkngo.cloud.backend.models.ParkingBooking;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingBookingRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.List;
 
@@ -26,7 +25,7 @@ public class ParkingStationParkingBookingController {
 
     @GetMapping("/{parkingStationId}/parking-bookings")
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingBooking> bookings = simpleParkingBookingRepository.findByParkingStationId(parkingStationObjectId);

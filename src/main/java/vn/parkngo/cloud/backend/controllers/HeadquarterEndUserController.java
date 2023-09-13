@@ -29,9 +29,8 @@ import vn.parkngo.cloud.backend.models.UEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateEndUserLevelRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
-import vn.parkngo.cloud.backend.utils.CCriteria;
+import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.List;
 
@@ -51,7 +50,7 @@ public class HeadquarterEndUserController {
 
     @GetMapping("/{headquarterId}/end-users")
     public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -71,8 +70,8 @@ public class HeadquarterEndUserController {
 
     @GetMapping("/{headquarterId}/end-users/{endUserId}/citizen-id-card-1/file")
     public ResponseEntity<Resource> getCitizenIdCard1_V2(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("endUserId") String endUserId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("endUserId") String endUserId
     ) throws SafeException {
         ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -101,8 +100,8 @@ public class HeadquarterEndUserController {
 
     @GetMapping("/{headquarterId}/end-users/{endUserId}/citizen-id-card-2/file")
     public ResponseEntity<Resource> getCitizenIdCard2_V2(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("endUserId") String endUserId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("endUserId") String endUserId
     ) throws SafeException {
         ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -131,14 +130,14 @@ public class HeadquarterEndUserController {
 
     @PutMapping("/{headquarterId}/end-users/{endUserId}/level")
     public ResponseEntity<BaseResponse<?>> setLevel(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("endUserId") String endUserId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("endUserId") String endUserId,
             @RequestBody UpdateEndUserLevelRequest body
     ) throws SafeException {
         ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        Query q = new Query(CCriteria.idIs(endUserAccountObjectId).and(UEndUserAccount.headquarterId).is(headquarterObjectId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, Update.update(UEndUserAccount.level, body.getLevel()), EndUserAccount.class);
+        Query q = new Query(C.id(endUserAccountObjectId).and(UEndUserAccount.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UEndUserAccount.level(body.getLevel()), EndUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId));
         }

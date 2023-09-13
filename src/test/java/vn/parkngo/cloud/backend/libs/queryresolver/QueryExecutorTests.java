@@ -9,7 +9,6 @@ import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.CriteriaOperationN
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryPatternNotMatchException;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.SortOperationNotSupported;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.SortPatternNotMatchException;
-import vn.parkngo.cloud.backend.libs.queryresolver.models.Person;
 
 import java.util.LinkedList;
 import java.util.List;

@@ -33,7 +33,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -55,7 +54,7 @@ public class ParkingStationParkingHistoryController {
 
     @PostMapping("/{parkingStationId}/parking-histories")
     public ResponseEntity<BaseResponse<?>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateParkingHistoryRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -101,7 +100,7 @@ public class ParkingStationParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/parking-histories")
     public ResponseEntity<BaseResponse<List<ParkingHistory>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "createdAt=-1") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -122,8 +121,8 @@ public class ParkingStationParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/parking-histories/{parkingHistoryId}/image-in/file")
     public ResponseEntity<Resource> getImageInFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingHistoryId") String parkingHistoryId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
@@ -156,8 +155,8 @@ public class ParkingStationParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/parking-histories/{parkingHistoryId}/image-out/file")
     public ResponseEntity<Resource> getImageOutFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingHistoryId") String parkingHistoryId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
@@ -190,8 +189,8 @@ public class ParkingStationParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/parking-histories/{parkingHistoryId}/overview-image-in/file")
     public ResponseEntity<Resource> getOverviewImageInFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingHistoryId") String parkingHistoryId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
@@ -224,8 +223,8 @@ public class ParkingStationParkingHistoryController {
 
     @GetMapping("/{parkingStationId}/parking-histories/{parkingHistoryId}/overview-image-out/file")
     public ResponseEntity<Resource> getOverviewImageOutFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingHistoryId") String parkingHistoryId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);

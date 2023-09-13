@@ -19,7 +19,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -43,7 +42,7 @@ public class ParkingStationLinkingController {
 
     @GetMapping("/{parkingStationId}/linkings")
     public ResponseEntity<BaseResponse<List<ParkingStationLinking>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -54,7 +53,7 @@ public class ParkingStationLinkingController {
 
     @GetMapping("/{parkingStationId}/linkings/parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> findLinkedParkingStations(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -64,8 +63,8 @@ public class ParkingStationLinkingController {
 
     @DeleteMapping("/{parkingStationId}/linkings/{linkingId}")
     public ResponseEntity<BaseResponse<ParkingStationLinking>> deleteOne(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("linkingId") String linkingId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("linkingId") String linkingId
     ) throws SafeException {
         ObjectId id = ObjectIdUtils.force(linkingId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -79,8 +78,8 @@ public class ParkingStationLinkingController {
 
     @DeleteMapping("/{parkingStationId}/linkings/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @RequestParam("ids") List<String> ids
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationLinking> linkingsToDelete = new LinkedList<>();
@@ -103,8 +102,8 @@ public class ParkingStationLinkingController {
 
     @DeleteMapping("/{parkingStationId}/linkings/parking-stations/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByOtherParkingStationIds(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @RequestParam("ids") List<String> ids
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationLinking> linkingsToDelete = new LinkedList<>();

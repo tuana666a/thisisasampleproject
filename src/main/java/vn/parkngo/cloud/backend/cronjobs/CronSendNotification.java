@@ -13,7 +13,7 @@ import vn.parkngo.cloud.backend.models.Notification;
 import vn.parkngo.cloud.backend.models.QNotification;
 import vn.parkngo.cloud.backend.models.UNotification;
 import vn.parkngo.cloud.backend.repositories.SimpleNotificationRepository;
-import vn.parkngo.cloud.backend.utils.QQuery;
+import vn.parkngo.cloud.backend.utils.Q;
 
 @Component
 @Slf4j
@@ -32,7 +32,7 @@ public class CronSendNotification {
     public void notifyEndUsers() {
         for (Notification notification : simpleNotificationRepository.findAll(QNotification.notification.notifyAt.lt(System.currentTimeMillis())
                 .and(QNotification.notification.sent.isFalse()))) {
-            mongoTemplate.updateFirst(QQuery.idIs(notification.getId()), Update.update(UNotification.sent, true), Notification.class);
+            mongoTemplate.updateFirst(Q.id(notification.getId()), UNotification.sent(true), Notification.class);
             rabbitTemplate.convertAndSend(QueueName.SEND_ONE_NOTIFICATION, notification);
             log.info("send-notification {}", notification.getId());
         }

@@ -23,7 +23,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserRegisterParkingStation
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -102,7 +101,7 @@ public class EndUserParkingStationController {
 
     @DeleteMapping("/current/registered-parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<?>> deleteRegistered(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
