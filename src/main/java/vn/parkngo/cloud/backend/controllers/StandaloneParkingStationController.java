@@ -36,7 +36,7 @@ public class StandaloneParkingStationController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         List<ParkingStation> parkingStations = new QueryExecutor<>(ParkingStation.class)
                 .builder(new QueryBuilder().queries(queries)

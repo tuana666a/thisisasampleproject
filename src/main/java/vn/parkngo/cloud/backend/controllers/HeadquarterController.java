@@ -135,7 +135,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<Headquarter>> getById(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
@@ -147,7 +147,7 @@ public class HeadquarterController {
             @Valid @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody UpdateHeadquarterRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Update update = new Update();
         if (body.getName() != null) update.set(UHeadquarter.name, body.getName());
@@ -224,7 +224,7 @@ public class HeadquarterController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         Update update = new Update();
@@ -245,7 +245,7 @@ public class HeadquarterController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         Update update = new Update();
@@ -265,7 +265,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<Headquarter>> deleteById(
             @Valid @NotNullObjectId @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterObjectId)
@@ -312,7 +312,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<List<HeadquarterLinking>>> findLinkings(
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<HeadquarterLinking> linkings = simpleHeadquarterLinkingRepository.findById1(headquarterObjectId);
         linkings.addAll(simpleHeadquarterLinkingRepository.findById2(headquarterObjectId));
@@ -323,7 +323,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<List<Headquarter>>> findLinkingHeadquarters(
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<Headquarter> headquarters = headquarterService.findLinkingHeadquarters(headquarterObjectId);
         return ResponseEntity.ok(BaseResponse.success(headquarters));
@@ -402,7 +402,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyManages(
             @Valid @RequestBody ManyRequest<CreateHeadquarterManageHeadquarterRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         List<HeadquarterManageHeadquarter> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
@@ -446,7 +446,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<List<HeadquarterManageHeadquarter>>> findManages(
             @NotNullObjectId @PathVariable("rootId") String rootId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId rootObjectId = ObjectIdUtils.force(rootId);
         List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByRootId(rootObjectId);
 
@@ -457,7 +457,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<List<Headquarter>>> findChildHeadquarters(
             @NotNullObjectId @PathVariable("rootId") String rootId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId rootObjectId = ObjectIdUtils.force(rootId);
         List<Headquarter> headquarters = simpleHeadquarterManageHeadquarterRepository.findByRootId(rootObjectId)
                 .stream()
@@ -529,7 +529,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<List<HeadquarterManageHeadquarter>>> findManageBys(
             @NotNullObjectId @PathVariable("childId") String childId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId childObjectId = ObjectIdUtils.force(childId);
         List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByChildId(childObjectId);
         return ResponseEntity.ok(BaseResponse.success(manages));
@@ -539,7 +539,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<List<Headquarter>>> findManageByHeadquarters(
             @NotNullObjectId @PathVariable("childId") String childId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId childObjectId = ObjectIdUtils.force(childId);
         List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByChildId(childObjectId);
         List<Headquarter> headquarters = manages.stream().map(x -> simpleHeadquarterRepository.findById(x.getRootId()).orElse(null)).collect(Collectors.toList());

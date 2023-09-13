@@ -168,7 +168,7 @@ public class ParkingStationParkingCardController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
@@ -281,7 +281,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
@@ -339,7 +339,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);

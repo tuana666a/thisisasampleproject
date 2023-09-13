@@ -34,7 +34,7 @@ public class SystemAccountController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<SignupWithUserNameAndPasswordRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         List<SystemAccount> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {

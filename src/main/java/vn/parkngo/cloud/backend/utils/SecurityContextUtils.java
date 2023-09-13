@@ -3,7 +3,7 @@ package vn.parkngo.cloud.backend.utils;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import vn.parkngo.cloud.backend.exceptions.ForbiddenException;
-import vn.parkngo.cloud.backend.payloads.Authentication;
+import vn.parkngo.cloud.backend.security.Authentication;
 
 public class SecurityContextUtils {
     public static Authentication getAuthentication() throws ForbiddenException {

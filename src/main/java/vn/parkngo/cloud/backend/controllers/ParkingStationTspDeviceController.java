@@ -29,6 +29,7 @@ import vn.parkngo.cloud.backend.models.UTspParkingStationDevice;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspParkingStationDeviceRepository;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.CCriteria;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
@@ -148,7 +149,7 @@ public class ParkingStationTspDeviceController {
             @Valid @RequestBody StringStatusRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Query q = new Query(CCriteria.idIs(deviceId).and(UTspParkingStationDevice.parking_station_id).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, Update.update(UTspParkingStationDevice.status, body.getStatus()), TspParkingStationDevice.class);
@@ -163,7 +164,7 @@ public class ParkingStationTspDeviceController {
             @Valid @RequestBody IdRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Query q = new Query(CCriteria.idIs(deviceId).and(UTspParkingStationDevice.parking_station_id).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, Update.update(UTspParkingStationDevice.parking_area_id, ObjectIdUtils.force(body.getId())), TspParkingStationDevice.class);
@@ -178,7 +179,7 @@ public class ParkingStationTspDeviceController {
             @Valid @RequestBody IdRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Query q = new Query(CCriteria.idIs(deviceId).and(UTspParkingStationDevice.parking_station_id).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, Update.update(UTspParkingStationDevice.parking_gate_id, ObjectIdUtils.force(body.getId())), TspParkingStationDevice.class);

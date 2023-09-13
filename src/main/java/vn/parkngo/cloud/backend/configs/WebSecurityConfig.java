@@ -8,7 +8,9 @@ import org.springframework.security.config.annotation.web.configuration.WebSecur
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import vn.parkngo.cloud.backend.security.AccessDeniedEntryPoint;
-import vn.parkngo.cloud.backend.security.JwtHeaderAuthorizationFilter;
+import vn.parkngo.cloud.backend.security.JwtHeaderFilter;
+import vn.parkngo.cloud.backend.security.JwtHeaderFilterV2;
+import vn.parkngo.cloud.backend.security.PSSAHeaderFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -29,6 +31,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/api/**").authenticated()
                 .and()
                 .exceptionHandling().authenticationEntryPoint(new AccessDeniedEntryPoint()).and()
-                .addFilterAfter(new JwtHeaderAuthorizationFilter(config.JWT_SECRET), BasicAuthenticationFilter.class);
+                .addFilterAfter(new JwtHeaderFilter(config.JWT_SECRET), BasicAuthenticationFilter.class)
+                .addFilterAfter(new JwtHeaderFilterV2(config.JWT_SECRET), JwtHeaderFilter.class)
+                .addFilterAfter(new PSSAHeaderFilter(), JwtHeaderFilterV2.class);
     }
 }

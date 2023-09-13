@@ -60,7 +60,7 @@ public class ParkingStationTspUserVehicleOpLogController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @NotNullObjectId @PathVariable("opId") String opId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId softwareAccountId = ObjectIdUtils.force(accountId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId opObjectId = ObjectIdUtils.force(opId);
@@ -87,7 +87,7 @@ public class ParkingStationTspUserVehicleOpLogController {
     public ResponseEntity<BaseResponse<TspUserVehicleOpCheckpoint>> currentCheckpoint(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 

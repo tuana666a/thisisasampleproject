@@ -28,6 +28,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumParki
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumVehiclesRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDeviceStatusRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.utils.*;
 import vn.parkngo.cloud.backend.validations.NotNullObjectId;
@@ -69,7 +70,7 @@ public class ParkingStationController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         List<ParkingStation> parkingStations = new QueryExecutor<>(ParkingStation.class)
                 .builder(new QueryBuilder().queries(queries)
                         .sorts(sorts)
@@ -82,7 +83,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<CreateParkingStationRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         List<ParkingStation> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             ParkingStation parkingStation = new ParkingStation();
@@ -108,7 +109,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStation>> getById(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(ObjectIdUtils.force(parkingStationId))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
@@ -129,7 +130,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatusResponse>> getStatus(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusById(parkingStationObjectId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
@@ -139,7 +140,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStationCurrentNumParkingCards>> getCurrentNumParkingCards(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         ParkingStationCurrentNumParkingCards currentNumParkingCards = simpleParkingStationCurrentNumParkingCardsRepository.findById(parkingStationObjectId)
@@ -153,7 +154,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Update update = new Update();
         if (body.getName() != null) update.set(UParkingStation.name, body.getName());
@@ -225,7 +226,7 @@ public class ParkingStationController {
             @Valid @RequestBody UpdateParkingStationMaxNumVehiclesRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
@@ -246,7 +247,7 @@ public class ParkingStationController {
             @Valid @RequestBody TspUpdateParkingStationCurrentNumVehiclesRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
@@ -267,7 +268,7 @@ public class ParkingStationController {
             @Valid @RequestBody TspUpdateParkingStationMaxNumVehiclesRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Update update = new Update();
         if (body.getMax_num_vehicles() != null) update.set(UParkingStation.maxNumVehicles, body.getMax_num_vehicles());
@@ -287,7 +288,7 @@ public class ParkingStationController {
             @Valid @RequestBody TspUpdateCurrentNumParkingCardsRequest body
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Update update = new Update();
         if (body.getCurrent_num_daily_parking_cards() != null) {
@@ -317,7 +318,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationGeoLocationRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         double lat = body.getLat();
         double lng = body.getLng();
@@ -338,7 +339,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId headquarterObjectId = ObjectIdUtils.force(body.getHeadquarterId());
 
@@ -355,7 +356,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
@@ -376,7 +377,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
@@ -396,7 +397,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStation>> deleteById(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
@@ -411,7 +412,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<Integer>> updateMany(
             @Valid @RequestBody ManyRequest<UpdateParkingStationRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, ParkingStation.class);
         for (UpdateParkingStationRequest body : bodies.getData()) {
             String parkingStationId = body.getId();

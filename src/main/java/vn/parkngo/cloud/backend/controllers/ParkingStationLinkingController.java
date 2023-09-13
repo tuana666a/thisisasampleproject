@@ -45,7 +45,7 @@ public class ParkingStationLinkingController {
     public ResponseEntity<BaseResponse<List<ParkingStationLinking>>> find(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationLinking> linkings = simpleParkingStationLinkingRepository.findById1(parkingStationObjectId);
         linkings.addAll(simpleParkingStationLinkingRepository.findById2(parkingStationObjectId));
@@ -56,7 +56,7 @@ public class ParkingStationLinkingController {
     public ResponseEntity<BaseResponse<List<ParkingStation>>> findLinkedParkingStations(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStation> parkingStations = parkingStationService.findLinkingParkingStations(parkingStationObjectId);
         return ResponseEntity.ok(BaseResponse.success(parkingStations));

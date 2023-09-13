@@ -40,7 +40,7 @@ public class EndUserEndUserTicketController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        ObjectId endUserAccountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().accountId());
+        ObjectId endUserAccountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().getAccountId());
         List<EndUserTicket> data = new QueryExecutor<>(EndUserTicket.class)
                 .builder(new QueryBuilder().queries(queries)
                         .dropKey(UEndUserTicket.endUserAccountId)
@@ -56,7 +56,7 @@ public class EndUserEndUserTicketController {
             @PathVariable("headquarterId") String headquarterId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
     ) throws SafeException {
-        ObjectId accountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().accountId());
+        ObjectId accountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().getAccountId());
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<EndUserTicket> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
@@ -87,7 +87,7 @@ public class EndUserEndUserTicketController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
     ) throws SafeException {
-        ObjectId accountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().accountId());
+        ObjectId accountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().getAccountId());
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<EndUserTicket> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
@@ -119,7 +119,7 @@ public class EndUserEndUserTicketController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
     ) throws SafeException {
-        ObjectId accountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().accountId());
+        ObjectId accountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().getAccountId());
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<EndUserTicket> toBeInserted = new LinkedList<>();

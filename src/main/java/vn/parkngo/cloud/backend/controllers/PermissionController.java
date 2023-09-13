@@ -18,6 +18,7 @@ import vn.parkngo.cloud.backend.models.Permission;
 import vn.parkngo.cloud.backend.models.UPermission;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.QQuery;
@@ -47,7 +48,7 @@ public class PermissionController {
             @Valid @RequestBody ManyRequest<CreatePermissionRequest> bodies
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
         List<Permission> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             Permission permission = new Permission();
@@ -90,7 +91,7 @@ public class PermissionController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteMany(
             @Valid @NotNullObjectId @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         List<Permission> toBeDeleted = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
@@ -112,7 +113,7 @@ public class PermissionController {
     public ResponseEntity<BaseResponse<Permission>> deleteById(
             @NotNullObjectId @PathVariable("permissionId") String permissionId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);
         Permission permission = simplePermissionRepository
                 .findById(permissionObjectId)

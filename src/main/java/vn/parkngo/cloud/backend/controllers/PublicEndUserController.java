@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTCreationException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -24,6 +25,7 @@ import vn.parkngo.cloud.backend.models.QEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountPreferenceRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
@@ -54,7 +56,7 @@ public class PublicEndUserController {
     @PostMapping("/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> login(
             @Valid @RequestBody UserNameAndPasswordLoginRequest body
-    ) throws SafeException {
+    ) throws SafeException, JsonProcessingException, IllegalArgumentException, JWTCreationException {
         String username = body.getUsername();
         String password = body.getPassword();
         String hashedPassword = EncodeUtils.sha256().update(password).hex();
@@ -68,12 +70,12 @@ public class PublicEndUserController {
 
         EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId()).orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
+        Authentication authentication = new Authentication();
+        authentication.setNameSpace(NS.create().endUsers(account.getId()));
+        authentication.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(Authentication.create()
-                        .nameSpace(NS.create().endUsers(account.getId()).build())
-                        .accountId(account.getId().toString())
-                        .toToken())
+                .withSubject(authentication.toJson())
                 .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(config.JWT_SECRET));
 
@@ -103,12 +105,12 @@ public class PublicEndUserController {
 
         EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId()).orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
+        Authentication authentication = new Authentication();
+        authentication.setNameSpace(NS.create().endUsers(account.getId()));
+        authentication.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(Authentication.create()
-                        .nameSpace(NS.create().endUsers(account.getId()).build())
-                        .accountId(account.getId().toString())
-                        .toToken())
+                .withSubject(authentication.toJson())
                 .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(config.JWT_SECRET));
 
@@ -138,12 +140,13 @@ public class PublicEndUserController {
         EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
+        Authentication authentication = new Authentication();
+        authentication.setNameSpace(NS.create().endUsers(account.getId()));
+        authentication.setAccountId(account.getId());
+
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(Authentication.create()
-                        .nameSpace(NS.create().endUsers(account.getId()).build())
-                        .accountId(account.getId().toString())
-                        .toToken())
+                .withSubject(authentication.toJson())
                 .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(config.JWT_SECRET));
 
