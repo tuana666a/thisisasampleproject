@@ -16,6 +16,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QTspUserVehicle;
 import vn.parkngo.cloud.backend.models.TspUserVehicle;
 import vn.parkngo.cloud.backend.models.UTspUserVehicle;
@@ -25,10 +26,12 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.payloads.UpdateTspUserVehicleRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.constraints.NotBlank;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -51,6 +54,8 @@ public class ParkingStationTspUserVehicleController {
             @RequestBody ManyRequest<CreateTspUserVehicleRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findById(Q.id(parkingStationObjectId), ParkingStation.class))
+                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         List<TspUserVehicle> userVehicles = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             TspUserVehicle userVehicle = new TspUserVehicle();

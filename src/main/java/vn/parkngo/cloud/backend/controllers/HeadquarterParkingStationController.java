@@ -121,9 +121,9 @@ public class HeadquarterParkingStationController {
 
             parkingStation.setParkingFeeUnit(FeeUnit.VND);
 
-            parkingStation.setSupportElectricBikeCharge(body.isSupportElectricBikeCharge());
-            parkingStation.setSupportElectricMotorbikeCharge(body.isSupportElectricMotorbikeCharge());
-            parkingStation.setSupportElectricCarCharge(body.isSupportElectricCarCharge());
+            parkingStation.setSupportElectricBikeCharge(body.getSupportElectricBikeCharge());
+            parkingStation.setSupportElectricMotorbikeCharge(body.getSupportElectricMotorbikeCharge());
+            parkingStation.setSupportElectricCarCharge(body.getSupportElectricCarCharge());
 
             parkingStation.setHeadquarterId(headquarterObjectId);
             parkingStation.setOpenTime(body.getOpenTime());
@@ -171,9 +171,9 @@ public class HeadquarterParkingStationController {
 
         parkingStation.setParkingFeeUnit(FeeUnit.VND);
 
-        parkingStation.setSupportElectricBikeCharge(body.isSupportElectricBikeCharge());
-        parkingStation.setSupportElectricMotorbikeCharge(body.isSupportElectricMotorbikeCharge());
-        parkingStation.setSupportElectricCarCharge(body.isSupportElectricCarCharge());
+        parkingStation.setSupportElectricBikeCharge(body.getSupportElectricBikeCharge());
+        parkingStation.setSupportElectricMotorbikeCharge(body.getSupportElectricMotorbikeCharge());
+        parkingStation.setSupportElectricCarCharge(body.getSupportElectricCarCharge());
 
         parkingStation.setHeadquarterId(headquarterObjectId);
         parkingStation.setOpenTime(body.getOpenTime());

@@ -91,6 +91,7 @@ public class ParkingStation {
     private Boolean supportElectricBikeCharge = false;
     private Boolean supportElectricMotorbikeCharge = false;
     private Boolean supportElectricCarCharge = false;
+    private Boolean isTspBackSyncEnabled = false;
 
     private Double rating = 0.0;
 

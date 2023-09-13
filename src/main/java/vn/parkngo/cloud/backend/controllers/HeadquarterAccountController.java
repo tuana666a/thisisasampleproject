@@ -138,7 +138,7 @@ public class HeadquarterAccountController {
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(otherAccountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(otherAccountId)));
 
-        headquarterAccountService.delete(account);
+        simpleHeadquarterUserAccountRepository.delete(account);
 
         return ResponseEntity.ok(BaseResponse.success(account));
     }

@@ -14,12 +14,12 @@ import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleOpLogRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.TspMapperUtils;
-
-import java.util.Optional;
 
 @Component
 @Slf4j
@@ -29,14 +29,18 @@ public class ParkingCardConsumer {
     private @Autowired SimpleTspUserVehicleOpLogRepository simpleTspUserVehicleOpLogRepository;
     private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired MongoTemplate mongoTemplate;
+    private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;
+    private @Autowired SimpleParkingCardRepository simpleParkingCardRepository;
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, autoDelete = "false"))
     public void createTspUserVehicleUpdatedOpLog(String parkingCardId) {
         try {
             ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
-            ParkingCard parkingCard = Optional.ofNullable(mongoTemplate.findById(parkingCardObjectId, ParkingCard.class)).orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
+            ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardObjectId)
+                    .orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
             String uvId = parkingCard.getTspUserVehicleId();
-            TspUserVehicle userVehicle = simpleTspUserVehicleRepository.findById(uvId).orElseThrow(() -> new NotFoundException(NS.create().tspUserVehicles(uvId)));
+            TspUserVehicle userVehicle = simpleTspUserVehicleRepository.findById(uvId)
+                    .orElseThrow(() -> new NotFoundException(NS.create().tspUserVehicles(uvId)));
             if (userVehicle.getUser() == null) userVehicle.setUser(new TspUser());
             if (userVehicle.getVehicle() == null) userVehicle.setVehicle(new TspVehicle());
             if (userVehicle.getTicket() == null) userVehicle.setTicket(new TspTicket());
@@ -126,7 +130,7 @@ public class ParkingCardConsumer {
         if (parkingCard.getActivateStatus() != null) {
             userVehicle.getTicket().setIs_disable(TspMapperUtils.uvIsDisabled.inverse().get(parkingCard.getActivateStatus()));
         }
-        log.warn("createTspUserVehicleCreatedOpLog {}", NS.create().parkingCards(parkingCard.getId()).maps().tspUserVehicles());
+        log.info("createTspUserVehicleCreatedOpLog {}", NS.create().parkingCards(parkingCard.getId()).maps().tspUserVehicles());
         rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG, userVehicle);
     }
 }

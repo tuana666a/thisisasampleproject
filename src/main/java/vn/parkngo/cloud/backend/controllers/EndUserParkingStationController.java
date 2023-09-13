@@ -74,13 +74,16 @@ public class EndUserParkingStationController {
 
         simpleEndUserRegisterParkingStationRepository.saveAll(registrations);
 
-        for (EndUserRegisterParkingStation r : registrations) {
+        for (EndUserRegisterParkingStation registration : registrations) {
             EndUserRegisterParkingStationMessage message = new EndUserRegisterParkingStationMessage();
-            ParkingStation parkingStation = new ParkingStation();
-            parkingStation.setId(r.getParkingStationId());
+            ObjectId parkingStationId = registration.getParkingStationId();
+            ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
+                    .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
             message.setEndUserAccountId(endUserAccount.getId());
             message.setParkingStationId(parkingStation.getId());
-            rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION, message);
+            if (parkingStation.getIsTspBackSyncEnabled()) {
+                rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION, message);
+            }
         }
         return ResponseEntity.ok(BaseResponse.success(responses));
     }

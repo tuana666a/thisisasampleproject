@@ -17,14 +17,10 @@ import vn.parkngo.cloud.backend.utils.JSUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 @Service
-public class PermissionService extends SimpleService<Permission, ObjectId> {
+public class PermissionService {
     public static String DEFAULT_DELIMITER = "::";
     @Autowired
     private SimplePermissionRepository simplePermissionRepository;
-
-    public PermissionService() {
-        super(NS.PERMISSION);
-    }
 
     public static Permission format(Permission i) {
         Permission o = new Permission();

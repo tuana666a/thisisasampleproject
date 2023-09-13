@@ -25,7 +25,7 @@ public class TspUserVehicleOpLog {
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId prev_id;
     private List<TspUserVehicleOp> ops = new LinkedList<>();
-    private boolean ack = false;
+    private Boolean ack = false;
     private Long created_at;
     private String created_by;
 }
