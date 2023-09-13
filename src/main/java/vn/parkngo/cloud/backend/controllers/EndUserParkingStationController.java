@@ -50,7 +50,7 @@ public class EndUserParkingStationController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> registerMany(
             @Valid @RequestBody ManyRequest<EndUserRegisterParkingStationRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
@@ -88,7 +88,7 @@ public class EndUserParkingStationController {
 
     @GetMapping("/current/registered-parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> getRegistered() throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         List<ParkingStation> parkingStations = simpleEndUserRegisterParkingStationRepository.findByEndUserAccountId(accountObjectId)
@@ -104,7 +104,7 @@ public class EndUserParkingStationController {
     public ResponseEntity<BaseResponse<?>> deleteRegistered(
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 

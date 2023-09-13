@@ -64,7 +64,7 @@ public class ParkingStationDailyNumVehicleReportController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationDailyNumVehicleReport> reports = new QueryExecutor<>(ParkingStationDailyNumVehicleReport.class)
                 .builder(new QueryBuilder().queries(queries)

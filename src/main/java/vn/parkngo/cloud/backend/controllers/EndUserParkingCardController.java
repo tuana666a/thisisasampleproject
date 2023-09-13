@@ -65,7 +65,7 @@ public class EndUserParkingCardController {
 
     @GetMapping("/current/parking-cards")
     public ResponseEntity<BaseResponse<List<ParkingCard>>> getCurrentParkingCards() throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         if (!simpleEndUserAccountRepository.existsById(ObjectIdUtils.force(accountId))) {
             throw new NotFoundException(NS.create().endUsers(accountId));
@@ -93,7 +93,7 @@ public class EndUserParkingCardController {
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
@@ -133,7 +133,7 @@ public class EndUserParkingCardController {
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
@@ -172,7 +172,7 @@ public class EndUserParkingCardController {
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
@@ -210,7 +210,7 @@ public class EndUserParkingCardController {
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateAutoPayWithBalanceRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
@@ -233,7 +233,7 @@ public class EndUserParkingCardController {
     public ResponseEntity<Resource> getParkingVehicleRegistration1_V2(
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
@@ -268,7 +268,7 @@ public class EndUserParkingCardController {
     public ResponseEntity<Resource> getParkingVehicleRegistration2_V2(
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
@@ -303,7 +303,7 @@ public class EndUserParkingCardController {
     public ResponseEntity<Resource> getParkingVehicleImage_V2(
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
@@ -338,7 +338,7 @@ public class EndUserParkingCardController {
     public ResponseEntity<BaseResponse<ParkingCard>> getById(
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);

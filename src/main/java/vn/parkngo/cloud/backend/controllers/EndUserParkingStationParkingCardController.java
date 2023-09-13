@@ -59,7 +59,7 @@ public class EndUserParkingStationParkingCardController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingCardApplicationRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -128,7 +128,7 @@ public class EndUserParkingStationParkingCardController {
             @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody CreateParkingCardApplicationRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);

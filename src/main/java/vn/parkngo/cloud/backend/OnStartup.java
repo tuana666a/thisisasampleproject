@@ -79,11 +79,16 @@ public class OnStartup implements CommandLineRunner {
         }
     }
 
+    private void setRuntimeMongoTemplate() {
+        Runtime.mongoTemplate = mongoTemplate;
+    }
+
     @Override
     public void run(String... args) {
         printConfig();
         setupQueryResolver();
         printSettings();
         initSystemRootAccount();
+        setRuntimeMongoTemplate();
     }
 }

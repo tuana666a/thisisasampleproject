@@ -14,8 +14,12 @@ import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
 import vn.parkngo.cloud.backend.models.ParkingStationSoftwareAccount;
-import vn.parkngo.cloud.backend.payloads.*;
+import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginRequest;
+import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginResponse;
+import vn.parkngo.cloud.backend.payloads.TspParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationSoftwareAccountRepository;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 
 import javax.validation.Valid;
@@ -45,12 +49,13 @@ public class PublicParkingStationSoftwareAccountController {
         account.setLastLoginAt(System.currentTimeMillis());
         simpleParkingStationSoftwareAccountRepository.save(account);
 
+        Authentication authentication = new Authentication();
+        authentication.setNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()));
+        authentication.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
                 .withSubject(Authentication.create()
-                        .nameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build())
-                        .accountId(String.valueOf(account.getId()))
-                        .toToken())
+                        .toJson())
                 .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(config.JWT_SECRET));
 
@@ -77,12 +82,12 @@ public class PublicParkingStationSoftwareAccountController {
         account.setLastLoginAt(System.currentTimeMillis());
         simpleParkingStationSoftwareAccountRepository.save(account);
 
+        Authentication authentication = new Authentication();
+        authentication.setNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()));
+        authentication.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(Authentication.create()
-                        .nameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build())
-                        .accountId(String.valueOf(account.getId()))
-                        .toToken())
+                .withSubject(authentication.toJson())
                 .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(config.JWT_SECRET));
 

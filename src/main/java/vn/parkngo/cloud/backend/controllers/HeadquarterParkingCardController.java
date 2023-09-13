@@ -116,7 +116,7 @@ public class HeadquarterParkingCardController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
@@ -137,7 +137,7 @@ public class HeadquarterParkingCardController {
             @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
@@ -200,7 +200,7 @@ public class HeadquarterParkingCardController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 

@@ -40,7 +40,7 @@ public class HeadquarterAccountPermissionController {
     public ResponseEntity<BaseResponse<List<Permission>>> getPermissions(
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         if (!accountId.equals(otherAccountId)) {
             throw new NotImplementedException("getPermissions");
@@ -57,7 +57,7 @@ public class HeadquarterAccountPermissionController {
 
     @GetMapping("/current/permissions")
     public ResponseEntity<BaseResponse<List<Permission>>> getCurrentPermissions() throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         Iterator<Permission> i = simplePermissionRepository.findAll(QPermission.permission.accountId.eq(accountId)).iterator();
         List<Permission> permissions = new LinkedList<>();
@@ -78,7 +78,7 @@ public class HeadquarterAccountPermissionController {
     public ResponseEntity<BaseResponse<Permission>> deleteById(
             @NotNullObjectId @PathVariable("permissionId") String permissionId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);
         Permission permission = simplePermissionRepository
                 .findById(permissionObjectId)

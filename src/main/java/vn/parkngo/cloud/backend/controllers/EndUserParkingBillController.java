@@ -20,7 +20,7 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.*;
-import vn.parkngo.cloud.backend.payloads.Authentication;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.*;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
@@ -60,7 +60,7 @@ public class EndUserParkingBillController {
             @NotNullObjectId @PathVariable("billId") String billId
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
 
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId billObjectId = ObjectIdUtils.force(billId);
@@ -93,7 +93,7 @@ public class EndUserParkingBillController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.accountId();
+        String accountId = token.getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         List<ObjectId> billIds = new QueryExecutor<>(EndUserHasParkingBill.class)
                 .builder(new QueryBuilder().queries(queries)

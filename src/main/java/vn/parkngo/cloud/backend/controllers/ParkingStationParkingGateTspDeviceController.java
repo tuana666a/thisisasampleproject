@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.QTspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.TspParkingStationDevice;
-import vn.parkngo.cloud.backend.payloads.Authentication;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateTspParkingStationDeviceRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;

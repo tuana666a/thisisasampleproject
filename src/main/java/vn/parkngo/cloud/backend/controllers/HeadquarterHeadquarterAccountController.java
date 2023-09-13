@@ -60,7 +60,7 @@ public class HeadquarterHeadquarterAccountController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateHeadquarterUserAccountRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         String username = body.getUsername();
 
@@ -91,7 +91,7 @@ public class HeadquarterHeadquarterAccountController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateHeadquarterUserAccountRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         if (!headquarterService.existsById(headquarterObjectId)) {
@@ -152,7 +152,7 @@ public class HeadquarterHeadquarterAccountController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
@@ -167,7 +167,7 @@ public class HeadquarterHeadquarterAccountController {
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
 
@@ -193,7 +193,7 @@ public class HeadquarterHeadquarterAccountController {
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody PasswordRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
         String newHashedPassword = EncodeUtils.sha256().update(body.getPassword()).hex();
@@ -213,7 +213,7 @@ public class HeadquarterHeadquarterAccountController {
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody StringValueRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
 
@@ -228,7 +228,7 @@ public class HeadquarterHeadquarterAccountController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
 
@@ -243,7 +243,7 @@ public class HeadquarterHeadquarterAccountController {
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @RequestBody StringValueRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
 
@@ -280,7 +280,7 @@ public class HeadquarterHeadquarterAccountController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);

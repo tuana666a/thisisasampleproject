@@ -19,12 +19,12 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Headquarter;
 import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
-import vn.parkngo.cloud.backend.payloads.Authentication;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.HeadquarterUserLoginResponse;
 import vn.parkngo.cloud.backend.payloads.UserNameAndPasswordLoginRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountRepository;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.HeadquarterAccountService;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
@@ -68,12 +68,12 @@ public class PublicHeadquarterController {
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByUsernameAndPassword(username, hashedPassword)
                 .orElseThrow(() -> new LoginFailedException());
 
+        Authentication authentication = new Authentication();
+        authentication.setNameSpace(NS.create().headquarters(account.getHeadquarterId()).accounts(account.getId()));
+        authentication.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(Authentication.create()
-                        .nameSpace(NS.create().headquarters(account.getHeadquarterId()).accounts(account.getId()).build())
-                        .accountId(String.valueOf(account.getId()))
-                        .toToken())
+                .withSubject(authentication.toJson())
                 .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(config.JWT_SECRET));
 

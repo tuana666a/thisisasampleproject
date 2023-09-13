@@ -71,7 +71,7 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> findById(
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         if (!accountId.equals(otherAccountId)) {
             throw new ForbiddenException("CAN_NOT_SEE_OTHER_ACCOUNT");
@@ -88,7 +88,7 @@ public class HeadquarterAccountController {
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
         if (!accountId.equals(otherAccountId)) {
             throw new ForbiddenException("CAN_NOT_UPDATE_OTHER_ACCOUNT");
@@ -113,7 +113,7 @@ public class HeadquarterAccountController {
             @NotNullObjectId @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody PasswordRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
         if (!accountId.equals(otherAccountId)) {
             throw new ForbiddenException("CAN_NOT_UPDATE_OTHER_ACCOUNT_PASSWORD");
@@ -130,7 +130,7 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> deleteById(
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
         if (!accountId.equals(otherAccountId)) {
             throw new ForbiddenException("CAN_NOT_DELETE_OTHER_ACCOUNT");
@@ -146,7 +146,7 @@ public class HeadquarterAccountController {
 
     @GetMapping("/current")
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> getCurrent() throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(accountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
         return ResponseEntity.ok(BaseResponse.success(account));
@@ -154,7 +154,7 @@ public class HeadquarterAccountController {
 
     @GetMapping("/current/allow-page-codes")
     public ResponseEntity<BaseResponse<String>> getCurrentAllowPageCodes() throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(accountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
         return ResponseEntity.ok(BaseResponse.success(headquarterAccountService.findAllowPageCodes(PermissionService.createAccountNS(account), String.valueOf(account.getId()))));
@@ -162,7 +162,7 @@ public class HeadquarterAccountController {
 
     @GetMapping("/current/default-page-code")
     public ResponseEntity<BaseResponse<String>> getCurrentDefaultPageCode() throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(accountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
         QHeadquarterUserPreference q = QHeadquarterUserPreference.headquarterUserPreference;
@@ -176,7 +176,7 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<String>> updateCurrentDefaultPageCode(
             @RequestBody StringValueRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(accountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
         QHeadquarterUserPreference q = QHeadquarterUserPreference.headquarterUserPreference;
@@ -192,7 +192,7 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<?>> changePassword(
             @Valid @RequestBody ChangePasswordRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         String oldHashedPassword = EncodeUtils.sha256().update(body.getOldPassword()).hex();
@@ -209,7 +209,7 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<Void>> updateAvatarImage_V2(
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         if (file == null) {
@@ -236,7 +236,7 @@ public class HeadquarterAccountController {
 
     @GetMapping("/current/avatar/file")
     public ResponseEntity<Resource> getAvatarImage_v2() throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
 
         HeadquarterUserAccount headquarterUserAccount = simpleHeadquarterUserAccountRepository.findById(accountObjectId)

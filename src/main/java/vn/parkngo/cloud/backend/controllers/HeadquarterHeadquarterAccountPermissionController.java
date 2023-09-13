@@ -42,7 +42,7 @@ public class HeadquarterHeadquarterAccountPermissionController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @NotNullObjectId @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         List<Permission> permissions = new LinkedList<>();
         simplePermissionRepository.findAll(QPermission.permission.accountId.eq(otherAccountId)).forEach(x -> permissions.add(x));
         return ResponseEntity.ok(BaseResponse.success(permissions));
@@ -103,7 +103,7 @@ public class HeadquarterHeadquarterAccountPermissionController {
             @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
             @Valid @NotNullObjectId @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         // TODO: limit namespace on headquarterId
         List<Permission> toBeDeleted = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
@@ -126,7 +126,7 @@ public class HeadquarterHeadquarterAccountPermissionController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("permissionId") String permissionId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);
         Permission permission = simplePermissionRepository
                 .findById(permissionObjectId)

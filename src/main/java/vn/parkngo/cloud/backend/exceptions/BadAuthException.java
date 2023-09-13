@@ -3,10 +3,10 @@ package vn.parkngo.cloud.backend.exceptions;
 import lombok.Getter;
 
 @Getter
-public class InvalidAuthenticationPrincipleException extends SafeException {
+public class BadAuthException extends SafeException {
     private final String input;
 
-    public InvalidAuthenticationPrincipleException(String input) {
+    public BadAuthException(String input) {
         super("INVALID_AUTHENTICATION_PRINCIPLE");
         this.input = input;
     }

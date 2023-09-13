@@ -58,7 +58,7 @@ public class EndUserSimpleAdController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException, QueryResolverException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         List<ObjectId> simpleAdObjectIds = new QueryExecutor<>(EndUserSimpleAd.class)
                 .builder(new QueryBuilder().queries(queries)
@@ -80,7 +80,7 @@ public class EndUserSimpleAdController {
     public ResponseEntity<Resource> getIcon(
             @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
 
@@ -115,7 +115,7 @@ public class EndUserSimpleAdController {
     public ResponseEntity<Resource> getPreviewImage(
             @NotNullObjectId @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().accountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
 
