@@ -7,7 +7,7 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Document(collection = "headquarter")
 @NoArgsConstructor
@@ -15,16 +15,16 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 @Setter
 public class Headquarter {
     @Id
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
 
     @Deprecated
     private String headquarterCode;
     private String code;
     private Long level;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId photo1FileId;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId photo2FileId;
 
     private String name;

@@ -20,7 +20,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleOpCheckpointRep
 import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleOpLogRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.List;
 
@@ -43,8 +42,8 @@ public class ParkingStationTspUserVehicleOpLogController {
 
     @GetMapping("/{parkingStationId}/tsp/user-vehicles/op-logs/{opId}/nexts")
     public ResponseEntity<BaseResponse<List<TspUserVehicleOpLog>>> nexts(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("opId") String opId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("opId") String opId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId opObjectId = ObjectIdUtils.force(opId);
@@ -57,8 +56,8 @@ public class ParkingStationTspUserVehicleOpLogController {
 
     @PutMapping("/{parkingStationId}/tsp/user-vehicles/op-logs/{opId}/ack")
     public ResponseEntity<BaseResponse<String>> ack(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("opId") String opId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("opId") String opId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId softwareAccountId = ObjectIdUtils.force(accountId);
@@ -85,7 +84,7 @@ public class ParkingStationTspUserVehicleOpLogController {
 
     @GetMapping("/{parkingStationId}/tsp/user-vehicles/op-checkpoint")
     public ResponseEntity<BaseResponse<TspUserVehicleOpCheckpoint>> currentCheckpoint(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);

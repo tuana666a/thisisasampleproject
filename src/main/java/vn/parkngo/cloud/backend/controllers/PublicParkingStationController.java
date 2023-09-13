@@ -30,7 +30,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.utils.GeoJsonUtils;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import javax.validation.constraints.DecimalMax;
@@ -119,7 +118,7 @@ public class PublicParkingStationController {
 
     @GetMapping("/{parkingStationId}/current-status")
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatusResponse>> getStatus(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusById(parkingStationObjectId);

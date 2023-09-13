@@ -11,8 +11,8 @@ import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
 import vn.parkngo.cloud.backend.models.Permission;
 import vn.parkngo.cloud.backend.models.QPermission;
 import vn.parkngo.cloud.backend.models.SystemAccount;
-import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.JSUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 

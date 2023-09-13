@@ -16,14 +16,16 @@ import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
 import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Permission;
 import vn.parkngo.cloud.backend.models.UPermission;
-import vn.parkngo.cloud.backend.payloads.*;
+import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.payloads.CreatePermissionRequest;
+import vn.parkngo.cloud.backend.payloads.ManyRequest;
+import vn.parkngo.cloud.backend.payloads.UpdatePermissionRequest;
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.utils.QQuery;
+import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
@@ -70,26 +72,26 @@ public class PermissionController {
 
     @PutMapping("/{permissionId}")
     public ResponseEntity<BaseResponse<Long>> update(
-            @NotNullObjectId @PathVariable("permissionId") String permissionId,
+            @PathVariable("permissionId") String permissionId,
             @Valid @RequestBody UpdatePermissionRequest body
     ) throws SafeException {
         ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);
         Update update = new Update();
-        if (body.getNameSpace() != null) update.set(UPermission.accountNameSpace, body.getNameSpace());
-        if (body.getAccountId() != null) update.set(UPermission.accountId, body.getAccountId());
-        if (body.getAction() != null) update.set(UPermission.action, body.getAction());
-        if (body.getResourceType() != null) update.set(UPermission.resourceType, body.getResourceType());
-        if (body.getResource() != null) update.set(UPermission.resource, body.getResource());
-        update.set(UPermission.updatedAt, System.currentTimeMillis());
+        UPermission.accountNameSpaceIfNotNull(update, body.getNameSpace());
+        UPermission.accountIdIfNotNull(update, body.getAccountId());
+        UPermission.actionIfNotNull(update, body.getAction());
+        UPermission.resourceTypeIfNotNull(update, body.getResourceType());
+        UPermission.resourceIfNotNull(update, body.getResource());
+        UPermission.updatedAt(update, System.currentTimeMillis());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(permissionObjectId), update, Permission.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(permissionObjectId), update, Permission.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().permissions(permissionId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
     @DeleteMapping("/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteMany(
-            @Valid @NotNullObjectId @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
+            @Valid @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         List<Permission> toBeDeleted = new LinkedList<>();
@@ -111,7 +113,7 @@ public class PermissionController {
 
     @DeleteMapping("/{permissionId}")
     public ResponseEntity<BaseResponse<Permission>> deleteById(
-            @NotNullObjectId @PathVariable("permissionId") String permissionId
+            @PathVariable("permissionId") String permissionId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);

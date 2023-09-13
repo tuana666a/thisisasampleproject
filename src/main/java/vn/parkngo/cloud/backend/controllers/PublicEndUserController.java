@@ -30,7 +30,6 @@ import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotInBlackListUsername;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
@@ -222,7 +221,7 @@ public class PublicEndUserController {
 
     @PostMapping("/headquarters/{headquarterId}/phone-number/signup")
     public ResponseEntity<BaseResponse<EndUserAccount>> headquarterPhoneNumberSignup(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
     ) throws SafeException {
         String phoneNumber = body.getPhoneNumber();
@@ -249,7 +248,7 @@ public class PublicEndUserController {
 
     @PostMapping("/parking-stations/{parkingStationId}/phone-number/signup")
     public ResponseEntity<BaseResponse<EndUserAccount>> parkingStationPhoneNumberSignup(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
     ) throws SafeException {
         String phoneNumber = body.getPhoneNumber();

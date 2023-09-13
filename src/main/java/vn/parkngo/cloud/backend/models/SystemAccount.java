@@ -9,7 +9,7 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Getter
 @Setter
@@ -18,7 +18,7 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 @Document(collection = "systemAccount")
 public class SystemAccount {
     @Id
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
 
     private String username;

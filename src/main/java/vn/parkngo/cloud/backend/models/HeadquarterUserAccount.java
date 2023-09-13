@@ -9,7 +9,7 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Document(collection = "headquarterUserAccount")
 @Getter
@@ -18,7 +18,7 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 @AllArgsConstructor
 public class HeadquarterUserAccount {
     @Id
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
 
     private String username;
@@ -32,10 +32,10 @@ public class HeadquarterUserAccount {
     private String fullName;
     private String address;
 
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId avatarFileId;
 
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId headquarterId;
 
     private Boolean isDeleted = false;

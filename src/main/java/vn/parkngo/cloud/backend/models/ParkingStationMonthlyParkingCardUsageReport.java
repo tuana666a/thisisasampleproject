@@ -7,7 +7,7 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Document(collection = "parkingStationMonthlyParkingCardUsageReport")
 @Getter
@@ -15,14 +15,14 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 @NoArgsConstructor
 public class ParkingStationMonthlyParkingCardUsageReport {
     @Id
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
     private String reportTimeId;
     private Long reportTimeCode;
     private Integer year;
     private Integer month;
     private Integer dayOfMonth;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId parkingStationId;
     private Long totalDailyParkingCardsUsage = 0L;
     private Long totalMonthlyParkingCardsUsage = 0L;

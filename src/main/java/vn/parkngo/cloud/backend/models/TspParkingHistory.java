@@ -8,7 +8,7 @@ import lombok.ToString;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Document(collection = "tspParkingHistory")
 @NoArgsConstructor
@@ -18,9 +18,9 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 public class TspParkingHistory {
     @Id
     private String id;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId parking_station_id;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId headquarter_id;
     private String uv_id;
     private String plate;
@@ -30,10 +30,10 @@ public class TspParkingHistory {
     private String uid_camera_service_overview_in;
     private String warning_in;
     private String image_in_path;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId image_in_file_id;
     private String overview_image_in_path;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId overview_image_in_file_id;
     private String allowed_in_by;
 
@@ -42,10 +42,10 @@ public class TspParkingHistory {
     private String uid_camera_service_overview_out;
     private String warning_out;
     private String image_out_path;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId image_out_file_id;
     private String overview_image_out_path;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId overview_image_out_file_id;
     private String allowed_out_by;
     private Long allowed_out_at;

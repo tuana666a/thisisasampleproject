@@ -18,7 +18,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.List;
 
@@ -34,7 +33,7 @@ public class EndUserParkingCardParkingHistoryController {
 
     @GetMapping("/current/parking-cards/{parkingCardId}/parking-histories")
     public ResponseEntity<BaseResponse<List<ParkingHistory>>> find(
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
+            @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,

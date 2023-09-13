@@ -23,9 +23,8 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.payloads.UpdateParkingGateRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingGateRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.CCriteria;
+import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -45,7 +44,7 @@ public class ParkingStationParkingGateController {
 
     @GetMapping("/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<List<ParkingGate>>> findAll(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingGate> parkingGates = simpleParkingGateRepository.findByParkingStationId(parkingStationObjectId);
@@ -54,8 +53,8 @@ public class ParkingStationParkingGateController {
 
     @GetMapping("/{parkingStationId}/parking-gates/{parkingGateId}")
     public ResponseEntity<BaseResponse<ParkingGate>> getById(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingGateId") String parkingGateId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingGateId") String parkingGateId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingGateObjectId = ObjectIdUtils.force(parkingGateId);
@@ -66,7 +65,7 @@ public class ParkingStationParkingGateController {
 
     @PostMapping("/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<List<ParkingGate>>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingGateRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -96,7 +95,7 @@ public class ParkingStationParkingGateController {
 
     @PostMapping("/{parkingStationId}/parking-gate")
     public ResponseEntity<BaseResponse<ParkingGate>> createOne(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody CreateParkingGateRequest body
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -123,7 +122,7 @@ public class ParkingStationParkingGateController {
 
     @PutMapping("/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<Integer>> updateMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateParkingGateRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -134,14 +133,14 @@ public class ParkingStationParkingGateController {
         for (UpdateParkingGateRequest body : bodies.getData()) {
             ObjectId parkingGateObjectId = ObjectIdUtils.force(body.getId());
             Update update = new Update();
-            if (body.getName() != null) update.set(UParkingGate.name, body.getName());
-            if (body.getParkingAreaId() != null) update.set(UParkingGate.parkingAreaId, ObjectIdUtils.force(body.getParkingAreaId()));
-            if (body.getLat() != null) update.set(UParkingGate.lat, body.getLat());
-            if (body.getLng() != null) update.set(UParkingGate.lng, body.getLng());
-            if (body.getX() != null) update.set(UParkingGate.x, body.getX());
-            if (body.getY() != null) update.set(UParkingGate.y, body.getY());
-            if (body.getZ() != null) update.set(UParkingGate.z, body.getZ());
-            Query q = new Query(CCriteria.idIs(parkingGateObjectId).and(UParkingGate.parkingStationId).is(parkingStationObjectId));
+            UParkingGate.nameIfNotNull(update, body.getName());
+            UParkingGate.parkingAreaIdIfNotNull(update, ObjectIdUtils.force(body.getParkingAreaId()));
+            UParkingGate.latIfNotNull(update, body.getLat());
+            UParkingGate.lngIfNotNull(update, body.getLng());
+            UParkingGate.xIfNotNull(update, body.getX());
+            UParkingGate.yIfNotNull(update, body.getY());
+            UParkingGate.zIfNotNull(update, body.getZ());
+            Query q = new Query(C.id(parkingGateObjectId).and(UParkingGate.parkingStationId).is(parkingStationObjectId));
             bulkOps.updateOne(q, update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();
@@ -150,8 +149,8 @@ public class ParkingStationParkingGateController {
 
     @PutMapping("/{parkingStationId}/parking-gates/{parkingGateId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingGateId") String parkingGateId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingGateId") String parkingGateId,
             @Valid @RequestBody UpdateParkingGateRequest body
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -160,15 +159,15 @@ public class ParkingStationParkingGateController {
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         Update update = new Update();
-        if (body.getName() != null) update.set(UParkingGate.name, body.getName());
-        if (body.getParkingAreaId() != null) update.set(UParkingGate.parkingAreaId, ObjectIdUtils.force(body.getParkingAreaId()));
-        if (body.getLat() != null) update.set(UParkingGate.lat, body.getLat());
-        if (body.getLng() != null) update.set(UParkingGate.lng, body.getLng());
-        if (body.getX() != null) update.set(UParkingGate.x, body.getX());
-        if (body.getY() != null) update.set(UParkingGate.y, body.getY());
-        if (body.getZ() != null) update.set(UParkingGate.z, body.getZ());
+        UParkingGate.nameIfNotNull(update, body.getName());
+        UParkingGate.parkingAreaIdIfNotNull(update, ObjectIdUtils.force(body.getParkingAreaId()));
+        UParkingGate.latIfNotNull(update, body.getLat());
+        UParkingGate.lngIfNotNull(update, body.getLng());
+        UParkingGate.xIfNotNull(update, body.getX());
+        UParkingGate.yIfNotNull(update, body.getY());
+        UParkingGate.zIfNotNull(update, body.getZ());
 
-        Query q = new Query(CCriteria.idIs(parkingGateObjectId).and(UParkingGate.parkingStationId).is(parkingStationObjectId));
+        Query q = new Query(C.id(parkingGateObjectId).and(UParkingGate.parkingStationId).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingGate.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingGates(parkingGateId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -176,8 +175,8 @@ public class ParkingStationParkingGateController {
 
     @DeleteMapping("/{parkingStationId}/parking-gates/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @RequestParam("ids") List<String> ids
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingGate> toBeDeleted = new LinkedList<>();

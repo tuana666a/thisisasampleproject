@@ -9,8 +9,6 @@ import org.springframework.util.StringUtils;
 import vn.parkngo.cloud.backend.models.Settings;
 
 import java.util.LinkedList;
-import java.util.Random;
-import java.util.UUID;
 
 import static java.util.Objects.isNull;
 

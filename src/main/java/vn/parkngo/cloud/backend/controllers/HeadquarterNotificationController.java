@@ -23,9 +23,8 @@ import vn.parkngo.cloud.backend.models.QNotification;
 import vn.parkngo.cloud.backend.models.UNotification;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleNotificationRepository;
-import vn.parkngo.cloud.backend.utils.CCriteria;
+import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -47,7 +46,7 @@ public class HeadquarterNotificationController {
 
     @PostMapping("/{headquarterId}/notifications")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -71,7 +70,7 @@ public class HeadquarterNotificationController {
 
     @PostMapping("/{headquarterId}/immediate-notifications")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyImmediate(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -103,7 +102,7 @@ public class HeadquarterNotificationController {
 
     @PostMapping("/{headquarterId}/notification")
     public ResponseEntity<BaseResponse<Notification>> createOne(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateNotificationRequest body
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -122,7 +121,7 @@ public class HeadquarterNotificationController {
 
     @GetMapping("/{headquarterId}/notifications")
     public ResponseEntity<BaseResponse<List<Notification>>> find(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -141,22 +140,22 @@ public class HeadquarterNotificationController {
 
     @PutMapping("/{headquarterId}/notifications/{notificationId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("notificationId") String notificationId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("notificationId") String notificationId,
             @Valid @RequestBody UpdateNotificationRequest body
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
 
         Update update = new Update();
-        if (body.getTitle() != null) update.set(UNotification.title, body.getTitle());
-        if (body.getBody() != null) update.set(UNotification.body, body.getBody());
-        if (body.getData() != null) update.set(UNotification.data, body.getData());
-        if (body.getNotifyAt() != null) update.set(UNotification.notifyAt, body.getNotifyAt());
-        if (body.getImage() != null) update.set(UNotification.image, body.getImage());
-        if (body.getTargetEndUser() != null) update.set(UNotification.targetEndUser, body.getTargetEndUser());
+        UNotification.titleIfNotNull(update, body.getTitle());
+        UNotification.bodyIfNotNull(update, body.getBody());
+        UNotification.dataIfNotNull(update, body.getData());
+        UNotification.notifyAtIfNotNull(update, body.getNotifyAt());
+        UNotification.imageIfNotNull(update, body.getImage());
+        UNotification.targetEndUserIfNotNull(update, body.getTargetEndUser());
 
-        Query q = new Query(CCriteria.idIs(notificationObjectId).and(UNotification.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(notificationObjectId).and(UNotification.headquarterId).is(headquarterObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
@@ -166,14 +165,14 @@ public class HeadquarterNotificationController {
 
     @PutMapping("/{headquarterId}/notifications/{notificationId}/target-end-user")
     public ResponseEntity<BaseResponse<Long>> updateTargetEndUser(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("notificationId") String notificationId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("notificationId") String notificationId,
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
-        Query q = new Query(CCriteria.idIs(notificationObjectId).and(UNotification.headquarterId).is(headquarterObjectId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, Update.update(UNotification.targetEndUser, body.getTargetEndUser()), Notification.class);
+        Query q = new Query(C.id(notificationObjectId).and(UNotification.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UNotification.targetEndUser(body.getTargetEndUser()), Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
         }
@@ -182,8 +181,8 @@ public class HeadquarterNotificationController {
 
     @GetMapping("/{headquarterId}/notifications/{notificationId}")
     public ResponseEntity<BaseResponse<Notification>> getById(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("notificationId") String notificationId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("notificationId") String notificationId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
@@ -196,8 +195,8 @@ public class HeadquarterNotificationController {
 
     @DeleteMapping("/{headquarterId}/notifications/{notificationId}")
     public ResponseEntity<BaseResponse<Notification>> deleteOne(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("notificationId") String notificationId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("notificationId") String notificationId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);

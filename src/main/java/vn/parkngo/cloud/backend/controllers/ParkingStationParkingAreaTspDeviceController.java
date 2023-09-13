@@ -7,14 +7,13 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.QTspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.TspParkingStationDevice;
-import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateTspParkingStationDeviceRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleTspParkingStationDeviceRepository;
+import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -29,8 +28,8 @@ public class ParkingStationParkingAreaTspDeviceController {
 
     @GetMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> findAll(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingAreaId") String parkingAreaId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingAreaId") String parkingAreaId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
@@ -42,8 +41,8 @@ public class ParkingStationParkingAreaTspDeviceController {
 
     @PostMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingAreaId") String parkingAreaId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();

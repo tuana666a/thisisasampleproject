@@ -30,7 +30,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingSessionRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.List;
 
@@ -51,7 +50,7 @@ public class ParkingStationParkingSessionController {
 
     @GetMapping("/{parkingStationId}/parking-sessions")
     public ResponseEntity<BaseResponse<List<ParkingSession>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -72,8 +71,8 @@ public class ParkingStationParkingSessionController {
 
     @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/image-in/file")
     public ResponseEntity<Resource> getImageInFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingSessionId") String parkingSessionId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingSessionObjectId = ObjectIdUtils.force(parkingSessionId);
@@ -106,8 +105,8 @@ public class ParkingStationParkingSessionController {
 
     @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/image-out/file")
     public ResponseEntity<Resource> getImageOutFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingSessionId") String parkingSessionId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingSessionObjectId = ObjectIdUtils.force(parkingSessionId);
@@ -140,8 +139,8 @@ public class ParkingStationParkingSessionController {
 
     @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-in/file")
     public ResponseEntity<Resource> getOverviewImageInFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingSessionId") String parkingSessionId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingSessionObjectId = ObjectIdUtils.force(parkingSessionId);
@@ -174,8 +173,8 @@ public class ParkingStationParkingSessionController {
 
     @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-out/file")
     public ResponseEntity<Resource> getOverviewImageOutFile(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingSessionId") String parkingSessionId
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId parkingSessionObjectId = ObjectIdUtils.force(parkingSessionId);

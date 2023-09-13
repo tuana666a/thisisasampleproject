@@ -22,7 +22,6 @@ import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
 import vn.parkngo.cloud.backend.services.TspLicenseService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.time.LocalDate;
@@ -46,7 +45,7 @@ public class HeadquarterTspLicenseController {
 
     @PostMapping("/{headquarterId}/tsp-licenses")
     public ResponseEntity<BaseResponse<List<TspLicense>>> createMany(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateTspLicenseRequest> bodies
     ) throws SafeException, QueryResolverException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -71,7 +70,7 @@ public class HeadquarterTspLicenseController {
 
     @GetMapping("/{headquarterId}/tsp-licenses")
     public ResponseEntity<BaseResponse<List<TspLicense>>> find(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -90,7 +89,7 @@ public class HeadquarterTspLicenseController {
 
     @PutMapping("/{headquarterId}/tsp-licenses/{tspLicenseId}/activate")
     public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> activate(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
@@ -126,7 +125,7 @@ public class HeadquarterTspLicenseController {
 
     @PutMapping("/{headquarterId}/tsp-licenses/{tspLicenseId}/re-activate")
     public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> reActivate(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
@@ -160,7 +159,7 @@ public class HeadquarterTspLicenseController {
 
     @GetMapping("/{headquarterId}/tsp-licenses/{tspLicenseId}/token")
     public ResponseEntity<BaseResponse<String>> getToken(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @PathVariable("tspLicenseId") String tspLicenseId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);

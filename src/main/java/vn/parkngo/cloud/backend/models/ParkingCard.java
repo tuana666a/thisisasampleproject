@@ -8,7 +8,7 @@ import lombok.ToString;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Document(collection = "parkingCard")
 @NoArgsConstructor
@@ -17,7 +17,7 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 @ToString
 public class ParkingCard {
     @Id
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
 
     private String code;
@@ -41,21 +41,21 @@ public class ParkingCard {
     private String customerEmail;
     private String customerUsername;
 
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId parkingVehicleRegistrationFileId1;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId parkingVehicleRegistrationFileId2;
 
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId parkingVehicleImageFileId;
 
     private String description;
 
     private Double balance = 0.0;
 
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId parkingStationId;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId headquarterId;
     private String tspUserVehicleId;
 
@@ -66,13 +66,13 @@ public class ParkingCard {
 
     private Boolean isDeleted = false;
 
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId lastImageInFileId;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId lastImageOutFileId;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId lastOverviewImageInFileId;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId lastOverviewImageOutFileId;
 
     private Long lastUsedAt;

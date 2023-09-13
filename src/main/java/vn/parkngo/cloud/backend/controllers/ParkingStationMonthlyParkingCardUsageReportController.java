@@ -19,7 +19,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationMonthlyParkingC
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.List;
 
@@ -39,7 +38,7 @@ public class ParkingStationMonthlyParkingCardUsageReportController {
 
     @PostMapping("/{parkingStationId}/monthly-parking-card-usage-report")
     public ResponseEntity<BaseResponse<?>> createReport(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateParkingCardUsageReportRequest body
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -55,7 +54,7 @@ public class ParkingStationMonthlyParkingCardUsageReportController {
 
     @GetMapping("/{parkingStationId}/monthly-parking-card-usage-reports")
     public ResponseEntity<BaseResponse<List<ParkingStationMonthlyParkingCardUsageReport>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,

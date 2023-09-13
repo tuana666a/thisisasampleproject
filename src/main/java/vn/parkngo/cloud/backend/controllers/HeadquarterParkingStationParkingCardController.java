@@ -35,10 +35,9 @@ import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
-import vn.parkngo.cloud.backend.utils.CCriteria;
+import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.time.Instant;
@@ -73,8 +72,8 @@ public class HeadquarterParkingStationParkingCardController {
 
     @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -132,8 +131,8 @@ public class HeadquarterParkingStationParkingCardController {
 
     @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-card")
     public ResponseEntity<BaseResponse<ParkingCard>> createOne(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody CreateParkingCardRequest body
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -181,8 +180,8 @@ public class HeadquarterParkingStationParkingCardController {
 
     @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards")
     public ResponseEntity<BaseResponse<List<ParkingCard>>> find(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -207,9 +206,9 @@ public class HeadquarterParkingStationParkingCardController {
 
     @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}")
     public ResponseEntity<BaseResponse<Long>> update(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
@@ -219,23 +218,23 @@ public class HeadquarterParkingStationParkingCardController {
 
         Update update = new Update();
 
-        if (body.getCustomerName() != null) update.set(UParkingCard.customerName, body.getCustomerName());
-        if (body.getCustomerAddress() != null) update.set(UParkingCard.customerAddress, body.getCustomerAddress());
-        if (body.getCustomerFullName() != null) update.set(UParkingCard.customerFullName, body.getCustomerFullName());
-        if (body.getCustomerEmail() != null) update.set(UParkingCard.customerEmail, body.getCustomerEmail());
-        if (body.getCustomerPhoneNumber() != null) update.set(UParkingCard.customerPhoneNumber, body.getCustomerPhoneNumber());
+        UParkingCard.customerNameIfNotNull(update, body.getCustomerName());
+        UParkingCard.customerAddressIfNotNull(update, body.getCustomerAddress());
+        UParkingCard.customerFullNameIfNotNull(update, body.getCustomerFullName());
+        UParkingCard.customerEmailIfNotNull(update, body.getCustomerEmail());
+        UParkingCard.customerPhoneNumberIfNotNull(update, body.getCustomerPhoneNumber());
 
-        if (body.getParkingVehiclePlateNumber() != null) update.set(UParkingCard.parkingVehiclePlateNumber, body.getParkingVehiclePlateNumber());
-        if (body.getParkingVehicleType() != null) update.set(UParkingCard.parkingVehicleType, body.getParkingVehicleType());
-        if (body.getParkingVehicleBrand() != null) update.set(UParkingCard.parkingVehicleBrand, body.getParkingVehicleBrand());
-        if (body.getParkingVehicleColor() != null) update.set(UParkingCard.parkingVehicleColor, body.getParkingVehicleColor());
+        UParkingCard.parkingVehiclePlateNumberIfNotNull(update, body.getParkingVehiclePlateNumber());
+        UParkingCard.parkingVehicleTypeIfNotNull(update, body.getParkingVehicleType());
+        UParkingCard.parkingVehicleBrandIfNotNull(update, body.getParkingVehicleBrand());
+        UParkingCard.parkingVehicleColorIfNotNull(update, body.getParkingVehicleColor());
 
-        if (body.getType() != null) update.set(UParkingCard.type, body.getType());
-        if (body.getDescription() != null) update.set(UParkingCard.description, body.getDescription());
+        UParkingCard.typeIfNotNull(update, body.getType());
+        UParkingCard.descriptionIfNotNull(update, body.getDescription());
 
-        update.set(UParkingCard.updatedAt, System.currentTimeMillis());
+        UParkingCard.updatedAt(update, System.currentTimeMillis());
 
-        Query q = new Query(CCriteria.idIs(parkingCardObjectId)
+        Query q = new Query(C.id(parkingCardObjectId)
                 .and(UParkingCard.parkingStationId).is(parkingStationObjectId)
                 .and(UParkingCard.headquarterId).is(headquarterObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
@@ -249,9 +248,9 @@ public class HeadquarterParkingStationParkingCardController {
 
     @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/activate")
     public ResponseEntity<BaseResponse<Long>> activate(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ActivateParkingCardRequest body
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
@@ -262,13 +261,13 @@ public class HeadquarterParkingStationParkingCardController {
         LocalDate expiredAt = startedAt.plusMonths(body.getRegisteredMonths());
 
         Update update = new Update();
-        update.set(UParkingCard.startedAt, body.getStartedAt());
-        update.set(UParkingCard.registeredMonths, body.getRegisteredMonths());
-        update.set(UParkingCard.expiredAt, expiredAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
-        update.set(UParkingCard.activateStatus, ParkingCardActivateStatus.ACTIVATED);
-        update.set(UParkingCard.updatedAt, System.currentTimeMillis());
+        UParkingCard.startedAt(update, body.getStartedAt());
+        UParkingCard.registeredMonths(update, body.getRegisteredMonths());
+        UParkingCard.expiredAt(update, expiredAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        UParkingCard.activateStatus(update, ParkingCardActivateStatus.ACTIVATED);
+        UParkingCard.updatedAt(update, System.currentTimeMillis());
 
-        Query q = new Query(CCriteria.idIs(parkingCardObjectId)
+        Query q = new Query(C.id(parkingCardObjectId)
                 .and(UParkingCard.parkingStationId).is(parkingStationObjectId)
                 .and(UParkingCard.headquarterId).is(headquarterObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
@@ -281,9 +280,9 @@ public class HeadquarterParkingStationParkingCardController {
 
     @DeleteMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}")
     public ResponseEntity<BaseResponse<ParkingCard>> deleteById(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
@@ -309,9 +308,9 @@ public class HeadquarterParkingStationParkingCardController {
 
     @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/image-in/file")
     public ResponseEntity<Resource> getImageInFile(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -350,9 +349,9 @@ public class HeadquarterParkingStationParkingCardController {
 
     @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/image-out/file")
     public ResponseEntity<Resource> getImageOutFile(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -391,9 +390,9 @@ public class HeadquarterParkingStationParkingCardController {
 
     @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/overview-image-in/file")
     public ResponseEntity<Resource> getOverviewImageInFile(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -432,9 +431,9 @@ public class HeadquarterParkingStationParkingCardController {
 
     @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/overview-image-out/file")
     public ResponseEntity<Resource> getOverviewImageOutFile(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);

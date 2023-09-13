@@ -25,7 +25,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationNotificationRep
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -57,8 +56,8 @@ public class HeadquarterParkingStationParkingStationNotificationController {
 
     @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-station-notifications")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);

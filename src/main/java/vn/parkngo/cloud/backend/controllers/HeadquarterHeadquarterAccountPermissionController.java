@@ -18,7 +18,6 @@ import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
 import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
@@ -39,8 +38,8 @@ public class HeadquarterHeadquarterAccountPermissionController {
 
     @GetMapping("/{headquarterId}/accounts/{accountId}/permissions")
     public ResponseEntity<BaseResponse<List<Permission>>> find(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("accountId") String otherAccountId
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         List<Permission> permissions = new LinkedList<>();
@@ -50,7 +49,7 @@ public class HeadquarterHeadquarterAccountPermissionController {
 
     @PostMapping("/{headquarterId}/permissions")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreatePermissionRequest> bodies
     ) throws SafeException {
         List<Permission> toBeInserted = new LinkedList<>();
@@ -75,8 +74,8 @@ public class HeadquarterHeadquarterAccountPermissionController {
 
     @PostMapping("/{headquarterId}/accounts/{accountId}/permissions")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @NotNullObjectId @PathVariable("accountId") String otherAccountId,
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody ManyRequest<CreatePermissionWithoutAccountIdRequest> bodies
     ) throws SafeException {
         List<Permission> toBeInserted = new LinkedList<>();
@@ -100,8 +99,8 @@ public class HeadquarterHeadquarterAccountPermissionController {
 
     @DeleteMapping("/{headquarterId}/permissions")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteMany(
-            @NotNullObjectId @PathVariable("headquarterId") String headquarterId,
-            @Valid @NotNullObjectId @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
+            @PathVariable("headquarterId") String headquarterId,
+            @Valid @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         // TODO: limit namespace on headquarterId

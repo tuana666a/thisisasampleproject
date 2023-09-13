@@ -31,7 +31,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.utils.*;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -107,7 +106,7 @@ public class ParkingStationController {
 
     @GetMapping("/{parkingStationId}")
     public ResponseEntity<BaseResponse<ParkingStation>> getById(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
@@ -128,7 +127,7 @@ public class ParkingStationController {
 
     @GetMapping("/{parkingStationId}/current-status")
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatusResponse>> getStatus(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -138,7 +137,7 @@ public class ParkingStationController {
 
     @GetMapping("/{parkingStationId}/current-num-parking-cards")
     public ResponseEntity<BaseResponse<ParkingStationCurrentNumParkingCards>> getCurrentNumParkingCards(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -157,10 +156,10 @@ public class ParkingStationController {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Update update = new Update();
-        if (body.getName() != null) update.set(UParkingStation.name, body.getName());
-        if (body.getParkingStationImageUrl() != null) update.set(UParkingStation.parkingStationImageUrl, body.getParkingStationImageUrl());
-        if (body.getAddress() != null) update.set(UParkingStation.address, body.getAddress());
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(parkingStationObjectId), update, ParkingStation.class);
+        UParkingStation.nameIfNotNull(update, body.getName());
+        UParkingStation.parkingStationImageUrlIfNotNull(update, body.getParkingStationImageUrl());
+        UParkingStation.addressIfNotNull(update, body.getAddress());
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -173,14 +172,14 @@ public class ParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        if (body.getCurrentNumVehicles() != null) update.set(UParkingStationCurrentNumVehicles.currentNumVehicles, body.getCurrentNumVehicles());
-        if (body.getCurrentNumPetrolCars() != null) update.set(UParkingStationCurrentNumVehicles.currentNumPetrolCars, body.getCurrentNumPetrolCars());
-        if (body.getCurrentNumPetrolMotorbikes() != null) update.set(UParkingStationCurrentNumVehicles.currentNumPetrolMotorbikes, body.getCurrentNumPetrolMotorbikes());
-        if (body.getCurrentNumElectricCars() != null) update.set(UParkingStationCurrentNumVehicles.currentNumElectricCars, body.getCurrentNumElectricCars());
-        if (body.getCurrentNumElectricMotorbikes() != null) update.set(UParkingStationCurrentNumVehicles.currentNumElectricMotorbikes, body.getCurrentNumElectricMotorbikes());
-        if (body.getCurrentNumBikes() != null) update.set(UParkingStationCurrentNumVehicles.currentNumBikes, body.getCurrentNumBikes());
+        UParkingStationCurrentNumVehicles.currentNumVehiclesIfNotNull(update, body.getCurrentNumVehicles());
+        UParkingStationCurrentNumVehicles.currentNumPetrolCarsIfNotNull(update, body.getCurrentNumPetrolCars());
+        UParkingStationCurrentNumVehicles.currentNumPetrolMotorbikesIfNotNull(update, body.getCurrentNumPetrolMotorbikes());
+        UParkingStationCurrentNumVehicles.currentNumElectricCarsIfNotNull(update, body.getCurrentNumElectricCars());
+        UParkingStationCurrentNumVehicles.currentNumElectricMotorbikesIfNotNull(update, body.getCurrentNumElectricMotorbikes());
+        UParkingStationCurrentNumVehicles.currentNumBikesIfNotNull(update, body.getCurrentNumBikes());
 
-        mongoTemplate.upsert(QQuery.idIs(parkingStationObjectId), update, ParkingStationCurrentNumVehicles.class);
+        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationCurrentNumVehicles.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -192,13 +191,13 @@ public class ParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        if (body.getCurrentNumCameras() != null) update.set(UParkingStationDeviceStatus.currentNumCameras, body.getCurrentNumCameras());
-        if (body.getCurrentNumTspDevices() != null) update.set(UParkingStationDeviceStatus.currentNumTspDevices, body.getCurrentNumTspDevices());
-        if (body.getCurrentNumTspDevices() != null) update.set(UParkingStationDeviceStatus.currentNumTspActiveDevices, body.getCurrentNumTspActiveDevices());
-        if (body.getCurrentNumTspInactiveDevices() != null) update.set(UParkingStationDeviceStatus.currentNumTspInactiveDevices, body.getCurrentNumTspInactiveDevices());
-        if (body.getCurrentNumComputers() != null) update.set(UParkingStationDeviceStatus.currentNumComputers, body.getCurrentNumComputers());
+        UParkingStationDeviceStatus.currentNumCamerasIfNotNull(update, body.getCurrentNumCameras());
+        UParkingStationDeviceStatus.currentNumTspDevicesIfNotNull(update, body.getCurrentNumTspDevices());
+        UParkingStationDeviceStatus.currentNumTspActiveDevicesIfNotNull(update, body.getCurrentNumTspActiveDevices());
+        UParkingStationDeviceStatus.currentNumTspInactiveDevicesIfNotNull(update, body.getCurrentNumTspInactiveDevices());
+        UParkingStationDeviceStatus.currentNumComputersIfNotNull(update, body.getCurrentNumComputers());
 
-        mongoTemplate.upsert(QQuery.idIs(parkingStationObjectId), update, ParkingStationDeviceStatus.class);
+        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationDeviceStatus.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -210,13 +209,13 @@ public class ParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        if (body.getCurrent_num_cameras() != null) update.set(UParkingStationDeviceStatus.currentNumCameras, body.getCurrent_num_cameras());
-        if (body.getCurrent_num_tsp_devices() != null) update.set(UParkingStationDeviceStatus.currentNumTspDevices, body.getCurrent_num_tsp_devices());
-        if (body.getCurrent_num_tsp_active_devices() != null) update.set(UParkingStationDeviceStatus.currentNumTspActiveDevices, body.getCurrent_num_tsp_active_devices());
-        if (body.getCurrent_num_tsp_inactive_devices() != null) update.set(UParkingStationDeviceStatus.currentNumTspInactiveDevices, body.getCurrent_num_tsp_inactive_devices());
-        if (body.getCurrent_num_computers() != null) update.set(UParkingStationDeviceStatus.currentNumComputers, body.getCurrent_num_computers());
+        UParkingStationDeviceStatus.currentNumCamerasIfNotNull(update, body.getCurrent_num_cameras());
+        UParkingStationDeviceStatus.currentNumTspDevicesIfNotNull(update, body.getCurrent_num_tsp_devices());
+        UParkingStationDeviceStatus.currentNumTspActiveDevicesIfNotNull(update, body.getCurrent_num_tsp_active_devices());
+        UParkingStationDeviceStatus.currentNumTspInactiveDevicesIfNotNull(update, body.getCurrent_num_tsp_inactive_devices());
+        UParkingStationDeviceStatus.currentNumComputersIfNotNull(update, body.getCurrent_num_computers());
 
-        mongoTemplate.upsert(QQuery.idIs(parkingStationObjectId), update, ParkingStationDeviceStatus.class);
+        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationDeviceStatus.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -230,13 +229,13 @@ public class ParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        if (body.getMaxNumVehicles() != null) update.set(UParkingStation.maxNumVehicles, body.getMaxNumVehicles());
-        if (body.getMaxNumPetrolCars() != null) update.set(UParkingStation.maxNumPetrolCars, body.getMaxNumPetrolCars());
-        if (body.getMaxNumPetrolMotorbikes() != null) update.set(UParkingStation.maxNumPetrolMotorbikes, body.getMaxNumPetrolMotorbikes());
-        if (body.getMaxNumElectricCars() != null) update.set(UParkingStation.maxNumElectricCars, body.getMaxNumElectricCars());
-        if (body.getMaxNumElectricMotorbikes() != null) update.set(UParkingStation.maxNumElectricMotorbikes, body.getMaxNumElectricMotorbikes());
-        if (body.getMaxNumBikes() != null) update.set(UParkingStation.maxNumBikes, body.getMaxNumBikes());
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(parkingStationObjectId), update, ParkingStation.class);
+        UParkingStation.maxNumVehiclesIfNotNull(update, body.getMaxNumVehicles());
+        UParkingStation.maxNumPetrolCarsIfNotNull(update, body.getMaxNumPetrolCars());
+        UParkingStation.maxNumPetrolMotorbikesIfNotNull(update, body.getMaxNumPetrolMotorbikes());
+        UParkingStation.maxNumElectricCarsIfNotNull(update, body.getMaxNumElectricCars());
+        UParkingStation.maxNumElectricMotorbikesIfNotNull(update, body.getMaxNumElectricMotorbikes());
+        UParkingStation.maxNumBikesIfNotNull(update, body.getMaxNumBikes());
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -251,14 +250,14 @@ public class ParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        if (body.getCurrent_num_vehicles() != null) update.set(UParkingStationCurrentNumVehicles.currentNumVehicles, body.getCurrent_num_vehicles());
-        if (body.getCurrent_num_petrol_cars() != null) update.set(UParkingStationCurrentNumVehicles.currentNumPetrolCars, body.getCurrent_num_petrol_cars());
-        if (body.getCurrent_num_petrol_motorbikes() != null) update.set(UParkingStationCurrentNumVehicles.currentNumPetrolMotorbikes, body.getCurrent_num_petrol_motorbikes());
-        if (body.getCurrent_num_electric_cars() != null) update.set(UParkingStationCurrentNumVehicles.currentNumElectricCars, body.getCurrent_num_electric_cars());
-        if (body.getCurrent_num_electric_motorbikes() != null) update.set(UParkingStationCurrentNumVehicles.currentNumElectricMotorbikes, body.getCurrent_num_electric_motorbikes());
-        if (body.getCurrent_num_bikes() != null) update.set(UParkingStationCurrentNumVehicles.currentNumBikes, body.getCurrent_num_bikes());
+        UParkingStationCurrentNumVehicles.currentNumVehiclesIfNotNull(update, body.getCurrent_num_vehicles());
+        UParkingStationCurrentNumVehicles.currentNumPetrolCarsIfNotNull(update, body.getCurrent_num_petrol_cars());
+        UParkingStationCurrentNumVehicles.currentNumPetrolMotorbikesIfNotNull(update, body.getCurrent_num_petrol_motorbikes());
+        UParkingStationCurrentNumVehicles.currentNumElectricCarsIfNotNull(update, body.getCurrent_num_electric_cars());
+        UParkingStationCurrentNumVehicles.currentNumElectricMotorbikesIfNotNull(update, body.getCurrent_num_electric_motorbikes());
+        UParkingStationCurrentNumVehicles.currentNumBikesIfNotNull(update, body.getCurrent_num_bikes());
 
-        mongoTemplate.upsert(QQuery.idIs(parkingStationObjectId), update, ParkingStationCurrentNumVehicles.class);
+        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationCurrentNumVehicles.class);
         return ResponseEntity.ok(BaseResponse.success(body.getCurrent_num_vehicles()));
     }
 
@@ -271,13 +270,13 @@ public class ParkingStationController {
         String accountId = token.getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Update update = new Update();
-        if (body.getMax_num_vehicles() != null) update.set(UParkingStation.maxNumVehicles, body.getMax_num_vehicles());
-        if (body.getMax_num_petrol_cars() != null) update.set(UParkingStation.maxNumPetrolCars, body.getMax_num_petrol_cars());
-        if (body.getMax_num_petrol_motorbikes() != null) update.set(UParkingStation.maxNumPetrolMotorbikes, body.getMax_num_petrol_motorbikes());
-        if (body.getMax_num_electric_cars() != null) update.set(UParkingStation.maxNumElectricCars, body.getMax_num_electric_cars());
-        if (body.getMax_num_electric_motorbikes() != null) update.set(UParkingStation.maxNumElectricMotorbikes, body.getMax_num_electric_motorbikes());
-        if (body.getMax_num_bikes() != null) update.set(UParkingStation.maxNumBikes, body.getMax_num_bikes());
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(parkingStationObjectId), update, ParkingStation.class);
+        UParkingStation.maxNumVehiclesIfNotNull(update, body.getMax_num_vehicles());
+        UParkingStation.maxNumPetrolCarsIfNotNull(update, body.getMax_num_petrol_cars());
+        UParkingStation.maxNumPetrolMotorbikesIfNotNull(update, body.getMax_num_petrol_motorbikes());
+        UParkingStation.maxNumElectricCarsIfNotNull(update, body.getMax_num_electric_cars());
+        UParkingStation.maxNumElectricMotorbikesIfNotNull(update, body.getMax_num_electric_motorbikes());
+        UParkingStation.maxNumBikesIfNotNull(update, body.getMax_num_bikes());
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(body.getMax_num_vehicles()));
     }
@@ -291,25 +290,13 @@ public class ParkingStationController {
         String accountId = token.getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Update update = new Update();
-        if (body.getCurrent_num_daily_parking_cards() != null) {
-            update.set(UParkingStationCurrentNumParkingCards.currentNumDailyParkingCards, body.getCurrent_num_daily_parking_cards());
-        }
-        if (body.getCurrent_num_in_parking_station_parking_cards() != null) {
-            update.set(UParkingStationCurrentNumParkingCards.currentNumInParkingStationParkingCards, body.getCurrent_num_in_parking_station_parking_cards());
-        }
-        if (body.getCurrent_num_out_parking_station_parking_cards() != null) {
-            update.set(UParkingStationCurrentNumParkingCards.currentNumOutParkingStationParkingCards, body.getCurrent_num_out_parking_station_parking_cards());
-        }
-        if (body.getCurrent_num_monthly_parking_cards() != null) {
-            update.set(UParkingStationCurrentNumParkingCards.currentNumMonthlyParkingCards, body.getCurrent_num_monthly_parking_cards());
-        }
-        if (body.getCurrent_num_activated_daily_parking_cards() != null) {
-            update.set(UParkingStationCurrentNumParkingCards.currentNumActivatedDailyParkingCards, body.getCurrent_num_activated_daily_parking_cards());
-        }
-        if (body.getCurrent_num_activated_monthly_parking_cards() != null) {
-            update.set(UParkingStationCurrentNumParkingCards.currentNumActivatedMonthlyParkingCards, body.getCurrent_num_activated_monthly_parking_cards());
-        }
-        mongoTemplate.upsert(QQuery.idIs(parkingStationObjectId), update, ParkingStationCurrentNumParkingCards.class);
+        UParkingStationCurrentNumParkingCards.currentNumDailyParkingCardsIfNotNull(update, body.getCurrent_num_daily_parking_cards());
+        UParkingStationCurrentNumParkingCards.currentNumInParkingStationParkingCardsIfNotNull(update, body.getCurrent_num_in_parking_station_parking_cards());
+        UParkingStationCurrentNumParkingCards.currentNumOutParkingStationParkingCardsIfNotNull(update, body.getCurrent_num_out_parking_station_parking_cards());
+        UParkingStationCurrentNumParkingCards.currentNumMonthlyParkingCardsIfNotNull(update, body.getCurrent_num_monthly_parking_cards());
+        UParkingStationCurrentNumParkingCards.currentNumActivatedDailyParkingCardsIfNotNull(update, body.getCurrent_num_activated_daily_parking_cards());
+        UParkingStationCurrentNumParkingCards.currentNumActivatedMonthlyParkingCardsIfNotNull(update, body.getCurrent_num_activated_monthly_parking_cards());
+        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationCurrentNumParkingCards.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -325,10 +312,10 @@ public class ParkingStationController {
         GeoJsonPoint geoLocation = GeoJsonUtils.createPoint(lat, lng);
 
         Update update = new Update();
-        update.set(UParkingStation.latitude, lat);
-        update.set(UParkingStation.longitude, lng);
-        update.set(UParkingStation.geoLocation, geoLocation);
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(parkingStationObjectId), update, ParkingStation.class);
+        UParkingStation.latitude(update, lat);
+        UParkingStation.longitude(update, lng);
+        UParkingStation.geoLocation(update, geoLocation);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
 
         return ResponseEntity.ok(BaseResponse.success(geoLocation));
@@ -343,8 +330,8 @@ public class ParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId headquarterObjectId = ObjectIdUtils.force(body.getHeadquarterId());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(parkingStationObjectId),
-                Update.update(UParkingStation.headquarterId, headquarterObjectId),
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId),
+                UParkingStation.headquarterId(headquarterObjectId),
                 ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
 
@@ -360,14 +347,14 @@ public class ParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        if (body.getDailyParkingFee() != null) update.set(UParkingStation.dailyParkingFee, body.getDailyParkingFee());
-        if (body.getDailyElectricCarParkingFee() != null) update.set(UParkingStation.dailyPetrolCarParkingFee, body.getDailyPetrolCarParkingFee());
-        if (body.getDailyPetrolMotorbikeParkingFee() != null) update.set(UParkingStation.dailyPetrolMotorbikeParkingFee, body.getDailyPetrolMotorbikeParkingFee());
-        if (body.getDailyElectricCarParkingFee() != null) update.set(UParkingStation.dailyElectricCarParkingFee, body.getDailyElectricCarParkingFee());
-        if (body.getDailyElectricMotorbikeParkingFee() != null) update.set(UParkingStation.dailyElectricMotorbikeParkingFee, body.getDailyElectricMotorbikeParkingFee());
+        UParkingStation.dailyParkingFeeIfNotNull(update, body.getDailyParkingFee());
+        UParkingStation.dailyPetrolCarParkingFeeIfNotNull(update, body.getDailyPetrolCarParkingFee());
+        UParkingStation.dailyPetrolMotorbikeParkingFeeIfNotNull(update, body.getDailyPetrolMotorbikeParkingFee());
+        UParkingStation.dailyElectricCarParkingFeeIfNotNull(update, body.getDailyElectricCarParkingFee());
+        UParkingStation.dailyElectricMotorbikeParkingFeeIfNotNull(update, body.getDailyElectricMotorbikeParkingFee());
         update.set(UParkingStation.updatedAt, System.currentTimeMillis());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(parkingStationObjectId), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -381,14 +368,14 @@ public class ParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        if (body.getMonthlyParkingFee() != null) update.set(UParkingStation.monthlyParkingFee, body.getMonthlyParkingFee());
-        if (body.getMonthlyPetrolCarParkingFee() != null) update.set(UParkingStation.monthlyPetrolCarParkingFee, body.getMonthlyPetrolCarParkingFee());
-        if (body.getMonthlyPetrolMotorbikeParkingFee() != null) update.set(UParkingStation.monthlyPetrolMotorbikeParkingFee, body.getMonthlyPetrolMotorbikeParkingFee());
-        if (body.getMonthlyElectricCarParkingFee() != null) update.set(UParkingStation.monthlyElectricCarParkingFee, body.getMonthlyElectricCarParkingFee());
-        if (body.getMonthlyElectricMotorbikeParkingFee() != null) update.set(UParkingStation.monthlyElectricMotorbikeParkingFee, body.getMonthlyElectricMotorbikeParkingFee());
+        UParkingStation.monthlyParkingFeeIfNotNull(update, body.getMonthlyParkingFee());
+        UParkingStation.monthlyPetrolCarParkingFeeIfNotNull(update, body.getMonthlyPetrolCarParkingFee());
+        UParkingStation.monthlyPetrolMotorbikeParkingFeeIfNotNull(update, body.getMonthlyPetrolMotorbikeParkingFee());
+        UParkingStation.monthlyElectricCarParkingFeeIfNotNull(update, body.getMonthlyElectricCarParkingFee());
+        UParkingStation.monthlyElectricMotorbikeParkingFeeIfNotNull(update, body.getMonthlyElectricMotorbikeParkingFee());
         update.set(UParkingStation.updatedAt, System.currentTimeMillis());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(QQuery.idIs(parkingStationObjectId), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -418,10 +405,10 @@ public class ParkingStationController {
             String parkingStationId = body.getId();
             ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
             Update update = new Update();
-            if (body.getAddress() != null) update.set(UParkingStation.address, body.getAddress());
-            if (body.getName() != null) update.set(UParkingStation.name, body.getName());
+            UParkingStation.addressIfNotNull(update, body.getAddress());
+            UParkingStation.nameIfNotNull(update, body.getName());
             update.set(UParkingStation.updatedAt, System.currentTimeMillis());
-            Query q = new Query(CCriteria.idIs(parkingStationObjectId));
+            Query q = new Query(C.id(parkingStationObjectId));
             bulkOps.updateOne(q, update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();

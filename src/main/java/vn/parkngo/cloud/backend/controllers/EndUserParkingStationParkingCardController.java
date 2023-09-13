@@ -24,7 +24,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.time.Instant;
@@ -56,7 +55,7 @@ public class EndUserParkingStationParkingCardController {
     @PostMapping("/current/parking-stations/{parkingStationId}/parking-cards")
     // TODO: rate limit
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingCardApplicationRequest> bodies
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
@@ -125,7 +124,7 @@ public class EndUserParkingStationParkingCardController {
     @PostMapping("/current/parking-stations/{parkingStationId}/parking-card")
     // TODO: rate limit
     public ResponseEntity<BaseResponse<ParkingCard>> create(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody CreateParkingCardApplicationRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();

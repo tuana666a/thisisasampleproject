@@ -109,7 +109,7 @@ public class SystemController {
         headquarterAccountService.updateAllowPageCodes(PermissionService.createAccountNS(account), String.valueOf(accountId), settings.initDataRootAllowPageCodes);
         mongoTemplate.upsert(
                 new Query(Criteria.where(UHeadquarterUserPreference.headquarterUserAccountId).is(accountId)),
-                Update.update(UHeadquarterUserPreference.defaultPageCode, settings.initDataRootDefaultPageCode),
+                UHeadquarterUserPreference.defaultPageCode(settings.initDataRootDefaultPageCode),
                 HeadquarterUserPreference.class);
         // set privilege
         QPermission qPermission = QPermission.permission;

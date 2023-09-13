@@ -18,7 +18,7 @@ import vn.parkngo.cloud.backend.payloads.CountParkingCard;
 import vn.parkngo.cloud.backend.payloads.CountParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumParkingCardsRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.QQuery;
+import vn.parkngo.cloud.backend.utils.Q;
 
 @Component
 @Slf4j
@@ -52,7 +52,7 @@ public class CronUpdateParkingStationParkingCardCount {
             Update update = new Update();
             update.set(UParkingStationCurrentNumParkingCards.currentNumMonthlyParkingCards, count.getCountMonthlyParkingCard());
             update.set(UParkingStationCurrentNumParkingCards.currentNumDailyParkingCards, count.getCountDailyParkingCard());
-            mongoTemplate.upsert(QQuery.idIs(parkingStationId), update, ParkingStationCurrentNumParkingCards.class);
+            mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationCurrentNumParkingCards.class);
             log.info("parking-station {} current-num-parking-card daily {} monthly {}", parkingStationId, count.getCountDailyParkingCard(), count.getCountMonthlyParkingCard());
         });
     }
@@ -98,7 +98,7 @@ public class CronUpdateParkingStationParkingCardCount {
             update.set(UParkingStationCurrentNumParkingCards.currentNumActivatedParkingCards, count.getCountActivated());
             update.set(UParkingStationCurrentNumParkingCards.currentNumActivatedDailyParkingCards, count.getCountActivatedDailyParkingCard());
             update.set(UParkingStationCurrentNumParkingCards.currentNumActivatedMonthlyParkingCards, count.getCountActivatedMonthlyParkingCard());
-            mongoTemplate.upsert(QQuery.idIs(parkingStationId), update, ParkingStationCurrentNumParkingCards.class);
+            mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationCurrentNumParkingCards.class);
             log.info("parking-station {} current-num-activated-parking-card daily {} monthly {}", parkingStationId, count.getCountActivatedDailyParkingCard(), count.getCountActivatedMonthlyParkingCard());
         });
     }

@@ -9,7 +9,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Document(collection = "parkingStation")
 @NoArgsConstructor
@@ -17,7 +17,7 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 @Setter
 public class ParkingStation {
     @Id
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
     private @Deprecated String parkingStationCode;
     private String code;
@@ -27,13 +27,13 @@ public class ParkingStation {
     private String mapUrl;
     private @Deprecated String avatarUrl;
     private @Deprecated String parkingStationImageUrl;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId avatarFileId;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId imageFileId; // don't remember what is this
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId photo1FileId;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId photo2FileId;
 
     private Double latitude;
@@ -68,10 +68,10 @@ public class ParkingStation {
     private @Deprecated Long currentNumInParkingStationParkingCards = 0L;
     private @Deprecated Long currentNumOutParkingStationParkingCards = 0L;
 
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId headquarterId;
 
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId softwareAccountId;
 
     private String parkingFeeUnit;

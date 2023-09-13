@@ -2,11 +2,12 @@ package vn.parkngo.cloud.backend.payloads;
 
 import lombok.Getter;
 import lombok.Setter;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
+
+import javax.validation.constraints.NotNull;
 
 @Getter
 @Setter
 public class UpdateEndUserPreferenceDefaultParkingCardIdRequest {
-    @NotNullObjectId
+    @NotNull
     private String defaultParkingCardId;
 }

@@ -22,7 +22,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingCardAccessControlRepos
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -47,8 +46,8 @@ public class ParkingStationParkingCardAccessControlController {
 
     @PostMapping("/{parkingStationId}/parking-cards/{parkingCardId}/parking-station-access-controls")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createAccessParkingStations(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ManyRequest<CreateParkingStationAccessControlRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -92,8 +91,8 @@ public class ParkingStationParkingCardAccessControlController {
 
     @PostMapping("/{parkingStationId}/parking-cards/{parkingCardId}/headquarter-access-controls")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createAccessHeadquarters(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @PathVariable("parkingCardId") String parkingCardId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ManyRequest<HeadquarterIdRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);

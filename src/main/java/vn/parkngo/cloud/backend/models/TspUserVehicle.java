@@ -7,7 +7,7 @@ import lombok.ToString;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
+import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
 @Getter
 @Setter
@@ -16,7 +16,7 @@ import vn.parkngo.cloud.backend.utils.ObjectIdToStringSerializer;
 public class TspUserVehicle {
     @Id
     private String id;
-    @JsonSerialize(using = ObjectIdToStringSerializer.class)
+    @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId parking_station_id;
     private TspUser user;
     private TspVehicle vehicle;

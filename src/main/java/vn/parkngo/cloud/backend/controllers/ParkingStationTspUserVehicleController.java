@@ -24,7 +24,6 @@ import vn.parkngo.cloud.backend.payloads.UpdateTspUserVehicleRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleRepository;
 import vn.parkngo.cloud.backend.services.SimpleTspUserVehicleService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.constraints.NotBlank;
 import java.util.LinkedList;
@@ -48,7 +47,7 @@ public class ParkingStationTspUserVehicleController {
 
     @PostMapping("/{parkingStationId}/tsp/user-vehicles")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateTspUserVehicleRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -76,7 +75,7 @@ public class ParkingStationTspUserVehicleController {
 
     @PutMapping("/{parkingStationId}/tsp/user-vehicles/{uvId}")
     public ResponseEntity<BaseResponse<?>> updateOne(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @NotBlank @PathVariable("uvId") String uvId,
             @RequestBody UpdateTspUserVehicleRequest body
     ) throws SafeException {
@@ -105,7 +104,7 @@ public class ParkingStationTspUserVehicleController {
 
     @GetMapping("/{parkingStationId}/tsp/user-vehicles/{uvId}")
     public ResponseEntity<BaseResponse<TspUserVehicle>> findById(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @NotBlank @PathVariable("uvId") String uvId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -118,7 +117,7 @@ public class ParkingStationTspUserVehicleController {
 
     @GetMapping("/{parkingStationId}/tsp/user-vehicles")
     public ResponseEntity<BaseResponse<List<TspUserVehicle>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,

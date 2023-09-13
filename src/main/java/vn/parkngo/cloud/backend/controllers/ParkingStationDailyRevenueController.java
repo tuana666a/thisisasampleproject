@@ -16,7 +16,6 @@ import vn.parkngo.cloud.backend.models.UParkingStationDailyRevenue;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import java.util.List;
 
@@ -30,7 +29,7 @@ public class ParkingStationDailyRevenueController {
 
     @GetMapping("/{parkingStationId}/daily-revenues")
     public ResponseEntity<BaseResponse<List<ParkingStationDailyRevenue>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,

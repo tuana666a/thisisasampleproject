@@ -17,7 +17,6 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSlotRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
-import vn.parkngo.cloud.backend.validations.NotNullObjectId;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -36,7 +35,7 @@ public class ParkingStationParkingSlotController {
 
     @GetMapping("/{parkingStationId}/parking-slots")
     public ResponseEntity<BaseResponse<List<ParkingSlot>>> find(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId
+            @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingSlot> parkingSlots = simpleParkingSlotRepository.findByParkingStationId(parkingStationObjectId);
@@ -45,7 +44,7 @@ public class ParkingStationParkingSlotController {
 
     @PostMapping("/{parkingStationId}/parking-slots")
     public ResponseEntity<BaseResponse<List<?>>> createMany(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingSlotRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
@@ -79,8 +78,8 @@ public class ParkingStationParkingSlotController {
 
     @DeleteMapping("/{parkingStationId}/parking-slots/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
-            @NotNullObjectId @PathVariable("parkingStationId") String parkingStationId,
-            @NotNullObjectId @RequestParam("ids") List<String> ids
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingSlot> toBeDeleted = new LinkedList<>();
