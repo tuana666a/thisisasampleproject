@@ -16,7 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.FeeUnit;
 import vn.parkngo.cloud.backend.constants.NS;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
+import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
@@ -391,7 +391,7 @@ public class ParkingStationController {
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         simpleParkingStationRepository.deleteById(parkingStationObjectId);
-        rabbitTemplate.convertAndSend(NS.PARKING_STATION, RoutingKey.DELETED, parkingStationId);
+        rabbitTemplate.convertAndSend(QueueName.DELETE_PARKING_STATION_LINKING_BY_PARKING_STATION_ID, parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 

@@ -40,11 +40,7 @@ public class TspUserVehicleConsumer {
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.CREATED),
-            @QueueBinding(value = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.SAVED),
-            @QueueBinding(value = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.UPDATED),
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD, autoDelete = "false"))
     // TODO: if prefetch = 1 is needed
     public void mapToParkingCard(TspUserVehicle userVehicle) {
         try {
@@ -86,16 +82,14 @@ public class TspUserVehicleConsumer {
             parkingCard.setQrCode(userVehicle.getUser().getQr_code());
             ParkingCard saved = simpleParkingCardRepository.save(parkingCard);
 
-            rabbitTemplate.convertAndSend(NS.PARKING_CARD, RoutingKey.SAVED, saved);
+            rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, saved);
             log.info("mapToParkingCard tsp {} card {}", userVehicle.getId(), saved.getId());
         } catch (Exception e) {
             log.error("", e);
         }
     }
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_END_USER_ACCOUNT, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.CREATED)
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_END_USER_ACCOUNT, autoDelete = "false"))
     // TODO: if prefetch = 1 is needed
     public void mapToEndUserAccount(TspUserVehicle userVehicle) {
         try {
@@ -125,11 +119,7 @@ public class TspUserVehicleConsumer {
         }
     }
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.UPDATE_PARKING_CARD_USING_STATUS_FROM_USER_VEHICLE, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.CREATED),
-            @QueueBinding(value = @Queue(name = QueueName.UPDATE_PARKING_CARD_USING_STATUS_FROM_USER_VEHICLE, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.UPDATED),
-            @QueueBinding(value = @Queue(name = QueueName.UPDATE_PARKING_CARD_USING_STATUS_FROM_USER_VEHICLE, autoDelete = "false"), exchange = @Exchange(name = NS.TSP_USER_VEHICLE), key = RoutingKey.SAVED),
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.UPDATE_PARKING_CARD_USING_STATUS_FROM_USER_VEHICLE, autoDelete = "false"))
     // TODO: if prefetch = 1 is needed
     public void updateParkingCardUsingStatusFromTspUserVehicle(TspUserVehicle userVehicle) {
         try {

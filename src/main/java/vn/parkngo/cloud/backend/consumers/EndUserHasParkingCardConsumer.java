@@ -2,9 +2,7 @@ package vn.parkngo.cloud.backend.consumers;
 
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
-import org.springframework.amqp.rabbit.annotation.Exchange;
 import org.springframework.amqp.rabbit.annotation.Queue;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
@@ -13,7 +11,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.InvalidObjectIdException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.models.*;
@@ -38,12 +35,8 @@ public class EndUserHasParkingCardConsumer {
     @Autowired
     private MongoTemplate mongoTemplate;
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, autoDelete = "false"), exchange = @Exchange(name = NS.PARKING_CARD), key = RoutingKey.CREATED),
-            @QueueBinding(value = @Queue(name = QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, autoDelete = "false"), exchange = @Exchange(name = NS.PARKING_CARD), key = RoutingKey.UPDATED),
-            @QueueBinding(value = @Queue(name = QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, autoDelete = "false"), exchange = @Exchange(name = NS.PARKING_CARD), key = RoutingKey.SAVED),
-    })
-    public void createWhenParkingCardEvent(ParkingCard parkingCard) {
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, autoDelete = "false"))
+    public void create(ParkingCard parkingCard) {
         try {
             ObjectId parkingCardId = parkingCard.getId();
             String customerPhoneNumber = parkingCard.getCustomerPhoneNumber();
@@ -91,9 +84,7 @@ public class EndUserHasParkingCardConsumer {
         }
     }
 
-    @RabbitListener(bindings = {
-            @QueueBinding(value = @Queue(name = QueueName.DELETE_END_USER_HAS_PARKING_CARD_BY_PARKING_CARD_ID, autoDelete = "false"), exchange = @Exchange(name = NS.PARKING_CARD), key = RoutingKey.NOT_FOUND),
-    })
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.DELETE_END_USER_HAS_PARKING_CARD_BY_PARKING_CARD_ID, autoDelete = "false"))
     public void deleteWhenParkingCardNotFound(String message) {
         try {
             ObjectId parkingCardId = ObjectIdUtils.force(message);

@@ -2,12 +2,14 @@ package vn.parkngo.cloud.backend.controllers;
 
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
@@ -22,7 +24,6 @@ import vn.parkngo.cloud.backend.payloads.CreateTspUserVehicleRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.payloads.UpdateTspUserVehicleRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleRepository;
-import vn.parkngo.cloud.backend.services.SimpleTspUserVehicleService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import javax.validation.constraints.NotBlank;
@@ -42,8 +43,7 @@ public class ParkingStationTspUserVehicleController {
     @Autowired
     private MongoTemplate mongoTemplate;
 
-    @Autowired
-    private SimpleTspUserVehicleService simpleTspUserVehicleService;
+    private @Autowired RabbitTemplate rabbitTemplate;
 
     @PostMapping("/{parkingStationId}/tsp/user-vehicles")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
@@ -51,7 +51,7 @@ public class ParkingStationTspUserVehicleController {
             @RequestBody ManyRequest<CreateTspUserVehicleRequest> bodies
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<TspUserVehicle> toBeSaved = new LinkedList<>();
+        List<TspUserVehicle> userVehicles = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             TspUserVehicle userVehicle = new TspUserVehicle();
 
@@ -66,10 +66,15 @@ public class ParkingStationTspUserVehicleController {
             userVehicle.setIo_status(body.getIo_status());
             userVehicle.setIs_lost(body.getIs_lost());
 
-            toBeSaved.add(userVehicle);
+            userVehicles.add(userVehicle);
             return BaseResponse.success();
         }).collect(Collectors.toList());
-        simpleTspUserVehicleService.saveAll(toBeSaved);
+        simpleTspUserVehicleRepository.saveAll(userVehicles);
+        userVehicles.forEach(x -> {
+            rabbitTemplate.convertAndSend(QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD, x);
+            rabbitTemplate.convertAndSend(QueueName.UPDATE_PARKING_CARD_USING_STATUS_FROM_USER_VEHICLE, x);
+            rabbitTemplate.convertAndSend(QueueName.MAP_TSP_USER_VEHICLE_TO_END_USER_ACCOUNT, x);
+        });
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 

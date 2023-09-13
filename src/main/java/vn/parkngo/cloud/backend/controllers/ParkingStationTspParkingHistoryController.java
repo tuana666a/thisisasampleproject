@@ -37,7 +37,6 @@ import vn.parkngo.cloud.backend.payloads.MapTspParkingHistoryImageRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspParkingHistoryRepository;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.services.SimpleTspParkingHistoryService;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
@@ -64,9 +63,6 @@ public class ParkingStationTspParkingHistoryController {
 
     @Autowired
     private GridFsTemplate gridFsTemplate;
-
-    @Autowired
-    private SimpleTspParkingHistoryService simpleTspParkingHistoryService;
 
     @Autowired
     private SimpleGridFsService simpleGridFsService;
@@ -112,7 +108,11 @@ public class ParkingStationTspParkingHistoryController {
             return tspParkingHistory;
         }).collect(Collectors.toList());
 
-        simpleTspParkingHistoryService.saveAll(parkingHistories);
+        simpleTspParkingHistoryRepository.saveAll(parkingHistories);
+        parkingHistories.forEach(x -> {
+            rabbitTemplate.convertAndSend(QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY, x);
+            rabbitTemplate.convertAndSend(QueueName.UPDATE_PARKING_CARD_LAST_IMAGE_FROM_TSP_PARKING_HISTORY, x);
+        });
         return ResponseEntity.ok(BaseResponse.success());
     }
 

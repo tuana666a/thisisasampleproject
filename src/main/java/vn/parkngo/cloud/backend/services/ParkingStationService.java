@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
-public class ParkingStationService extends SimpleService<ParkingStation, ObjectId> {
+public class ParkingStationService {
     private @Autowired SimpleParkingStationLinkingRepository simpleParkingStationLinkingRepository;
     private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;
     private @Autowired SimpleParkingStationCurrentNumVehiclesRepository simpleParkingStationCurrentNumVehiclesRepository;
@@ -24,7 +24,6 @@ public class ParkingStationService extends SimpleService<ParkingStation, ObjectI
     private @Autowired SimpleParkingStationDeviceStatusRepository simpleParkingStationDeviceStatusRepository;
 
     public ParkingStationService() {
-        super(NS.PARKING_STATION);
     }
 
     public List<ParkingStation> findLinkingParkingStations(ObjectId parkingStationId) {
