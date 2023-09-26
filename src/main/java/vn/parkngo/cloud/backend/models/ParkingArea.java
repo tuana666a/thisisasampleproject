@@ -17,9 +17,9 @@ public class ParkingArea {
     private ObjectId id;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId parkingStationId;
-    private String area;
+    private String tspAreaId;
     private String code;
-    private String alias;
+    private String tspAlias;
     private String name;
 
     private Double lat;

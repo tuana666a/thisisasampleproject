@@ -15,6 +15,7 @@ import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 @Getter
 @Setter
 @ToString
+@Deprecated
 public class TspParkingHistory {
     @Id
     private String id;

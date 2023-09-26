@@ -156,7 +156,7 @@ public class HeadquarterAccountController {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(accountId))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
-        return ResponseEntity.ok(BaseResponse.success(headquarterAccountService.findAllowPageCodes(PermissionService.createAccountNS(account), String.valueOf(account.getId()))));
+        return ResponseEntity.ok(BaseResponse.success(headquarterAccountService.findAllowPageCodes(PermissionService.createAccountNS(account))));
     }
 
     @GetMapping("/current/default-page-code")

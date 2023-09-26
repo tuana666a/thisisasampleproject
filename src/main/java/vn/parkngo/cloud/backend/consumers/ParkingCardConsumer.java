@@ -16,7 +16,7 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleOpLogRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspUserVehicleRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.TspMapperUtils;
@@ -26,7 +26,7 @@ import vn.parkngo.cloud.backend.utils.TspMapperUtils;
 @Profile("consumer")
 public class ParkingCardConsumer {
     private @Autowired SimpleTspUserVehicleRepository simpleTspUserVehicleRepository;
-    private @Autowired SimpleTspUserVehicleOpLogRepository simpleTspUserVehicleOpLogRepository;
+    private @Autowired SimpleTspDownstreamOpLogUserVehicleRepository simpleTspDownstreamOpLogUserVehicleRepository;
     private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;

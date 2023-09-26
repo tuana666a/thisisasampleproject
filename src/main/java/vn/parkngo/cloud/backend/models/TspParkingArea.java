@@ -9,6 +9,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 
+@Deprecated
 @Document(collection = "tspParkingArea")
 @Getter
 @Setter

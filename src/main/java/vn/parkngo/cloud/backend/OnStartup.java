@@ -7,8 +7,8 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.PermissionType;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
+import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
+import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimplePermissionRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSystemAccountRepository;
@@ -79,16 +79,11 @@ public class OnStartup implements CommandLineRunner {
         }
     }
 
-    private void setRuntimeMongoTemplate() {
-        Runtime.mongoTemplate = mongoTemplate;
-    }
-
     @Override
     public void run(String... args) {
         printConfig();
         setupQueryResolver();
         printSettings();
         initSystemRootAccount();
-        setRuntimeMongoTemplate();
     }
 }

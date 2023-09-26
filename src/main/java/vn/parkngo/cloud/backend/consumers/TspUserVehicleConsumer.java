@@ -2,23 +2,26 @@ package vn.parkngo.cloud.backend.consumers;
 
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
-import org.springframework.amqp.rabbit.annotation.Exchange;
 import org.springframework.amqp.rabbit.annotation.Queue;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
-import vn.parkngo.cloud.backend.constants.*;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
+import vn.parkngo.cloud.backend.constants.ParkingCardUsingStatus;
+import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.models.*;
-import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleMapTspUserVehicle_EndUserAccountRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.payloads.EndUserRegisterParkingStationMessage;
+import vn.parkngo.cloud.backend.payloads.Op;
+import vn.parkngo.cloud.backend.repositories.*;
 import vn.parkngo.cloud.backend.utils.TspMapperUtils;
 
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Objects;
 
 @Component
@@ -39,9 +42,11 @@ public class TspUserVehicleConsumer {
 
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
+    private @Autowired MongoTemplate mongoTemplate;
+    private @Autowired SimpleTspDownstreamOpLogUserVehicleRepository simpleTspDownstreamOpLogUserVehicleRepository;
 
+    @Deprecated
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD, autoDelete = "false"))
-    // TODO: if prefetch = 1 is needed
     public void mapToParkingCard(TspUserVehicle userVehicle) {
         try {
             QParkingCard qcard = QParkingCard.parkingCard;
@@ -89,8 +94,8 @@ public class TspUserVehicleConsumer {
         }
     }
 
+    @Deprecated
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_END_USER_ACCOUNT, autoDelete = "false"))
-    // TODO: if prefetch = 1 is needed
     public void mapToEndUserAccount(TspUserVehicle userVehicle) {
         try {
             // FIXME: bui manh truong
@@ -119,36 +124,84 @@ public class TspUserVehicleConsumer {
         }
     }
 
-    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.UPDATE_PARKING_CARD_USING_STATUS_FROM_USER_VEHICLE, autoDelete = "false"))
-    // TODO: if prefetch = 1 is needed
-    public void updateParkingCardUsingStatusFromTspUserVehicle(TspUserVehicle userVehicle) {
-        try {
-            // FIXME: bui manh truong
-//            if (userVehicle.getUser() == null) {
-//                log.info("updateParkingCardUsingStatusFromTspUserVehicle {} uv.user is null", userVehicle.getId());
-//                return;
-//            }
-//            if (userVehicle.getVehicle() == null) {
-//                log.info("updateParkingCardUsingStatusFromTspUserVehicle {} uv.vehicle is null", userVehicle.getId());
-//                return;
-//            }
-//            QParkingCard qcard = QParkingCard.parkingCard;
-//            ParkingCard parkingCard = simpleParkingCardRepository.findOne(qcard.tspUserVehicleId.eq(userVehicle.getId()))
-//                    .orElseThrow(() -> new NotFoundException(NameSpace.create().parkingCards().tspUserVehicles(userVehicle.getId())));
-//            if (Objects.equals(userVehicle.getIo_status(), "ENTRANCE")) {
-//                parkingCard.setUsingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
-//            } else if (Objects.equals(userVehicle.getIo_status(), "EXIT")) {
-//                parkingCard.setUsingStatus(ParkingCardUsingStatus.OUT_PARKING_STATION);
-//            }
-//            ParkingCard saved = simpleParkingCardRepository.save(parkingCard);
-//            log.info("updateParkingCardUsingStatusFromTspUserVehicle {} status {} tsp {} io_status {}",
-//                    saved.getId(),
-//                    parkingCard.getUsingStatus(),
-//                    userVehicle.getId(),
-//                    userVehicle.getIo_status());
-            log.info("updateParkingCardUsingStatusFromTspUserVehicle is migrated to .mapToParkingCard");
-        } catch (Exception e) {
-            log.error("", e);
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_UPDATED_OP_LOG, autoDelete = "false"))
+    public void createUpdatedOpLog(TspUserVehicle tspUserVehicle) {
+        Op<Object> op = new Op<>();
+        op.setType(Op.Type.UPDATE);
+        op.setObject(tspUserVehicle);
+        op.setTimestamp(System.currentTimeMillis());
+
+        List<Op<Object>> ops = new LinkedList<>();
+        ops.add(op);
+
+        TspDownstreamOpLogUserVehicle opLog = new TspDownstreamOpLogUserVehicle();
+        opLog.setOps(ops);
+        opLog.setParkingStationId(tspUserVehicle.getParking_station_id());
+        opLog.setCreatedAt(System.currentTimeMillis());
+
+        TspDownstreamOpLogUserVehicle savedOpLog = simpleTspDownstreamOpLogUserVehicleRepository.save(opLog);
+
+        log.info("onUpdate {} op-logs {}", tspUserVehicle.getId(), savedOpLog.getId());
+    }
+
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG, autoDelete = "false"))
+    public void createCreatedOpLog(TspUserVehicle tspUserVehicle) {
+        Op<Object> op = new Op<>();
+        op.setType(Op.Type.INSERT);
+        op.setObject(tspUserVehicle);
+        op.setTimestamp(System.currentTimeMillis());
+
+        List<Op<Object>> ops = new LinkedList<>();
+        ops.add(op);
+
+        TspDownstreamOpLogUserVehicle opLog = new TspDownstreamOpLogUserVehicle();
+        opLog.setOps(ops);
+        opLog.setParkingStationId(tspUserVehicle.getParking_station_id());
+        opLog.setCreatedAt(System.currentTimeMillis());
+
+        TspDownstreamOpLogUserVehicle savedOpLog = simpleTspDownstreamOpLogUserVehicleRepository.save(opLog);
+
+        log.info("onCreate {} op-logs {}", tspUserVehicle.getId(), savedOpLog.getId());
+    }
+
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION))
+    public void createCreatedOpLogWhenEndUserRegisterParkingStation(EndUserRegisterParkingStationMessage message) {
+        EndUserAccount endUserAccount = mongoTemplate.findById(message.getEndUserAccountId(), EndUserAccount.class);
+        ParkingStation parkingStation = mongoTemplate.findById(message.getParkingStationId(), ParkingStation.class);
+        if (endUserAccount == null) {
+            log.warn("onEndUserRegisterParkingStation endUserAccount is null");
+            return;
         }
+
+        if (parkingStation == null) {
+            log.warn("onEndUserRegisterParkingStation parkingStation is null");
+            return;
+        }
+
+        TspUser tspUser = new TspUser();
+        tspUser.setPhone(endUserAccount.getPhoneNumber());
+        tspUser.setEmail(endUserAccount.getEmail());
+        tspUser.setFullname(endUserAccount.getFullName());
+
+        TspUserVehicle tspUserVehicle = new TspUserVehicle();
+        tspUserVehicle.setUser(tspUser);
+
+        Op<Object> op = new Op<>();
+        op.setType(Op.Type.INSERT);
+        op.setObject(tspUserVehicle);
+        op.setTimestamp(System.currentTimeMillis());
+
+        List<Op<Object>> ops = new LinkedList<>();
+        ops.add(op);
+
+        TspDownstreamOpLogUserVehicle opLog = new TspDownstreamOpLogUserVehicle();
+        opLog.setOps(ops);
+        opLog.setParkingStationId(parkingStation.getId());
+        opLog.setCreatedAt(System.currentTimeMillis());
+        opLog.setCreatedBy("QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION");
+
+        TspDownstreamOpLogUserVehicle savedOpLog = simpleTspDownstreamOpLogUserVehicleRepository.save(opLog);
+
+        log.info("tsp-user-vehicles {} op-logs {} (create) when end user register parking station", tspUserVehicle.getId(), savedOpLog.getId());
     }
 }

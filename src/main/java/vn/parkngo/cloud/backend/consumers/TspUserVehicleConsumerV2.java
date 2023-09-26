@@ -1,0 +1,132 @@
+package vn.parkngo.cloud.backend.consumers;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
+import org.bson.types.ObjectId;
+import org.springframework.amqp.rabbit.annotation.Queue;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.stereotype.Component;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
+import vn.parkngo.cloud.backend.constants.ParkingCardUsingStatus;
+import vn.parkngo.cloud.backend.constants.QueueName;
+import vn.parkngo.cloud.backend.exceptions.NotFoundException;
+import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.payloads.TspTicket;
+import vn.parkngo.cloud.backend.payloads.TspUser;
+import vn.parkngo.cloud.backend.payloads.TspUserVehicle;
+import vn.parkngo.cloud.backend.payloads.TspVehicle;
+import vn.parkngo.cloud.backend.payloads.*;
+import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.utils.TspMapperUtils;
+
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Component
+@Slf4j
+@Profile("consumer")
+public class TspUserVehicleConsumerV2 {
+    @Autowired
+    private SimpleParkingCardRepository simpleParkingCardRepository;
+
+    @Autowired
+    private SimpleParkingStationRepository simpleParkingStationRepository;
+
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+
+    @Autowired
+    private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
+    private @Autowired MongoTemplate mongoTemplate;
+
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD_V2, autoDelete = "false"))
+    public void mapToParkingCardV2(ManyMessage2<Object> message) {
+        try {
+            ObjectId parkingStationId = message.getParkingStationId();
+            ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
+                    .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+            ObjectMapper objectMapper = new ObjectMapper();
+            for (TspUserVehicle userVehicle : message.getData().stream().map(x -> objectMapper.convertValue(x, TspUserVehicle.class)).collect(Collectors.toList())) {
+                // FIXME: bui manh truong
+                if (userVehicle.getUser() == null) userVehicle.setUser(new TspUser());
+                if (userVehicle.getVehicle() == null) userVehicle.setVehicle(new TspVehicle());
+                // TODO: dynamic update
+                Query qCard = new Query(Criteria.where(UParkingCard.tspUserVehicleId).is(userVehicle.getId())
+                        .and(UParkingCard.parkingStationId).is(parkingStationId));
+                ParkingCard parkingCard = Optional.ofNullable(mongoTemplate.findOne(qCard, ParkingCard.class)).orElse(new ParkingCard());
+                parkingCard.setCode(userVehicle.getUser().getNearcard());
+
+                parkingCard.setParkingStationId(parkingStationId);
+                parkingCard.setHeadquarterId(parkingStation.getHeadquarterId());
+                parkingCard.setTspUserVehicleId(userVehicle.getId());
+
+                parkingCard.setCustomerPhoneNumber(userVehicle.getUser().getPhone());
+                parkingCard.setCustomerFullName(userVehicle.getUser().getFullname());
+                parkingCard.setCustomerEmail(userVehicle.getUser().getEmail());
+
+                parkingCard.setParkingVehiclePlateNumber(userVehicle.getVehicle().getPlate());
+                parkingCard.setParkingVehicleType(TspMapperUtils.vehicleType.get(userVehicle.getVehicle().getType()));
+                parkingCard.setParkingVehicleColor(userVehicle.getVehicle().getColor());
+                parkingCard.setParkingVehicleBrand(userVehicle.getVehicle().getBrand());
+
+                if (userVehicle.getTicket() != null) {
+                    parkingCard.setStartedAt(userVehicle.getTicket().getStart_date() * 1000);
+                    parkingCard.setExpiredAt(userVehicle.getTicket().getEnd_date() * 1000);
+                    parkingCard.setActivateStatus(userVehicle.getTicket().getIs_disable() ? ParkingCardActivateStatus.DE_ACTIVATED : ParkingCardActivateStatus.ACTIVATED);
+                }
+
+                if (Objects.equals(userVehicle.getIo_status(), "ENTRANCE")) {
+                    parkingCard.setUsingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
+                } else if (Objects.equals(userVehicle.getIo_status(), "EXIT")) {
+                    parkingCard.setUsingStatus(ParkingCardUsingStatus.OUT_PARKING_STATION);
+                }
+
+                parkingCard.setQrCode(userVehicle.getUser().getQr_code());
+                // TODO: store parking card as list, saveAll them then send in batch to that queue
+                ParkingCard saved = simpleParkingCardRepository.save(parkingCard);
+                rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, saved);
+                log.info("mapToParkingCardV2 tsp {} card {}", userVehicle.getId(), saved.getId());
+            }
+        } catch (NotFoundException e) {
+            log.error("mapToParkingCardV2 not found {}", e.getId());
+        }
+    }
+
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_END_USER_ACCOUNT_V2, autoDelete = "false"))
+    public void mapToEndUserAccountV2(ManyMessage2<Object> message) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        // FIXME: bui manh truong
+        for (TspUserVehicle userVehicle : message.getData().stream().map(x -> objectMapper.convertValue(x, TspUserVehicle.class)).collect(Collectors.toList())) {
+            try {
+                if (userVehicle.getUser() == null) continue;
+                String phoneNumber = userVehicle.getUser().getPhone();
+                if (phoneNumber == null) continue;
+                if (userVehicle.getVehicle() == null) userVehicle.setVehicle(new TspVehicle());
+                if (userVehicle.getTicket() == null) userVehicle.setTicket(new TspTicket());
+                EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByPhoneNumber(phoneNumber)
+                        .orElseThrow(() -> new NotFoundException(NS.create().endUsers().phoneNumbers(userVehicle.getUser().getPhone())));
+                mongoTemplate.upsert(
+                        new Query(Criteria.where(UMapTspUserVehicle_EndUserAccount.endUserAccountId).is(endUserAccount.getId())
+                                .and(UMapTspUserVehicle_EndUserAccount.tspUserVehicleId).is(userVehicle.getId())),
+                        UMapTspUserVehicle_EndUserAccount.phoneNumber(phoneNumber),
+                        MapTspUserVehicle_EndUserAccount.class
+                );
+                log.info("mapToEndUserAccountV2 tsp {} user {}", userVehicle.getId(), endUserAccount.getId());
+            } catch (NotFoundException e) {
+                log.warn("mapToEndUserAccountV2 error not found {}", e.getId());
+            } catch (Exception e) {
+                log.error("", e);
+            }
+        }
+    }
+}

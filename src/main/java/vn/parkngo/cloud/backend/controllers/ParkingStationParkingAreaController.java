@@ -237,22 +237,16 @@ public class ParkingStationParkingAreaController {
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<ParkingArea> toBeDeleted = new LinkedList<>();
-
-        List<BaseResponse<?>> responses = ids.stream().map(id -> {
-            try {
-                ObjectId objectId = ObjectIdUtils.force(id);
-                ParkingArea area = simpleParkingAreaRepository.findByIdAndParkingStationId(objectId, parkingStationObjectId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(id)));
-                toBeDeleted.add(area);
-                return BaseResponse.success();
-            } catch (SafeException e) {
-                return e.toResponse();
-            }
-        }).collect(Collectors.toList());
-
-        simpleParkingAreaRepository.deleteAll(toBeDeleted);
-        return ResponseEntity.ok(BaseResponse.success(responses));
+        List<ObjectId> objectIds = new LinkedList<>();
+        for (String id : ids) {
+            objectIds.add(ObjectIdUtils.force(id));
+        }
+        List<ParkingArea> parkingAreas = new LinkedList<>();
+        for (ParkingArea p : simpleParkingAreaRepository.findAll(QParkingArea.parkingArea.id.in(objectIds).and(QParkingArea.parkingArea.parkingStationId.eq(parkingStationObjectId)))) {
+            parkingAreas.add(p);
+        }
+        simpleParkingAreaRepository.deleteAll(parkingAreas);
+        return ResponseEntity.ok(BaseResponse.success());
     }
 
 }

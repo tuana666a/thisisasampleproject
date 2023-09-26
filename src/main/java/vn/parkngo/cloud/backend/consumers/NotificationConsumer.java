@@ -9,10 +9,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
+import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
+import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
+import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.models.Notification;
@@ -56,9 +56,9 @@ public class NotificationConsumer {
             }).collect(Collectors.toList());
             simpleEndUserNotificationRepository.saveAll(endUserNotifications);
             log.info("sendOne {} end-user-count {}", notification.getId(), endUsers.size());
-            ManyMessage<EndUserNotification> manyMessage = new ManyMessage<>();
-            manyMessage.setData(endUserNotifications);
-            rabbitTemplate.convertAndSend(QueueName.SEND_MANY_END_USER_PUSH_NOTIFICATION, manyMessage);
+            ManyMessage<EndUserNotification> message = new ManyMessage<>();
+            message.setData(endUserNotifications);
+            rabbitTemplate.convertAndSend(QueueName.SEND_MANY_END_USER_PUSH_NOTIFICATION, message);
         } catch (QueryResolverException e) {
             log.error("sendOne", e);
         }

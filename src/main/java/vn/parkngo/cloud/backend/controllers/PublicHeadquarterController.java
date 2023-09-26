@@ -14,9 +14,9 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
+import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
+import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Headquarter;
 import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -35,8 +35,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.List;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
-@RestController()
+@RestController
 @RequestMapping("/api/public/headquarters")
 @Validated
 public class PublicHeadquarterController {

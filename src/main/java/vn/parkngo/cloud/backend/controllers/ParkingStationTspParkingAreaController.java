@@ -44,6 +44,7 @@ public class ParkingStationTspParkingAreaController {
     private SimpleParkingStationRepository simpleParkingStationRepository;
     private @Autowired MongoTemplate mongoTemplate;
 
+    @Deprecated
     @GetMapping("/{parkingStationId}/tsp/parking-areas")
     public ResponseEntity<BaseResponse<List<TspParkingArea>>> find(
             @PathVariable("parkingStationId") String parkingStationId
@@ -57,6 +58,7 @@ public class ParkingStationTspParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(areas));
     }
 
+    @Deprecated
     @PostMapping("/{parkingStationId}/tsp/parking-areas")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
@@ -87,6 +89,7 @@ public class ParkingStationTspParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
+    @Deprecated
     @PutMapping("/{parkingStationId}/tsp/parking-areas")
     public ResponseEntity<BaseResponse<Integer>> updateMany(
             @PathVariable("parkingStationId") String parkingStationId,
@@ -110,6 +113,7 @@ public class ParkingStationTspParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
     }
 
+    @Deprecated
     @DeleteMapping("/{parkingStationId}/tsp/parking-areas/aliases")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByAreas(
             @PathVariable("parkingStationId") String parkingStationId,

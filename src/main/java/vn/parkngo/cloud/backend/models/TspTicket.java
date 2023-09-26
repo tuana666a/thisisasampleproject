@@ -7,6 +7,7 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString
+@Deprecated
 public class TspTicket {
     private Long start_date = 0L;
     private Long end_date = 0L;

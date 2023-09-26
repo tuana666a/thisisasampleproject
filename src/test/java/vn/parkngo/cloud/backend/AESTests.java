@@ -6,17 +6,13 @@ import vn.parkngo.cloud.backend.utils.AES;
 
 public class AESTests {
     @Test
-    public void test() {
-        final String secretKey = "iloveyou";
+    public void encryptThenDecrypt() {
         AES aes = new AES();
-
-        String originalString = "iloveyoutoo";
-        String encryptedString = aes.encrypt(originalString, secretKey);
-        String decryptedString = aes.decrypt(encryptedString, secretKey);
-
-        System.out.println(originalString);
-        System.out.println(encryptedString);
-        System.out.println(decryptedString);
-        Assertions.assertEquals(originalString, decryptedString);
+        String secret = "???";
+        String original = "xxx";
+        String encrypted = aes.encrypt(original, secret);
+        String decrypted = aes.decrypt(encrypted, secret);
+        Assertions.assertNotEquals(original, encrypted);
+        Assertions.assertEquals(original, decrypted);
     }
 }

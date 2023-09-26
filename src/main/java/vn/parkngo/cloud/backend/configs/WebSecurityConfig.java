@@ -1,25 +1,23 @@
 package vn.parkngo.cloud.backend.configs;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import vn.parkngo.cloud.backend.security.AccessDeniedEntryPoint;
 import vn.parkngo.cloud.backend.security.JwtHeaderFilter;
 import vn.parkngo.cloud.backend.security.JwtHeaderFilterV2;
-import vn.parkngo.cloud.backend.security.PSSAHeaderFilter;
+import vn.parkngo.cloud.backend.security.PSSAApiKeyHeaderFilter;
 
 @Configuration
 @EnableWebSecurity
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
-    @Autowired
-    private Config config;
-
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
+public class WebSecurityConfig {
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http, Config config, MongoTemplate mongoTemplate) throws Exception {
         http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
                 .cors()
                 .and()
@@ -33,6 +31,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 .exceptionHandling().authenticationEntryPoint(new AccessDeniedEntryPoint()).and()
                 .addFilterAfter(new JwtHeaderFilter(config.JWT_SECRET), BasicAuthenticationFilter.class)
                 .addFilterAfter(new JwtHeaderFilterV2(config.JWT_SECRET), JwtHeaderFilter.class)
-                .addFilterAfter(new PSSAHeaderFilter(), JwtHeaderFilterV2.class);
+                .addFilterAfter(new PSSAApiKeyHeaderFilter(mongoTemplate), JwtHeaderFilterV2.class);
+        return http.build();
     }
 }

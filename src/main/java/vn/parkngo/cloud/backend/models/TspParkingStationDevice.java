@@ -15,6 +15,7 @@ import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 @Getter
 @Setter
 @AllArgsConstructor
+// TODO: ParkingStationDevice
 public class TspParkingStationDevice {
     @Id
     private String id;

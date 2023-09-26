@@ -13,12 +13,12 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
-import vn.parkngo.cloud.backend.models.ParkingStationSoftwareAccount;
+import vn.parkngo.cloud.backend.models.SoftwareAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginRequest;
 import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.payloads.TspParkingStationSoftwareAccountLoginResponse;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationSoftwareAccountRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleSoftwareAccountRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 
@@ -30,7 +30,7 @@ import java.util.Date;
 @Validated
 public class PublicParkingStationSoftwareAccountController {
     @Autowired
-    private SimpleParkingStationSoftwareAccountRepository simpleParkingStationSoftwareAccountRepository;
+    private SimpleSoftwareAccountRepository simpleSoftwareAccountRepository;
 
     @Autowired
     private Config config;
@@ -43,11 +43,11 @@ public class PublicParkingStationSoftwareAccountController {
         String password = body.getPassword();
         String hashedPassword = EncodeUtils.sha256().update(password).hex();
 
-        ParkingStationSoftwareAccount account = simpleParkingStationSoftwareAccountRepository.findByUsernameAndPassword(username, hashedPassword)
+        SoftwareAccount account = simpleSoftwareAccountRepository.findByUsernameAndPassword(username, hashedPassword)
                 .orElseThrow(() -> new LoginFailedException());
 
         account.setLastLoginAt(System.currentTimeMillis());
-        simpleParkingStationSoftwareAccountRepository.save(account);
+        simpleSoftwareAccountRepository.save(account);
 
         Authentication authentication = new Authentication();
         authentication.setNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()));
@@ -76,11 +76,11 @@ public class PublicParkingStationSoftwareAccountController {
         String password = body.getPassword();
         String hashedPassword = EncodeUtils.sha256().update(password).hex();
 
-        ParkingStationSoftwareAccount account = simpleParkingStationSoftwareAccountRepository.findByUsernameAndPassword(username, hashedPassword)
+        SoftwareAccount account = simpleSoftwareAccountRepository.findByUsernameAndPassword(username, hashedPassword)
                 .orElseThrow(() -> new LoginFailedException());
 
         account.setLastLoginAt(System.currentTimeMillis());
-        simpleParkingStationSoftwareAccountRepository.save(account);
+        simpleSoftwareAccountRepository.save(account);
 
         Authentication authentication = new Authentication();
         authentication.setNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()));
