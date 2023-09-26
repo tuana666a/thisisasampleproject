@@ -13,6 +13,7 @@ import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 @Setter
 @Document(collection = "tspUserVehicle")
 @ToString
+@Deprecated
 public class TspUserVehicle {
     @Id
     private String id;

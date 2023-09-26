@@ -62,12 +62,8 @@ pipeline {
     post {
         always {
             script {
-                sh """
-                curl -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-                     -d "chat_id=${TELEGRAM_CHAT_ID}&text=${currentBuild.result}: ${env.BUILD_URL}"
-                """
+                sh "curl -X POST 'https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage' -d 'chat_id=${TELEGRAM_CHAT_ID}&text=${currentBuild.result}: ${env.JOB_NAME} #${env.BUILD_NUMBER}\n${env.BUILD_URL}'"
             }
         }
     }
-
 }

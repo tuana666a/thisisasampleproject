@@ -22,7 +22,6 @@ import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import java.util.List;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/public/headquarters")
 @Validated

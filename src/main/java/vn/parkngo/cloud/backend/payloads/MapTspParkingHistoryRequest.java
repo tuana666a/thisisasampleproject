@@ -8,13 +8,14 @@ import vn.parkngo.cloud.backend.models.*;
 @Getter
 @Setter
 @ToString
+@Deprecated
 public class MapTspParkingHistoryRequest {
-    private TspParkingHistory tspParkingHistory;
+    private vn.parkngo.cloud.backend.models.TspParkingHistory tspParkingHistory;
     private ParkingHistory parkingHistory;
     private ParkingHistory parkingHistoryIn;
     private ParkingHistory parkingHistoryOut;
     private ParkingSession parkingSession;
     private ParkingStation parkingStation;
-    private TspUserVehicle tspUserVehicle;
+    private vn.parkngo.cloud.backend.models.TspUserVehicle tspUserVehicle;
     private ParkingCard parkingCard;
 }

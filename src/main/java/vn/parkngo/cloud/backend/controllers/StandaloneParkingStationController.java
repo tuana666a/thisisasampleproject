@@ -6,10 +6,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
+import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
+import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
+import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
+import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.UParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -18,8 +18,6 @@ import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
-@RestController
 @RequestMapping("/api/standalone-parking-stations")
 @Validated
 public class StandaloneParkingStationController {

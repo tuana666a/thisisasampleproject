@@ -13,6 +13,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Getter
 @Setter
 @ToString
+@Deprecated
 public class TspAbnormalParkingHistory {
     @Id
     private String id;

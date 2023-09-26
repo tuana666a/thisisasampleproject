@@ -10,6 +10,7 @@ import java.util.List;
 @Getter
 @Setter
 @ToString
+@Deprecated
 public class TspUser {
     private String fullname;
     private String nearcard;

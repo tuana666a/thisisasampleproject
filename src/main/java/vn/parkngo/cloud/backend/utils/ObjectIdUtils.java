@@ -23,4 +23,16 @@ public class ObjectIdUtils {
         }
         return new ObjectId(input);
     }
+
+    public static boolean gt(ObjectId o1, ObjectId o2) {
+        return o1.compareTo(o2) > 0;
+    }
+
+    public static boolean lt(ObjectId o1, ObjectId o2) {
+        return o1.compareTo(o2) < 0;
+    }
+
+    public static boolean eq(ObjectId o1, ObjectId o2) {
+        return o1.compareTo(o2) == 0;
+    }
 }

@@ -1,5 +1,9 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
+import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
+import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
+import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -12,10 +16,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.libs.queryresolver.CriteriaBuilder;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryBuilder;
-import vn.parkngo.cloud.backend.libs.queryresolver.QueryExecutor;
-import vn.parkngo.cloud.backend.libs.queryresolver.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QTspUserVehicle;
 import vn.parkngo.cloud.backend.models.TspUserVehicle;
@@ -48,6 +48,7 @@ public class ParkingStationTspUserVehicleController {
 
     private @Autowired RabbitTemplate rabbitTemplate;
 
+    @Deprecated
     @PostMapping("/{parkingStationId}/tsp/user-vehicles")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
@@ -77,12 +78,12 @@ public class ParkingStationTspUserVehicleController {
         simpleTspUserVehicleRepository.saveAll(userVehicles);
         userVehicles.forEach(x -> {
             rabbitTemplate.convertAndSend(QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD, x);
-            rabbitTemplate.convertAndSend(QueueName.UPDATE_PARKING_CARD_USING_STATUS_FROM_USER_VEHICLE, x);
             rabbitTemplate.convertAndSend(QueueName.MAP_TSP_USER_VEHICLE_TO_END_USER_ACCOUNT, x);
         });
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
+    @Deprecated
     @PutMapping("/{parkingStationId}/tsp/user-vehicles/{uvId}")
     public ResponseEntity<BaseResponse<?>> updateOne(
             @PathVariable("parkingStationId") String parkingStationId,
@@ -112,6 +113,7 @@ public class ParkingStationTspUserVehicleController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
+    @Deprecated
     @GetMapping("/{parkingStationId}/tsp/user-vehicles/{uvId}")
     public ResponseEntity<BaseResponse<TspUserVehicle>> findById(
             @PathVariable("parkingStationId") String parkingStationId,
@@ -125,6 +127,7 @@ public class ParkingStationTspUserVehicleController {
         return ResponseEntity.ok(BaseResponse.success(userVehicle));
     }
 
+    @Deprecated
     @GetMapping("/{parkingStationId}/tsp/user-vehicles")
     public ResponseEntity<BaseResponse<List<TspUserVehicle>>> find(
             @PathVariable("parkingStationId") String parkingStationId,

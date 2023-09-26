@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 @Getter
 @Setter
 @ToString
+@Deprecated
 public class TspVehicle {
     private String plate;
     private String far_card;
