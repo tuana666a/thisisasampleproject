@@ -11,12 +11,14 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.constants.EndUserLevel;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
+import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "endUserAccount")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@GenerateUpdateTemplate
 public class EndUserAccount {
     @Id
     @JsonSerialize(using = ToStringSerializer.class)

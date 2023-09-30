@@ -63,7 +63,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
         message.setParkingStationId(parkingStationObjectId);
         message.setData(bodies.getData().stream().map(x -> x.getObject()).collect(Collectors.toList()));
         rabbitTemplate.convertAndSend(QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY_V2, message);
-        // TODO: UPDATE_PARKING_CARD_LAST_IMAGE_FROM_TSP_PARKING_HISTORY
+        // TODO: update parking card text data when upload tsp parking history
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -120,6 +120,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
             imageOpLog.setOverviewImageOutFileId(fileId);
         }
         mongoTemplate.save(imageOpLog);
+        // TODO update card image when upload tsp history image
         rabbitTemplate.convertAndSend(QueueName.MAP_TSP_PARKING_HISTORY_IMAGE, imageOpLog);
         return ResponseEntity.ok(BaseResponse.success());
     }

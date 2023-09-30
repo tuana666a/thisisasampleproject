@@ -47,10 +47,10 @@ public class ParkingStationVipQrController {
 
         List<VIP_QR> vipQrs = new QueryExecutor<>(VIP_QR.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UVIP_QR.parkingStationId)
+                        .dropKey(UpdateVIP_QR.parkingStationId)
                         .sorts(sorts)
                         .page(page).size(size)
-                        .and(CriteriaBuilder.from(UVIP_QR.parkingStationId, "==", parkingStationObjectId)))
+                        .and(CriteriaBuilder.from(UpdateVIP_QR.parkingStationId, "==", parkingStationObjectId)))
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(vipQrs));

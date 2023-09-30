@@ -14,7 +14,7 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.QTspDownstreamOpLogUserVehicleCheckpoint;
 import vn.parkngo.cloud.backend.models.TspDownstreamOpLogUserVehicleCheckpoint;
 import vn.parkngo.cloud.backend.models.TspDownstreamOpLogUserVehicle;
-import vn.parkngo.cloud.backend.models.UTspDownstreamOpLogUserVehicle;
+import vn.parkngo.cloud.backend.models.UpdateTspDownstreamOpLogUserVehicle;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleCheckpointRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleRepository;
@@ -50,8 +50,8 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
         ObjectId opObjectId = ObjectIdUtils.force(opId);
 
         Criteria c = C.id.gt(opObjectId)
-                .and(UTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationObjectId)
-                .and(UTspDownstreamOpLogUserVehicle.ack).is(false);
+                .and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationObjectId)
+                .and(UpdateTspDownstreamOpLogUserVehicle.ack).is(false);
         List<TspDownstreamOpLogUserVehicle> opLogs = mongoTemplate.find(new Query(c).limit(50), TspDownstreamOpLogUserVehicle.class);
 
         return ResponseEntity.ok(BaseResponse.success(opLogs));
@@ -67,8 +67,8 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ObjectId opObjectId = ObjectIdUtils.force(opId);
         mongoTemplate.updateFirst(
-                new Query(C.id(opObjectId).and(UTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationObjectId)),
-                UTspDownstreamOpLogUserVehicle.ack(true),
+                new Query(C.id(opObjectId).and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationObjectId)),
+                UpdateTspDownstreamOpLogUserVehicle.ack(true),
                 TspDownstreamOpLogUserVehicle.class
         );
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = simpleTspDownstreamOpLogUserVehicleCheckpointRepository

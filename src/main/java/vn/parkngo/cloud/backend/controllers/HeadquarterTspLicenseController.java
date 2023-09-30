@@ -17,7 +17,7 @@ import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.QTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
-import vn.parkngo.cloud.backend.models.UTspLicense;
+import vn.parkngo.cloud.backend.models.UpdateTspLicense;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
 import vn.parkngo.cloud.backend.services.TspLicenseService;
@@ -79,8 +79,8 @@ public class HeadquarterTspLicenseController {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<TspLicense> tspLicenses = new QueryExecutor<>(TspLicense.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UTspLicense.headquarter_id)
-                        .and(CriteriaBuilder.from(UTspLicense.headquarter_id, "==", headquarterObjectId))
+                        .dropKey(UpdateTspLicense.headquarter_id)
+                        .and(CriteriaBuilder.from(UpdateTspLicense.headquarter_id, "==", headquarterObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

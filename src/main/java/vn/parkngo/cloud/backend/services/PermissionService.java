@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.services;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vn.parkngo.cloud.backend.constants.NS;
@@ -27,6 +26,7 @@ public class PermissionService {
 
         o.setId(i.getId());
         o.setAccountNameSpace(i.getAccountNameSpace());
+        o.setAccountType(i.getAccountType());
         o.setAccountId(i.getAccountId());
         o.setAction(i.getAction());
         o.setResourceType(i.getResourceType());
@@ -37,9 +37,7 @@ public class PermissionService {
         o.setUpdatedAt(i.getUpdatedAt());
         o.setUpdatedBy(i.getUpdatedBy());
 
-        o.setAccountType(JSUtils.correctString(o.getAccountNameSpace()));
         o.setResource(JSUtils.correctString(o.getResource()));
-
         return o;
     }
 

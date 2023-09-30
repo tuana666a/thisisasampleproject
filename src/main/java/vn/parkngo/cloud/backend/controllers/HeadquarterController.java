@@ -1,5 +1,8 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
+import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
+import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
@@ -21,13 +24,7 @@ import vn.parkngo.cloud.backend.constants.ActionCode;
 import vn.parkngo.cloud.backend.constants.FeeUnit;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
-import vn.parkngo.cloud.backend.models.Headquarter;
-import vn.parkngo.cloud.backend.models.HeadquarterLinking;
-import vn.parkngo.cloud.backend.models.HeadquarterManageHeadquarter;
-import vn.parkngo.cloud.backend.models.UHeadquarter;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterLinkingRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterManageHeadquarterRepository;
@@ -41,10 +38,7 @@ import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
@@ -78,35 +72,41 @@ public class HeadquarterController {
     ) throws SafeException {
         List<Headquarter> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
-            Headquarter headquarter = new Headquarter();
+            try {
+                Headquarter headquarter = new Headquarter();
 
-            headquarter.setName(body.getName());
-            headquarter.setAddress(body.getAddress());
+                headquarter.setName(body.getName());
+                headquarter.setAddress(body.getAddress());
 
-            String code = UUID.randomUUID().toString();
-            headquarter.setHeadquarterCode(code);
-            headquarter.setCode(code);
-            headquarter.setLevel(0L);
+                String code = Optional.ofNullable(body.getCode()).orElseGet(() -> UUID.randomUUID().toString());
+                if (simpleHeadquarterRepository.exists(QHeadquarter.headquarter.code.eq(code))) {
+                    throw new ExistedException(NS.create().headquarters().codes(code));
+                }
+                headquarter.setCode(code);
+                headquarter.setLevel(0L);
 
-            headquarter.setCreatedAt(System.currentTimeMillis());
-            headquarter.setUpdatedAt(System.currentTimeMillis());
+                headquarter.setCreatedAt(System.currentTimeMillis());
+                headquarter.setUpdatedAt(System.currentTimeMillis());
 
-            headquarter.setParkingFeeUnit(FeeUnit.VND);
+                headquarter.setParkingFeeUnit(FeeUnit.VND);
 
-            headquarter.setDailyParkingFee(0.0);
-            headquarter.setDailyPetrolCarParkingFee(0.0);
-            headquarter.setDailyPetrolMotorbikeParkingFee(0.0);
-            headquarter.setDailyElectricCarParkingFee(0.0);
-            headquarter.setDailyElectricMotorbikeParkingFee(0.0);
+                headquarter.setDailyParkingFee(0.0);
+                headquarter.setDailyPetrolCarParkingFee(0.0);
+                headquarter.setDailyPetrolMotorbikeParkingFee(0.0);
+                headquarter.setDailyElectricCarParkingFee(0.0);
+                headquarter.setDailyElectricMotorbikeParkingFee(0.0);
 
-            headquarter.setMonthlyParkingFee(0.0);
-            headquarter.setMonthlyPetrolCarParkingFee(0.0);
-            headquarter.setMonthlyPetrolMotorbikeParkingFee(0.0);
-            headquarter.setMonthlyElectricCarParkingFee(0.0);
-            headquarter.setMonthlyElectricMotorbikeParkingFee(0.0);
+                headquarter.setMonthlyParkingFee(0.0);
+                headquarter.setMonthlyPetrolCarParkingFee(0.0);
+                headquarter.setMonthlyPetrolMotorbikeParkingFee(0.0);
+                headquarter.setMonthlyElectricCarParkingFee(0.0);
+                headquarter.setMonthlyElectricMotorbikeParkingFee(0.0);
 
-            toBeInserted.add(headquarter);
-            return BaseResponse.success();
+                toBeInserted.add(headquarter);
+                return BaseResponse.success();
+            } catch (ExistedException e) {
+                return e.toResponse();
+            }
         }).collect(Collectors.toList());
         simpleHeadquarterRepository.saveAll(toBeInserted);
         return ResponseEntity.ok(BaseResponse.success(responses));
@@ -148,11 +148,11 @@ public class HeadquarterController {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Update update = new Update();
-        UHeadquarter.nameIfNotNull(update, body.getName());
-        UHeadquarter.addressIfNotNull(update, body.getAddress());
-        UHeadquarter.totalStationsIfNotNull(update, body.getTotalStations());
-        UHeadquarter.levelIfNotNull(update, body.getLevel());
-        UHeadquarter.updatedAt(update, System.currentTimeMillis());
+        UpdateHeadquarter.nameIfNotNull(update, body.getName());
+        UpdateHeadquarter.addressIfNotNull(update, body.getAddress());
+        UpdateHeadquarter.totalStationsIfNotNull(update, body.getTotalStations());
+        UpdateHeadquarter.levelIfNotNull(update, body.getLevel());
+        UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterObjectId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
@@ -183,7 +183,7 @@ public class HeadquarterController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
         simpleGridFsService.deleteById(existedHeadquarter.getPhoto1FileId());
         mongoTemplate.updateFirst(Q.id(headquarterObjectId),
-                UHeadquarter.photo1FileId(fileId),
+                UpdateHeadquarter.photo1FileId(fileId),
                 Headquarter.class);
 
         return ResponseEntity.ok(BaseResponse.success());
@@ -226,12 +226,12 @@ public class HeadquarterController {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         Update update = new Update();
-        UHeadquarter.dailyParkingFee(update, body.getDailyParkingFee());
-        UHeadquarter.dailyPetrolCarParkingFee(update, body.getDailyPetrolCarParkingFee());
-        UHeadquarter.dailyPetrolMotorbikeParkingFee(update, body.getDailyPetrolMotorbikeParkingFee());
-        UHeadquarter.dailyElectricCarParkingFee(update, body.getDailyElectricCarParkingFee());
-        UHeadquarter.dailyElectricMotorbikeParkingFee(update, body.getDailyElectricMotorbikeParkingFee());
-        UHeadquarter.updatedAt(update, System.currentTimeMillis());
+        UpdateHeadquarter.dailyParkingFee(update, body.getDailyParkingFee());
+        UpdateHeadquarter.dailyPetrolCarParkingFee(update, body.getDailyPetrolCarParkingFee());
+        UpdateHeadquarter.dailyPetrolMotorbikeParkingFee(update, body.getDailyPetrolMotorbikeParkingFee());
+        UpdateHeadquarter.dailyElectricCarParkingFee(update, body.getDailyElectricCarParkingFee());
+        UpdateHeadquarter.dailyElectricMotorbikeParkingFee(update, body.getDailyElectricMotorbikeParkingFee());
+        UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterObjectId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId));
@@ -247,12 +247,12 @@ public class HeadquarterController {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         Update update = new Update();
-        UHeadquarter.monthlyParkingFee(update, body.getMonthlyParkingFee());
-        UHeadquarter.monthlyPetrolCarParkingFee(update, body.getMonthlyPetrolCarParkingFee());
-        UHeadquarter.monthlyPetrolMotorbikeParkingFee(update, body.getMonthlyPetrolMotorbikeParkingFee());
-        UHeadquarter.monthlyElectricCarParkingFee(update, body.getMonthlyElectricCarParkingFee());
-        UHeadquarter.monthlyElectricMotorbikeParkingFee(update, body.getMonthlyElectricMotorbikeParkingFee());
-        UHeadquarter.updatedAt(update, System.currentTimeMillis());
+        UpdateHeadquarter.monthlyParkingFee(update, body.getMonthlyParkingFee());
+        UpdateHeadquarter.monthlyPetrolCarParkingFee(update, body.getMonthlyPetrolCarParkingFee());
+        UpdateHeadquarter.monthlyPetrolMotorbikeParkingFee(update, body.getMonthlyPetrolMotorbikeParkingFee());
+        UpdateHeadquarter.monthlyElectricCarParkingFee(update, body.getMonthlyElectricCarParkingFee());
+        UpdateHeadquarter.monthlyElectricMotorbikeParkingFee(update, body.getMonthlyElectricMotorbikeParkingFee());
+        UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterObjectId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId));

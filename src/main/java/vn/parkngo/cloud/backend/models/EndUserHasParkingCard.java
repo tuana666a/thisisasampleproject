@@ -6,10 +6,12 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
+import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "endUserHasParkingCard")
 @Getter
 @Setter
+@GenerateUpdateTemplate
 public class EndUserHasParkingCard {
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;

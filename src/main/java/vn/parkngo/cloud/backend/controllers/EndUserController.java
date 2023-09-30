@@ -73,9 +73,9 @@ public class EndUserController {
         }
 
         Update update = new Update();
-        UEndUserAccount.address(body.getAddress());
-        UEndUserAccount.name(body.getName());
-        UEndUserAccount.fullName(body.getFullName());
+        UpdateEndUserAccount.address(body.getAddress());
+        UpdateEndUserAccount.name(body.getName());
+        UpdateEndUserAccount.fullName(body.getFullName());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(otherAccountObjectId), update, EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
         if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(otherAccountId));
@@ -92,7 +92,7 @@ public class EndUserController {
         ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
         ObjectId headquarterObjectId = ObjectIdUtils.force(body.getHeadquarterId());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(otherAccountObjectId),
-                UEndUserAccount.headquarterId(headquarterObjectId),
+                UpdateEndUserAccount.headquarterId(headquarterObjectId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
         if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(otherAccountId));
@@ -120,8 +120,8 @@ public class EndUserController {
         String hashedOldPassword = EncodeUtils.sha256().update(body.getOldPassword()).hex();
         String hashedNewPassword = EncodeUtils.sha256().update(body.getNewPassword()).hex();
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountObjectId).and(UEndUserAccount.password).is(hashedOldPassword)),
-                UEndUserAccount.password(hashedNewPassword),
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountObjectId).and(UpdateEndUserAccount.password).is(hashedOldPassword)),
+                UpdateEndUserAccount.password(hashedNewPassword),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
         if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
@@ -135,10 +135,10 @@ public class EndUserController {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         Update update = new Update();
-        UEndUserAccount.address(body.getAddress());
-        UEndUserAccount.name(body.getName());
-        UEndUserAccount.email(body.getEmail());
-        UEndUserAccount.fullName(body.getFullName());
+        UpdateEndUserAccount.address(body.getAddress());
+        UpdateEndUserAccount.name(body.getName());
+        UpdateEndUserAccount.email(body.getEmail());
+        UpdateEndUserAccount.fullName(body.getFullName());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountObjectId), update, EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
         if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
@@ -170,7 +170,7 @@ public class EndUserController {
         simpleGridFsService.deleteById(endUserAccount.getAvatarFileId());
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountObjectId),
-                UEndUserAccount.avatarFileId(fileId),
+                UpdateEndUserAccount.avatarFileId(fileId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
         if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
@@ -202,7 +202,7 @@ public class EndUserController {
         simpleGridFsService.deleteById(endUserAccount.getCitizenIdCardFileId1());
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountObjectId),
-                UEndUserAccount.citizenIdCardFileId1(fileId),
+                UpdateEndUserAccount.citizenIdCardFileId1(fileId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
         if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
@@ -234,7 +234,7 @@ public class EndUserController {
         simpleGridFsService.deleteById(endUserAccount.getCitizenIdCardFileId2());
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountObjectId),
-                UEndUserAccount.citizenIdCardFileId2(fileId),
+                UpdateEndUserAccount.citizenIdCardFileId2(fileId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
         if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
@@ -336,7 +336,7 @@ public class EndUserController {
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(body.getParkingStationId());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountObjectId),
-                UEndUserAccount.parkingStationId(parkingStationObjectId),
+                UpdateEndUserAccount.parkingStationId(parkingStationObjectId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
         if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
@@ -364,7 +364,7 @@ public class EndUserController {
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         ObjectId headquarterObjectId = ObjectIdUtils.force(body.getHeadquarterId());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountObjectId),
-                UEndUserAccount.headquarterId(headquarterObjectId),
+                UpdateEndUserAccount.headquarterId(headquarterObjectId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
         if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));

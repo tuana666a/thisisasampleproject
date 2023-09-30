@@ -7,6 +7,7 @@ import lombok.ToString;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 import java.util.List;
 
@@ -14,14 +15,12 @@ import java.util.List;
 @Getter
 @Setter
 @ToString(exclude = {"id"})
+@GenerateUpdateTemplate
 public class Settings {
-    public String baseUrl;
-    public String vipQrBaseUrl;
-    public List<String> availableLanguages;
-    public String initDataRootAccountPassword;
-    public String initDataRootAllowPageCodes;
-    public String initDataRootDefaultPageCode;
     @Id
     @JsonIgnore
     private ObjectId id;
+    public String baseUrl;
+    public String vipQrBaseUrl;
+    public List<String> availableLanguages;
 }

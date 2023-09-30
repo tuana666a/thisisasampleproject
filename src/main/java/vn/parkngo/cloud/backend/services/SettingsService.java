@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import vn.parkngo.cloud.backend.models.Settings;
 
 import java.util.LinkedList;
@@ -34,18 +33,6 @@ public class SettingsService {
         }
         if (settings.getAvailableLanguages() == null) {
             settings.setAvailableLanguages(new LinkedList<>());
-            isNeedToSave = true;
-        }
-        if (!StringUtils.hasText(settings.getInitDataRootAccountPassword())) {
-            settings.setInitDataRootAccountPassword(String.valueOf(System.currentTimeMillis()));
-            isNeedToSave = true;
-        }
-        if (isNull(settings.getInitDataRootAllowPageCodes())) {
-            settings.setInitDataRootAllowPageCodes("");
-            isNeedToSave = true;
-        }
-        if (isNull(settings.getInitDataRootDefaultPageCode())) {
-            settings.setInitDataRootDefaultPageCode("");
             isNeedToSave = true;
         }
         if (isNeedToSave) {

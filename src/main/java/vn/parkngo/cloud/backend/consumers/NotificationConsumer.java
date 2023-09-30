@@ -16,7 +16,7 @@ import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverExc
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.models.Notification;
-import vn.parkngo.cloud.backend.models.UNotification;
+import vn.parkngo.cloud.backend.models.UpdateNotification;
 import vn.parkngo.cloud.backend.payloads.ManyMessage;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserNotificationRepository;
 
@@ -40,8 +40,8 @@ public class NotificationConsumer {
             String targetEndUser = Optional.ofNullable(notification.getTargetEndUser()).orElse("" /*all end user of headquarter*/);
             List<EndUserAccount> endUsers = new QueryExecutor<>(EndUserAccount.class)
                     .builder(new QueryBuilder().queries(targetEndUser.split(","))
-                            .dropKey(UNotification.headquarterId)
-                            .and(CriteriaBuilder.from(UNotification.headquarterId, "==", notification.getHeadquarterId())))
+                            .dropKey(UpdateNotification.headquarterId)
+                            .and(CriteriaBuilder.from(UpdateNotification.headquarterId, "==", notification.getHeadquarterId())))
                     .find();
             List<EndUserNotification> endUserNotifications = endUsers.stream().map(x -> {
                 EndUserNotification endUserNotification = new EndUserNotification();

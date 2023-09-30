@@ -1,5 +1,8 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
+import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
+import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -14,9 +17,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Headquarter;
 import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -25,7 +25,6 @@ import vn.parkngo.cloud.backend.payloads.UserNameAndPasswordLoginRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
-import vn.parkngo.cloud.backend.services.HeadquarterAccountService;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
@@ -41,9 +40,6 @@ import java.util.List;
 public class PublicHeadquarterController {
     @Autowired
     private SimpleHeadquarterUserAccountRepository simpleHeadquarterUserAccountRepository;
-
-    @Autowired
-    private HeadquarterAccountService headquarterAccountService;
 
     @Autowired
     private Config config;

@@ -13,7 +13,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
-import vn.parkngo.cloud.backend.models.UParkingHistory;
+import vn.parkngo.cloud.backend.models.UpdateParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
@@ -49,8 +49,8 @@ public class EndUserParkingCardParkingHistoryController {
 
         List<ParkingHistory> parkingHistories = new QueryExecutor<>(ParkingHistory.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UParkingHistory.parkingCardId)
-                        .and(CriteriaBuilder.from(UParkingHistory.parkingCardId, "==", parkingCardObjectId))
+                        .dropKey(UpdateParkingHistory.parkingCardId)
+                        .and(CriteriaBuilder.from(UpdateParkingHistory.parkingCardId, "==", parkingCardObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

@@ -11,7 +11,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.UParkingStation;
+import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
@@ -38,8 +38,8 @@ public class StandaloneParkingStationController {
 
         List<ParkingStation> parkingStations = new QueryExecutor<>(ParkingStation.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UParkingStation.headquarterId)
-                        .and(CriteriaBuilder.from(UParkingStation.headquarterId, "==", null))
+                        .dropKey(UpdateParkingStation.headquarterId)
+                        .and(CriteriaBuilder.from(UpdateParkingStation.headquarterId, "==", null))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

@@ -48,8 +48,8 @@ public class CronAutoPayParkingBillWithParkingCardBalance {
                     log.info("parking-bills {} parking-cards {} balance not enough", parkingBillObjectId, parkingCardObjectId);
                     return;
                 }
-                mongoTemplate.updateFirst(Q.id(parkingCardObjectId), new Update().inc(UParkingCard.balance, -value), ParkingCard.class);
-                mongoTemplate.updateFirst(Q.id(parkingBillObjectId), new Update().set(UParkingBill.status, ParkingBillStatus.PAID), ParkingBill.class);
+                mongoTemplate.updateFirst(Q.id(parkingCardObjectId), new Update().inc(UpdateParkingCard.balance, -value), ParkingCard.class);
+                mongoTemplate.updateFirst(Q.id(parkingBillObjectId), new Update().set(UpdateParkingBill.status, ParkingBillStatus.PAID), ParkingBill.class);
                 log.info("parking-bills {} parking-cards {} paid", parkingBillObjectId, parkingCardObjectId);
             } catch (ParkingCardWithAutoPayNotFoundException ignored) {
             }

@@ -1,6 +1,10 @@
 package vn.parkngo.cloud.backend.controllers;
 
 
+import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
+import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
+import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
+import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
@@ -20,26 +24,23 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
-import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
-import vn.parkngo.cloud.backend.models.HeadquarterUserPreference;
-import vn.parkngo.cloud.backend.models.QHeadquarterUserPreference;
-import vn.parkngo.cloud.backend.models.UHeadquarterUserAccount;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserPreferenceRepository;
-import vn.parkngo.cloud.backend.services.HeadquarterAccountService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
-import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.*;
 
 import javax.validation.Valid;
 import java.io.IOException;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
-@RequestMapping("/api/headquarter-accounts")
+@RequestMapping("/api")
 @Validated
 public class HeadquarterAccountController {
     @Autowired
@@ -47,9 +48,6 @@ public class HeadquarterAccountController {
 
     @Autowired
     private HeadquarterService headquarterService;
-
-    @Autowired
-    private HeadquarterAccountService headquarterAccountService;
 
     @Autowired
     private SimpleGridFsService simpleGridFsService;
@@ -61,12 +59,26 @@ public class HeadquarterAccountController {
     private SimpleHeadquarterUserPreferenceRepository simpleHeadquarterUserPreferenceRepository;
     private @Autowired MongoTemplate mongoTemplate;
 
-    @GetMapping()
-    public ResponseEntity<BaseResponse<List<HeadquarterUserAccountResponse>>> findMany() throws NotImplementedException {
-        throw new NotImplementedException("findAccounts");
+    public HeadquarterAccountController() {
     }
 
-    @GetMapping("/{accountId}")
+    @GetMapping("/headquarter-accounts")
+    public ResponseEntity<BaseResponse<List<HeadquarterUserAccount>>> findMany(
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+    ) throws QueryResolverException {
+        List<HeadquarterUserAccount> accounts = new QueryExecutor<>(HeadquarterUserAccount.class)
+                .builder(new QueryBuilder()
+                        .queries(queries)
+                        .sorts(sorts)
+                        .page(page).size(size))
+                .find();
+        return ResponseEntity.ok(BaseResponse.success(accounts));
+    }
+
+    @GetMapping("/headquarter-accounts/{accountId}")
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> findById(
             @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
@@ -82,7 +94,7 @@ public class HeadquarterAccountController {
         return ResponseEntity.ok(BaseResponse.success(account));
     }
 
-    @PutMapping("/{accountId}")
+    @PutMapping("/headquarter-accounts/{accountId}")
     public ResponseEntity<BaseResponse<Long>> updateById(
             @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
@@ -94,12 +106,12 @@ public class HeadquarterAccountController {
         }
 
         Update update = new Update();
-        UHeadquarterUserAccount.phoneNumberIfNotNull(update, body.getPhoneNumber());
-        UHeadquarterUserAccount.nameIfNotNull(update, body.getName());
-        UHeadquarterUserAccount.fullNameIfNotNull(update, body.getFullName());
-        UHeadquarterUserAccount.addressIfNotNull(update, body.getAddress());
+        UpdateHeadquarterUserAccount.phoneNumberIfNotNull(update, body.getPhoneNumber());
+        UpdateHeadquarterUserAccount.nameIfNotNull(update, body.getName());
+        UpdateHeadquarterUserAccount.fullNameIfNotNull(update, body.getFullName());
+        UpdateHeadquarterUserAccount.addressIfNotNull(update, body.getAddress());
         // not allow to update headquarterId, email
-        UHeadquarterUserAccount.updatedAt(update, System.currentTimeMillis());
+        UpdateHeadquarterUserAccount.updatedAt(update, System.currentTimeMillis());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(otherAccountObjectId), update, HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarterUsers(otherAccountId));
 
@@ -107,7 +119,7 @@ public class HeadquarterAccountController {
     }
 
 
-    @PutMapping("/{accountId}/password")
+    @PutMapping("/headquarter-accounts/{accountId}/password")
     public ResponseEntity<BaseResponse<Long>> updatePasswordById(
             @PathVariable("accountId") String otherAccountId,
             @Valid @RequestBody PasswordRequest body
@@ -119,13 +131,13 @@ public class HeadquarterAccountController {
         }
         String hashedPassword = EncodeUtils.sha256().update(body.getPassword()).hex();
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(otherAccountObjectId),
-                UHeadquarterUserAccount.password(hashedPassword),
+                UpdateHeadquarterUserAccount.password(hashedPassword),
                 HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarterUsers(otherAccountId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @DeleteMapping("/{accountId}")
+    @DeleteMapping("/headquarter-accounts/{accountId}")
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> deleteById(
             @PathVariable("accountId") String otherAccountId
     ) throws SafeException {
@@ -143,7 +155,7 @@ public class HeadquarterAccountController {
         return ResponseEntity.ok(BaseResponse.success(account));
     }
 
-    @GetMapping("/current")
+    @GetMapping("/headquarter-accounts/current")
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> getCurrent() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(accountId))
@@ -151,15 +163,17 @@ public class HeadquarterAccountController {
         return ResponseEntity.ok(BaseResponse.success(account));
     }
 
-    @GetMapping("/current/allow-page-codes")
+    @GetMapping("/headquarter-accounts/current/allow-page-codes")
     public ResponseEntity<BaseResponse<String>> getCurrentAllowPageCodes() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(accountId))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
-        return ResponseEntity.ok(BaseResponse.success(headquarterAccountService.findAllowPageCodes(PermissionService.createAccountNS(account))));
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        HeadquarterUserPreference preference = simpleHeadquarterUserPreferenceRepository.findOne(
+                QHeadquarterUserPreference.headquarterUserPreference.headquarterUserAccountId.eq(accountObjectId)
+        ).orElseGet(() -> new HeadquarterUserPreference());
+        return ResponseEntity.ok(BaseResponse.success(preference.getAllowPageCodes()));
     }
 
-    @GetMapping("/current/default-page-code")
+    @GetMapping("/headquarter-accounts/current/default-page-code")
     public ResponseEntity<BaseResponse<String>> getCurrentDefaultPageCode() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(accountId))
@@ -171,23 +185,23 @@ public class HeadquarterAccountController {
         return ResponseEntity.ok(BaseResponse.success(preference.getDefaultPageCode()));
     }
 
-    @PutMapping("/current/default-page-code")
+    @PutMapping("/headquarter-accounts/current/default-page-code")
     public ResponseEntity<BaseResponse<String>> updateCurrentDefaultPageCode(
             @RequestBody StringValueRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(ObjectIdUtils.force(accountId))
+        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
+        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(accountObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
-        QHeadquarterUserPreference q = QHeadquarterUserPreference.headquarterUserPreference;
-        HeadquarterUserPreference preference = simpleHeadquarterUserPreferenceRepository
-                .findOne(q.headquarterUserAccountId.eq(account.getId()))
-                .orElseGet(() -> HeadquarterUserPreferenceUtils.createWithAccountId(account.getId()));
-        preference.setDefaultPageCode(body.getValue());
-        simpleHeadquarterUserPreferenceRepository.save(preference);
-        return ResponseEntity.ok(BaseResponse.success(preference.getDefaultPageCode()));
+        mongoTemplate.upsert(
+                new Query(Criteria.where(UpdateHeadquarterUserPreference.headquarterUserAccountId).is(accountObjectId)),
+                UpdateHeadquarterUserPreference.defaultPageCode(body.getValue()),
+                HeadquarterUserPreference.class
+        );
+        return ResponseEntity.ok(BaseResponse.success(body.getValue()));
     }
 
-    @PutMapping("/current/password")
+    @PutMapping("/headquarter-accounts/current/password")
     public ResponseEntity<BaseResponse<?>> changePassword(
             @Valid @RequestBody ChangePasswordRequest body
     ) throws SafeException {
@@ -197,14 +211,14 @@ public class HeadquarterAccountController {
         String oldHashedPassword = EncodeUtils.sha256().update(body.getOldPassword()).hex();
         String newHashedPassword = EncodeUtils.sha256().update(body.getNewPassword()).hex();
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountObjectId).and(UHeadquarterUserAccount.password).is(oldHashedPassword)),
-                UHeadquarterUserAccount.password(newHashedPassword),
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountObjectId).and(UpdateHeadquarterUserAccount.password).is(oldHashedPassword)),
+                UpdateHeadquarterUserAccount.password(newHashedPassword),
                 HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarterUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/current/avatar/file")
+    @PutMapping("/headquarter-accounts/current/avatar/file")
     public ResponseEntity<BaseResponse<Void>> updateAvatarImage_V2(
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
@@ -228,12 +242,12 @@ public class HeadquarterAccountController {
         simpleGridFsService.deleteById(headquarterUserAccount.getAvatarFileId());
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountObjectId),
-                UHeadquarterUserAccount.avatarFileId(fileId),
+                UpdateHeadquarterUserAccount.avatarFileId(fileId),
                 HeadquarterUserAccount.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/current/avatar/file")
+    @GetMapping("/headquarter-accounts/current/avatar/file")
     public ResponseEntity<Resource> getAvatarImage_v2() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
@@ -259,5 +273,244 @@ public class HeadquarterAccountController {
                 .contentLength(file.getLength())
                 .contentType(MediaType.valueOf(metadata == null ? "image/jpeg" : metadata.getString("contentType")))
                 .body(resource);
+    }
+
+    @PostMapping("/headquarters/{headquarterId}/account")
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> createOne(
+            @PathVariable("headquarterId") String headquarterId,
+            @Valid @RequestBody CreateHeadquarterUserAccountRequest body
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        String username = body.getUsername();
+
+        if (!headquarterService.existsById(headquarterObjectId)) {
+            throw new NotFoundException(NS.create().headquarters(headquarterId));
+        }
+
+        if (simpleHeadquarterUserAccountRepository.existsByUsername(username)) {
+            throw new UsernameTakenException(username);
+        }
+
+        HeadquarterUserAccount account = new HeadquarterUserAccount();
+        account.setUsername(username);
+        account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+        account.setHeadquarterId(headquarterObjectId);
+        account.setPhoneNumber(body.getPhoneNumber());
+        account.setName(body.getName());
+        account.setEmail(body.getEmail());
+        account.setAddress(body.getAddress());
+        account.setFullName(body.getFullName());
+
+        account = simpleHeadquarterUserAccountRepository.save(account);
+        return ResponseEntity.ok(BaseResponse.success(account));
+    }
+
+    @PostMapping("/headquarters/{headquarterId}/accounts")
+    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
+            @PathVariable("headquarterId") String headquarterId,
+            @Valid @RequestBody ManyRequest<CreateHeadquarterUserAccountRequest> bodies
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+
+        if (!headquarterService.existsById(headquarterObjectId)) {
+            throw new NotFoundException(NS.create().headquarters(headquarterId));
+        }
+
+        List<HeadquarterUserAccount> toBeInserted = new LinkedList<>();
+        List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
+            try {
+                String username = body.getUsername();
+
+                if (simpleHeadquarterUserAccountRepository.existsByUsername(username)) {
+                    throw new UsernameTakenException(username);
+                }
+
+                HeadquarterUserAccount account = new HeadquarterUserAccount();
+                account.setUsername(username);
+                account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+                account.setHeadquarterId(headquarterObjectId);
+                account.setPhoneNumber(body.getPhoneNumber());
+                account.setName(body.getName());
+                account.setEmail(body.getEmail());
+                account.setAddress(body.getAddress());
+                account.setFullName(body.getFullName());
+
+                toBeInserted.add(account);
+                return BaseResponse.success(account);
+            } catch (SafeException e) {
+                return e.toResponse();
+            }
+        }).collect(Collectors.toList());
+
+        simpleHeadquarterUserAccountRepository.saveAll(toBeInserted);
+        return ResponseEntity.ok(BaseResponse.success(responses));
+    }
+
+    @GetMapping("/headquarters/{headquarterId}/accounts")
+    public ResponseEntity<BaseResponse<List<HeadquarterUserAccount>>> find(
+            @PathVariable("headquarterId") String headquarterId,
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+    ) throws SafeException, QueryResolverException {
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        List<HeadquarterUserAccount> accounts = new QueryExecutor<>(HeadquarterUserAccount.class)
+                .builder(new QueryBuilder().dropKey(UpdateHeadquarterUserAccount.headquarterId)
+                        .and(CriteriaBuilder.from(UpdateHeadquarterUserAccount.headquarterId, "==", headquarterObjectId))
+                        .queries(queries)
+                        .sorts(sorts)
+                        .page(page).size(size))
+                .find();
+        return ResponseEntity.ok(BaseResponse.success(accounts));
+    }
+
+    @GetMapping("/headquarters/{headquarterId}/accounts/{accountId}")
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> getByAccountId(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
+        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
+
+        return ResponseEntity.ok(BaseResponse.success(account));
+    }
+
+    @PutMapping("/headquarters/{headquarterId}/accounts/{accountId}")
+    public ResponseEntity<BaseResponse<Long>> updateAccountById(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId,
+            @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
+
+        Update update = new Update();
+        UpdateHeadquarterUserAccount.phoneNumberIfNotNull(update, body.getPhoneNumber());
+        UpdateHeadquarterUserAccount.nameIfNotNull(update, body.getName());
+        UpdateHeadquarterUserAccount.fullNameIfNotNull(update, body.getFullName());
+        UpdateHeadquarterUserAccount.addressIfNotNull(update, body.getAddress());
+        UpdateHeadquarterUserAccount.updatedAt(update, System.currentTimeMillis());
+
+        Query q = new Query(C.id(otherAccountObjectId).and(UpdateHeadquarterUserAccount.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, HeadquarterUserAccount.class);
+        if (updateResult.getMatchedCount() == 0) {
+            throw new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId));
+        }
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
+    }
+
+
+    @PutMapping("/headquarters/{headquarterId}/accounts/{accountId}/password")
+    public ResponseEntity<BaseResponse<Long>> updateAccountPassword(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId,
+            @Valid @RequestBody PasswordRequest body
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
+        String newHashedPassword = EncodeUtils.sha256().update(body.getPassword()).hex();
+
+        Query q = new Query(C.id(otherAccountObjectId).and(UpdateHeadquarterUserAccount.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateHeadquarterUserAccount.password(newHashedPassword), HeadquarterUserAccount.class);
+        if (updateResult.getMatchedCount() == 0) {
+            throw new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId));
+        }
+
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
+    }
+
+    @PutMapping("/headquarters/{headquarterId}/accounts/{accountId}/allow-page-codes")
+    public ResponseEntity<BaseResponse<?>> updateAllowPageCodes(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId,
+            @Valid @RequestBody StringValueRequest body
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
+        simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
+        mongoTemplate.upsert(
+                new Query(Criteria.where(UpdateHeadquarterUserPreference.headquarterUserAccountId).is(otherAccountObjectId)),
+                UpdateHeadquarterUserPreference.allowPageCodes(body.getValue()),
+                HeadquarterUserPreference.class
+        );
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @GetMapping("/headquarters/{headquarterId}/accounts/{accountId}/allow-page-codes")
+    public ResponseEntity<BaseResponse<String>> getAllowPageCodes(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
+        simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
+        HeadquarterUserPreference preference = simpleHeadquarterUserPreferenceRepository.findOne(
+                QHeadquarterUserPreference.headquarterUserPreference.headquarterUserAccountId.eq(otherAccountObjectId)
+        ).orElseGet(() -> new HeadquarterUserPreference());
+        return ResponseEntity.ok(BaseResponse.success(preference.getAllowPageCodes()));
+    }
+
+    @PutMapping("/headquarters/{headquarterId}/accounts/{accountId}/default-page-code")
+    public ResponseEntity<BaseResponse<String>> updateDefaultPageCode(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId,
+            @RequestBody StringValueRequest body
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
+        HeadquarterUserAccount otherAccount = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
+        mongoTemplate.upsert(new Query(Criteria.where(UpdateHeadquarterUserPreference.headquarterUserAccountId).is(otherAccountObjectId)),
+                UpdateHeadquarterUserPreference.defaultPageCode(body.getValue()),
+                HeadquarterUserPreference.class
+        );
+        return ResponseEntity.ok(BaseResponse.success(body.getValue()));
+    }
+
+    @GetMapping("/headquarters/{headquarterId}/accounts/{accountId}/default-page-code")
+    public ResponseEntity<BaseResponse<String>> getDefaultPageCode(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId
+    ) throws SafeException {
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
+
+        HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
+        QHeadquarterUserPreference q = QHeadquarterUserPreference.headquarterUserPreference;
+        HeadquarterUserPreference preference = simpleHeadquarterUserPreferenceRepository
+                .findOne(q.headquarterUserAccountId.eq(existAccount.getId()))
+                .orElseGet(() -> HeadquarterUserPreferenceUtils.createWithAccountId(existAccount.getId()));
+        return ResponseEntity.ok(BaseResponse.success(preference.getDefaultPageCode()));
+    }
+
+    @DeleteMapping("/headquarters/{headquarterId}/accounts/{accountId}")
+    public ResponseEntity<BaseResponse<HeadquarterUserAccount>> deleteByAccountId(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String otherAccountId
+    ) throws SafeException {
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+
+        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+        ObjectId otherAccountObjectId = ObjectIdUtils.force(otherAccountId);
+        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterObjectId, otherAccountObjectId)
+                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(otherAccountId)));
+
+        simpleHeadquarterUserAccountRepository.deleteById(ObjectIdUtils.force(otherAccountId));
+
+        return ResponseEntity.ok(BaseResponse.success(account));
     }
 }

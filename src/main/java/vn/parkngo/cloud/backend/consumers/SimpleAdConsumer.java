@@ -16,7 +16,7 @@ import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverExc
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.models.SimpleAd;
-import vn.parkngo.cloud.backend.models.UEndUserAccount;
+import vn.parkngo.cloud.backend.models.UpdateEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.ManyMessage;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserNotificationRepository;
 
@@ -39,8 +39,8 @@ public class SimpleAdConsumer {
             String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse("" /*all end user of headquarter*/);
             List<EndUserAccount> endUsers = new QueryExecutor<>(EndUserAccount.class)
                     .builder(new QueryBuilder().queries(targetEndUser.split(","))
-                            .dropKey(UEndUserAccount.headquarterId)
-                            .and(CriteriaBuilder.from(UEndUserAccount.headquarterId, "==", simpleAd.getHeadquarterId())))
+                            .dropKey(UpdateEndUserAccount.headquarterId)
+                            .and(CriteriaBuilder.from(UpdateEndUserAccount.headquarterId, "==", simpleAd.getHeadquarterId())))
                     .find();
             List<EndUserNotification> endUserNotifications = endUsers.stream().map(x -> {
                 EndUserNotification endUserNotification = new EndUserNotification();

@@ -18,7 +18,7 @@ import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverExc
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
-import vn.parkngo.cloud.backend.models.UTspLicense;
+import vn.parkngo.cloud.backend.models.UpdateTspLicense;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
@@ -87,8 +87,8 @@ public class ParkingStationTspLicenseController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<TspLicense> tspLicenses = new QueryExecutor<>(TspLicense.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UTspLicense.parking_station_id)
-                        .and(CriteriaBuilder.from(UTspLicense.parking_station_id, "==", parkingStationObjectId))
+                        .dropKey(UpdateTspLicense.parking_station_id)
+                        .and(CriteriaBuilder.from(UpdateTspLicense.parking_station_id, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

@@ -10,16 +10,17 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
+import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "parkingStation")
 @NoArgsConstructor
 @Getter
 @Setter
+@GenerateUpdateTemplate
 public class ParkingStation {
     @Id
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
-    private @Deprecated String parkingStationCode;
     private String code;
 
     private String name;

@@ -16,7 +16,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserTicket;
-import vn.parkngo.cloud.backend.models.UEndUserTicket;
+import vn.parkngo.cloud.backend.models.UpdateEndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.IntegerStatusRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserTicketRepository;
@@ -45,8 +45,8 @@ public class HeadquarterEndUserTicketController {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<EndUserTicket> data = new QueryExecutor<>(EndUserTicket.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UEndUserTicket.headquarterId)
-                        .and(CriteriaBuilder.from(UEndUserTicket.headquarterId, "==", headquarterObjectId))
+                        .dropKey(UpdateEndUserTicket.headquarterId)
+                        .and(CriteriaBuilder.from(UpdateEndUserTicket.headquarterId, "==", headquarterObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -61,8 +61,8 @@ public class HeadquarterEndUserTicketController {
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId ticketObjectId = ObjectIdUtils.force(ticketId);
-        Query q = new Query(C.id(ticketObjectId).and(UEndUserTicket.headquarterId).is(headquarterObjectId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UEndUserTicket.status(body.getStatus()), EndUserTicket.class);
+        Query q = new Query(C.id(ticketObjectId).and(UpdateEndUserTicket.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserTicket.status(body.getStatus()), EndUserTicket.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().endUsers().tickets(ticketId));
         return ResponseEntity.ok(BaseResponse.success());
     }

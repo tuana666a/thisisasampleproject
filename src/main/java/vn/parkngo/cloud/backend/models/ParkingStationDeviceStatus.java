@@ -8,11 +8,13 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
+import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Getter
 @Setter
 @Document(collection = "parkingStationDeviceStatus")
 @NoArgsConstructor
+@GenerateUpdateTemplate
 public class ParkingStationDeviceStatus {
     @Id
     @JsonSerialize(using = ToStringSerializer.class)

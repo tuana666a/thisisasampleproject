@@ -15,7 +15,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Permission;
-import vn.parkngo.cloud.backend.models.UPermission;
+import vn.parkngo.cloud.backend.models.UpdatePermission;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreatePermissionRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -77,12 +77,12 @@ public class PermissionController {
     ) throws SafeException {
         ObjectId permissionObjectId = ObjectIdUtils.force(permissionId);
         Update update = new Update();
-        UPermission.accountNameSpaceIfNotNull(update, body.getNameSpace());
-        UPermission.accountIdIfNotNull(update, body.getAccountId());
-        UPermission.actionIfNotNull(update, body.getAction());
-        UPermission.resourceTypeIfNotNull(update, body.getResourceType());
-        UPermission.resourceIfNotNull(update, body.getResource());
-        UPermission.updatedAt(update, System.currentTimeMillis());
+        UpdatePermission.accountNameSpaceIfNotNull(update, body.getNameSpace());
+        UpdatePermission.accountIdIfNotNull(update, body.getAccountId());
+        UpdatePermission.actionIfNotNull(update, body.getAction());
+        UpdatePermission.resourceTypeIfNotNull(update, body.getResourceType());
+        UpdatePermission.resourceIfNotNull(update, body.getResource());
+        UpdatePermission.updatedAt(update, System.currentTimeMillis());
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(permissionObjectId), update, Permission.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().permissions(permissionId));

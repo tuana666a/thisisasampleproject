@@ -18,7 +18,7 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.SoftwareAccount;
-import vn.parkngo.cloud.backend.models.USoftwareAccount;
+import vn.parkngo.cloud.backend.models.UpdateSoftwareAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateSoftwareAccountRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -67,8 +67,8 @@ public class ParkingStationSoftwareAccountController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<SoftwareAccount> softwareAccounts = new QueryExecutor<>(SoftwareAccount.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(USoftwareAccount.parkingStationId)
-                        .and(CriteriaBuilder.from(USoftwareAccount.parkingStationId, "==", parkingStationObjectId))
+                        .dropKey(UpdateSoftwareAccount.parkingStationId)
+                        .and(CriteriaBuilder.from(UpdateSoftwareAccount.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -98,8 +98,8 @@ public class ParkingStationSoftwareAccountController {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId softwareAccountObjectId = ObjectIdUtils.force(softwareAccountId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        Query q = new Query(C.id(softwareAccountObjectId).and(USoftwareAccount.parkingStationId).is(parkingStationObjectId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, USoftwareAccount.apiKey(UUID.randomUUID().toString()), SoftwareAccount.class);
+        Query q = new Query(C.id(softwareAccountObjectId).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateSoftwareAccount.apiKey(UUID.randomUUID().toString()), SoftwareAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId));
         }

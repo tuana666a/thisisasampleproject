@@ -174,7 +174,6 @@ public class PublicEndUserController {
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
-        rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
@@ -193,7 +192,6 @@ public class PublicEndUserController {
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
-        rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
@@ -214,7 +212,6 @@ public class PublicEndUserController {
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
-        rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
 
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
@@ -241,7 +238,6 @@ public class PublicEndUserController {
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
-        rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
 
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
@@ -268,7 +264,6 @@ public class PublicEndUserController {
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
-        rabbitTemplate.convertAndSend(NS.END_USERS, RoutingKey.CREATED, savedAccount.getId().toString());
 
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }

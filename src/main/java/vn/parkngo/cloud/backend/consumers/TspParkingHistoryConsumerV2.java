@@ -26,7 +26,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSessionRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.TspMapperUtils;
+import vn.parkngo.cloud.backend.utils.TspUtils;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -52,6 +52,7 @@ public class TspParkingHistoryConsumerV2 {
     @Autowired
     private RabbitTemplate rabbitTemplate;
     private @Autowired MongoTemplate mongoTemplate;
+    private @Autowired TspUtils tspUtils;
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY_V2, autoDelete = "false"))
     public void mapToParkingHistory(ManyMessage2<SyncTspParkingHistoryRequest> message) {
@@ -68,7 +69,7 @@ public class TspParkingHistoryConsumerV2 {
                 if (history.getStatus() == null) return; // FIXME: ignore ?
                 ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                         .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
-                List<ParkingSession> parkingSessions = mongoTemplate.find(new Query(Criteria.where(UParkingSession.tspParkingHistoryId).is(history.getId())), ParkingSession.class);
+                List<ParkingSession> parkingSessions = mongoTemplate.find(new Query(Criteria.where(UpdateParkingSession.tspParkingHistoryId).is(history.getId())), ParkingSession.class);
                 ParkingSession parkingSession;
                 switch (parkingSessions.size()) {
                     case 0:
@@ -162,14 +163,14 @@ public class TspParkingHistoryConsumerV2 {
             if (tspUserVehicle != null) {
                 if (tspUserVehicle.getVehicle() != null) {
                     // map uv
-                    parkingHistory.setParkingVehicleType(TspMapperUtils.vehicleType.get(tspUserVehicle.getVehicle().getType()));
-                    parkingHistory.setParkingVehicleType(TspMapperUtils.vehicleType.get(tspUserVehicle.getVehicle().getType()));
+                    parkingHistory.setParkingVehicleType(tspUtils.getMapVehicleType().get(tspUserVehicle.getVehicle().getType()));
+                    parkingHistory.setParkingVehicleType(tspUtils.getMapVehicleType().get(tspUserVehicle.getVehicle().getType()));
                     parkingHistory.setParkingVehicleColor(tspUserVehicle.getVehicle().getColor());
                     parkingHistory.setParkingVehicleBrand(tspUserVehicle.getVehicle().getBrand());
                     parkingHistory.setTspFarCard(tspUserVehicle.getVehicle().getFar_card());
                     // map uv
-                    parkingSession.setParkingVehicleType(TspMapperUtils.vehicleType.get(tspUserVehicle.getVehicle().getType()));
-                    parkingSession.setParkingVehicleType(TspMapperUtils.vehicleType.get(tspUserVehicle.getVehicle().getType()));
+                    parkingSession.setParkingVehicleType(tspUtils.getMapVehicleType().get(tspUserVehicle.getVehicle().getType()));
+                    parkingSession.setParkingVehicleType(tspUtils.getMapVehicleType().get(tspUserVehicle.getVehicle().getType()));
                     parkingSession.setParkingVehicleColor(tspUserVehicle.getVehicle().getColor());
                     parkingSession.setParkingVehicleBrand(tspUserVehicle.getVehicle().getBrand());
                     parkingSession.setTspFarCard(tspUserVehicle.getVehicle().getFar_card());
@@ -276,14 +277,14 @@ public class TspParkingHistoryConsumerV2 {
             if (tspUserVehicle != null) {
                 if (tspUserVehicle.getVehicle() != null) {
                     // map uv
-                    parkingHistory.setParkingVehicleType(TspMapperUtils.vehicleType.get(tspUserVehicle.getVehicle().getType()));
-                    parkingHistory.setParkingVehicleType(TspMapperUtils.vehicleType.get(tspUserVehicle.getVehicle().getType()));
+                    parkingHistory.setParkingVehicleType(tspUtils.getMapVehicleType().get(tspUserVehicle.getVehicle().getType()));
+                    parkingHistory.setParkingVehicleType(tspUtils.getMapVehicleType().get(tspUserVehicle.getVehicle().getType()));
                     parkingHistory.setParkingVehicleColor(tspUserVehicle.getVehicle().getColor());
                     parkingHistory.setParkingVehicleBrand(tspUserVehicle.getVehicle().getBrand());
                     parkingHistory.setTspFarCard(tspUserVehicle.getVehicle().getFar_card());
                     // map uv
-                    parkingSession.setParkingVehicleType(TspMapperUtils.vehicleType.get(tspUserVehicle.getVehicle().getType()));
-                    parkingSession.setParkingVehicleType(TspMapperUtils.vehicleType.get(tspUserVehicle.getVehicle().getType()));
+                    parkingSession.setParkingVehicleType(tspUtils.getMapVehicleType().get(tspUserVehicle.getVehicle().getType()));
+                    parkingSession.setParkingVehicleType(tspUtils.getMapVehicleType().get(tspUserVehicle.getVehicle().getType()));
                     parkingSession.setParkingVehicleColor(tspUserVehicle.getVehicle().getColor());
                     parkingSession.setParkingVehicleBrand(tspUserVehicle.getVehicle().getBrand());
                     parkingSession.setTspFarCard(tspUserVehicle.getVehicle().getFar_card());
@@ -343,27 +344,27 @@ public class TspParkingHistoryConsumerV2 {
         Update uphIn = new Update();
         Update uphOut = new Update();
         Update ups = new Update();
-        Query qphIn = new Query(Criteria.where(UParkingHistory.tspParkingHistoryId).is(parkingHistoryId)
-                .and(UParkingHistory.tspParkingHistoryStatus).is("in")
-                .and(UParkingHistory.parkingStationId).is(parkingStationId)
-                .and(UParkingHistory.type).is(ParkingHistoryType.IN));
-        Query qphOut = new Query(Criteria.where(UParkingHistory.tspParkingHistoryId).is(parkingHistoryId)
-                .and(UParkingHistory.tspParkingHistoryStatus).is("out")
-                .and(UParkingHistory.parkingStationId).is(parkingStationId)
-                .and(UParkingHistory.type).is(ParkingHistoryType.OUT));
-        Query qps = new Query(Criteria.where(UParkingSession.tspParkingHistoryId).is(parkingHistoryId)
-                .and(UParkingSession.parkingStationId).is(parkingStationId));
+        Query qphIn = new Query(Criteria.where(UpdateParkingHistory.tspParkingHistoryId).is(parkingHistoryId)
+                .and(UpdateParkingHistory.tspParkingHistoryStatus).is("in")
+                .and(UpdateParkingHistory.parkingStationId).is(parkingStationId)
+                .and(UpdateParkingHistory.type).is(ParkingHistoryType.IN));
+        Query qphOut = new Query(Criteria.where(UpdateParkingHistory.tspParkingHistoryId).is(parkingHistoryId)
+                .and(UpdateParkingHistory.tspParkingHistoryStatus).is("out")
+                .and(UpdateParkingHistory.parkingStationId).is(parkingStationId)
+                .and(UpdateParkingHistory.type).is(ParkingHistoryType.OUT));
+        Query qps = new Query(Criteria.where(UpdateParkingSession.tspParkingHistoryId).is(parkingHistoryId)
+                .and(UpdateParkingSession.parkingStationId).is(parkingStationId));
 
-        UParkingHistory.imageInFileIdIfNotNull(uphIn, message.getImageInFileId());
-        UParkingHistory.overviewImageInFileIdIfNotNull(uphIn, message.getOverviewImageInFileId());
+        UpdateParkingHistory.imageInFileIdIfNotNull(uphIn, message.getImageInFileId());
+        UpdateParkingHistory.overviewImageInFileIdIfNotNull(uphIn, message.getOverviewImageInFileId());
 
-        UParkingHistory.imageOutFileIdIfNotNull(uphOut, message.getImageOutFileId());
-        UParkingHistory.overviewImageOutFileIdIfNotNull(uphOut, message.getOverviewImageOutFileId());
+        UpdateParkingHistory.imageOutFileIdIfNotNull(uphOut, message.getImageOutFileId());
+        UpdateParkingHistory.overviewImageOutFileIdIfNotNull(uphOut, message.getOverviewImageOutFileId());
 
-        UParkingSession.imageInFileIdIfNotNull(ups, message.getImageInFileId());
-        UParkingSession.imageOutFileIdIfNotNull(ups, message.getImageOutFileId());
-        UParkingSession.overviewImageInFileIdIfNotNull(ups, message.getOverviewImageInFileId());
-        UParkingSession.overviewImageOutFileIdIfNotNull(ups, message.getOverviewImageOutFileId());
+        UpdateParkingSession.imageInFileIdIfNotNull(ups, message.getImageInFileId());
+        UpdateParkingSession.imageOutFileIdIfNotNull(ups, message.getImageOutFileId());
+        UpdateParkingSession.overviewImageInFileIdIfNotNull(ups, message.getOverviewImageInFileId());
+        UpdateParkingSession.overviewImageOutFileIdIfNotNull(ups, message.getOverviewImageOutFileId());
 
         mongoTemplate.upsert(qphIn, uphIn, ParkingHistory.class);
         mongoTemplate.upsert(qphOut, uphOut, ParkingHistory.class);

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.models.Notification;
 import vn.parkngo.cloud.backend.models.QNotification;
-import vn.parkngo.cloud.backend.models.UNotification;
+import vn.parkngo.cloud.backend.models.UpdateNotification;
 import vn.parkngo.cloud.backend.repositories.SimpleNotificationRepository;
 import vn.parkngo.cloud.backend.utils.Q;
 
@@ -32,7 +32,7 @@ public class CronSendNotification {
     public void notifyEndUsers() {
         for (Notification notification : simpleNotificationRepository.findAll(QNotification.notification.notifyAt.lt(System.currentTimeMillis())
                 .and(QNotification.notification.sent.isFalse()))) {
-            mongoTemplate.updateFirst(Q.id(notification.getId()), UNotification.sent(true), Notification.class);
+            mongoTemplate.updateFirst(Q.id(notification.getId()), UpdateNotification.sent(true), Notification.class);
             rabbitTemplate.convertAndSend(QueueName.SEND_ONE_NOTIFICATION, notification);
             log.info("send-notification {}", notification.getId());
         }
