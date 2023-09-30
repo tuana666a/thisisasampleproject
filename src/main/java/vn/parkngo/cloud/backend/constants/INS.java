@@ -4,77 +4,77 @@ import vn.parkngo.cloud.codegenerator.GenerateNameSpace;
 
 @GenerateNameSpace
 public interface INS {
-    INS headquarterUser();
+    void headquarterUser();
 
-    INS systemUser();
+    void systemUser();
 
-    INS endUser();
+    void endUser();
 
-    INS softwareAccount();
+    void softwareAccount();
 
-    INS headquarter();
+    void headquarter();
 
-    INS parkingStation();
+    void parkingStation();
 
-    INS parkingCard();
+    void parkingCard();
 
-    INS phoneNumber();
+    void phoneNumber();
 
-    INS system();
+    void system();
 
-    INS account();
+    void account();
 
-    INS tspParkingHistory();
+    void tspParkingHistory();
 
-    INS tspUserVehicle();
+    void tspUserVehicle();
 
-    INS tspParkingArea();
+    void tspParkingArea();
 
-    INS parkingHistory();
+    void parkingHistory();
 
-    INS endUsersRegisterParkingStation();
+    void endUsersRegisterParkingStation();
 
-    INS permission();
+    void permission();
 
-    INS tspParkingDevice();
+    void tspParkingDevice();
 
-    INS parkingArea();
+    void parkingArea();
 
-    INS parkingGate();
+    void parkingGate();
 
-    INS gridFsFile();
+    void gridFsFile();
 
-    INS simpleAd();
+    void simpleAd();
 
-    INS map();
+    void map();
 
-    INS webpage();
+    void webpage();
 
-    INS tspLicense();
+    void tspLicense();
 
-    INS tspAbnormalParkingHistory();
+    void tspAbnormalParkingHistory();
 
-    INS email();
+    void email();
 
-    INS parkingSlot();
+    void parkingSlot();
 
-    INS ticket();
+    void ticket();
 
-    INS file();
+    void file();
 
-    INS code();
+    void code();
 
-    INS notification();
+    void notification();
 
-    INS token();
+    void token();
 
-    INS parkingBill();
+    void parkingBill();
 
-    INS link();
+    void link();
 
-    INS manage();
+    void manage();
 
-    INS parkingSession();
+    void parkingSession();
 
-    INS vipQr();
+    void vipQr();
 }

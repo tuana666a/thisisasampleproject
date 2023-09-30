@@ -17,7 +17,7 @@ import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationNotification;
 import vn.parkngo.cloud.backend.models.QParkingStationNotification;
-import vn.parkngo.cloud.backend.models.UParkingStationNotification;
+import vn.parkngo.cloud.backend.models.UpdateParkingStationNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateNotificationRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -100,9 +100,9 @@ public class HeadquarterParkingStationParkingStationNotificationController {
 
         List<ParkingStationNotification> notifications = new QueryExecutor<>(ParkingStationNotification.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UParkingStationNotification.parkingStationId, UParkingStationNotification.headquarterId)
-                        .and(CriteriaBuilder.from(UParkingStationNotification.headquarterId, "==", headquarterObjectId))
-                        .and(CriteriaBuilder.from(UParkingStationNotification.parkingStationId, "==", parkingStationObjectId))
+                        .dropKey(UpdateParkingStationNotification.parkingStationId, UpdateParkingStationNotification.headquarterId)
+                        .and(CriteriaBuilder.from(UpdateParkingStationNotification.headquarterId, "==", headquarterObjectId))
+                        .and(CriteriaBuilder.from(UpdateParkingStationNotification.parkingStationId, "==", parkingStationObjectId))
                         .page(page).size(size)
                         .sorts(sorts))
                 .find();

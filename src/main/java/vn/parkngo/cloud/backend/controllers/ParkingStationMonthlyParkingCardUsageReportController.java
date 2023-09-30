@@ -12,7 +12,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationMonthlyParkingCardUsageReport;
-import vn.parkngo.cloud.backend.models.UParkingStationMonthlyParkingCardUsageReport;
+import vn.parkngo.cloud.backend.models.UpdateParkingStationMonthlyParkingCardUsageReport;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingCardUsageReportRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationMonthlyParkingCardUsageReportRepository;
@@ -64,8 +64,8 @@ public class ParkingStationMonthlyParkingCardUsageReportController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationMonthlyParkingCardUsageReport> usageReports = new QueryExecutor<>(ParkingStationMonthlyParkingCardUsageReport.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UParkingStationMonthlyParkingCardUsageReport.parkingStationId)
-                        .and(CriteriaBuilder.from(UParkingStationMonthlyParkingCardUsageReport.parkingStationId, "==", parkingStationObjectId))
+                        .dropKey(UpdateParkingStationMonthlyParkingCardUsageReport.parkingStationId)
+                        .and(CriteriaBuilder.from(UpdateParkingStationMonthlyParkingCardUsageReport.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

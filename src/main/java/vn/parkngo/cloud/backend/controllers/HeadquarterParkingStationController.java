@@ -197,8 +197,8 @@ public class HeadquarterParkingStationController {
 
         List<ParkingStation> parkingStations = new QueryExecutor<>(ParkingStation.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UParkingStation.headquarterId)
-                        .and(CriteriaBuilder.from(UParkingStation.headquarterId, "==", headquarterObjectId))
+                        .dropKey(UpdateParkingStation.headquarterId)
+                        .and(CriteriaBuilder.from(UpdateParkingStation.headquarterId, "==", headquarterObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -217,19 +217,19 @@ public class HeadquarterParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        UParkingStation.nameIfNotNull(update, body.getName());
-        UParkingStation.addressIfNotNull(update, body.getAddress());
-        UParkingStation.mapUrlIfNotNull(update, body.getMapUrl());
-        UParkingStation.parkingStationImageUrlIfNotNull(update, body.getParkingStationImageUrl());
-        UParkingStation.maxNumPetrolCarsIfNotNull(update, body.getMaxNumPetrolCars());
-        UParkingStation.maxNumPetrolMotorbikesIfNotNull(update, body.getMaxNumPetrolMotorbikes());
-        UParkingStation.maxNumMonthlyParkingCardsIfNotNull(update, body.getMaxNumMonthlyParkingCards());
-        UParkingStation.maxNumDailyParkingCardsIfNotNull(update, body.getMaxNumDailyParkingCards());
-        UParkingStation.openTimeIfNotNull(update, body.getOpenTime());
-        UParkingStation.closedTimeIfNotNull(update, body.getClosedTime());
-        UParkingStation.updatedAt(update, System.currentTimeMillis());
+        UpdateParkingStation.nameIfNotNull(update, body.getName());
+        UpdateParkingStation.addressIfNotNull(update, body.getAddress());
+        UpdateParkingStation.mapUrlIfNotNull(update, body.getMapUrl());
+        UpdateParkingStation.parkingStationImageUrlIfNotNull(update, body.getParkingStationImageUrl());
+        UpdateParkingStation.maxNumPetrolCarsIfNotNull(update, body.getMaxNumPetrolCars());
+        UpdateParkingStation.maxNumPetrolMotorbikesIfNotNull(update, body.getMaxNumPetrolMotorbikes());
+        UpdateParkingStation.maxNumMonthlyParkingCardsIfNotNull(update, body.getMaxNumMonthlyParkingCards());
+        UpdateParkingStation.maxNumDailyParkingCardsIfNotNull(update, body.getMaxNumDailyParkingCards());
+        UpdateParkingStation.openTimeIfNotNull(update, body.getOpenTime());
+        UpdateParkingStation.closedTimeIfNotNull(update, body.getClosedTime());
+        UpdateParkingStation.updatedAt(update, System.currentTimeMillis());
 
-        Query q = new Query(C.id(parkingStationObjectId).and(UParkingStation.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(parkingStationObjectId).and(UpdateParkingStation.headquarterId).is(headquarterObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
@@ -262,7 +262,7 @@ public class HeadquarterParkingStationController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
 
         simpleGridFsService.deleteById(parkingStation.getAvatarFileId());
-        mongoTemplate.updateFirst(Q.id(parkingStationObjectId), UParkingStation.avatarFileId(fileId), ParkingStation.class);
+        mongoTemplate.updateFirst(Q.id(parkingStationObjectId), UpdateParkingStation.avatarFileId(fileId), ParkingStation.class);
 
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -324,7 +324,7 @@ public class HeadquarterParkingStationController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
 
         simpleGridFsService.deleteById(parkingStation.getPhoto1FileId());
-        mongoTemplate.updateFirst(Q.id(parkingStationObjectId), UParkingStation.photo1FileId(fileId), ParkingStation.class);
+        mongoTemplate.updateFirst(Q.id(parkingStationObjectId), UpdateParkingStation.photo1FileId(fileId), ParkingStation.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -371,14 +371,14 @@ public class HeadquarterParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        UParkingStation.dailyParkingFeeIfNotNull(update, body.getDailyParkingFee());
-        UParkingStation.dailyPetrolCarParkingFeeIfNotNull(update, body.getDailyPetrolCarParkingFee());
-        UParkingStation.dailyPetrolMotorbikeParkingFeeIfNotNull(update, body.getDailyPetrolMotorbikeParkingFee());
-        UParkingStation.dailyElectricCarParkingFeeIfNotNull(update, body.getDailyElectricCarParkingFee());
-        UParkingStation.dailyElectricMotorbikeParkingFeeIfNotNull(update, body.getDailyElectricMotorbikeParkingFee());
-        UParkingStation.updatedAt(update, System.currentTimeMillis());
+        UpdateParkingStation.dailyParkingFeeIfNotNull(update, body.getDailyParkingFee());
+        UpdateParkingStation.dailyPetrolCarParkingFeeIfNotNull(update, body.getDailyPetrolCarParkingFee());
+        UpdateParkingStation.dailyPetrolMotorbikeParkingFeeIfNotNull(update, body.getDailyPetrolMotorbikeParkingFee());
+        UpdateParkingStation.dailyElectricCarParkingFeeIfNotNull(update, body.getDailyElectricCarParkingFee());
+        UpdateParkingStation.dailyElectricMotorbikeParkingFeeIfNotNull(update, body.getDailyElectricMotorbikeParkingFee());
+        UpdateParkingStation.updatedAt(update, System.currentTimeMillis());
 
-        Query q = new Query(C.id(parkingStationObjectId).and(UParkingStation.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(parkingStationObjectId).and(UpdateParkingStation.headquarterId).is(headquarterObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
 
@@ -396,14 +396,14 @@ public class HeadquarterParkingStationController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         Update update = new Update();
-        UParkingStation.monthlyParkingFee(update, body.getMonthlyParkingFee());
-        UParkingStation.monthlyPetrolCarParkingFee(update, body.getMonthlyPetrolCarParkingFee());
-        UParkingStation.monthlyPetrolMotorbikeParkingFee(update, body.getMonthlyPetrolMotorbikeParkingFee());
-        UParkingStation.monthlyElectricCarParkingFee(update, body.getMonthlyElectricCarParkingFee());
-        UParkingStation.monthlyElectricMotorbikeParkingFee(update, body.getMonthlyElectricMotorbikeParkingFee());
-        UParkingStation.updatedAt(update, System.currentTimeMillis());
+        UpdateParkingStation.monthlyParkingFee(update, body.getMonthlyParkingFee());
+        UpdateParkingStation.monthlyPetrolCarParkingFee(update, body.getMonthlyPetrolCarParkingFee());
+        UpdateParkingStation.monthlyPetrolMotorbikeParkingFee(update, body.getMonthlyPetrolMotorbikeParkingFee());
+        UpdateParkingStation.monthlyElectricCarParkingFee(update, body.getMonthlyElectricCarParkingFee());
+        UpdateParkingStation.monthlyElectricMotorbikeParkingFee(update, body.getMonthlyElectricMotorbikeParkingFee());
+        UpdateParkingStation.updatedAt(update, System.currentTimeMillis());
 
-        Query q = new Query(C.id(parkingStationObjectId).and(UParkingStation.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(parkingStationObjectId).and(UpdateParkingStation.headquarterId).is(headquarterObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -421,10 +421,10 @@ public class HeadquarterParkingStationController {
             String parkingStationId = body.getId();
             ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
             Update update = new Update();
-            UParkingStation.addressIfNotNull(update, body.getAddress());
-            UParkingStation.nameIfNotNull(update, body.getName());
-            UParkingStation.updatedAt(update, System.currentTimeMillis());
-            Query q = new Query(C.id(parkingStationObjectId).and(UParkingStation.headquarterId).is(headquarterObjectId));
+            UpdateParkingStation.addressIfNotNull(update, body.getAddress());
+            UpdateParkingStation.nameIfNotNull(update, body.getName());
+            UpdateParkingStation.updatedAt(update, System.currentTimeMillis());
+            Query q = new Query(C.id(parkingStationObjectId).and(UpdateParkingStation.headquarterId).is(headquarterObjectId));
             bulkOps.updateOne(q, update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();

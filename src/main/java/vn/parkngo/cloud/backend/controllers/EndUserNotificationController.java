@@ -14,7 +14,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
-import vn.parkngo.cloud.backend.models.UEndUserNotification;
+import vn.parkngo.cloud.backend.models.UpdateEndUserNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
@@ -38,8 +38,8 @@ public class EndUserNotificationController {
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         List<EndUserNotification> notifications = new QueryExecutor<>(EndUserNotification.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UEndUserNotification.endUserAccountId)
-                        .and(CriteriaBuilder.from(UEndUserNotification.endUserAccountId, "==", accountObjectId))
+                        .dropKey(UpdateEndUserNotification.endUserAccountId)
+                        .and(CriteriaBuilder.from(UpdateEndUserNotification.endUserAccountId, "==", accountObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

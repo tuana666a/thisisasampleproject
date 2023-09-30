@@ -12,13 +12,11 @@ import java.util.Optional;
 public interface SimpleParkingStationRepository extends SimpleRepository<ParkingStation, ObjectId>, QuerydslPredicateExecutor<ParkingStation> {
     List<ParkingStation> findByHeadquarterId(ObjectId headquarterId);
 
-    List<ParkingStation> findByHeadquarterIdIsNull();
-
-    Optional<ParkingStation> findByParkingStationCode(String code);
+    Optional<ParkingStation> findByCode(String code);
 
     boolean existsByIdAndHeadquarterId(ObjectId id, ObjectId headquarterId);
 
     Optional<ParkingStation> findByIdAndHeadquarterId(ObjectId id, ObjectId headquarterId);
 
-    boolean existsByParkingStationCode(String code);
+    boolean existsByCode(String code);
 }

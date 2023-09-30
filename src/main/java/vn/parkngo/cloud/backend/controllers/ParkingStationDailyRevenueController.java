@@ -12,7 +12,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationDailyRevenue;
-import vn.parkngo.cloud.backend.models.UParkingStationDailyRevenue;
+import vn.parkngo.cloud.backend.models.UpdateParkingStationDailyRevenue;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
@@ -39,8 +39,8 @@ public class ParkingStationDailyRevenueController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationDailyRevenue> reports = new QueryExecutor<>(ParkingStationDailyRevenue.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UParkingStationDailyRevenue.parkingStationId)
-                        .and(CriteriaBuilder.from(UParkingStationDailyRevenue.parkingStationId, "==", parkingStationObjectId))
+                        .dropKey(UpdateParkingStationDailyRevenue.parkingStationId)
+                        .and(CriteriaBuilder.from(UpdateParkingStationDailyRevenue.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

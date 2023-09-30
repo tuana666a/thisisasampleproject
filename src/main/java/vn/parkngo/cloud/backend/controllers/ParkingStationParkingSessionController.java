@@ -24,7 +24,7 @@ import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingSession;
 import vn.parkngo.cloud.backend.models.QParkingSession;
-import vn.parkngo.cloud.backend.models.UParkingSession;
+import vn.parkngo.cloud.backend.models.UpdateParkingSession;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSessionRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
@@ -60,8 +60,8 @@ public class ParkingStationParkingSessionController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingSession> parkingSessions = new QueryExecutor<>(ParkingSession.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UParkingSession.parkingStationId)
-                        .and(CriteriaBuilder.from(UParkingSession.parkingStationId, "==", parkingStationObjectId))
+                        .dropKey(UpdateParkingSession.parkingStationId)
+                        .and(CriteriaBuilder.from(UpdateParkingSession.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

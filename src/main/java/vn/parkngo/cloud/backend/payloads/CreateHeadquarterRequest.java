@@ -18,4 +18,6 @@ public class CreateHeadquarterRequest {
     @NotBlank
     @Size(max = 120)
     private String address;
+
+    private String code;
 }

@@ -13,7 +13,7 @@ import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.constants.ParkingCardType;
 import vn.parkngo.cloud.backend.models.ParkingCard;
 import vn.parkngo.cloud.backend.models.ParkingStationCurrentNumParkingCards;
-import vn.parkngo.cloud.backend.models.UParkingStationCurrentNumParkingCards;
+import vn.parkngo.cloud.backend.models.UpdateParkingStationCurrentNumParkingCards;
 import vn.parkngo.cloud.backend.payloads.CountParkingCard;
 import vn.parkngo.cloud.backend.payloads.CountParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumParkingCardsRepository;
@@ -50,8 +50,8 @@ public class CronUpdateParkingStationParkingCardCount {
         results.getMappedResults().forEach(count -> {
             ObjectId parkingStationId = count.getParkingStationId();
             Update update = new Update();
-            update.set(UParkingStationCurrentNumParkingCards.currentNumMonthlyParkingCards, count.getCountMonthlyParkingCard());
-            update.set(UParkingStationCurrentNumParkingCards.currentNumDailyParkingCards, count.getCountDailyParkingCard());
+            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumMonthlyParkingCards, count.getCountMonthlyParkingCard());
+            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumDailyParkingCards, count.getCountDailyParkingCard());
             mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationCurrentNumParkingCards.class);
             log.info("parking-station {} current-num-parking-card daily {} monthly {}", parkingStationId, count.getCountDailyParkingCard(), count.getCountMonthlyParkingCard());
         });
@@ -94,10 +94,10 @@ public class CronUpdateParkingStationParkingCardCount {
         results.getMappedResults().forEach(count -> {
             ObjectId parkingStationId = count.getParkingStationId();
             Update update = new Update();
-            update.set(UParkingStationCurrentNumParkingCards.currentNumActivatedParkingCards, count.getCountActivated());
-            update.set(UParkingStationCurrentNumParkingCards.currentNumActivatedParkingCards, count.getCountActivated());
-            update.set(UParkingStationCurrentNumParkingCards.currentNumActivatedDailyParkingCards, count.getCountActivatedDailyParkingCard());
-            update.set(UParkingStationCurrentNumParkingCards.currentNumActivatedMonthlyParkingCards, count.getCountActivatedMonthlyParkingCard());
+            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumActivatedParkingCards, count.getCountActivated());
+            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumActivatedParkingCards, count.getCountActivated());
+            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumActivatedDailyParkingCards, count.getCountActivatedDailyParkingCard());
+            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumActivatedMonthlyParkingCards, count.getCountActivatedMonthlyParkingCard());
             mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationCurrentNumParkingCards.class);
             log.info("parking-station {} current-num-activated-parking-card daily {} monthly {}", parkingStationId, count.getCountActivatedDailyParkingCard(), count.getCountActivatedMonthlyParkingCard());
         });

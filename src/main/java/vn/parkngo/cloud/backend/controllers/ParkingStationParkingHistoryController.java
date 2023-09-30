@@ -25,7 +25,7 @@ import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverExc
 import vn.parkngo.cloud.backend.models.ParkingHistory;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QParkingHistory;
-import vn.parkngo.cloud.backend.models.UParkingHistory;
+import vn.parkngo.cloud.backend.models.UpdateParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingHistoryRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -110,8 +110,8 @@ public class ParkingStationParkingHistoryController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingHistory> parkingHistories = new QueryExecutor<>(ParkingHistory.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UParkingHistory.parkingStationId)
-                        .and(CriteriaBuilder.from(UParkingHistory.parkingStationId, "==", parkingStationObjectId))
+                        .dropKey(UpdateParkingHistory.parkingStationId)
+                        .and(CriteriaBuilder.from(UpdateParkingHistory.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

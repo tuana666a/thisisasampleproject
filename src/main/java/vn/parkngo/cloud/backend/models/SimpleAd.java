@@ -7,6 +7,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
+import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.List;
 @Document(collection = "simpleAd")
 @Getter
 @Setter
+@GenerateUpdateTemplate
 public class SimpleAd {
     @Id
     @JsonSerialize(using = ToStringSerializer.class)

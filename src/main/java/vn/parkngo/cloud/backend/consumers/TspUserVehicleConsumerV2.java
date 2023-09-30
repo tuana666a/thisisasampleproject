@@ -26,7 +26,7 @@ import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.TspMapperUtils;
+import vn.parkngo.cloud.backend.utils.TspUtils;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -48,6 +48,7 @@ public class TspUserVehicleConsumerV2 {
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
     private @Autowired MongoTemplate mongoTemplate;
+    private @Autowired TspUtils tspUtils;
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD_V2, autoDelete = "false"))
     public void mapToParkingCardV2(ManyMessage2<Object> message) {
@@ -61,8 +62,8 @@ public class TspUserVehicleConsumerV2 {
                 if (userVehicle.getUser() == null) userVehicle.setUser(new TspUser());
                 if (userVehicle.getVehicle() == null) userVehicle.setVehicle(new TspVehicle());
                 // TODO: dynamic update
-                Query qCard = new Query(Criteria.where(UParkingCard.tspUserVehicleId).is(userVehicle.getId())
-                        .and(UParkingCard.parkingStationId).is(parkingStationId));
+                Query qCard = new Query(Criteria.where(UpdateParkingCard.tspUserVehicleId).is(userVehicle.getId())
+                        .and(UpdateParkingCard.parkingStationId).is(parkingStationId));
                 ParkingCard parkingCard = Optional.ofNullable(mongoTemplate.findOne(qCard, ParkingCard.class)).orElse(new ParkingCard());
                 parkingCard.setCode(userVehicle.getUser().getNearcard());
 
@@ -75,7 +76,7 @@ public class TspUserVehicleConsumerV2 {
                 parkingCard.setCustomerEmail(userVehicle.getUser().getEmail());
 
                 parkingCard.setParkingVehiclePlateNumber(userVehicle.getVehicle().getPlate());
-                parkingCard.setParkingVehicleType(TspMapperUtils.vehicleType.get(userVehicle.getVehicle().getType()));
+                parkingCard.setParkingVehicleType(tspUtils.getMapVehicleType().get(userVehicle.getVehicle().getType()));
                 parkingCard.setParkingVehicleColor(userVehicle.getVehicle().getColor());
                 parkingCard.setParkingVehicleBrand(userVehicle.getVehicle().getBrand());
 
@@ -116,9 +117,9 @@ public class TspUserVehicleConsumerV2 {
                 EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByPhoneNumber(phoneNumber)
                         .orElseThrow(() -> new NotFoundException(NS.create().endUsers().phoneNumbers(userVehicle.getUser().getPhone())));
                 mongoTemplate.upsert(
-                        new Query(Criteria.where(UMapTspUserVehicle_EndUserAccount.endUserAccountId).is(endUserAccount.getId())
-                                .and(UMapTspUserVehicle_EndUserAccount.tspUserVehicleId).is(userVehicle.getId())),
-                        UMapTspUserVehicle_EndUserAccount.phoneNumber(phoneNumber),
+                        new Query(Criteria.where(UpdateMapTspUserVehicle_EndUserAccount.endUserAccountId).is(endUserAccount.getId())
+                                .and(UpdateMapTspUserVehicle_EndUserAccount.tspUserVehicleId).is(userVehicle.getId())),
+                        UpdateMapTspUserVehicle_EndUserAccount.phoneNumber(phoneNumber),
                         MapTspUserVehicle_EndUserAccount.class
                 );
                 log.info("mapToEndUserAccountV2 tsp {} user {}", userVehicle.getId(), endUserAccount.getId());

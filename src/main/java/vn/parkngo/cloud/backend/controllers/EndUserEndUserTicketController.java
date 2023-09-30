@@ -12,7 +12,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserTicket;
-import vn.parkngo.cloud.backend.models.UEndUserTicket;
+import vn.parkngo.cloud.backend.models.UpdateEndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateEndUserTicketRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -43,8 +43,8 @@ public class EndUserEndUserTicketController {
         ObjectId endUserAccountObjectId = ObjectIdUtils.force(SecurityContextUtils.getAuthentication().getAccountId());
         List<EndUserTicket> data = new QueryExecutor<>(EndUserTicket.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UEndUserTicket.endUserAccountId)
-                        .and(CriteriaBuilder.from(UEndUserTicket.endUserAccountId, "==", endUserAccountObjectId))
+                        .dropKey(UpdateEndUserTicket.endUserAccountId)
+                        .and(CriteriaBuilder.from(UpdateEndUserTicket.endUserAccountId, "==", endUserAccountObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

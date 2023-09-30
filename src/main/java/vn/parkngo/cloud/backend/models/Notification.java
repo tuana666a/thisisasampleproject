@@ -8,6 +8,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
+import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 import java.util.LinkedHashMap;
 
@@ -15,6 +16,7 @@ import java.util.LinkedHashMap;
 @Getter
 @Setter
 @NoArgsConstructor
+@GenerateUpdateTemplate
 public class Notification {
     @Id
     @JsonSerialize(using = ToStringSerializer.class)

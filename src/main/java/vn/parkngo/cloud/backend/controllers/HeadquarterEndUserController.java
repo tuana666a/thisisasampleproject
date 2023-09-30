@@ -9,7 +9,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.mongodb.gridfs.GridFsResource;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.MediaType;
@@ -25,7 +24,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
-import vn.parkngo.cloud.backend.models.UEndUserAccount;
+import vn.parkngo.cloud.backend.models.UpdateEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateEndUserLevelRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
@@ -59,8 +58,8 @@ public class HeadquarterEndUserController {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<EndUserAccount> accounts = new QueryExecutor<>(EndUserAccount.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UEndUserAccount.headquarterId)
-                        .and(CriteriaBuilder.from(UEndUserAccount.headquarterId, "==", headquarterObjectId))
+                        .dropKey(UpdateEndUserAccount.headquarterId)
+                        .and(CriteriaBuilder.from(UpdateEndUserAccount.headquarterId, "==", headquarterObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -136,8 +135,8 @@ public class HeadquarterEndUserController {
     ) throws SafeException {
         ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        Query q = new Query(C.id(endUserAccountObjectId).and(UEndUserAccount.headquarterId).is(headquarterObjectId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UEndUserAccount.level(body.getLevel()), EndUserAccount.class);
+        Query q = new Query(C.id(endUserAccountObjectId).and(UpdateEndUserAccount.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserAccount.level(body.getLevel()), EndUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId));
         }

@@ -16,8 +16,8 @@ public class QueueName {
     public static final @Deprecated String MAP_TSP_PARKING_HISTORY_OVERVIEW_IMAGE_OUT = "map-tsp-parking-history-to-parking-history-overview-image-out";
     public static final @Deprecated String MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY_OUT = "map-tsp-parking-history-to-parking-history-out";
     public static final String MAP_TSP_PARKING_HISTORY_IMAGE = "map-tsp-parking-history-image";
-    public static final String CREATE_TSP_USER_VEHICLE_UPDATED_OP_LOG = "create-tsp-user-vehicle-updated-op-log";
-    public static final String CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG = "create-tsp-user-vehicle-created-op-log";
+    public static final @Deprecated String CREATE_TSP_USER_VEHICLE_UPDATED_OP_LOG = "create-tsp-user-vehicle-updated-op-log";
+    public static final @Deprecated String CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG = "create-tsp-user-vehicle-created-op-log";
     public static final String DELETE_PARKING_STATION_LINKING_BY_PARKING_STATION_ID = "delete-parking-station-linking-by-parking-station-id";
     public static final String DELETE_END_USER_HAS_PARKING_CARD_BY_PARKING_CARD_ID = "delete-end-user-has-parking-card-by-parking-card-id";
     public static final String CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION = "create-tsp-user-vehicle-created-op-log-when-end-user-register-parking-station";

@@ -12,7 +12,7 @@ import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
 import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationDailyNumVehicleReport;
-import vn.parkngo.cloud.backend.models.UParkingStationDailyNumVehicleReport;
+import vn.parkngo.cloud.backend.models.UpdateParkingStationDailyNumVehicleReport;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateDailyNumVehicleReportRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDailyNumVehicleReportRepository;
@@ -67,8 +67,8 @@ public class ParkingStationDailyNumVehicleReportController {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationDailyNumVehicleReport> reports = new QueryExecutor<>(ParkingStationDailyNumVehicleReport.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UParkingStationDailyNumVehicleReport.parkingStationId)
-                        .and(CriteriaBuilder.from(UParkingStationDailyNumVehicleReport.parkingStationId, "==", parkingStationObjectId))
+                        .dropKey(UpdateParkingStationDailyNumVehicleReport.parkingStationId)
+                        .and(CriteriaBuilder.from(UpdateParkingStationDailyNumVehicleReport.parkingStationId, "==", parkingStationObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();

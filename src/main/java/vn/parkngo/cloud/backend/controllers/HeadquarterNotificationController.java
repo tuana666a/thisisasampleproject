@@ -20,7 +20,7 @@ import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.Notification;
 import vn.parkngo.cloud.backend.models.QNotification;
-import vn.parkngo.cloud.backend.models.UNotification;
+import vn.parkngo.cloud.backend.models.UpdateNotification;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleNotificationRepository;
 import vn.parkngo.cloud.backend.utils.C;
@@ -130,8 +130,8 @@ public class HeadquarterNotificationController {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<Notification> notifications = new QueryExecutor<>(Notification.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UNotification.headquarterId)
-                        .and(CriteriaBuilder.from(UNotification.headquarterId, "==", headquarterObjectId))
+                        .dropKey(UpdateNotification.headquarterId)
+                        .and(CriteriaBuilder.from(UpdateNotification.headquarterId, "==", headquarterObjectId))
                         .sorts(sorts)
                         .page(page).size(size))
                 .find();
@@ -148,14 +148,14 @@ public class HeadquarterNotificationController {
         ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
 
         Update update = new Update();
-        UNotification.titleIfNotNull(update, body.getTitle());
-        UNotification.bodyIfNotNull(update, body.getBody());
-        UNotification.dataIfNotNull(update, body.getData());
-        UNotification.notifyAtIfNotNull(update, body.getNotifyAt());
-        UNotification.imageIfNotNull(update, body.getImage());
-        UNotification.targetEndUserIfNotNull(update, body.getTargetEndUser());
+        UpdateNotification.titleIfNotNull(update, body.getTitle());
+        UpdateNotification.bodyIfNotNull(update, body.getBody());
+        UpdateNotification.dataIfNotNull(update, body.getData());
+        UpdateNotification.notifyAtIfNotNull(update, body.getNotifyAt());
+        UpdateNotification.imageIfNotNull(update, body.getImage());
+        UpdateNotification.targetEndUserIfNotNull(update, body.getTargetEndUser());
 
-        Query q = new Query(C.id(notificationObjectId).and(UNotification.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(notificationObjectId).and(UpdateNotification.headquarterId).is(headquarterObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
@@ -171,8 +171,8 @@ public class HeadquarterNotificationController {
     ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
-        Query q = new Query(C.id(notificationObjectId).and(UNotification.headquarterId).is(headquarterObjectId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UNotification.targetEndUser(body.getTargetEndUser()), Notification.class);
+        Query q = new Query(C.id(notificationObjectId).and(UpdateNotification.headquarterId).is(headquarterObjectId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateNotification.targetEndUser(body.getTargetEndUser()), Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
         }

@@ -13,8 +13,6 @@ import javax.validation.constraints.NotNull;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateParkingCardRequest {
-    private @Deprecated String parkingCardCode;
-    private @Deprecated Integer parkingCardType;
     private @NotBlank String code;
     private @NotNull Integer type;
 

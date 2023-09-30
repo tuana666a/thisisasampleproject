@@ -26,7 +26,7 @@ import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverExc
 import vn.parkngo.cloud.backend.models.EndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.QEndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
-import vn.parkngo.cloud.backend.models.UEndUserSimpleAd;
+import vn.parkngo.cloud.backend.models.UpdateEndUserSimpleAd;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
@@ -61,8 +61,8 @@ public class EndUserSimpleAdController {
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         List<ObjectId> simpleAdObjectIds = new QueryExecutor<>(EndUserSimpleAd.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UEndUserSimpleAd.endUserAccountId)
-                        .and(CriteriaBuilder.from(UEndUserSimpleAd.endUserAccountId, "==", accountObjectId))
+                        .dropKey(UpdateEndUserSimpleAd.endUserAccountId)
+                        .and(CriteriaBuilder.from(UpdateEndUserSimpleAd.endUserAccountId, "==", accountObjectId))
                         .sorts(sorts)
                         .page(page)
                         .size(size))

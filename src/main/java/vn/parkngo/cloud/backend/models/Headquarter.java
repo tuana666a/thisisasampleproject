@@ -8,18 +8,18 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
+import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "headquarter")
 @NoArgsConstructor
 @Getter
 @Setter
+@GenerateUpdateTemplate
 public class Headquarter {
     @Id
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
 
-    @Deprecated
-    private String headquarterCode;
     private String code;
     private Long level;
     @JsonSerialize(using = ToStringSerializer.class)

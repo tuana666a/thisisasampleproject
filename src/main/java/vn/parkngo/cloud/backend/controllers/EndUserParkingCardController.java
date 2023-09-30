@@ -23,7 +23,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.ParkingCard;
-import vn.parkngo.cloud.backend.models.UParkingCard;
+import vn.parkngo.cloud.backend.models.UpdateParkingCard;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateAutoPayWithBalanceRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
@@ -117,7 +117,7 @@ public class EndUserParkingCardController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId1());
         mongoTemplate.updateFirst(Q.id(parkingCardObjectId),
-                UParkingCard.parkingVehicleRegistrationFileId1(fileId),
+                UpdateParkingCard.parkingVehicleRegistrationFileId1(fileId),
                 ParkingCard.class);
 
         return ResponseEntity.ok(BaseResponse.success());
@@ -156,7 +156,7 @@ public class EndUserParkingCardController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId2());
         mongoTemplate.updateFirst(Q.id(parkingCardObjectId),
-                UParkingCard.parkingVehicleRegistrationFileId2(fileId),
+                UpdateParkingCard.parkingVehicleRegistrationFileId2(fileId),
                 ParkingCard.class);
 
         return ResponseEntity.ok(BaseResponse.success());
@@ -195,7 +195,7 @@ public class EndUserParkingCardController {
 
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleImageFileId());
         mongoTemplate.updateFirst(Q.id(parkingCardObjectId),
-                UParkingCard.parkingVehicleImageFileId(fileId),
+                UpdateParkingCard.parkingVehicleImageFileId(fileId),
                 ParkingCard.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -218,7 +218,7 @@ public class EndUserParkingCardController {
         }
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingCardObjectId),
-                UParkingCard.autoPayWithBalance(body.getAuto()),
+                UpdateParkingCard.autoPayWithBalance(body.getAuto()),
                 ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingCards(parkingCardId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));

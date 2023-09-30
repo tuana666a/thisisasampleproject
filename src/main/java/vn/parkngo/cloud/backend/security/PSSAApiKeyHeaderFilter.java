@@ -8,7 +8,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.SoftwareAccount;
-import vn.parkngo.cloud.backend.models.USoftwareAccount;
+import vn.parkngo.cloud.backend.models.UpdateSoftwareAccount;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
@@ -57,7 +57,7 @@ public class PSSAApiKeyHeaderFilter extends OncePerRequestFilter {
             String accountId = idAndKey[0];
             ObjectId accountObjectId = ObjectIdUtils.force(accountId);
             String apiKey = idAndKey[1];
-            Query q = new Query(C.id(accountObjectId).and(USoftwareAccount.apiKey).is(apiKey));
+            Query q = new Query(C.id(accountObjectId).and(UpdateSoftwareAccount.apiKey).is(apiKey));
             SoftwareAccount account = Optional.ofNullable(mongoTemplate.findOne(q, SoftwareAccount.class))
                     .orElseThrow(() -> new NotFoundException(NS.create().softwareAccounts(accountId)));
             Authentication authentication = new Authentication();

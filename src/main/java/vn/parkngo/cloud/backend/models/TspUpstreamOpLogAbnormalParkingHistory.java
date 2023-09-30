@@ -8,6 +8,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.payloads.Op;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
+import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
 @Document(collection = "tspUpstreamOpLogAbnormalParkingHistory")
 @Getter
 @Setter
+@GenerateUpdateTemplate
 public class TspUpstreamOpLogAbnormalParkingHistory {
     @Id
     @JsonSerialize(using = ToStringSerializer.class)

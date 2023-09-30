@@ -27,7 +27,7 @@ import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
 import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.QSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
-import vn.parkngo.cloud.backend.models.USimpleAd;
+import vn.parkngo.cloud.backend.models.UpdateSimpleAd;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateSimpleAdRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -118,9 +118,9 @@ public class HeadquarterParkingStationSimpleAdController {
 
         List<SimpleAd> simpleAds = new QueryExecutor<>(SimpleAd.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(USimpleAd.parkingStationId, USimpleAd.headquarterId)
-                        .and(CriteriaBuilder.from(USimpleAd.headquarterId, "==", headquarterObjectId))
-                        .and(CriteriaBuilder.from(USimpleAd.parkingStationId, "==", parkingStationObjectId))
+                        .dropKey(UpdateSimpleAd.parkingStationId, UpdateSimpleAd.headquarterId)
+                        .and(CriteriaBuilder.from(UpdateSimpleAd.headquarterId, "==", headquarterObjectId))
+                        .and(CriteriaBuilder.from(UpdateSimpleAd.parkingStationId, "==", parkingStationObjectId))
                         .page(page).size(size)
                         .sorts(sorts))
                 .find();
@@ -141,21 +141,21 @@ public class HeadquarterParkingStationSimpleAdController {
 
         Update update = new Update();
 
-        USimpleAd.titleIfNotNull(update, body.getTitle());
-        USimpleAd.contentIfNotNull(update, body.getContent());
-        USimpleAd.linkIfNotNull(update, body.getLink());
-        USimpleAd.linksIfNotNull(update, body.getLinks());
-        USimpleAd.previewImageFileIdIfNotNull(update, ObjectIdUtils.force(body.getPreviewImageFileId()));
-        USimpleAd.iconFileIdIfNotNull(update, ObjectIdUtils.force(body.getIconFileId()));
-        USimpleAd.startAtIfNotNull(update, body.getStartAt());
-        USimpleAd.endAtIfNotNull(update, body.getEndAt());
-        USimpleAd.placementIfNotNull(update, body.getPlacement());
-        USimpleAd.targetEndUserIfNotNull(update, body.getTargetEndUser());
+        UpdateSimpleAd.titleIfNotNull(update, body.getTitle());
+        UpdateSimpleAd.contentIfNotNull(update, body.getContent());
+        UpdateSimpleAd.linkIfNotNull(update, body.getLink());
+        UpdateSimpleAd.linksIfNotNull(update, body.getLinks());
+        UpdateSimpleAd.previewImageFileIdIfNotNull(update, ObjectIdUtils.force(body.getPreviewImageFileId()));
+        UpdateSimpleAd.iconFileIdIfNotNull(update, ObjectIdUtils.force(body.getIconFileId()));
+        UpdateSimpleAd.startAtIfNotNull(update, body.getStartAt());
+        UpdateSimpleAd.endAtIfNotNull(update, body.getEndAt());
+        UpdateSimpleAd.placementIfNotNull(update, body.getPlacement());
+        UpdateSimpleAd.targetEndUserIfNotNull(update, body.getTargetEndUser());
 
-        USimpleAd.updatedAt(update, System.currentTimeMillis());
+        UpdateSimpleAd.updatedAt(update, System.currentTimeMillis());
         Query q = new Query(C.id(simpleAdObjectId)
-                .and(USimpleAd.parkingStationId).is(parkingStationObjectId)
-                .and(USimpleAd.headquarterId).is(headquarterObjectId));
+                .and(UpdateSimpleAd.parkingStationId).is(parkingStationObjectId)
+                .and(UpdateSimpleAd.headquarterId).is(headquarterObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId));

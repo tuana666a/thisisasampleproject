@@ -6,10 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
@@ -35,8 +32,9 @@ public class PublicSystemController {
     private Config config;
 
     @PostMapping("/login")
-    public ResponseEntity<BaseResponse<SystemLoginResponse>> login(
-            @Valid @RequestBody UserNameAndPasswordLoginRequest body
+    public ResponseEntity<?> login(
+            @Valid @RequestBody UserNameAndPasswordLoginRequest body,
+            @RequestParam(value = "isTokenOnly", defaultValue = "false") boolean isTokenOnly
     ) throws JsonProcessingException, LoginFailedException {
         String username = body.getUsername();
         String password = body.getPassword();
@@ -58,6 +56,7 @@ public class PublicSystemController {
         result.setUsername(account.getUsername());
         result.setToken(token);
 
+        if (isTokenOnly) return ResponseEntity.ok(token);
         return ResponseEntity.ok(BaseResponse.success(result));
     }
 }

@@ -75,10 +75,10 @@ public class EndUserParkingBillController {
         }
 
         mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(accountObjectId)),
-                new Update().inc(UEndUserAccount.balance, -(parkingBill.getValue())),
+                new Update().inc(UpdateEndUserAccount.balance, -(parkingBill.getValue())),
                 EndUserAccount.class);
         mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(billObjectId)),
-                UParkingBill.status(ParkingBillStatus.PAID),
+                UpdateParkingBill.status(ParkingBillStatus.PAID),
                 ParkingBill.class);
 
         return ResponseEntity.ok(BaseResponse.success(billId));
@@ -96,10 +96,10 @@ public class EndUserParkingBillController {
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         List<ObjectId> billIds = new QueryExecutor<>(EndUserHasParkingBill.class)
                 .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UEndUserHasParkingBill.endUserAccountId)
+                        .dropKey(UpdateEndUserHasParkingBill.endUserAccountId)
                         .sorts(sorts)
                         .page(page).size(size)
-                        .and(CriteriaBuilder.from(UEndUserHasParkingBill.endUserAccountId, "==", accountObjectId)))
+                        .and(CriteriaBuilder.from(UpdateEndUserHasParkingBill.endUserAccountId, "==", accountObjectId)))
                 .find()
                 .stream()
                 .map(x -> x.getParkingBillId())

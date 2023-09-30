@@ -16,7 +16,7 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingGate;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.UParkingGate;
+import vn.parkngo.cloud.backend.models.UpdateParkingGate;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingGateRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -133,14 +133,14 @@ public class ParkingStationParkingGateController {
         for (UpdateParkingGateRequest body : bodies.getData()) {
             ObjectId parkingGateObjectId = ObjectIdUtils.force(body.getId());
             Update update = new Update();
-            UParkingGate.nameIfNotNull(update, body.getName());
-            UParkingGate.parkingAreaIdIfNotNull(update, ObjectIdUtils.force(body.getParkingAreaId()));
-            UParkingGate.latIfNotNull(update, body.getLat());
-            UParkingGate.lngIfNotNull(update, body.getLng());
-            UParkingGate.xIfNotNull(update, body.getX());
-            UParkingGate.yIfNotNull(update, body.getY());
-            UParkingGate.zIfNotNull(update, body.getZ());
-            Query q = new Query(C.id(parkingGateObjectId).and(UParkingGate.parkingStationId).is(parkingStationObjectId));
+            UpdateParkingGate.nameIfNotNull(update, body.getName());
+            UpdateParkingGate.parkingAreaIdIfNotNull(update, ObjectIdUtils.force(body.getParkingAreaId()));
+            UpdateParkingGate.latIfNotNull(update, body.getLat());
+            UpdateParkingGate.lngIfNotNull(update, body.getLng());
+            UpdateParkingGate.xIfNotNull(update, body.getX());
+            UpdateParkingGate.yIfNotNull(update, body.getY());
+            UpdateParkingGate.zIfNotNull(update, body.getZ());
+            Query q = new Query(C.id(parkingGateObjectId).and(UpdateParkingGate.parkingStationId).is(parkingStationObjectId));
             bulkOps.updateOne(q, update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();
@@ -159,15 +159,15 @@ public class ParkingStationParkingGateController {
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         Update update = new Update();
-        UParkingGate.nameIfNotNull(update, body.getName());
-        UParkingGate.parkingAreaIdIfNotNull(update, ObjectIdUtils.force(body.getParkingAreaId()));
-        UParkingGate.latIfNotNull(update, body.getLat());
-        UParkingGate.lngIfNotNull(update, body.getLng());
-        UParkingGate.xIfNotNull(update, body.getX());
-        UParkingGate.yIfNotNull(update, body.getY());
-        UParkingGate.zIfNotNull(update, body.getZ());
+        UpdateParkingGate.nameIfNotNull(update, body.getName());
+        UpdateParkingGate.parkingAreaIdIfNotNull(update, ObjectIdUtils.force(body.getParkingAreaId()));
+        UpdateParkingGate.latIfNotNull(update, body.getLat());
+        UpdateParkingGate.lngIfNotNull(update, body.getLng());
+        UpdateParkingGate.xIfNotNull(update, body.getX());
+        UpdateParkingGate.yIfNotNull(update, body.getY());
+        UpdateParkingGate.zIfNotNull(update, body.getZ());
 
-        Query q = new Query(C.id(parkingGateObjectId).and(UParkingGate.parkingStationId).is(parkingStationObjectId));
+        Query q = new Query(C.id(parkingGateObjectId).and(UpdateParkingGate.parkingStationId).is(parkingStationObjectId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingGate.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingGates(parkingGateId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
