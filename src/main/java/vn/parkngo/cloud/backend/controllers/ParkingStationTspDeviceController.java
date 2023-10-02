@@ -1,13 +1,18 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
@@ -19,10 +24,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.QTspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.TspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.UpdateTspParkingStationDevice;
@@ -72,16 +73,17 @@ public class ParkingStationTspDeviceController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<TspParkingStationDevice> devices = new QueryExecutor<>(TspParkingStationDevice.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateTspParkingStationDevice.parking_station_id)
-                        .and(CriteriaBuilder.from(UpdateTspParkingStationDevice.parking_station_id, "==", parkingStationObjectId))
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateTspParkingStationDevice.parking_station_id);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<TspParkingStationDevice> devices = mongoTemplate.find(query, TspParkingStationDevice.class);
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
 

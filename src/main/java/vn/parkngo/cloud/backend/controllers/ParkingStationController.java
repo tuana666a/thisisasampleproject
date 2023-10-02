@@ -1,27 +1,30 @@
 package vn.parkngo.cloud.backend.controllers;
 
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import vn.parkngo.cloud.backend.constants.ActionCode;
 import vn.parkngo.cloud.backend.constants.FeeUnit;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumParkingCardsRepository;
@@ -30,6 +33,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDeviceStatusRep
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
+import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.utils.*;
 
 import javax.validation.Valid;
@@ -60,6 +64,7 @@ public class ParkingStationController {
     @Autowired
     private SimpleParkingStationCurrentNumParkingCardsRepository simpleParkingStationCurrentNumParkingCardsRepository;
     private @Autowired ParkingStationService parkingStationService;
+    private @Autowired PermissionService permissionService;
 
     @GetMapping()
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
@@ -67,13 +72,15 @@ public class ParkingStationController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        List<ParkingStation> parkingStations = new QueryExecutor<>(ParkingStation.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
+        Opts opts = new Opts();
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<ParkingStation> parkingStations = mongoTemplate.find(query, ParkingStation.class);
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
@@ -108,10 +115,9 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
+        permissionService.verifyRegex(ActionCode.READ, NS.create().parkingStations(parkingStationId).build());
         ParkingStation parkingStation = simpleParkingStationRepository.findById(ObjectIdUtils.force(parkingStationId))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
-
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 

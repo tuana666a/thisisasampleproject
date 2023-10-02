@@ -1,9 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
@@ -11,6 +9,8 @@ import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -191,20 +191,20 @@ public class HeadquarterParkingStationParkingCardController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
-        List<ParkingCard> parkingCards = new QueryExecutor<>(ParkingCard.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateParkingCard.parkingStationId, UpdateParkingCard.headquarterId)
-                        .and(CriteriaBuilder.from(UpdateParkingCard.headquarterId, "==", headquarterObjectId))
-                        .and(CriteriaBuilder.from(UpdateParkingCard.parkingStationId, "==", parkingStationObjectId))
-                        .page(page).size(size)
-                        .sorts(sorts))
-                .find();
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateParkingCard.parkingStationId, UpdateParkingCard.headquarterId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries)
+                .and(UpdateParkingCard.parkingStationId).is(parkingStationObjectId)
+                .and(UpdateParkingCard.headquarterId).is(headquarterObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<ParkingCard> parkingCards = mongoTemplate.find(query, ParkingCard.class);
 
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }

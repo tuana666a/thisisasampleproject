@@ -1,9 +1,15 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -11,10 +17,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.TspLicenseActivatedException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.QTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
@@ -52,7 +54,7 @@ public class ParkingStationTspLicenseController {
     public ResponseEntity<BaseResponse<List<TspLicense>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateTspLicenseRequest> bodies
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
@@ -83,15 +85,16 @@ public class ParkingStationTspLicenseController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<TspLicense> tspLicenses = new QueryExecutor<>(TspLicense.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateTspLicense.parking_station_id)
-                        .and(CriteriaBuilder.from(UpdateTspLicense.parking_station_id, "==", parkingStationObjectId))
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateTspLicense.parking_station_id);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateTspLicense.parking_station_id).is(parkingStationObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<TspLicense> tspLicenses = mongoTemplate.find(query, TspLicense.class);
         return ResponseEntity.ok(BaseResponse.success(tspLicenses));
     }
 

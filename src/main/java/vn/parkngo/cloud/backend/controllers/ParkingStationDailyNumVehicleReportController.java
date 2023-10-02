@@ -1,16 +1,18 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationDailyNumVehicleReport;
 import vn.parkngo.cloud.backend.models.UpdateParkingStationDailyNumVehicleReport;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -62,17 +64,17 @@ public class ParkingStationDailyNumVehicleReportController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<ParkingStationDailyNumVehicleReport> reports = new QueryExecutor<>(ParkingStationDailyNumVehicleReport.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateParkingStationDailyNumVehicleReport.parkingStationId)
-                        .and(CriteriaBuilder.from(UpdateParkingStationDailyNumVehicleReport.parkingStationId, "==", parkingStationObjectId))
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
-
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateParkingStationDailyNumVehicleReport.parkingStationId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingStationDailyNumVehicleReport.parkingStationId).is(parkingStationObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<ParkingStationDailyNumVehicleReport> reports = mongoTemplate.find(query, ParkingStationDailyNumVehicleReport.class);
         return ResponseEntity.ok(BaseResponse.success(reports));
     }
 }

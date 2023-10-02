@@ -1,11 +1,15 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -19,10 +23,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.UpdateEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -54,16 +54,16 @@ public class HeadquarterEndUserController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        List<EndUserAccount> accounts = new QueryExecutor<>(EndUserAccount.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateEndUserAccount.headquarterId)
-                        .and(CriteriaBuilder.from(UpdateEndUserAccount.headquarterId, "==", headquarterObjectId))
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
-
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateEndUserAccount.headquarterId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserAccount.headquarterId).is(headquarterObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<EndUserAccount> accounts = mongoTemplate.find(query, EndUserAccount.class);
         return ResponseEntity.ok(BaseResponse.success(accounts));
     }
 

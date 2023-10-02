@@ -1,5 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import org.bson.types.ObjectId;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,9 +18,6 @@ import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatusResponse;
@@ -66,12 +65,14 @@ public class PublicParkingStationController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws QueryResolverException {
-        List<ParkingStation> parkingStations = new QueryExecutor<>(ParkingStation.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
+    ) {
+        Opts opts = new Opts();
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<ParkingStation> parkingStations = mongoTemplate.find(query, ParkingStation.class);
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
@@ -84,13 +85,15 @@ public class PublicParkingStationController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws QueryResolverException {
+    ) {
         /* https://docs.spring.io/spring-data/mongodb/docs/2.2.x/reference/html/#mongodb.repositories.queries.geo-spatial */
         GeoJsonPoint point = GeoJsonUtils.createPoint(lat, lng);
-        QueryBuilder queryBuilder = new QueryBuilder().queries(queries).sorts(sorts).page(page).size(size);
-        Criteria criteria = queryBuilder.criteria().and("geoLocation").near(point).maxDistance(maxDistance);
-        Sort sort = queryBuilder.sort();
-        Pageable pageable = queryBuilder.pageable();
+        Opts opts = new Opts();
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        criteria.and("geoLocation").near(point).maxDistance(maxDistance);
         List<ParkingStation> parkingStations = mongoTemplate.find(new Query(criteria).with(sort).with(pageable), ParkingStation.class);
         List<ParkingStationGeoResponse> parkingStationGeoResponses = parkingStations
                 .stream()

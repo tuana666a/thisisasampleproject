@@ -1,20 +1,20 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserTicket;
 import vn.parkngo.cloud.backend.models.UpdateEndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -41,15 +41,16 @@ public class HeadquarterEndUserTicketController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        List<EndUserTicket> data = new QueryExecutor<>(EndUserTicket.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateEndUserTicket.headquarterId)
-                        .and(CriteriaBuilder.from(UpdateEndUserTicket.headquarterId, "==", headquarterObjectId))
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateEndUserTicket.headquarterId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserTicket.headquarterId).is(headquarterObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<EndUserTicket> data = mongoTemplate.find(query, EndUserTicket.class);
         return ResponseEntity.ok(BaseResponse.success(data));
     }
 

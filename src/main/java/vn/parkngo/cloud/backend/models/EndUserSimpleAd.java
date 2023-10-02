@@ -21,4 +21,5 @@ public class EndUserSimpleAd {
     private ObjectId endUserAccountId;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId simpleAdId;
+    private Long updatedAt;
 }

@@ -1,7 +1,11 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -15,18 +19,14 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.ParkingBillNotBelongToEndUserException;
 import vn.parkngo.cloud.backend.exceptions.ParkingBillPaidException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.*;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -90,22 +90,22 @@ public class EndUserParkingBillController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        List<ObjectId> billIds = new QueryExecutor<>(EndUserHasParkingBill.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateEndUserHasParkingBill.endUserAccountId)
-                        .sorts(sorts)
-                        .page(page).size(size)
-                        .and(CriteriaBuilder.from(UpdateEndUserHasParkingBill.endUserAccountId, "==", accountObjectId)))
-                .find()
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateEndUserHasParkingBill.endUserAccountId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserHasParkingBill.endUserAccountId).is(accountObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<Object> billIds = mongoTemplate.find(query, EndUserHasParkingBill.class)
                 .stream()
-                .map(x -> x.getParkingBillId())
+                .map(EndUserHasParkingBill::getParkingBillId)
                 .collect(Collectors.toList());
-        List<ParkingBill> bills = new LinkedList<>();
-        simpleParkingBillRepository.findAllById(billIds).forEach(x -> bills.add(x));
+        List<ParkingBill> bills = mongoTemplate.find(Q.id.in(billIds), ParkingBill.class);
         return ResponseEntity.ok(BaseResponse.success(bills));
     }
 }
