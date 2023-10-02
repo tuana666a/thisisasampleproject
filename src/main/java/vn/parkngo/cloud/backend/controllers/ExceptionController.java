@@ -17,7 +17,6 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.InvalidRequestBodyResponse;
 
@@ -116,8 +115,4 @@ public class ExceptionController {
         return ResponseEntity.ok(BaseResponse.failed(e.getRequestPartName()).message("MISSING_SERVLET_REQUEST_PART"));
     }
 
-    @ExceptionHandler
-    public ResponseEntity<BaseResponse<?>> QueryException(QueryResolverException e) {
-        return ResponseEntity.ok(BaseResponse.failed(e.getMessage()).message("QUERY_EXCEPTION"));
-    }
 }

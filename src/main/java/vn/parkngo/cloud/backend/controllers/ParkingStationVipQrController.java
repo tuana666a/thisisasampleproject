@@ -1,9 +1,15 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -11,10 +17,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.VIP_QRUsingStatus;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateVipQrRequest;
@@ -42,17 +44,16 @@ public class ParkingStationVipQrController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws QueryResolverException, SafeException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
-        List<VIP_QR> vipQrs = new QueryExecutor<>(VIP_QR.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateVIP_QR.parkingStationId)
-                        .sorts(sorts)
-                        .page(page).size(size)
-                        .and(CriteriaBuilder.from(UpdateVIP_QR.parkingStationId, "==", parkingStationObjectId)))
-                .find();
-
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateVIP_QR.parkingStationId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateVIP_QR.parkingStationId).is(parkingStationObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<VIP_QR> vipQrs = mongoTemplate.find(query, VIP_QR.class);
         return ResponseEntity.ok(BaseResponse.success(vipQrs));
     }
 
@@ -60,7 +61,7 @@ public class ParkingStationVipQrController {
     public ResponseEntity<BaseResponse<VIP_QR>> createOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateVipQrRequest body
-    ) throws QueryResolverException, SafeException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));

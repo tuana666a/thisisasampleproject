@@ -1,26 +1,27 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
+import com.mongodb.bulk.BulkWriteResult;
 import lombok.extern.slf4j.Slf4j;
+import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
+import vn.parkngo.cloud.backend.utils.Q;
 
-import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @Slf4j
@@ -57,30 +58,24 @@ public class CronSimpleAd {
                 .and(QSimpleAd.simpleAd.alreadyBroadcastToEndUser.isFalse()));
         for (SimpleAd simpleAd : i) {
             try {
+                ObjectId simpleAdId = simpleAd.getId();
                 String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse(""); // default all end user of headquarter
-
-                List<EndUserAccount> endUsers = new QueryExecutor<>(EndUserAccount.class)
-                        .builder(new QueryBuilder().dropKey(UpdateEndUserAccount.headquarterId)
-                                .queries(Arrays.stream(targetEndUser.split(",")).filter(x -> x != null && !x.isEmpty()).collect(Collectors.toList()))
-                                .and(CriteriaBuilder.from(UpdateEndUserAccount.headquarterId, "==", simpleAd.getHeadquarterId())))
-                        .find();
-
-                List<EndUserSimpleAd> endUserSimpleAds = new LinkedList<>();
+                ObjectId headquarterId = simpleAd.getHeadquarterId();
+                Opts opts = new Opts();
+                opts.addIgnoredKeys(UpdateParkingCard.headquarterId);
+                QueryResolver resolver = new QueryResolver(opts);
+                Criteria criteria = resolver.resolveCriteria(targetEndUser).and(UpdateParkingCard.headquarterId).is(headquarterId);
+                Query query = new Query(criteria);
+                List<EndUserAccount> endUsers = mongoTemplate.find(query, EndUserAccount.class);
+                BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, EndUserSimpleAd.class);
                 for (EndUserAccount endUser : endUsers) {
-                    QEndUserSimpleAd q = QEndUserSimpleAd.endUserSimpleAd;
-                    EndUserSimpleAd endUserSimpleAd = simpleEndUserSimpleAdRepository
-                            .findOne(q.endUserAccountId.eq(endUser.getId()).and(q.simpleAdId.eq(simpleAd.getId())))
-                            .orElse(new EndUserSimpleAd());
-                    endUserSimpleAd.setEndUserAccountId(endUser.getId());
-                    endUserSimpleAd.setSimpleAdId(simpleAd.getId());
-                    endUserSimpleAds.add(endUserSimpleAd);
+                    Query q = new Query(Criteria.where(UpdateEndUserSimpleAd.endUserAccountId).is(endUser.getId()).and(UpdateEndUserSimpleAd.simpleAdId).is(simpleAdId));
+                    bulkOps.upsert(q, UpdateEndUserSimpleAd.updatedAt(System.currentTimeMillis()));
                 }
-
-                simpleEndUserSimpleAdRepository.saveAll(endUserSimpleAds);
-                simpleAd.setAlreadyBroadcastToEndUser(true);
-                simpleSimpleAdRepository.save(simpleAd);
-                log.info("send simple ads {} to {} end users", simpleAd.getId(), endUserSimpleAds.size());
-            } catch (QueryResolverException e) {
+                BulkWriteResult result = bulkOps.execute();
+                mongoTemplate.updateFirst(Q.id(simpleAdId), UpdateSimpleAd.alreadyBroadcastToEndUser(true), SimpleAd.class);
+                log.info("send simple ads {} to {} end users", simpleAdId, result.getMatchedCount());
+            } catch (Exception e) {
                 log.error("", e);
             }
         }

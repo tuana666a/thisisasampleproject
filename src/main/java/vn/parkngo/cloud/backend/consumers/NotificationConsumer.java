@@ -1,22 +1,23 @@
 package vn.parkngo.cloud.backend.consumers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import lombok.extern.slf4j.Slf4j;
+import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.models.Notification;
-import vn.parkngo.cloud.backend.models.UpdateNotification;
+import vn.parkngo.cloud.backend.models.UpdateEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.ManyMessage;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserNotificationRepository;
 
@@ -28,21 +29,19 @@ import java.util.stream.Collectors;
 @Slf4j
 @Profile("consumer")
 public class NotificationConsumer {
-    @Autowired
-    private MongoTemplate mongoTemplate;
-
+    private @Autowired MongoTemplate mongoTemplate;
     private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired SimpleEndUserNotificationRepository simpleEndUserNotificationRepository;
 
     @RabbitListener(queuesToDeclare = {@Queue(name = QueueName.SEND_ONE_NOTIFICATION)})
     public void sendOne(Notification notification) {
         try {
+            ObjectId headquarterId = notification.getHeadquarterId();
             String targetEndUser = Optional.ofNullable(notification.getTargetEndUser()).orElse("" /*all end user of headquarter*/);
-            List<EndUserAccount> endUsers = new QueryExecutor<>(EndUserAccount.class)
-                    .builder(new QueryBuilder().queries(targetEndUser.split(","))
-                            .dropKey(UpdateNotification.headquarterId)
-                            .and(CriteriaBuilder.from(UpdateNotification.headquarterId, "==", notification.getHeadquarterId())))
-                    .find();
+            Opts opts = new Opts();
+            opts.addIgnoredKeys(UpdateEndUserAccount.headquarterId);
+            Criteria criteria = new QueryResolver(opts).resolveCriteria(targetEndUser).and(UpdateEndUserAccount.headquarterId).is(headquarterId);
+            List<EndUserAccount> endUsers = mongoTemplate.find(new Query(criteria), EndUserAccount.class);
             List<EndUserNotification> endUserNotifications = endUsers.stream().map(x -> {
                 EndUserNotification endUserNotification = new EndUserNotification();
                 endUserNotification.setEndUserAccountId(x.getId());
@@ -59,7 +58,7 @@ public class NotificationConsumer {
             ManyMessage<EndUserNotification> message = new ManyMessage<>();
             message.setData(endUserNotifications);
             rabbitTemplate.convertAndSend(QueueName.SEND_MANY_END_USER_PUSH_NOTIFICATION, message);
-        } catch (QueryResolverException e) {
+        } catch (Exception e) {
             log.error("sendOne", e);
         }
     }

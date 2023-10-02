@@ -1,11 +1,15 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -19,10 +23,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.EndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.QEndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
@@ -31,9 +31,9 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
-import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -56,22 +56,21 @@ public class EndUserSimpleAdController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        List<ObjectId> simpleAdObjectIds = new QueryExecutor<>(EndUserSimpleAd.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateEndUserSimpleAd.endUserAccountId)
-                        .and(CriteriaBuilder.from(UpdateEndUserSimpleAd.endUserAccountId, "==", accountObjectId))
-                        .sorts(sorts)
-                        .page(page)
-                        .size(size))
-                .find()
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateEndUserSimpleAd.endUserAccountId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserSimpleAd.endUserAccountId).is(accountObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<Object> simpleAdObjectIds = mongoTemplate.find(query, EndUserSimpleAd.class)
                 .stream()
-                .map(x -> x.getSimpleAdId())
+                .map(EndUserSimpleAd::getSimpleAdId)
                 .collect(Collectors.toList());
-        List<SimpleAd> simpleAds = new LinkedList<>();
-        simpleSimpleAdRepository.findAllById(simpleAdObjectIds).forEach(x -> simpleAds.add(x));
+        List<SimpleAd> simpleAds = mongoTemplate.find(Q.id.in(simpleAdObjectIds), SimpleAd.class);
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 

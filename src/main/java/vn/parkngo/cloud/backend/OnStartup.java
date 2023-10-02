@@ -1,12 +1,9 @@
 package vn.parkngo.cloud.backend;
 
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
-import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.PermissionType;
@@ -38,11 +35,8 @@ public class OnStartup {
     }
 
     @Bean
-    public CommandLineRunner setupQueryResolver(MongoTemplate mongoTemplate) {
-        return (String... args) -> {
-            CriteriaBuilder.DEFAULT_REGEX_OPTIONS = "i";
-            QueryExecutor.DEFAULT_TEMPLATE = mongoTemplate;
-        };
+    public CommandLineRunner setupQueryResolver() {
+        return (String... args) -> ai.techpro.springframework.data.mongodb.query.Config.DEFAULT_REGEX_OPTIONS = "i";
     }
 
     @Bean

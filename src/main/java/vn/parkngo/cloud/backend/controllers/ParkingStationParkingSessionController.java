@@ -1,10 +1,14 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -18,10 +22,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingSession;
 import vn.parkngo.cloud.backend.models.QParkingSession;
 import vn.parkngo.cloud.backend.models.UpdateParkingSession;
@@ -55,17 +55,17 @@ public class ParkingStationParkingSessionController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<ParkingSession> parkingSessions = new QueryExecutor<>(ParkingSession.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateParkingSession.parkingStationId)
-                        .and(CriteriaBuilder.from(UpdateParkingSession.parkingStationId, "==", parkingStationObjectId))
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
-
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateParkingSession.parkingStationId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingSession.parkingStationId).is(parkingStationObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<ParkingSession> parkingSessions = mongoTemplate.find(query, ParkingSession.class);
         return ResponseEntity.ok(BaseResponse.success(parkingSessions));
     }
 

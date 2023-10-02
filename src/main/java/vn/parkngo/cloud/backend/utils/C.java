@@ -2,6 +2,8 @@ package vn.parkngo.cloud.backend.utils;
 
 import org.springframework.data.mongodb.core.query.Criteria;
 
+import java.util.Collection;
+
 public class C {
     public static String _id = "_id";
 
@@ -12,6 +14,10 @@ public class C {
 
         public Criteria gt(Object value) {
             return Criteria.where(_id).gt(value);
+        }
+
+        public Criteria in(Collection<Object> values) {
+            return Criteria.where(_id).in(values);
         }
     }
 

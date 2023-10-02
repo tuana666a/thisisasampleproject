@@ -1,14 +1,15 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -63,15 +64,16 @@ public class ParkingStationSoftwareAccountController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<SoftwareAccount> softwareAccounts = new QueryExecutor<>(SoftwareAccount.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateSoftwareAccount.parkingStationId)
-                        .and(CriteriaBuilder.from(UpdateSoftwareAccount.parkingStationId, "==", parkingStationObjectId))
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateSoftwareAccount.parkingStationId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<SoftwareAccount> softwareAccounts = mongoTemplate.find(query, SoftwareAccount.class);
         return ResponseEntity.ok(BaseResponse.success(softwareAccounts));
     }
 

@@ -1,5 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
@@ -7,6 +9,8 @@ import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -21,10 +25,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.QSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
 import vn.parkngo.cloud.backend.models.UpdateSimpleAd;
@@ -112,19 +112,19 @@ public class HeadquarterParkingStationSimpleAdController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
-        List<SimpleAd> simpleAds = new QueryExecutor<>(SimpleAd.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateSimpleAd.parkingStationId, UpdateSimpleAd.headquarterId)
-                        .and(CriteriaBuilder.from(UpdateSimpleAd.headquarterId, "==", headquarterObjectId))
-                        .and(CriteriaBuilder.from(UpdateSimpleAd.parkingStationId, "==", parkingStationObjectId))
-                        .page(page).size(size)
-                        .sorts(sorts))
-                .find();
-
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateSimpleAd.headquarterId, UpdateSimpleAd.parkingStationId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries)
+                .and(UpdateSimpleAd.headquarterId).is(headquarterObjectId)
+                .and(UpdateSimpleAd.parkingStationId).is(parkingStationObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<SimpleAd> simpleAds = mongoTemplate.find(query, SimpleAd.class);
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 

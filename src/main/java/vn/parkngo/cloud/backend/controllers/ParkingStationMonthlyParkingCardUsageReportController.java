@@ -1,16 +1,18 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import ai.techpro.springframework.data.mongodb.query.Opts;
+import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import ai.techpro.springframework.data.mongodb.query.builders.CriteriaBuilder;
-import ai.techpro.springframework.data.mongodb.query.builders.QueryBuilder;
-import ai.techpro.springframework.data.mongodb.query.QueryExecutor;
-import ai.techpro.springframework.data.mongodb.query.exceptions.QueryResolverException;
 import vn.parkngo.cloud.backend.models.ParkingStationMonthlyParkingCardUsageReport;
 import vn.parkngo.cloud.backend.models.UpdateParkingStationMonthlyParkingCardUsageReport;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -59,17 +61,17 @@ public class ParkingStationMonthlyParkingCardUsageReportController {
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException, QueryResolverException {
+    ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<ParkingStationMonthlyParkingCardUsageReport> usageReports = new QueryExecutor<>(ParkingStationMonthlyParkingCardUsageReport.class)
-                .builder(new QueryBuilder().queries(queries)
-                        .dropKey(UpdateParkingStationMonthlyParkingCardUsageReport.parkingStationId)
-                        .and(CriteriaBuilder.from(UpdateParkingStationMonthlyParkingCardUsageReport.parkingStationId, "==", parkingStationObjectId))
-                        .sorts(sorts)
-                        .page(page).size(size))
-                .find();
-
-        return ResponseEntity.ok(BaseResponse.success(usageReports));
+        Opts opts = new Opts();
+        opts.addIgnoredKeys(UpdateParkingStationMonthlyParkingCardUsageReport.parkingStationId);
+        QueryResolver resolver = new QueryResolver(opts);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingStationMonthlyParkingCardUsageReport.parkingStationId).is(parkingStationObjectId);
+        Sort sort = resolver.resolveSort(sorts);
+        Pageable pageable = resolver.resolvePaging(page, size);
+        Query query = new Query(criteria).with(sort).with(pageable);
+        List<ParkingStationMonthlyParkingCardUsageReport> reports = mongoTemplate.find(query, ParkingStationMonthlyParkingCardUsageReport.class);
+        return ResponseEntity.ok(BaseResponse.success(reports));
     }
 }
