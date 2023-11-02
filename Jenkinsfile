@@ -7,6 +7,7 @@ pipeline {
         IMAGE_NAME = 'registry2.parkngo.vn/parkngo-cloud-backend'
         BUILD_TAG_MONTHLY = sh (script: 'date +"%Y.%m"', returnStdout: true).trim()
         BUILD_TAG_DAILY = sh (script: 'date +"%Y.%m.%d"', returnStdout: true).trim()
+        BUILD_TAG_SECONDLY = sh (script: 'date +"%Y.%m.%d.%H%M%S"', returnStdout: true).trim()
         TELEGRAM_BOT_TOKEN = credentials('telegram-bot-token')
         TELEGRAM_CHAT_ID = credentials('telegram-ci-cd-chat-id')
     }
@@ -39,6 +40,7 @@ pipeline {
                 script {
                     // Build the Docker image
                     sh 'docker build --pull . \
+                    -t $IMAGE_NAME:$BUILD_TAG_SECONDLY \
                     -t $IMAGE_NAME:$BUILD_TAG_DAILY \
                     -t $IMAGE_NAME:$BUILD_TAG_MONTHLY \
                     -t $IMAGE_NAME:latest'
@@ -53,6 +55,7 @@ pipeline {
                 script {
                     // Push the Docker image to a Docker registry
                     sh 'docker push $IMAGE_NAME:latest'
+                    sh 'docker push $IMAGE_NAME:$BUILD_TAG_SECONDLY'
                     sh 'docker push $IMAGE_NAME:$BUILD_TAG_DAILY'
                     sh 'docker push $IMAGE_NAME:$BUILD_TAG_MONTHLY'
                 }
@@ -62,7 +65,9 @@ pipeline {
     post {
         always {
             script {
-                sh "curl -X POST 'https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage' -d 'chat_id=${TELEGRAM_CHAT_ID}&text=${currentBuild.result}: ${env.JOB_NAME} #${env.BUILD_NUMBER}\n${env.BUILD_URL}'"
+                def msg = "${currentBuild.result} ${env.BUILD_URL}"
+                sh "echo \"${msg}\""
+                sh 'curl -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -d "chat_id=$TELEGRAM_CHAT_ID" -d "text=' + msg + '"'
             }
         }
     }

@@ -2,6 +2,16 @@
 
 monolithic > microservices
 
+## cronjobs
+
+- tạo bill vào mỗi đầu tháng
+- tạo báo cáo số lượng xe hàng ngày dựa trên lịch sử bãi đậu
+- tạo báo cáo số lượng thẻ sử dụng hàng ngày, hàng tháng
+- tính lợi nhuận hàng ngày, hàng tháng dựa trên lịch sử đỗ xe
+- thông báo hóa đơn chưa trả vào giữa tháng
+- gửi quảng cáo đã hẹn giờ
+- cập nhật số lượng thẻ trong bãi hiện tại hàng ngày
+
 ## setup .env
 
 install .env plugin support ![./imgs/dotenv-plugin.png](./imgs/dotenv-plugin.png)
@@ -93,22 +103,23 @@ rabbitmqctl set_permissions -p "parkngocloud" "parkngocloud" ".*" ".*" ".*"
 ## Add maven config in `~/.m2/settings.xml`
 
 ```xml
+
 <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
-  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
-  <servers>
-    <server>
-      <id>parkngo-devops-nexus</id>
-      <username>xxx</username>
-      <password>yyy</password>
-    </server>
-  </servers>
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+    <servers>
+        <server>
+            <id>parkngo-devops-nexus</id>
+            <username>xxx</username>
+            <password>yyy</password>
+        </server>
+    </servers>
 </settings>
 ```
 
 create root headquarter and root headquarter account
 
-See [create-headquarter-root.sh](create-headquarter-root.sh)
+See [create-headquarter-root.sh](scripts/create-headquarter-root.sh)
 
 ## migrations
 

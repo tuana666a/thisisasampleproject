@@ -6,13 +6,13 @@ import lombok.Getter;
 @Getter
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BaseResponse<T> {
+    private final Long timestamp;
     private Boolean success;
     private Integer code;
     private String message;
     private Object error;
     private Integer page;
     private Integer size;
-    private final Long timestamp;
     private T data;
 
     public BaseResponse() {

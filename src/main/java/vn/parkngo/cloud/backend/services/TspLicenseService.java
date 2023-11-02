@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import vn.parkngo.cloud.backend.models.TspLicense;
