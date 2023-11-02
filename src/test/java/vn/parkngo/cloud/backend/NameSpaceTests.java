@@ -4,9 +4,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import vn.parkngo.cloud.backend.constants.NS;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
-
 public class NameSpaceTests {
     @Test
     public void headquarterIdIsNull() {

@@ -6,6 +6,11 @@ import java.util.Collection;
 
 public class C {
     public static String _id = "_id";
+    public static Id id = new Id();
+
+    public static Criteria id(Object id) {
+        return Criteria.where(_id).is(id);
+    }
 
     public static class Id {
         public Criteria is(Object id) {
@@ -19,11 +24,5 @@ public class C {
         public Criteria in(Collection<Object> values) {
             return Criteria.where(_id).in(values);
         }
-    }
-
-    public static Id id = new Id();
-
-    public static Criteria id(Object id) {
-        return Criteria.where(_id).is(id);
     }
 }

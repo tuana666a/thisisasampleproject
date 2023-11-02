@@ -17,10 +17,10 @@ import java.util.List;
 @ToString(exclude = {"id"})
 @GenerateUpdateTemplate
 public class Settings {
-    @Id
-    @JsonIgnore
-    private ObjectId id;
     public String baseUrl;
     public String vipQrBaseUrl;
     public List<String> availableLanguages;
+    @Id
+    @JsonIgnore
+    private ObjectId id;
 }

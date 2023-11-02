@@ -52,19 +52,19 @@ public class PermissionService {
         return false;
     }
 
-    public void verifyRegex(String action, String resource) throws ForbiddenException, NeedPermissionException {
-        Authentication authentication = SecurityContextUtils.getAuthentication();
-        String ns = authentication.getNameSpace();
-        QPermission q = QPermission.permission;
-        Iterable<Permission> permissions = simplePermissionRepository.findAll(q.accountNameSpace.eq(ns).and(q.type.eq(PermissionType.REGEX)));
-        if (!isContains(permissions, action, resource)) throw new NeedPermissionException(String.join(DEFAULT_DELIMITER, ns, action, resource));
-    }
-
     public static NS createAccountNS(HeadquarterUserAccount account) {
         return NS.create().headquarters(account.getHeadquarterId()).accounts(account.getId());
     }
 
     public static NS createAccountNS(SystemAccount account) {
         return NS.create().systemUsers(account.getId());
+    }
+
+    public void verifyRegex(String action, String resource) throws ForbiddenException, NeedPermissionException {
+        Authentication authentication = SecurityContextUtils.getAuthentication();
+        String ns = authentication.getNameSpace();
+        QPermission q = QPermission.permission;
+        Iterable<Permission> permissions = simplePermissionRepository.findAll(q.accountNameSpace.eq(ns).and(q.type.eq(PermissionType.REGEX)));
+        if (!isContains(permissions, action, resource)) throw new NeedPermissionException(String.join(DEFAULT_DELIMITER, ns, action, resource));
     }
 }

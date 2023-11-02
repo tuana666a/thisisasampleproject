@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.configs.Config;
 import vn.parkngo.cloud.backend.constants.EndUserLevel;
 import vn.parkngo.cloud.backend.constants.NS;
-import vn.parkngo.cloud.backend.constants.RoutingKey;
 import vn.parkngo.cloud.backend.exceptions.ExistedException;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;

@@ -10,15 +10,6 @@ import org.junit.jupiter.api.Test;
 import java.util.LinkedHashMap;
 
 public class ObjectMapperTests {
-    @Getter
-    @Setter
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public static class A {
-        private String a;
-        private Integer b;
-        private Long c;
-    }
-
     @Test
     public void t() {
         ObjectMapper mapper = new ObjectMapper();
@@ -30,5 +21,14 @@ public class ObjectMapperTests {
         Assertions.assertEquals(a.a, "aaaa");
         Assertions.assertEquals(a.b, 1);
         Assertions.assertNull(a.c);
+    }
+
+    @Getter
+    @Setter
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class A {
+        private String a;
+        private Integer b;
+        private Long c;
     }
 }

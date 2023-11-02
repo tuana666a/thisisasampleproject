@@ -1,0 +1,10 @@
+version: "3.1"
+
+services:
+  backend:
+    image: registry2.parkngo.vn/parkngo-cloud-backend:${BACKEND_VERSION}
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    volumes:
+      - ${FIREBASE_ADMIN_SDK_FILE}:/etc/parkngo-cloud-backend/firebase-admin-sdk.json
