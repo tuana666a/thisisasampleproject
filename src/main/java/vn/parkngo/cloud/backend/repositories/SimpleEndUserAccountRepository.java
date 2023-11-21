@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.repositories;
 
 import org.bson.types.ObjectId;
-import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.stereotype.Repository;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 
@@ -9,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface SimpleEndUserAccountRepository extends SimpleRepository<EndUserAccount, ObjectId>, QuerydslPredicateExecutor<EndUserAccount> {
+public interface SimpleEndUserAccountRepository extends SimpleRepository<EndUserAccount, String> {
     Optional<EndUserAccount> findByUsername(String username);
 
     boolean existsByUsername(String username);
@@ -27,8 +26,6 @@ public interface SimpleEndUserAccountRepository extends SimpleRepository<EndUser
     Optional<EndUserAccount> findByEmailAndPassword(String email, String hashedPassword);
 
     List<EndUserAccount> findByHeadquarterId(ObjectId headquarterId);
-
-    Optional<EndUserAccount> findByIdAndHeadquarterId(ObjectId id, ObjectId headquarterId);
 
     Optional<EndUserAccount> findByPhoneNumber(String phoneNumber);
 

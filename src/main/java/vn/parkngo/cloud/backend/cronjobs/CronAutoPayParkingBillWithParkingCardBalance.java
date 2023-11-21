@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -30,27 +29,27 @@ public class CronAutoPayParkingBillWithParkingCardBalance {
     public void run() {
         for (ParkingBill parkingBill : simpleParkingBillRepository.findAll(QParkingBill.parkingBill.status.eq(ParkingBillStatus.UNPAID))) {
             try {
-                ObjectId parkingBillObjectId = parkingBill.getId();
-                ObjectId parkingCardObjectId = parkingBill.getParkingCardId();
+                String parkingBillId = parkingBill.getId();
+                String parkingCardId = parkingBill.getParkingCardId();
 
-                if (parkingCardObjectId == null) {
-                    log.info("parking-bills {} parking-cards id is null", parkingBillObjectId);
+                if (parkingCardId == null) {
+                    log.info("parking-bills {} parking-cards id is null", parkingBillId);
                     return;
                 }
 
                 QParkingCard qCard = QParkingCard.parkingCard;
                 ParkingCard parkingCard = simpleParkingCardRepository
-                        .findOne(qCard.id.eq(parkingCardObjectId).and(qCard.autoPayWithBalance.eq(true)))
-                        .orElseThrow(() -> new ParkingCardWithAutoPayNotFoundException(String.valueOf(parkingCardObjectId)));
+                        .findOne(qCard.id.eq(parkingCardId).and(qCard.autoPayWithBalance.eq(true)))
+                        .orElseThrow(() -> new ParkingCardWithAutoPayNotFoundException(parkingCardId));
 
                 Double value = parkingBill.getValue();
                 if (parkingCard.getBalance() < value) {
-                    log.info("parking-bills {} parking-cards {} balance not enough", parkingBillObjectId, parkingCardObjectId);
+                    log.info("parking-bills {} parking-cards {} balance not enough", parkingBillId, parkingCardId);
                     return;
                 }
-                mongoTemplate.updateFirst(Q.id(parkingCardObjectId), new Update().inc(UpdateParkingCard.balance, -value), ParkingCard.class);
-                mongoTemplate.updateFirst(Q.id(parkingBillObjectId), new Update().set(UpdateParkingBill.status, ParkingBillStatus.PAID), ParkingBill.class);
-                log.info("parking-bills {} parking-cards {} paid", parkingBillObjectId, parkingCardObjectId);
+                mongoTemplate.updateFirst(Q.id(parkingCardId), new Update().inc(UpdateParkingCard.balance, -value), ParkingCard.class);
+                mongoTemplate.updateFirst(Q.id(parkingBillId), new Update().set(UpdateParkingBill.status, ParkingBillStatus.PAID), ParkingBill.class);
+                log.info("parking-bills {} parking-cards {} paid", parkingBillId, parkingCardId);
             } catch (ParkingCardWithAutoPayNotFoundException ignored) {
             }
         }

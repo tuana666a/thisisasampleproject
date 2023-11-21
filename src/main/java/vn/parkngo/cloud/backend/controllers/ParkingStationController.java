@@ -5,7 +5,6 @@ import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.result.UpdateResult;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -34,7 +33,10 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.services.PermissionService;
-import vn.parkngo.cloud.backend.utils.*;
+import vn.parkngo.cloud.backend.utils.C;
+import vn.parkngo.cloud.backend.utils.GeoJsonUtils;
+import vn.parkngo.cloud.backend.utils.Q;
+import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -116,7 +118,7 @@ public class ParkingStationController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         permissionService.verifyRegex(ActionCode.READ, NS.create().parkingStations(parkingStationId).build());
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(ObjectIdUtils.force(parkingStationId))
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
@@ -135,8 +137,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusById(parkingStationObjectId);
+        ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusById(parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
 
@@ -145,10 +146,9 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
-        ParkingStationCurrentNumParkingCards currentNumParkingCards = simpleParkingStationCurrentNumParkingCardsRepository.findById(parkingStationObjectId)
-                .orElse(new ParkingStationCurrentNumParkingCards(parkingStationObjectId));
+        ParkingStationCurrentNumParkingCards currentNumParkingCards = simpleParkingStationCurrentNumParkingCardsRepository.findById(parkingStationId)
+                .orElse(new ParkingStationCurrentNumParkingCards(parkingStationId));
 
         return ResponseEntity.ok(BaseResponse.success(currentNumParkingCards));
     }
@@ -159,12 +159,11 @@ public class ParkingStationController {
             @Valid @RequestBody UpdateParkingStationRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         Update update = new Update();
         UpdateParkingStation.nameIfNotNull(update, body.getName());
         UpdateParkingStation.parkingStationImageUrlIfNotNull(update, body.getParkingStationImageUrl());
         UpdateParkingStation.addressIfNotNull(update, body.getAddress());
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -174,7 +173,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationCurrentNumVehiclesRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
 
         Update update = new Update();
         UpdateParkingStationCurrentNumVehicles.currentNumVehiclesIfNotNull(update, body.getCurrentNumVehicles());
@@ -184,7 +183,7 @@ public class ParkingStationController {
         UpdateParkingStationCurrentNumVehicles.currentNumElectricMotorbikesIfNotNull(update, body.getCurrentNumElectricMotorbikes());
         UpdateParkingStationCurrentNumVehicles.currentNumBikesIfNotNull(update, body.getCurrentNumBikes());
 
-        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationCurrentNumVehicles.class);
+        mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationCurrentNumVehicles.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -193,7 +192,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ParkingStationDeviceStatus body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
 
         Update update = new Update();
         UpdateParkingStationDeviceStatus.currentNumCamerasIfNotNull(update, body.getCurrentNumCameras());
@@ -202,7 +201,7 @@ public class ParkingStationController {
         UpdateParkingStationDeviceStatus.currentNumTspInactiveDevicesIfNotNull(update, body.getCurrentNumTspInactiveDevices());
         UpdateParkingStationDeviceStatus.currentNumComputersIfNotNull(update, body.getCurrentNumComputers());
 
-        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationDeviceStatus.class);
+        mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationDeviceStatus.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -211,7 +210,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody TspUpdateCurrentNumDevicesRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
 
         Update update = new Update();
         UpdateParkingStationDeviceStatus.currentNumCamerasIfNotNull(update, body.getCurrent_num_cameras());
@@ -220,7 +219,7 @@ public class ParkingStationController {
         UpdateParkingStationDeviceStatus.currentNumTspInactiveDevicesIfNotNull(update, body.getCurrent_num_tsp_inactive_devices());
         UpdateParkingStationDeviceStatus.currentNumComputersIfNotNull(update, body.getCurrent_num_computers());
 
-        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationDeviceStatus.class);
+        mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationDeviceStatus.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -231,7 +230,7 @@ public class ParkingStationController {
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
 
         Update update = new Update();
         UpdateParkingStation.maxNumVehiclesIfNotNull(update, body.getMaxNumVehicles());
@@ -240,7 +239,7 @@ public class ParkingStationController {
         UpdateParkingStation.maxNumElectricCarsIfNotNull(update, body.getMaxNumElectricCars());
         UpdateParkingStation.maxNumElectricMotorbikesIfNotNull(update, body.getMaxNumElectricMotorbikes());
         UpdateParkingStation.maxNumBikesIfNotNull(update, body.getMaxNumBikes());
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -252,7 +251,7 @@ public class ParkingStationController {
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
 
         Update update = new Update();
         UpdateParkingStationCurrentNumVehicles.currentNumVehiclesIfNotNull(update, body.getCurrent_num_vehicles());
@@ -262,7 +261,7 @@ public class ParkingStationController {
         UpdateParkingStationCurrentNumVehicles.currentNumElectricMotorbikesIfNotNull(update, body.getCurrent_num_electric_motorbikes());
         UpdateParkingStationCurrentNumVehicles.currentNumBikesIfNotNull(update, body.getCurrent_num_bikes());
 
-        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationCurrentNumVehicles.class);
+        mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationCurrentNumVehicles.class);
         return ResponseEntity.ok(BaseResponse.success(body.getCurrent_num_vehicles()));
     }
 
@@ -273,7 +272,7 @@ public class ParkingStationController {
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
         Update update = new Update();
         UpdateParkingStation.maxNumVehiclesIfNotNull(update, body.getMax_num_vehicles());
         UpdateParkingStation.maxNumPetrolCarsIfNotNull(update, body.getMax_num_petrol_cars());
@@ -281,7 +280,7 @@ public class ParkingStationController {
         UpdateParkingStation.maxNumElectricCarsIfNotNull(update, body.getMax_num_electric_cars());
         UpdateParkingStation.maxNumElectricMotorbikesIfNotNull(update, body.getMax_num_electric_motorbikes());
         UpdateParkingStation.maxNumBikesIfNotNull(update, body.getMax_num_bikes());
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(body.getMax_num_vehicles()));
     }
@@ -293,7 +292,7 @@ public class ParkingStationController {
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
         Update update = new Update();
         UpdateParkingStationCurrentNumParkingCards.currentNumDailyParkingCardsIfNotNull(update, body.getCurrent_num_daily_parking_cards());
         UpdateParkingStationCurrentNumParkingCards.currentNumInParkingStationParkingCardsIfNotNull(update, body.getCurrent_num_in_parking_station_parking_cards());
@@ -301,7 +300,7 @@ public class ParkingStationController {
         UpdateParkingStationCurrentNumParkingCards.currentNumMonthlyParkingCardsIfNotNull(update, body.getCurrent_num_monthly_parking_cards());
         UpdateParkingStationCurrentNumParkingCards.currentNumActivatedDailyParkingCardsIfNotNull(update, body.getCurrent_num_activated_daily_parking_cards());
         UpdateParkingStationCurrentNumParkingCards.currentNumActivatedMonthlyParkingCardsIfNotNull(update, body.getCurrent_num_activated_monthly_parking_cards());
-        mongoTemplate.upsert(Q.id(parkingStationObjectId), update, ParkingStationCurrentNumParkingCards.class);
+        mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationCurrentNumParkingCards.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -311,7 +310,7 @@ public class ParkingStationController {
             @Valid @RequestBody UpdateParkingStationGeoLocationRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
         double lat = body.getLat();
         double lng = body.getLng();
         GeoJsonPoint geoLocation = GeoJsonUtils.createPoint(lat, lng);
@@ -320,7 +319,7 @@ public class ParkingStationController {
         UpdateParkingStation.latitude(update, lat);
         UpdateParkingStation.longitude(update, lng);
         UpdateParkingStation.geoLocation(update, geoLocation);
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
 
         return ResponseEntity.ok(BaseResponse.success(geoLocation));
@@ -332,15 +331,15 @@ public class ParkingStationController {
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId headquarterObjectId = ObjectIdUtils.force(body.getHeadquarterId());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId),
-                UpdateParkingStation.headquarterId(headquarterObjectId),
+        String headquarterId = body.getHeadquarterId();
+
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId),
+                UpdateParkingStation.headquarterId(headquarterId),
                 ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
 
-        return ResponseEntity.ok(BaseResponse.success(headquarterObjectId.toString()));
+        return ResponseEntity.ok(BaseResponse.success(headquarterId));
     }
 
     @PutMapping("/{parkingStationId}/daily-parking-fee")
@@ -349,7 +348,7 @@ public class ParkingStationController {
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
 
         Update update = new Update();
         UpdateParkingStation.dailyParkingFeeIfNotNull(update, body.getDailyParkingFee());
@@ -359,7 +358,7 @@ public class ParkingStationController {
         UpdateParkingStation.dailyElectricMotorbikeParkingFeeIfNotNull(update, body.getDailyElectricMotorbikeParkingFee());
         update.set(UpdateParkingStation.updatedAt, System.currentTimeMillis());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -370,7 +369,7 @@ public class ParkingStationController {
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
 
         Update update = new Update();
         UpdateParkingStation.monthlyParkingFeeIfNotNull(update, body.getMonthlyParkingFee());
@@ -380,7 +379,7 @@ public class ParkingStationController {
         UpdateParkingStation.monthlyElectricMotorbikeParkingFeeIfNotNull(update, body.getMonthlyElectricMotorbikeParkingFee());
         update.set(UpdateParkingStation.updatedAt, System.currentTimeMillis());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -390,8 +389,8 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), UpdateParkingStation.isTspBackSyncEnabled(true), ParkingStation.class);
+
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.isTspBackSyncEnabled(true), ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -401,8 +400,8 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationObjectId), UpdateParkingStation.isTspBackSyncEnabled(false), ParkingStation.class);
+
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.isTspBackSyncEnabled(false), ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -413,11 +412,10 @@ public class ParkingStationController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
-        simpleParkingStationRepository.deleteById(parkingStationObjectId);
+        simpleParkingStationRepository.deleteById(parkingStationId);
         rabbitTemplate.convertAndSend(QueueName.DELETE_PARKING_STATION_LINKING_BY_PARKING_STATION_ID, parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
@@ -430,12 +428,12 @@ public class ParkingStationController {
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, ParkingStation.class);
         for (UpdateParkingStationRequest body : bodies.getData()) {
             String parkingStationId = body.getId();
-            ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
             Update update = new Update();
             UpdateParkingStation.addressIfNotNull(update, body.getAddress());
             UpdateParkingStation.nameIfNotNull(update, body.getName());
             update.set(UpdateParkingStation.updatedAt, System.currentTimeMillis());
-            Query q = new Query(C.id(parkingStationObjectId));
+            Query q = new Query(C.id(parkingStationId));
             bulkOps.updateOne(q, update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();

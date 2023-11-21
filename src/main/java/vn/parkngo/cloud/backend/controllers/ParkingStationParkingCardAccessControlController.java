@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -21,7 +20,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardAccessControlRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -50,24 +48,20 @@ public class ParkingStationParkingCardAccessControlController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ManyRequest<CreateParkingStationAccessControlRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
-
-        if (!simpleParkingStationRepository.existsById(parkingStationObjectId)) {
+        if (!simpleParkingStationRepository.existsById(parkingStationId)) {
             throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         }
 
-        ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardObjectId, parkingStationObjectId)
+        ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
         List<ParkingCardAccessControl> toBeSaved = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 String otherParkingStationId = body.getParkingStationId();
-                ObjectId otherParkingStationObjectId = ObjectIdUtils.force(otherParkingStationId);
-                ParkingStation otherParkingStation = simpleParkingStationRepository.findById(otherParkingStationObjectId)
+                ParkingStation otherParkingStation = simpleParkingStationRepository.findById(otherParkingStationId)
                         .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(otherParkingStationId)));
 
-                if (simpleParkingCardAccessControlRepository.existsByParkingCardIdAndParkingStationId(parkingCardId, otherParkingStationObjectId)) {
+                if (simpleParkingCardAccessControlRepository.existsByParkingCardIdAndParkingStationId(parkingCardId, otherParkingStationId)) {
                     throw new ParkingCardAccessControlExistedException(parkingCardId, otherParkingStationId);
                 }
 
@@ -95,24 +89,21 @@ public class ParkingStationParkingCardAccessControlController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ManyRequest<HeadquarterIdRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        if (!simpleParkingStationRepository.existsById(parkingStationObjectId)) {
+        if (!simpleParkingStationRepository.existsById(parkingStationId)) {
             throw new NotFoundException(NS.create().parkingStations(parkingStationId));
         }
         List<ParkingCardAccessControl> toBeSaved = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 String otherHeadquarterId = body.getHeadquarterId();
-                ObjectId otherHeadquarterObjectId = ObjectIdUtils.force(otherHeadquarterId);
-                ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
-                if (simpleParkingCardAccessControlRepository.existsByParkingCardIdAndHeadquarterId(parkingCardId, otherHeadquarterObjectId)) {
+                if (simpleParkingCardAccessControlRepository.existsByParkingCardIdAndHeadquarterId(parkingCardId, otherHeadquarterId)) {
                     throw new ParkingCardAccessControlExistedException(parkingCardId, null, otherHeadquarterId);
                 }
 
-                Headquarter otherHeadquarter = simpleHeadquarterRepository.findById(otherHeadquarterObjectId)
+                Headquarter otherHeadquarter = simpleHeadquarterRepository.findById(otherHeadquarterId)
                         .orElseThrow(() -> new NotFoundException(NS.create().headquarters(otherHeadquarterId)));
-                ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardObjectId, parkingStationObjectId)
+                ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
                         .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
 
                 ParkingCardAccessControl accessControl = new ParkingCardAccessControl();

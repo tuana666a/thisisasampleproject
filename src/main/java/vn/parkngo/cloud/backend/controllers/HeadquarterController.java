@@ -33,7 +33,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
@@ -136,8 +135,7 @@ public class HeadquarterController {
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterObjectId)
+        Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
         return ResponseEntity.ok(BaseResponse.success(headquarter));
     }
@@ -148,14 +146,13 @@ public class HeadquarterController {
             @Valid @RequestBody UpdateHeadquarterRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Update update = new Update();
         UpdateHeadquarter.nameIfNotNull(update, body.getName());
         UpdateHeadquarter.addressIfNotNull(update, body.getAddress());
         UpdateHeadquarter.totalStationsIfNotNull(update, body.getTotalStations());
         UpdateHeadquarter.levelIfNotNull(update, body.getLevel());
         UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterObjectId), update, Headquarter.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
@@ -171,9 +168,8 @@ public class HeadquarterController {
             throw new NoFileUploadException("file");
         }
 
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Headquarter existedHeadquarter = simpleHeadquarterRepository
-                .findById(headquarterObjectId)
+                .findById(headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
 
         String fileName = NS.create().headquarters(headquarterId).build() + "/photo-1";
@@ -184,7 +180,7 @@ public class HeadquarterController {
 
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
         simpleGridFsService.deleteById(existedHeadquarter.getPhoto1FileId());
-        mongoTemplate.updateFirst(Q.id(headquarterObjectId),
+        mongoTemplate.updateFirst(Q.id(headquarterId),
                 UpdateHeadquarter.photo1FileId(fileId),
                 Headquarter.class);
 
@@ -195,8 +191,7 @@ public class HeadquarterController {
     public ResponseEntity<Resource> getPhoto1Image(
             @Valid @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        Headquarter existedHeadquarter = simpleHeadquarterRepository.findById(headquarterObjectId)
+        Headquarter existedHeadquarter = simpleHeadquarterRepository.findById(headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
 
         ObjectId fileId = existedHeadquarter.getPhoto1FileId();
@@ -225,7 +220,6 @@ public class HeadquarterController {
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         Update update = new Update();
         UpdateHeadquarter.dailyParkingFee(update, body.getDailyParkingFee());
@@ -235,7 +229,7 @@ public class HeadquarterController {
         UpdateHeadquarter.dailyElectricMotorbikeParkingFee(update, body.getDailyElectricMotorbikeParkingFee());
         UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterObjectId), update, Headquarter.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -246,7 +240,6 @@ public class HeadquarterController {
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         Update update = new Update();
         UpdateHeadquarter.monthlyParkingFee(update, body.getMonthlyParkingFee());
@@ -256,7 +249,7 @@ public class HeadquarterController {
         UpdateHeadquarter.monthlyElectricMotorbikeParkingFee(update, body.getMonthlyElectricMotorbikeParkingFee());
         UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterObjectId), update, Headquarter.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -267,11 +260,10 @@ public class HeadquarterController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterObjectId)
+        Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
 
-        simpleHeadquarterRepository.deleteById(headquarterObjectId);
+        simpleHeadquarterRepository.deleteById(headquarterId);
         return ResponseEntity.ok(BaseResponse.success(headquarter));
     }
 
@@ -284,19 +276,17 @@ public class HeadquarterController {
             try {
                 String id1 = body.getId1();
                 String id2 = body.getId2();
-                ObjectId objectId1 = ObjectIdUtils.force(id1);
-                ObjectId objectId2 = ObjectIdUtils.force(id2);
 
-                Headquarter root = simpleHeadquarterRepository.findById(objectId1).orElseThrow(() -> new NotFoundException(NS.create().headquarters(id1)));
-                Headquarter child = simpleHeadquarterRepository.findById(objectId2).orElseThrow(() -> new NotFoundException(NS.create().headquarters(id2)));
+                Headquarter root = simpleHeadquarterRepository.findById(id1).orElseThrow(() -> new NotFoundException(NS.create().headquarters(id1)));
+                Headquarter child = simpleHeadquarterRepository.findById(id2).orElseThrow(() -> new NotFoundException(NS.create().headquarters(id2)));
 
-                if (headquarterService.isLinking(objectId1, objectId2)) {
+                if (headquarterService.isLinking(id1, id2)) {
                     throw new ExistedException(NS.create().headquarters(id1).links().headquarters(id2));
                 }
 
                 HeadquarterLinking linking = new HeadquarterLinking();
-                linking.setId1(ObjectIdUtils.force(id1));
-                linking.setId2(ObjectIdUtils.force(id2));
+                linking.setId1(id1);
+                linking.setId2(id2);
                 linking.setCreatedAt(System.currentTimeMillis());
                 toBeInserted.add(linking);
                 return BaseResponse.success();
@@ -313,9 +303,8 @@ public class HeadquarterController {
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        List<HeadquarterLinking> linkings = simpleHeadquarterLinkingRepository.findById1(headquarterObjectId);
-        linkings.addAll(simpleHeadquarterLinkingRepository.findById2(headquarterObjectId));
+        List<HeadquarterLinking> linkings = simpleHeadquarterLinkingRepository.findById1(headquarterId);
+        linkings.addAll(simpleHeadquarterLinkingRepository.findById2(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(linkings));
     }
 
@@ -324,8 +313,7 @@ public class HeadquarterController {
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        List<Headquarter> headquarters = headquarterService.findLinkingHeadquarters(headquarterObjectId);
+        List<Headquarter> headquarters = headquarterService.findLinkingHeadquarters(headquarterId);
         return ResponseEntity.ok(BaseResponse.success(headquarters));
     }
 
@@ -334,14 +322,12 @@ public class HeadquarterController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("linkingId") String linkingId
     ) throws SafeException {
-        ObjectId id = ObjectIdUtils.force(linkingId);
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        HeadquarterLinking linking = simpleHeadquarterLinkingRepository.findByIdAndId1(id, headquarterObjectId)
-                .orElseGet(() -> simpleHeadquarterLinkingRepository.findByIdAndId2(id, headquarterObjectId).orElse(null));
+        HeadquarterLinking linking = simpleHeadquarterLinkingRepository.findByIdAndId1(linkingId, headquarterId)
+                .orElseGet(() -> simpleHeadquarterLinkingRepository.findByIdAndId2(linkingId, headquarterId).orElse(null));
         if (linking == null) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).links(linkingId));
         }
-        simpleHeadquarterLinkingRepository.deleteById(id);
+        simpleHeadquarterLinkingRepository.deleteById(linkingId);
 
         return ResponseEntity.ok(BaseResponse.success(linking));
     }
@@ -350,14 +336,12 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam("ids") List<String> ids
-    ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+    ) {
         List<HeadquarterLinking> linkingsToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(linkingId -> {
             try {
-                ObjectId linkingObjectId = ObjectIdUtils.force(linkingId);
-                HeadquarterLinking linking = simpleHeadquarterLinkingRepository.findByIdAndId1(linkingObjectId, headquarterObjectId)
-                        .orElseGet(() -> simpleHeadquarterLinkingRepository.findByIdAndId2(linkingObjectId, headquarterObjectId).orElse(null));
+                HeadquarterLinking linking = simpleHeadquarterLinkingRepository.findByIdAndId1(linkingId, headquarterId)
+                        .orElseGet(() -> simpleHeadquarterLinkingRepository.findByIdAndId2(linkingId, headquarterId).orElse(null));
                 if (linking == null) {
                     throw new NotFoundException(NS.create().headquarters(headquarterId).links(linkingId));
                 }
@@ -377,13 +361,11 @@ public class HeadquarterController {
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<HeadquarterLinking> linkingsToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(otherHeadquarterId -> {
             try {
-                ObjectId otherHeadquarterObjectId = ObjectIdUtils.force(otherHeadquarterId);
-                HeadquarterLinking linking = simpleHeadquarterLinkingRepository.findById1AndId2(headquarterObjectId, otherHeadquarterObjectId)
-                        .orElseGet(() -> simpleHeadquarterLinkingRepository.findById1AndId2(otherHeadquarterObjectId, headquarterObjectId).orElse(null));
+                HeadquarterLinking linking = simpleHeadquarterLinkingRepository.findById1AndId2(headquarterId, otherHeadquarterId)
+                        .orElseGet(() -> simpleHeadquarterLinkingRepository.findById1AndId2(otherHeadquarterId, headquarterId).orElse(null));
                 if (linking == null) {
                     throw new NotFoundException(NS.create().headquarters(headquarterId).links().headquarters(otherHeadquarterId));
                 }
@@ -408,28 +390,26 @@ public class HeadquarterController {
             try {
                 String rootId = body.getRootId();
                 String childId = body.getChildId();
-                ObjectId rootObjectId = ObjectIdUtils.force(rootId);
-                ObjectId childObjectId = ObjectIdUtils.force(childId);
 
                 if (Objects.equals(rootId, childId)) {
                     throw new HeadquarterManageItselfException(rootId);
                 }
 
-                if (!headquarterService.existsById(rootObjectId)) {
+                if (!headquarterService.existsById(rootId)) {
                     throw new NotFoundException(NS.create().headquarters(rootId));
                 }
 
-                if (!headquarterService.existsById(childObjectId)) {
+                if (!headquarterService.existsById(childId)) {
                     throw new NotFoundException(NS.create().headquarters(childId));
                 }
 
-                if (simpleHeadquarterManageHeadquarterRepository.existsByRootIdAndChildId(rootObjectId, childObjectId)) {
+                if (simpleHeadquarterManageHeadquarterRepository.existsByRootIdAndChildId(rootId, childId)) {
                     throw new ExistedException(NS.create().headquarters(rootId).manages().headquarters(childId));
                 }
 
                 HeadquarterManageHeadquarter manage = new HeadquarterManageHeadquarter();
-                manage.setRootId(rootObjectId);
-                manage.setChildId(childObjectId);
+                manage.setRootId(rootId);
+                manage.setChildId(childId);
                 manage.setCreatedAt(System.currentTimeMillis());
                 toBeInserted.add(manage);
                 return BaseResponse.success();
@@ -447,9 +427,7 @@ public class HeadquarterController {
             @PathVariable("rootId") String rootId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId rootObjectId = ObjectIdUtils.force(rootId);
-        List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByRootId(rootObjectId);
-
+        List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByRootId(rootId);
         return ResponseEntity.ok(BaseResponse.success(manages));
     }
 
@@ -458,8 +436,7 @@ public class HeadquarterController {
             @PathVariable("rootId") String rootId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId rootObjectId = ObjectIdUtils.force(rootId);
-        List<Headquarter> headquarters = simpleHeadquarterManageHeadquarterRepository.findByRootId(rootObjectId)
+        List<Headquarter> headquarters = simpleHeadquarterManageHeadquarterRepository.findByRootId(rootId)
                 .stream()
                 .map(x -> simpleHeadquarterRepository.findById(x.getChildId()).orElse(null))
                 .collect(Collectors.toList());
@@ -471,12 +448,10 @@ public class HeadquarterController {
             @PathVariable("rootId") String rootId,
             @PathVariable("manageId") String manageId
     ) throws SafeException {
-        ObjectId id = ObjectIdUtils.force(manageId);
-        ObjectId rootObjectId = ObjectIdUtils.force(rootId);
-        HeadquarterManageHeadquarter manage = simpleHeadquarterManageHeadquarterRepository.findByIdAndRootId(id, rootObjectId)
+        HeadquarterManageHeadquarter manage = simpleHeadquarterManageHeadquarterRepository.findByIdAndRootId(manageId, rootId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(rootId).manages(manageId)));
 
-        simpleHeadquarterManageHeadquarterRepository.deleteById(id);
+        simpleHeadquarterManageHeadquarterRepository.deleteById(manageId);
         return ResponseEntity.ok(BaseResponse.success(manage));
     }
 
@@ -485,12 +460,10 @@ public class HeadquarterController {
             @PathVariable("rootId") String rootId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        ObjectId rootObjectId = ObjectIdUtils.force(rootId);
         List<HeadquarterManageHeadquarter> managesToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(manageId -> {
             try {
-                ObjectId manageObjectId = ObjectIdUtils.force(manageId);
-                HeadquarterManageHeadquarter manage = simpleHeadquarterManageHeadquarterRepository.findByIdAndRootId(manageObjectId, rootObjectId)
+                HeadquarterManageHeadquarter manage = simpleHeadquarterManageHeadquarterRepository.findByIdAndRootId(manageId, rootId)
                         .orElseThrow(() -> new NotFoundException(NS.create().headquarters().manages(manageId)));
                 managesToDelete.add(manage);
                 return BaseResponse.success();
@@ -508,12 +481,10 @@ public class HeadquarterController {
             @PathVariable("rootId") String rootId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        ObjectId rootObjectId = ObjectIdUtils.force(rootId);
         List<HeadquarterManageHeadquarter> managesToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(childId -> {
             try {
-                ObjectId childObjectId = ObjectIdUtils.force(childId);
-                HeadquarterManageHeadquarter manage = simpleHeadquarterManageHeadquarterRepository.findByRootIdAndChildId(rootObjectId, childObjectId)
+                HeadquarterManageHeadquarter manage = simpleHeadquarterManageHeadquarterRepository.findByRootIdAndChildId(rootId, childId)
                         .orElseThrow(() -> new NotFoundException(NS.create().headquarters(rootId).manages().headquarters(childId)));
                 managesToDelete.add(manage);
                 return BaseResponse.success();
@@ -530,8 +501,7 @@ public class HeadquarterController {
             @PathVariable("childId") String childId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId childObjectId = ObjectIdUtils.force(childId);
-        List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByChildId(childObjectId);
+        List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByChildId(childId);
         return ResponseEntity.ok(BaseResponse.success(manages));
     }
 
@@ -540,8 +510,7 @@ public class HeadquarterController {
             @PathVariable("childId") String childId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId childObjectId = ObjectIdUtils.force(childId);
-        List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByChildId(childObjectId);
+        List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByChildId(childId);
         List<Headquarter> headquarters = manages.stream().map(x -> simpleHeadquarterRepository.findById(x.getRootId()).orElse(null)).collect(Collectors.toList());
         return ResponseEntity.ok(BaseResponse.success(headquarters));
     }

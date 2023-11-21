@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.security;
 
-import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -10,7 +9,6 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.SoftwareAccount;
 import vn.parkngo.cloud.backend.models.UpdateSoftwareAccount;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.servlet.FilterChain;
@@ -55,9 +53,8 @@ public class PSSAApiKeyHeaderFilter extends OncePerRequestFilter {
                 return;
             }
             String accountId = idAndKey[0];
-            ObjectId accountObjectId = ObjectIdUtils.force(accountId);
             String apiKey = idAndKey[1];
-            Query q = new Query(C.id(accountObjectId).and(UpdateSoftwareAccount.apiKey).is(apiKey));
+            Query q = new Query(C.id(accountId).and(UpdateSoftwareAccount.apiKey).is(apiKey));
             SoftwareAccount account = Optional.ofNullable(mongoTemplate.findOne(q, SoftwareAccount.class))
                     .orElseThrow(() -> new NotFoundException(NS.create().softwareAccounts(accountId)));
             Authentication authentication = new Authentication();

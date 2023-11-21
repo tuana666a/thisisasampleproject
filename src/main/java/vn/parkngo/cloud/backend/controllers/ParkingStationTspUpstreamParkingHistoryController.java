@@ -23,7 +23,6 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.payloads.Op;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -53,16 +52,15 @@ public class ParkingStationTspUpstreamParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<Op<Object>> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         TspUpstreamOpLogParkingHistory opLog = new TspUpstreamOpLogParkingHistory();
         opLog.setCreatedAt(System.currentTimeMillis());
-        opLog.setParkingStationId(parkingStationObjectId);
+        opLog.setParkingStationId(parkingStationId);
         opLog.setOps(bodies.getData());
         mongoTemplate.save(opLog);
         ManyMessage2<Object> message = new ManyMessage2<>();
-        message.setParkingStationId(parkingStationObjectId);
+        message.setParkingStationId(parkingStationId);
         message.setData(bodies.getData().stream().map(x -> x.getObject()).collect(Collectors.toList()));
         rabbitTemplate.convertAndSend(QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY_V2, message);
         // TODO: update parking card text data when upload tsp parking history
@@ -78,11 +76,10 @@ public class ParkingStationTspUpstreamParkingHistoryController {
             @RequestParam("overviewImageInFile") MultipartFile overviewImageInFile,
             @RequestParam("overviewImageOutFile") MultipartFile overviewImageOutFile
     ) throws SafeException, IOException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         TspUpstreamOpLogParkingHistoryImage imageOpLog = new TspUpstreamOpLogParkingHistoryImage();
-        imageOpLog.setParkingStationId(parkingStationObjectId);
+        imageOpLog.setParkingStationId(parkingStationId);
         imageOpLog.setHeadquarterId(parkingStation.getHeadquarterId());
         imageOpLog.setTspParkingHistoryId(parkingHistoryId);
         if (imageInFile != null) {

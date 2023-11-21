@@ -1,11 +1,9 @@
 package vn.parkngo.cloud.backend.models;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "endUserHasParkingCard")
@@ -13,11 +11,15 @@ import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 @Setter
 @GenerateUpdateTemplate
 public class EndUserHasParkingCard {
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId endUserAccountId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingCardId;
+    private String id;
+    private String endUserAccountId;
+    private String parkingCardId;
     private String describe;
+    public EndUserHasParkingCard() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "has-" + new ObjectId();
+    }
 }

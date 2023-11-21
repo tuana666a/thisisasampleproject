@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -22,7 +21,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingBookingRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSlotRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
@@ -51,17 +49,12 @@ public class EndUserParkingBookingController {
             @PathVariable("parkingSlotId") String parkingSlotId,
             @Valid @RequestBody CreateParkingBookingRequest body
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.getAccountId();
+        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         String parkingCardId = body.getParkingCardId();
 
-        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        ObjectId slotObjectId = ObjectIdUtils.force(parkingSlotId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
-
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId).orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-        ParkingSlot parkingSlot = simpleParkingSlotRepository.findById(slotObjectId).orElseThrow(() -> new NotFoundException(NS.create().parkingSlots(parkingSlotId)));
-        ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardObjectId).orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
+        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId).orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+        ParkingSlot parkingSlot = simpleParkingSlotRepository.findById(parkingSlotId).orElseThrow(() -> new NotFoundException(NS.create().parkingSlots(parkingSlotId)));
+        ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId).orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
 
         if (!Objects.equals(parkingSlot.getStatus(), ParkingSlotStatus.FREE)) {
             throw new ParkingSlotTakenException(parkingSlotId, parkingSlot.getStatus());
@@ -111,8 +104,7 @@ public class EndUserParkingBookingController {
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> findCurrentBookings() throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
-        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        List<ParkingBooking> bookings = simpleParkingBookingRepository.findByEndUserAccountId(accountObjectId);
+        List<ParkingBooking> bookings = simpleParkingBookingRepository.findByEndUserAccountId(accountId);
         return ResponseEntity.ok(BaseResponse.success(bookings));
     }
 }

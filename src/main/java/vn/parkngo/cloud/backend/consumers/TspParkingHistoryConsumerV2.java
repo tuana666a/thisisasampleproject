@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.consumers;
 
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -56,7 +55,7 @@ public class TspParkingHistoryConsumerV2 {
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY_V2, autoDelete = "false"))
     public void mapToParkingHistory(ManyMessage2<SyncTspParkingHistoryRequest> message) {
-        ObjectId parkingStationId = message.getParkingStationId();
+        String parkingStationId = message.getParkingStationId();
         for (SyncTspParkingHistoryRequest request : message.getData()) {
             // FIXME: bui manh truong
             TspParkingHistory history = request.getHistory();
@@ -74,7 +73,6 @@ public class TspParkingHistoryConsumerV2 {
                 switch (parkingSessions.size()) {
                     case 0:
                         parkingSession = new ParkingSession();
-                        parkingSession.setId(new ObjectId());
                         parkingSession.setParkingStationId(parkingStationId);
                         parkingSession.setCreatedAt(System.currentTimeMillis());
                         break;
@@ -111,14 +109,13 @@ public class TspParkingHistoryConsumerV2 {
 
     public void mapTspParkingHistoryIn(TspParkingHistory tspParkingHistory, TspUserVehicle tspUserVehicle, ParkingSession parkingSession, ParkingStation parkingStation) {
         try {
-            QParkingHistory qhistory = QParkingHistory.parkingHistory;
-            ObjectId parkingStationId = parkingStation.getId();
+            String parkingStationId = parkingStation.getId();
             // init parking history
             ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                    .findOne(qhistory.tspParkingHistoryId.eq(tspParkingHistory.getId()).and(qhistory.type.eq(ParkingHistoryType.IN)))
+                    .findOne(QParkingHistory.parkingHistory.tspParkingHistoryId.eq(tspParkingHistory.getId())
+                            .and(QParkingHistory.parkingHistory.type.eq(ParkingHistoryType.IN)))
                     .orElseGet(() -> {
                         ParkingHistory h = new ParkingHistory();
-                        h.setId(new ObjectId());
                         h.setType(ParkingHistoryType.IN);
                         h.setParkingStationId(parkingStationId);
                         if (tspParkingHistory.getAllowed_in_at() != null) {
@@ -225,14 +222,13 @@ public class TspParkingHistoryConsumerV2 {
 
     public void mapTspParkingHistoryOut(TspParkingHistory tspParkingHistory, TspUserVehicle tspUserVehicle, ParkingSession parkingSession, ParkingStation parkingStation) {
         try {
-            QParkingHistory qhistory = QParkingHistory.parkingHistory;
-            ObjectId parkingStationId = parkingStation.getId();
+            String parkingStationId = parkingStation.getId();
             // init parking history
             ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                    .findOne(qhistory.tspParkingHistoryId.eq(tspParkingHistory.getId()).and(qhistory.type.eq(ParkingHistoryType.OUT)))
+                    .findOne(QParkingHistory.parkingHistory.tspParkingHistoryId.eq(tspParkingHistory.getId())
+                            .and(QParkingHistory.parkingHistory.type.eq(ParkingHistoryType.OUT)))
                     .orElseGet(() -> {
                         ParkingHistory h = new ParkingHistory();
-                        h.setId(new ObjectId());
                         h.setType(ParkingHistoryType.OUT);
                         h.setParkingStationId(parkingStationId);
                         if (tspParkingHistory.getAllowed_out_at() != null) {
@@ -340,7 +336,7 @@ public class TspParkingHistoryConsumerV2 {
     @RabbitListener(queuesToDeclare = @Queue(value = QueueName.MAP_TSP_PARKING_HISTORY_IMAGE, autoDelete = "false"))
     public void mapImage(TspUpstreamOpLogParkingHistoryImage message) {
         String parkingHistoryId = message.getTspParkingHistoryId();
-        ObjectId parkingStationId = message.getParkingStationId();
+        String parkingStationId = message.getParkingStationId();
         Update uphIn = new Update();
         Update uphOut = new Update();
         Update ups = new Update();

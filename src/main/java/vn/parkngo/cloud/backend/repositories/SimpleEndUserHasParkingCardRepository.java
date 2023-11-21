@@ -1,15 +1,13 @@
 package vn.parkngo.cloud.backend.repositories;
 
-import org.bson.types.ObjectId;
-import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.stereotype.Repository;
 import vn.parkngo.cloud.backend.models.EndUserHasParkingCard;
 
 import java.util.List;
 
 @Repository
-public interface SimpleEndUserHasParkingCardRepository extends SimpleRepository<EndUserHasParkingCard, ObjectId>, QuerydslPredicateExecutor<EndUserHasParkingCard> {
-    List<EndUserHasParkingCard> findByEndUserAccountId(ObjectId accountId);
+public interface SimpleEndUserHasParkingCardRepository extends SimpleRepository<EndUserHasParkingCard, String> {
+    List<EndUserHasParkingCard> findByEndUserAccountId(String accountId);
 
-    boolean existsByEndUserAccountIdAndParkingCardId(ObjectId endUserAccountId, ObjectId parkingCardId);
+    boolean existsByEndUserAccountIdAndParkingCardId(String endUserAccountId, String parkingCardId);
 }

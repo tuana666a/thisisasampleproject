@@ -13,7 +13,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardAccessControlRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 @RestController
 @RequestMapping("/api/public/parking-cards")
@@ -45,7 +44,7 @@ public class PublicParkingCardCanAccessParkingStationController {
             @PathVariable("parkingCardId") String parkingCardId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        boolean isAccessible = simpleParkingCardAccessControlRepository.existsByParkingCardCodeAndParkingStationId(parkingCardId, ObjectIdUtils.force(parkingStationId));
+        boolean isAccessible = simpleParkingCardAccessControlRepository.existsByParkingCardCodeAndParkingStationId(parkingCardId, parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(isAccessible));
     }
 }

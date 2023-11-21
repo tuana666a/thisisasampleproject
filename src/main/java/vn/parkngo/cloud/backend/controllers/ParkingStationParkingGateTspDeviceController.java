@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,7 +11,6 @@ import vn.parkngo.cloud.backend.payloads.CreateTspParkingStationDeviceRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleTspParkingStationDeviceRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
@@ -31,11 +29,9 @@ public class ParkingStationParkingGateTspDeviceController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingGateId") String parkingGateId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingGateObjectId = ObjectIdUtils.force(parkingGateId);
         QTspParkingStationDevice q = QTspParkingStationDevice.tspParkingStationDevice;
         List<TspParkingStationDevice> devices = new LinkedList<>();
-        simpleTspParkingStationDeviceRepository.findAll(q.parking_station_id.eq(parkingStationObjectId).and(q.parking_gate_id.eq(parkingGateObjectId))).forEach(x -> devices.add(x));
+        simpleTspParkingStationDeviceRepository.findAll(q.parking_station_id.eq(parkingStationId).and(q.parking_gate_id.eq(parkingGateId))).forEach(x -> devices.add(x));
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
 
@@ -46,9 +42,6 @@ public class ParkingStationParkingGateTspDeviceController {
             @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingGateObjectId = ObjectIdUtils.force(parkingGateId);
-
         List<TspParkingStationDevice> devices = bodies.getData()
                 .stream()
                 .map(x -> {
@@ -58,8 +51,8 @@ public class ParkingStationParkingGateTspDeviceController {
                     device.setPort(x.getPort());
                     device.setRtsp_url(x.getRtsp_url());
                     device.setImage_url(x.getImage_url());
-                    device.setParking_station_id(parkingStationObjectId);
-                    device.setParking_gate_id(parkingGateObjectId);
+                    device.setParking_station_id(parkingStationId);
+                    device.setParking_gate_id(parkingGateId);
                     return device;
                 })
                 .collect(Collectors.toList());

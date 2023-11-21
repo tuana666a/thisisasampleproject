@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.controllers;
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -23,7 +22,6 @@ import vn.parkngo.cloud.backend.payloads.CreateVipQrRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleVIP_QRRepository;
 import vn.parkngo.cloud.backend.services.SettingsService;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import java.util.List;
 
@@ -45,11 +43,11 @@ public class ParkingStationVipQrController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateVIP_QR.parkingStationId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateVIP_QR.parkingStationId).is(parkingStationObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateVIP_QR.parkingStationId).is(parkingStationId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -62,14 +60,11 @@ public class ParkingStationVipQrController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateVipQrRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         Settings settings = settingsService.load();
         VIP_QR vipQr = new VIP_QR();
-        ObjectId id = new ObjectId();
-        vipQr.setId(id);
-        vipQr.setParkingStationId(parkingStationObjectId);
+        String code = vipQr.getId();
+        vipQr.setParkingStationId(parkingStationId);
         vipQr.setHeadquarterId(parkingStation.getHeadquarterId());
 
         vipQr.setGuestAddress(body.getGuestAddress());
@@ -86,8 +81,8 @@ public class ParkingStationVipQrController {
         vipQr.setParkingVehicleColor(body.getParkingVehicleColor());
 
         vipQr.setUsingStatus(VIP_QRUsingStatus.NOT_USED);
-        vipQr.setCode(id.toString());
-        vipQr.setContent(settings.getVipQrBaseUrl() + id);
+        vipQr.setCode(code);
+        vipQr.setContent(settings.getVipQrBaseUrl() + code);
         vipQr.setCreatedAt(System.currentTimeMillis());
 
         vipQr.setStartAt(body.getStartAt());
@@ -102,12 +97,8 @@ public class ParkingStationVipQrController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("vipQrId") String vipQrId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId vipQrObjectId = ObjectIdUtils.force(vipQrId);
-        QVIP_QR q = QVIP_QR.vIP_QR;
         VIP_QR vipQr = simpleVIPQrRepository
-                .findOne(q.parkingStationId.eq(parkingStationObjectId)
-                        .and(q.id.eq(vipQrObjectId)))
+                .findOne(QVIP_QR.vIP_QR.parkingStationId.eq(parkingStationId).and(QVIP_QR.vIP_QR.id.eq(vipQrId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).vipQrs(vipQrId)));
         simpleVIPQrRepository.delete(vipQr);
         return ResponseEntity.ok(BaseResponse.success(vipQr));

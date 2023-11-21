@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
@@ -16,48 +15,42 @@ import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 @Document(collection = "endUserAccount")
 @Getter
 @Setter
-@NoArgsConstructor
 @AllArgsConstructor
 @GenerateUpdateTemplate
 public class EndUserAccount {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-
+    private String id;
     private String username;
     private String googleId;
     private String facebookId;
     private String phoneNumber;
     private String email;
-
     @JsonIgnore
     private String password;
-
     private String name;
     private String fullName;
     private String address;
-
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId avatarFileId;
-
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId citizenIdCardFileId1;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId citizenIdCardFileId2;
-
     @Deprecated // only use for simple demo only
     private Double balance = 0.0;
-
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId headquarterId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingStationId;
-
+    private String headquarterId;
+    private String parkingStationId;
     private Boolean isDeleted = false;
     private Boolean isDisabled = false;
-
     private Integer level = EndUserLevel.LEVEL0;
-
     private Long createdAt;
     private Long updatedAt;
+
+    public EndUserAccount() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "acc-" + new ObjectId();
+    }
 }

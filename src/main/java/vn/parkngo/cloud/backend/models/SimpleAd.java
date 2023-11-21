@@ -18,33 +18,31 @@ import java.util.List;
 @GenerateUpdateTemplate
 public class SimpleAd {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-
+    private String id;
     private String title;
     private String content;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId previewImageFileId;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId iconFileId;
-
     private String link;
     private List<String> links = new LinkedList<>();
-
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingStationId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId headquarterId;
-
+    private String parkingStationId;
+    private String headquarterId;
     private Long startAt;
     private Long endAt;
-
     private Long createdAt;
     private Long updatedAt;
     private Integer placement; // vi tri dat quang cao
     private String targetEndUser;
-
     private Boolean alreadyBroadcastToEndUser = false;
     private Boolean notifyEndUser = false;
     private Boolean alreadyNotifiedEndUser = false;
+    public SimpleAd() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "ad-" + new ObjectId();
+    }
 }

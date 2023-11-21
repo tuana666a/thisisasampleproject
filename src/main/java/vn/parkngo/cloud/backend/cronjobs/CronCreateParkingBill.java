@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -52,7 +51,7 @@ public class CronCreateParkingBill {
                 .findAll(qCard.type.eq(ParkingCardType.MONTHLY_TICKET)
                         .and(qCard.activateStatus.eq(ParkingCardActivateStatus.ACTIVATED)))
                 .forEach(parkingCard -> {
-                    ObjectId parkingCardId = parkingCard.getId();
+                    String parkingCardId = parkingCard.getId();
                     LocalDate now = LocalDate.now();
                     String billTimeId = now.format(DateTimeFormatter.ofPattern("yyyy-MM"));
                     boolean isBillExists = simpleParkingBillRepository.exists(QParkingBill.parkingBill.parkingCardId.eq(parkingCardId)
@@ -63,7 +62,7 @@ public class CronCreateParkingBill {
                         return;
                     }
 
-                    List<ObjectId> endUserAccountIds = new LinkedList<>();
+                    List<String> endUserAccountIds = new LinkedList<>();
                     simpleEndUserHasParkingBillRepository
                             .findAll(QEndUserHasParkingCard.endUserHasParkingCard.parkingCardId.eq(parkingCardId))
                             .forEach(x -> simpleEndUserAccountRepository
@@ -73,8 +72,8 @@ public class CronCreateParkingBill {
                     Integer vehicleType = parkingCard.getParkingVehicleType();
 
                     Double value;
-                    ObjectId parkingStationObjectId = parkingCard.getParkingStationId();
-                    ObjectId headquarterObjectId = parkingCard.getHeadquarterId();
+                    String parkingStationObjectId = parkingCard.getParkingStationId();
+                    String headquarterObjectId = parkingCard.getHeadquarterId();
 
                     if (parkingStationObjectId != null) {
                         ParkingStation parkingStation = mongoTemplate.findById(parkingStationObjectId, ParkingStation.class);

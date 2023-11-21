@@ -15,6 +15,7 @@ import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 @Getter
 @Setter
 @GenerateUpdateTemplate
+// TODO: this class in on implementation authorization so ignore it for now
 public class Permission {
     @Id
     @JsonSerialize(using = ToStringSerializer.class)

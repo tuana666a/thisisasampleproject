@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.controllers;
 
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -18,7 +17,6 @@ import vn.parkngo.cloud.backend.models.ParkingHistory;
 import vn.parkngo.cloud.backend.models.UpdateParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
@@ -39,17 +37,15 @@ public class EndUserParkingCardParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
-        if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountObjectId, parkingCardObjectId)) {
+        if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountId, parkingCardId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
         }
 
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateParkingHistory.parkingCardId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingHistory.parkingCardId).is(parkingCardObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingHistory.parkingCardId).is(parkingCardId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);

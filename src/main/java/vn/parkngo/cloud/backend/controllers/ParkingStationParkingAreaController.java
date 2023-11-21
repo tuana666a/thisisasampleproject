@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.UpdateResult;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
@@ -18,7 +17,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingAreaCurrentNumVehicles
 import vn.parkngo.cloud.backend.repositories.SimpleParkingAreaRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
@@ -44,8 +42,8 @@ public class ParkingStationParkingAreaController {
     public ResponseEntity<BaseResponse<List<ParkingArea>>> findAll(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<ParkingArea> parkingAreas = simpleParkingAreaRepository.findByParkingStationId(parkingStationObjectId);
+
+        List<ParkingArea> parkingAreas = simpleParkingAreaRepository.findByParkingStationId(parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(parkingAreas));
     }
 
@@ -54,9 +52,7 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingAreaRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         List<ParkingArea> parkingAreas = bodies.getData().stream().map(body -> {
@@ -86,16 +82,14 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateParkingAreaRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         List<ParkingArea> parkingAreas = new LinkedList<>();
         for (UpdateParkingAreaRequest body : bodies.getData()) {
             ParkingArea area = new ParkingArea();
 
-            area.setId(ObjectIdUtils.force(body.getId()));
+            area.setId(body.getId());
             area.setName(body.getName());
             area.setParkingStationId(parkingStation.getId());
 
@@ -119,8 +113,7 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody UpdateParkingAreaRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
+
 
         Update update = new Update();
         UpdateParkingArea.nameIfNotNull(update, body.getName());
@@ -131,7 +124,7 @@ public class ParkingStationParkingAreaController {
         UpdateParkingArea.zIfNotNull(update, body.getZ());
         UpdateParkingArea.parkingVehicleTypeIfNotNull(update, body.getParkingVehicleType());
 
-        Query q = new Query(C.id(parkingAreaObjectId).and(UpdateParkingArea.parkingStationId).is(parkingStationObjectId));
+        Query q = new Query(C.id(parkingAreaId).and(UpdateParkingArea.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -143,9 +136,9 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody UpdateParkingStationCurrentNumVehiclesRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
-        ParkingArea parkingArea = simpleParkingAreaRepository.findByIdAndParkingStationId(parkingAreaObjectId, parkingStationObjectId)
+
+
+        ParkingArea parkingArea = simpleParkingAreaRepository.findByIdAndParkingStationId(parkingAreaId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId)));
 
         Update update = new Update();
@@ -156,7 +149,7 @@ public class ParkingStationParkingAreaController {
         UpdateParkingAreaCurrentNumVehicles.currentNumElectricMotorbikesIfNotNull(update, body.getCurrentNumElectricMotorbikes());
         UpdateParkingAreaCurrentNumVehicles.currentNumBikesIfNotNull(update, body.getCurrentNumBikes());
 
-        mongoTemplate.upsert(Q.id(parkingAreaObjectId), update, ParkingAreaCurrentNumVehicles.class);
+        mongoTemplate.upsert(Q.id(parkingAreaId), update, ParkingAreaCurrentNumVehicles.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -166,8 +159,7 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody UpdateParkingStationMaxNumVehiclesRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
+
 
         Update update = new Update();
         UpdateParkingArea.maxNumVehiclesIfNotNull(update, body.getMaxNumVehicles());
@@ -177,7 +169,7 @@ public class ParkingStationParkingAreaController {
         UpdateParkingArea.maxNumElectricMotorbikesIfNotNull(update, body.getMaxNumElectricMotorbikes());
         UpdateParkingArea.maxNumBikesIfNotNull(update, body.getMaxNumBikes());
 
-        Query q = new Query(C.id(parkingAreaObjectId).and(UpdateParkingArea.parkingStationId).is(parkingStationObjectId));
+        Query q = new Query(C.id(parkingAreaId).and(UpdateParkingArea.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId));
         return ResponseEntity.ok(BaseResponse.success(body.getMaxNumVehicles()));
@@ -189,9 +181,9 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody TspUpdateParkingStationCurrentNumVehiclesRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
-        ParkingArea parkingArea = simpleParkingAreaRepository.findByIdAndParkingStationId(parkingAreaObjectId, parkingStationObjectId)
+
+
+        ParkingArea parkingArea = simpleParkingAreaRepository.findByIdAndParkingStationId(parkingAreaId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId)));
 
         Update update = new Update();
@@ -202,7 +194,7 @@ public class ParkingStationParkingAreaController {
         UpdateParkingAreaCurrentNumVehicles.currentNumElectricMotorbikesIfNotNull(update, body.getCurrent_num_electric_motorbikes());
         UpdateParkingAreaCurrentNumVehicles.currentNumBikesIfNotNull(update, body.getCurrent_num_bikes());
 
-        mongoTemplate.upsert(Q.id(parkingAreaObjectId), update, ParkingAreaCurrentNumVehicles.class);
+        mongoTemplate.upsert(Q.id(parkingAreaId), update, ParkingAreaCurrentNumVehicles.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -212,9 +204,9 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody TspUpdateParkingStationMaxNumVehiclesRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingAreaObjectId = ObjectIdUtils.force(parkingAreaId);
-        ParkingArea parkingArea = simpleParkingAreaRepository.findByIdAndParkingStationId(parkingAreaObjectId, parkingStationObjectId)
+
+
+        ParkingArea parkingArea = simpleParkingAreaRepository.findByIdAndParkingStationId(parkingAreaId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId)));
 
         Update update = new Update();
@@ -225,7 +217,7 @@ public class ParkingStationParkingAreaController {
         UpdateParkingArea.maxNumElectricMotorbikesIfNotNull(update, body.getMax_num_electric_motorbikes());
         UpdateParkingArea.maxNumBikesIfNotNull(update, body.getMax_num_bikes());
 
-        Query q = new Query(C.id(parkingAreaObjectId).and(UpdateParkingArea.parkingStationId).is(parkingStationObjectId));
+        Query q = new Query(C.id(parkingAreaId).and(UpdateParkingArea.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingAreas(parkingAreaId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -236,13 +228,8 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<ObjectId> objectIds = new LinkedList<>();
-        for (String id : ids) {
-            objectIds.add(ObjectIdUtils.force(id));
-        }
         List<ParkingArea> parkingAreas = new LinkedList<>();
-        for (ParkingArea p : simpleParkingAreaRepository.findAll(QParkingArea.parkingArea.id.in(objectIds).and(QParkingArea.parkingArea.parkingStationId.eq(parkingStationObjectId)))) {
+        for (ParkingArea p : simpleParkingAreaRepository.findAll(QParkingArea.parkingArea.id.in(ids).and(QParkingArea.parkingArea.parkingStationId.eq(parkingStationId)))) {
             parkingAreas.add(p);
         }
         simpleParkingAreaRepository.deleteAll(parkingAreas);

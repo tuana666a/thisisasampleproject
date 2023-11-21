@@ -1,12 +1,9 @@
 package vn.parkngo.cloud.backend.models;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.Setter;
-import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Getter
@@ -15,8 +12,7 @@ import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 @GenerateUpdateTemplate
 public class ParkingStationCurrentNumParkingCards {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
+    private String id; // has the same id as parking station
     private Long currentNumMonthlyParkingCards = 0L;
     private Long currentNumDailyParkingCards = 0L;
 
@@ -27,7 +23,7 @@ public class ParkingStationCurrentNumParkingCards {
     private Long currentNumInParkingStationParkingCards = 0L;
     private Long currentNumOutParkingStationParkingCards = 0L;
 
-    public ParkingStationCurrentNumParkingCards(ObjectId id) {
+    public ParkingStationCurrentNumParkingCards(String id) {
         this.id = id;
     }
 }

@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.services;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,9 +25,9 @@ public class ParkingStationService {
     public ParkingStationService() {
     }
 
-    public List<ParkingStation> findLinkingParkingStations(ObjectId parkingStationId) {
+    public List<ParkingStation> findLinkingParkingStations(String parkingStationId) {
         QParkingStationLinking q = QParkingStationLinking.parkingStationLinking;
-        Set<ObjectId> ids = new HashSet<>();
+        Set<String> ids = new HashSet<>();
         for (ParkingStationLinking linking : simpleParkingStationLinkingRepository.findAll(q.id1.eq(parkingStationId).or(q.id2.eq(parkingStationId)))) {
             ids.add(linking.getId());
         }
@@ -39,11 +38,11 @@ public class ParkingStationService {
         return parkingStations;
     }
 
-    public boolean isLinking(ObjectId id1, ObjectId id2) {
+    public boolean isLinking(String id1, String id2) {
         return simpleParkingStationLinkingRepository.existsById1AndId2(id1, id2) || simpleParkingStationLinkingRepository.existsById1AndId2(id2, id1);
     }
 
-    public ParkingStationCurrentStatusResponse getCurrentStatusById(ObjectId parkingStationId) throws NotFoundException {
+    public ParkingStationCurrentStatusResponse getCurrentStatusById(String parkingStationId) throws NotFoundException {
         // TODO: cache
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         ParkingStationCurrentNumVehicles currentNumVehicles = simpleParkingStationCurrentNumVehiclesRepository.findById(parkingStationId).orElse(new ParkingStationCurrentNumVehicles(parkingStationId));
@@ -59,10 +58,9 @@ public class ParkingStationService {
         return currentStatusResponse;
     }
 
-    public ParkingStationCurrentStatusResponse getCurrentStatusByIdAndHeadquarterId(ObjectId parkingStationId, ObjectId headquarterId) throws NotFoundException {
+    public ParkingStationCurrentStatusResponse getCurrentStatusByIdAndHeadquarterId(String parkingStationId, String headquarterId) throws NotFoundException {
         // TODO: cache
-        QParkingStation q = QParkingStation.parkingStation;
-        ParkingStation parkingStation = simpleParkingStationRepository.findOne(q.id.eq(parkingStationId).and(q.headquarterId.eq(headquarterId))).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        ParkingStation parkingStation = simpleParkingStationRepository.findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId))).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         ParkingStationCurrentNumVehicles currentNumVehicles = simpleParkingStationCurrentNumVehiclesRepository.findById(parkingStationId).orElse(new ParkingStationCurrentNumVehicles(parkingStationId));
         ParkingStationCurrentNumParkingCards currentNumParkingCards = simpleParkingStationCurrentNumParkingCardsRepository.findById(parkingStationId).orElse(new ParkingStationCurrentNumParkingCards(parkingStationId));
         ParkingStationDeviceStatus deviceStatus = simpleParkingStationDeviceStatusRepository.findById(parkingStationId).orElse(new ParkingStationDeviceStatus(parkingStationId));

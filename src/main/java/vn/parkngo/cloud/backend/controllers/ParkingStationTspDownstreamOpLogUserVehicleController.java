@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.controllers;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -19,7 +18,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleCheckpointRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleRepository;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
@@ -41,50 +39,44 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
     @Autowired
     private RabbitTemplate rabbitTemplate;
 
-    @GetMapping("/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/{opId}/nexts")
+    @GetMapping("/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/{opLogId}/nexts")
     public ResponseEntity<BaseResponse<List<TspDownstreamOpLogUserVehicle>>> nexts(
             @PathVariable("parkingStationId") String parkingStationId,
-            @PathVariable("opId") String opId
+            @PathVariable("opLogId") String opLogId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId opObjectId = ObjectIdUtils.force(opId);
-
-        Criteria c = C.id.gt(opObjectId)
-                .and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationObjectId)
+        Criteria c = C.id.gt(opLogId)
+                .and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)
                 .and(UpdateTspDownstreamOpLogUserVehicle.ack).is(false);
         List<TspDownstreamOpLogUserVehicle> opLogs = mongoTemplate.find(new Query(c).limit(50), TspDownstreamOpLogUserVehicle.class);
 
         return ResponseEntity.ok(BaseResponse.success(opLogs));
     }
 
-    @PutMapping("/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/{opId}/ack")
+    @PutMapping("/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/{opLogId}/ack")
     public ResponseEntity<BaseResponse<String>> ack(
             @PathVariable("parkingStationId") String parkingStationId,
-            @PathVariable("opId") String opId
+            @PathVariable("opLogId") String opLogId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId softwareAccountId = ObjectIdUtils.force(accountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId opObjectId = ObjectIdUtils.force(opId);
         mongoTemplate.updateFirst(
-                new Query(C.id(opObjectId).and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationObjectId)),
+                new Query(C.id(opLogId).and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
                 UpdateTspDownstreamOpLogUserVehicle.ack(true),
                 TspDownstreamOpLogUserVehicle.class
         );
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = simpleTspDownstreamOpLogUserVehicleCheckpointRepository
-                .findOne(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.parkingStationId.eq(parkingStationObjectId)
-                        .and(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.softwareAccountId.eq(softwareAccountId)))
+                .findOne(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.parkingStationId.eq(parkingStationId)
+                        .and(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.softwareAccountId.eq(accountId)))
                 .orElseGet(() -> {
                     TspDownstreamOpLogUserVehicleCheckpoint c = new TspDownstreamOpLogUserVehicleCheckpoint();
-                    c.setParkingStationId(parkingStationObjectId);
-                    c.setSoftwareAccountId(softwareAccountId);
+                    c.setParkingStationId(parkingStationId);
+                    c.setSoftwareAccountId(accountId);
                     return c;
                 });
-        if (ObjectIdUtils.gt(opObjectId, checkpoint.getOpId())) {
-            checkpoint.setOpId(opObjectId);
+        if (opLogId.compareTo(checkpoint.getOpLogId()) > 0) {
+            checkpoint.setOpLogId(opLogId);
             simpleTspDownstreamOpLogUserVehicleCheckpointRepository.save(checkpoint);
         }
-        return ResponseEntity.ok(BaseResponse.success(opObjectId.toString()));
+        return ResponseEntity.ok(BaseResponse.success(opLogId));
     }
 
     @GetMapping("/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/checkpoint")
@@ -92,14 +84,10 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
         QTspDownstreamOpLogUserVehicleCheckpoint q = QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint;
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = simpleTspDownstreamOpLogUserVehicleCheckpointRepository
-                .findOne(q.softwareAccountId.eq(accountObjectId).and(q.parkingStationId.eq(parkingStationObjectId)))
+                .findOne(q.softwareAccountId.eq(accountId).and(q.parkingStationId.eq(parkingStationId)))
                 .orElse(new TspDownstreamOpLogUserVehicleCheckpoint());
-
         return ResponseEntity.ok(BaseResponse.success(checkpoint));
     }
 }

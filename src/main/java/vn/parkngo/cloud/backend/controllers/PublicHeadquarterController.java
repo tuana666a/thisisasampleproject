@@ -5,7 +5,6 @@ import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -29,7 +28,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -107,8 +105,7 @@ public class PublicHeadquarterController {
     public ResponseEntity<BaseResponse<Headquarter>> findById(
             @NotBlank @NotNull @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterObjectId)
+        Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
         return ResponseEntity.ok(BaseResponse.success(headquarter));
     }

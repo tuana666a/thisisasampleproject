@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -12,7 +11,6 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingBooking;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingBookingRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import java.util.List;
 
@@ -27,8 +25,7 @@ public class ParkingStationParkingBookingController {
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<ParkingBooking> bookings = simpleParkingBookingRepository.findByParkingStationId(parkingStationObjectId);
+        List<ParkingBooking> bookings = simpleParkingBookingRepository.findByParkingStationId(parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(bookings));
     }
 }

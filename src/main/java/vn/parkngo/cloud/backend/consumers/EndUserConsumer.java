@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.consumers;
 
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,12 +10,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import vn.parkngo.cloud.backend.exceptions.InvalidObjectIdException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -38,7 +35,7 @@ public class EndUserConsumer {
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, autoDelete = "false"))
     public void createHasParkingCardByPhoneNumber(ParkingCard parkingCard) {
         try {
-            ObjectId parkingCardId = parkingCard.getId();
+            String parkingCardId = parkingCard.getId();
             String customerPhoneNumber = parkingCard.getCustomerPhoneNumber();
 
             if (!StringUtils.hasText(customerPhoneNumber)) {
@@ -53,7 +50,7 @@ public class EndUserConsumer {
             String reason = NS.create().phoneNumbers(customerPhoneNumber).build();
 
             QEndUserHasParkingCard qHas = QEndUserHasParkingCard.endUserHasParkingCard;
-            ObjectId endUserAccountId = endUserAccount.getId();
+            String endUserAccountId = endUserAccount.getId();
             EndUserHasParkingCard existed = simpleEndUserHasParkingCardRepository
                     .findOne(qHas.parkingCardId.eq(parkingCardId).and(qHas.endUserAccountId.eq(endUserAccountId)))
                     .orElse(null);
@@ -85,16 +82,11 @@ public class EndUserConsumer {
     }
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.DELETE_END_USER_HAS_PARKING_CARD_BY_PARKING_CARD_ID, autoDelete = "false"))
-    public void deleteHasParkingCardByParkingCardId(String message) {
-        try {
-            ObjectId parkingCardId = ObjectIdUtils.force(message);
-            List<EndUserHasParkingCard> toBeDeleted = new LinkedList<>();
-            QEndUserHasParkingCard q = QEndUserHasParkingCard.endUserHasParkingCard;
-            simpleEndUserHasParkingCardRepository.findAll(q.parkingCardId.eq(parkingCardId)).forEach(toBeDeleted::add);
-            log.info("deleteWhenParkingCardNotFound {} {}", parkingCardId, toBeDeleted.stream().map(x -> x.getId()).collect(Collectors.toList()));
-            simpleEndUserHasParkingCardRepository.deleteAll(toBeDeleted);
-        } catch (InvalidObjectIdException e) {
-            log.error("deleteWhenParkingCardNotFound", e);
-        }
+    public void deleteHasParkingCardByParkingCardId(String parkingCardId) {
+        List<EndUserHasParkingCard> toBeDeleted = new LinkedList<>();
+        QEndUserHasParkingCard q = QEndUserHasParkingCard.endUserHasParkingCard;
+        simpleEndUserHasParkingCardRepository.findAll(q.parkingCardId.eq(parkingCardId)).forEach(toBeDeleted::add);
+        log.info("deleteWhenParkingCardNotFound {} {}", parkingCardId, toBeDeleted.stream().map(x -> x.getId()).collect(Collectors.toList()));
+        simpleEndUserHasParkingCardRepository.deleteAll(toBeDeleted);
     }
 }

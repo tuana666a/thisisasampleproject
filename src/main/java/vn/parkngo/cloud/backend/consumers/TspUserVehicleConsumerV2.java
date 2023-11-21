@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.consumers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -49,7 +48,7 @@ public class TspUserVehicleConsumerV2 {
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD_V2, autoDelete = "false"))
     public void mapToParkingCardV2(ManyMessage2<Object> message) {
         try {
-            ObjectId parkingStationId = message.getParkingStationId();
+            String parkingStationId = message.getParkingStationId();
             ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                     .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
             ObjectMapper objectMapper = new ObjectMapper();

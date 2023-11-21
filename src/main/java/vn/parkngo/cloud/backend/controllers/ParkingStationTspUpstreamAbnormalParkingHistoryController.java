@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
@@ -14,7 +13,6 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.payloads.Op;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 @RestController
 @RequestMapping("/api/parking-stations")
@@ -37,10 +35,9 @@ public class ParkingStationTspUpstreamAbnormalParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<Op<Object>> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         TspUpstreamOpLogAbnormalParkingHistory opLog = new TspUpstreamOpLogAbnormalParkingHistory();
         opLog.setCreatedAt(System.currentTimeMillis());
-        opLog.setParkingStationId(parkingStationObjectId);
+        opLog.setParkingStationId(parkingStationId);
         opLog.setOps(bodies.getData());
         mongoTemplate.save(opLog);
         // TODO: send to queue to process later

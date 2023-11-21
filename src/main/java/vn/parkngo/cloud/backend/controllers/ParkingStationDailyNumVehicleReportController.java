@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.controllers;
 
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -19,7 +18,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateDailyNumVehicleReportRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDailyNumVehicleReportRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
@@ -43,9 +41,8 @@ public class ParkingStationDailyNumVehicleReportController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateDailyNumVehicleReportRequest body
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         ParkingStationDailyNumVehicleReport report = new ParkingStationDailyNumVehicleReport();
-        report.setParkingStationId(parkingStationObjectId);
+        report.setParkingStationId(parkingStationId);
         report.setDailyNumVehicles(body.getDailyNumVehicles());
         report.setDailyNumPetrolCars(body.getDailyNumPetrolCars());
         report.setDailyNumPetrolMotorbikes(body.getDailyNumPetrolMotorbikes());
@@ -66,11 +63,11 @@ public class ParkingStationDailyNumVehicleReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateParkingStationDailyNumVehicleReport.parkingStationId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingStationDailyNumVehicleReport.parkingStationId).is(parkingStationObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingStationDailyNumVehicleReport.parkingStationId).is(parkingStationId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);

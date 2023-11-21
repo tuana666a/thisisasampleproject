@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.controllers;
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.result.UpdateResult;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -25,7 +24,6 @@ import vn.parkngo.cloud.backend.models.UpdateNotification;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleNotificationRepository;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -50,13 +48,12 @@ public class HeadquarterNotificationController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<Notification> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             Notification notification = new Notification();
             notification.setTitle(body.getTitle());
             notification.setBody(body.getBody());
-            notification.setHeadquarterId(headquarterObjectId);
+            notification.setHeadquarterId(headquarterId);
             notification.setData(body.getData());
             notification.setCreatedAt(System.currentTimeMillis());
             notification.setNotifyAt(body.getNotifyAt());
@@ -74,14 +71,12 @@ public class HeadquarterNotificationController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-
         List<Notification> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             Notification notification = new Notification();
             notification.setTitle(body.getTitle());
             notification.setBody(body.getBody());
-            notification.setHeadquarterId(headquarterObjectId);
+            notification.setHeadquarterId(headquarterId);
             notification.setData(body.getData());
             notification.setCreatedAt(System.currentTimeMillis());
             notification.setNotifyAt(System.currentTimeMillis());
@@ -106,11 +101,10 @@ public class HeadquarterNotificationController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateNotificationRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Notification notification = new Notification();
         notification.setTitle(body.getTitle());
         notification.setBody(body.getBody());
-        notification.setHeadquarterId(headquarterObjectId);
+        notification.setHeadquarterId(headquarterId);
         notification.setData(body.getData());
         notification.setCreatedAt(System.currentTimeMillis());
         notification.setNotifyAt(body.getNotifyAt());
@@ -128,11 +122,11 @@ public class HeadquarterNotificationController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateNotification.headquarterId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateNotification.headquarterId).is(headquarterObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateNotification.headquarterId).is(headquarterId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -146,9 +140,6 @@ public class HeadquarterNotificationController {
             @PathVariable("notificationId") String notificationId,
             @Valid @RequestBody UpdateNotificationRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
-
         Update update = new Update();
         UpdateNotification.titleIfNotNull(update, body.getTitle());
         UpdateNotification.bodyIfNotNull(update, body.getBody());
@@ -157,7 +148,7 @@ public class HeadquarterNotificationController {
         UpdateNotification.imageIfNotNull(update, body.getImage());
         UpdateNotification.targetEndUserIfNotNull(update, body.getTargetEndUser());
 
-        Query q = new Query(C.id(notificationObjectId).and(UpdateNotification.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
@@ -171,9 +162,7 @@ public class HeadquarterNotificationController {
             @PathVariable("notificationId") String notificationId,
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
-        Query q = new Query(C.id(notificationObjectId).and(UpdateNotification.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateNotification.targetEndUser(body.getTargetEndUser()), Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
@@ -186,11 +175,8 @@ public class HeadquarterNotificationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
-        QNotification q = QNotification.notification;
         Notification notification = simpleNotificationRepository
-                .findOne(q.headquarterId.eq(headquarterObjectId).and(q.id.eq(notificationObjectId)))
+                .findOne(QNotification.notification.headquarterId.eq(headquarterId).and(QNotification.notification.id.eq(notificationId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId)));
         return ResponseEntity.ok(BaseResponse.success(notification));
     }
@@ -200,11 +186,8 @@ public class HeadquarterNotificationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
-        QNotification q = QNotification.notification;
         Notification notification = simpleNotificationRepository
-                .findOne(q.id.eq(notificationObjectId).and(q.headquarterId.eq(headquarterObjectId)))
+                .findOne(QNotification.notification.id.eq(notificationId).and(QNotification.notification.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId)));
         simpleNotificationRepository.delete(notification);
         return ResponseEntity.ok(BaseResponse.success(notification));

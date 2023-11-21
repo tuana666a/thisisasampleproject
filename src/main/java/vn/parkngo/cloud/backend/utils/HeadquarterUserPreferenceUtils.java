@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.utils;
 
-import org.bson.types.ObjectId;
 import vn.parkngo.cloud.backend.constants.AvailableLanguage;
 import vn.parkngo.cloud.backend.models.HeadquarterUserPreference;
 
@@ -11,7 +10,7 @@ public class HeadquarterUserPreferenceUtils {
         return preference;
     }
 
-    public static HeadquarterUserPreference createWithAccountId(ObjectId accountId) {
+    public static HeadquarterUserPreference createWithAccountId(String accountId) {
         HeadquarterUserPreference preference = HeadquarterUserPreferenceUtils.create();
         preference.setHeadquarterUserAccountId(accountId);
         return preference;

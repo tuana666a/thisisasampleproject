@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.consumers;
 
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -20,7 +19,6 @@ import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.TspUtils;
 
@@ -41,10 +39,9 @@ public class ParkingCardConsumer {
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, autoDelete = "false"))
     public void createTspUserVehicleUpdatedOpLog(String parkingCardId) {
         try {
-            ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
-            ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardObjectId)
+            ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId)
                     .orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
-            ObjectId parkingStationObjectId = parkingCard.getParkingStationId();
+            String parkingStationId = parkingCard.getParkingStationId();
             String uvId = parkingCard.getTspUserVehicleId();
             TspUserVehicle uv = new TspUserVehicle();
             uv.setId(uvId);
@@ -97,7 +94,7 @@ public class ParkingCardConsumer {
 
             TspDownstreamOpLogUserVehicle opLog = new TspDownstreamOpLogUserVehicle();
             opLog.setOps(ops);
-            opLog.setParkingStationId(parkingStationObjectId);
+            opLog.setParkingStationId(parkingStationId);
             opLog.setCreatedAt(System.currentTimeMillis());
 
             TspDownstreamOpLogUserVehicle savedOpLog = simpleTspDownstreamOpLogUserVehicleRepository.save(opLog);
@@ -110,9 +107,8 @@ public class ParkingCardConsumer {
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, autoDelete = "false"))
     public void createTspUserVehicleCreatedOpLog(String parkingCardId) {
         try {
-            ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
-            ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardObjectId).orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
-            ObjectId parkingStationObjectId = parkingCard.getParkingStationId();
+            ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId).orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
+            String parkingStationId = parkingCard.getParkingStationId();
             String uvId = TspUtils.genTspUserVehicleId();
             TspUserVehicle uv = new TspUserVehicle();
             uv.setUser(new TspUser());
@@ -164,12 +160,12 @@ public class ParkingCardConsumer {
 
             TspDownstreamOpLogUserVehicle opLog = new TspDownstreamOpLogUserVehicle();
             opLog.setOps(ops);
-            opLog.setParkingStationId(parkingStationObjectId);
+            opLog.setParkingStationId(parkingStationId);
             opLog.setCreatedAt(System.currentTimeMillis());
 
             TspDownstreamOpLogUserVehicle savedOpLog = simpleTspDownstreamOpLogUserVehicleRepository.save(opLog);
             log.info("createTspUserVehicleCreatedOpLog card {} uv {} op-logs {}", parkingCardId, uvId, savedOpLog.getId());
-            mongoTemplate.updateFirst(Q.id(parkingCardObjectId), UpdateParkingCard.tspUserVehicleId(uvId), ParkingCard.class);
+            mongoTemplate.updateFirst(Q.id(parkingCardId), UpdateParkingCard.tspUserVehicleId(uvId), ParkingCard.class);
         } catch (SafeException e) {
             log.info("createTspUserVehicleCreatedOpLog {}", e.toResponse());
         }

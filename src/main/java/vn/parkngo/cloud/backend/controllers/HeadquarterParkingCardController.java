@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.controllers;
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.result.UpdateResult;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -27,7 +26,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
@@ -59,11 +57,10 @@ public class HeadquarterParkingCardController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<ParkingCard> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
-                if (!headquarterService.existsById(headquarterObjectId)) {
+                if (!headquarterService.existsById(headquarterId)) {
                     throw new NotFoundException(NS.create().headquarters(headquarterId));
                 }
 
@@ -73,7 +70,7 @@ public class HeadquarterParkingCardController {
 
                 ParkingCard parkingCard = new ParkingCard();
 
-                parkingCard.setHeadquarterId(headquarterObjectId);
+                parkingCard.setHeadquarterId(headquarterId);
                 parkingCard.setParkingStationId(null);
 
                 parkingCard.setType(body.getType());
@@ -116,11 +113,11 @@ public class HeadquarterParkingCardController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateParkingStation.headquarterId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingStation.headquarterId).is(headquarterObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingStation.headquarterId).is(headquarterId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -136,8 +133,6 @@ public class HeadquarterParkingCardController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
 
         Update update = new Update();
         UpdateParkingCard.type(update, body.getType());
@@ -156,7 +151,7 @@ public class HeadquarterParkingCardController {
         UpdateParkingCard.descriptionIfNotNull(update, body.getDescription());
         UpdateParkingCard.updatedAt(update, System.currentTimeMillis());
 
-        Query q = new Query(C.id(parkingCardObjectId).and(UpdateParkingCard.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(parkingCardId).and(UpdateParkingCard.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).parkingCards(parkingCardId));
@@ -171,8 +166,7 @@ public class HeadquarterParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ActivateParkingCardRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
+
 
         LocalDate startedAt = Instant.ofEpochMilli(body.getStartedAt()).atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate expiredAt = startedAt.plusMonths(body.getRegisteredMonths());
@@ -184,7 +178,7 @@ public class HeadquarterParkingCardController {
         UpdateParkingCard.activateStatus(update, ParkingCardActivateStatus.ACTIVATED);
         UpdateParkingCard.updatedAt(update, System.currentTimeMillis());
 
-        Query q = new Query(C.id(parkingCardObjectId).and(UpdateParkingCard.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(parkingCardId).and(UpdateParkingCard.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).parkingCards(parkingCardId));
@@ -198,14 +192,9 @@ public class HeadquarterParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingCardObjectId = ObjectIdUtils.force(parkingCardId);
-
-        ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndHeadquarterId(parkingCardObjectId, headquarterObjectId)
+        ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndHeadquarterId(parkingCardId, headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingCards(parkingCardId)));
-
         simpleParkingCardRepository.deleteById(parkingCard.getId());
-
         return ResponseEntity.ok(BaseResponse.success(parkingCard));
     }
 }

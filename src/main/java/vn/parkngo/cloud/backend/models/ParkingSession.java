@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.models;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
@@ -13,44 +12,32 @@ import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 @Document(collection = "parkingSession")
 @Getter
 @Setter
-@NoArgsConstructor
 @GenerateUpdateTemplate
 public class ParkingSession {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingStationId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId headquarterId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingHistoryInId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingHistoryOutId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingHistoryId;
+    private String id;
+    private String parkingStationId;
+    private String headquarterId;
+    private String parkingHistoryInId;
+    private String parkingHistoryOutId;
+    private String parkingHistoryId;
     private String tspParkingHistoryId;
-
     private String parkingStationName;
     private String parkingStationAddress;
     private String parkingStationMapUrl;
     private Double parkingStationLatitude;
     private Double parkingStationLongitude;
-
     private String parkingVehiclePlateNumber;
     private Integer parkingVehicleType;
     private String parkingVehicleBrand;
     private String parkingVehicleColor;
-
     private String customerPhoneNumber;
     private String customerFullName;
     private String customerName;
     private String customerAddress;
     private String customerEmail;
     private String customerUsername;
-
     private Double money;
-
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId imageInFileId;
     @JsonSerialize(using = ToStringSerializer.class)
@@ -59,16 +46,21 @@ public class ParkingSession {
     private ObjectId overviewImageInFileId;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId overviewImageOutFileId;
-
     private String tspWarningInMessage;
     private String tspWarningOutMessage;
     private String tspUserDepartment;
     private String tspNearCard;
     private String tspFarCard;
-
     private Long inAt;
     private Long outAt;
-
     private Long createdAt;
     private Integer status;
+
+    public ParkingSession() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "session-" + new ObjectId();
+    }
 }

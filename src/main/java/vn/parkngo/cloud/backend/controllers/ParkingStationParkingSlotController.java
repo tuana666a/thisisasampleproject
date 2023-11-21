@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -16,7 +15,6 @@ import vn.parkngo.cloud.backend.payloads.CreateParkingSlotRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSlotRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -37,8 +35,7 @@ public class ParkingStationParkingSlotController {
     public ResponseEntity<BaseResponse<List<ParkingSlot>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        List<ParkingSlot> parkingSlots = simpleParkingSlotRepository.findByParkingStationId(parkingStationObjectId);
+        List<ParkingSlot> parkingSlots = simpleParkingSlotRepository.findByParkingStationId(parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(parkingSlots));
     }
 
@@ -47,9 +44,7 @@ public class ParkingStationParkingSlotController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingSlotRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         List<ParkingSlot> parkingSlots = bodies.getData().stream().map(body -> {
@@ -81,13 +76,11 @@ public class ParkingStationParkingSlotController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingSlot> toBeDeleted = new LinkedList<>();
 
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
-                ObjectId parkingSlotObjectId = ObjectIdUtils.force(id);
-                ParkingSlot slot = simpleParkingSlotRepository.findByIdAndParkingStationId(parkingSlotObjectId, parkingStationObjectId)
+                ParkingSlot slot = simpleParkingSlotRepository.findByIdAndParkingStationId(id, parkingStationId)
                         .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingSlots(id)));
                 toBeDeleted.add(slot);
                 return BaseResponse.success();

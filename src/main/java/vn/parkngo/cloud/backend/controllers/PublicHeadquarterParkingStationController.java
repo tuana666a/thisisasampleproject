@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -21,7 +20,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDeviceStatusRep
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import java.util.List;
 
@@ -49,12 +47,11 @@ public class PublicHeadquarterParkingStationController {
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        if (!headquarterService.existsById(headquarterObjectId)) {
+        if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
 
-        List<ParkingStation> parkingStations = simpleParkingStationRepository.findByHeadquarterId(ObjectIdUtils.force(headquarterId));
+        List<ParkingStation> parkingStations = simpleParkingStationRepository.findByHeadquarterId(headquarterId);
 
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
@@ -64,9 +61,7 @@ public class PublicHeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationObjectId, headquarterObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
@@ -76,9 +71,7 @@ public class PublicHeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusByIdAndHeadquarterId(parkingStationObjectId, headquarterObjectId);
+        ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusByIdAndHeadquarterId(parkingStationId, headquarterId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
 }

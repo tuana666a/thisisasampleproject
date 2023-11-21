@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.cronjobs;
 
 import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -64,8 +63,8 @@ public class CronCreateParkingStationRevenueReport {
         AggregationResults<SumParkingStationRevenue> results = mongoTemplate.aggregate(agg, SumParkingStationRevenue.class);
 
         results.getMappedResults().forEach(sum -> {
-            ObjectId parkingStationObjectId = sum.getParkingStationId();
-            simpleParkingStationRepository.findById(parkingStationObjectId).ifPresent(parkingStation -> {
+            String parkingStationId = sum.getParkingStationId();
+            simpleParkingStationRepository.findById(parkingStationId).ifPresent(parkingStation -> {
                 BooleanExpression query = QParkingStationDailyRevenue.parkingStationDailyRevenue.parkingStationId.eq(parkingStation.getId())
                         .and(QParkingStationDailyRevenue.parkingStationDailyRevenue.reportTimeId.eq(reportTimeId));
                 if (simpleParkingStationDailyRevenueRepository.exists(query)) {
@@ -78,14 +77,14 @@ public class CronCreateParkingStationRevenueReport {
                 report.setYear(yesterday.getYear());
                 report.setMonth(yesterday.getMonthValue());
                 report.setDayOfMonth(yesterday.getDayOfMonth());
-                report.setParkingStationId(parkingStationObjectId);
+                report.setParkingStationId(parkingStationId);
                 report.setRevenue(sum.getTotalRevenue());
                 report.setDailyParkingCardRevenue(sum.getTotalDailyParkingCardRevenue());
                 report.setMonthlyParkingCardRevenue(sum.getTotalMonthlyParkingCardRevenue());
                 report.setUnit(parkingStation.getParkingFeeUnit());
                 report.setCreatedAt(System.currentTimeMillis());
                 simpleParkingStationDailyRevenueRepository.save(report);
-                log.info("parking-station {} daily-revenue reportTimeId {} parking-stations {}", parkingStationObjectId, reportTimeId, parkingStation.getId());
+                log.info("parking-station {} daily-revenue reportTimeId {} parking-stations {}", parkingStationId, reportTimeId, parkingStation.getId());
             });
         });
     }
@@ -115,8 +114,8 @@ public class CronCreateParkingStationRevenueReport {
         AggregationResults<SumParkingStationRevenue> results = mongoTemplate.aggregate(agg, SumParkingStationRevenue.class);
 
         results.getMappedResults().forEach(sum -> {
-            ObjectId parkingStationObjectId = sum.getParkingStationId();
-            simpleParkingStationRepository.findById(parkingStationObjectId).ifPresent(parkingStation -> {
+            String parkingStationId = sum.getParkingStationId();
+            simpleParkingStationRepository.findById(parkingStationId).ifPresent(parkingStation -> {
                 BooleanExpression matchParkingStation = QParkingStationMonthlyRevenue.parkingStationMonthlyRevenue.parkingStationId.eq(parkingStation.getId());
                 BooleanExpression matchReportTimeId = QParkingStationMonthlyRevenue.parkingStationMonthlyRevenue.reportTimeId.eq(reportTimeId);
                 if (simpleParkingStationMonthlyRevenueRepository.exists(matchParkingStation.and(matchReportTimeId))) {
@@ -129,14 +128,14 @@ public class CronCreateParkingStationRevenueReport {
                 report.setYear(lastMonth.getYear());
                 report.setMonth(lastMonth.getMonthValue());
                 report.setDayOfMonth(lastMonth.getDayOfMonth());
-                report.setParkingStationId(parkingStationObjectId);
+                report.setParkingStationId(parkingStationId);
                 report.setRevenue(sum.getTotalRevenue());
                 report.setDailyParkingCardRevenue(sum.getTotalDailyParkingCardRevenue());
                 report.setMonthlyParkingCardRevenue(sum.getTotalMonthlyParkingCardRevenue());
                 report.setUnit(parkingStation.getParkingFeeUnit());
                 report.setCreatedAt(System.currentTimeMillis());
                 simpleParkingStationMonthlyRevenueRepository.save(report);
-                log.info("parking-station {} monthly-revenue reportTimeId {} parking-stations {}", parkingStationObjectId, reportTimeId, parkingStation.getId());
+                log.info("parking-station {} monthly-revenue reportTimeId {} parking-stations {}", parkingStationId, reportTimeId, parkingStation.getId());
             });
         });
     }

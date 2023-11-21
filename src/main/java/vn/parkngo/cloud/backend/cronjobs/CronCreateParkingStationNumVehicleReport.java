@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -64,7 +63,7 @@ public class CronCreateParkingStationNumVehicleReport {
         AggregationResults<CountNumVehicle> results = mongoTemplate.aggregate(agg, CountNumVehicle.class);
 
         results.getMappedResults().forEach(count -> {
-            ObjectId parkingStationId = count.getParkingStationId();
+            String parkingStationId = count.getParkingStationId();
 
             ParkingStationDailyNumVehicleReport report = simpleParkingStationDailyNumVehicleReportRepository
                     .findOne(QParkingStationDailyNumVehicleReport.parkingStationDailyNumVehicleReport.parkingStationId.eq(parkingStationId)

@@ -71,18 +71,16 @@ public class HeadquarterParkingStationSimpleAdController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateSimpleAdRequest> bodies
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<SimpleAd> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
-                if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationObjectId, headquarterObjectId)) {
+                if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationId, headquarterId)) {
                     throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
                 }
 
                 SimpleAd ad = new SimpleAd();
-                ad.setHeadquarterId(headquarterObjectId);
-                ad.setParkingStationId(parkingStationObjectId);
+                ad.setHeadquarterId(headquarterId);
+                ad.setParkingStationId(parkingStationId);
                 ad.setTitle(body.getTitle());
                 ad.setContent(body.getContent());
                 ad.setLink(body.getLink());
@@ -113,14 +111,14 @@ public class HeadquarterParkingStationSimpleAdController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateSimpleAd.headquarterId, UpdateSimpleAd.parkingStationId);
         QueryResolver resolver = new QueryResolver(opts);
         Criteria criteria = resolver.resolveCriteria(queries)
-                .and(UpdateSimpleAd.headquarterId).is(headquarterObjectId)
-                .and(UpdateSimpleAd.parkingStationId).is(parkingStationObjectId);
+                .and(UpdateSimpleAd.headquarterId).is(headquarterId)
+                .and(UpdateSimpleAd.parkingStationId).is(parkingStationId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -135,9 +133,7 @@ public class HeadquarterParkingStationSimpleAdController {
             @PathVariable("simpleAdId") String simpleAdId,
             @Valid @RequestBody UpdateSimpleAdRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
+
 
         Update update = new Update();
 
@@ -153,9 +149,9 @@ public class HeadquarterParkingStationSimpleAdController {
         UpdateSimpleAd.targetEndUserIfNotNull(update, body.getTargetEndUser());
 
         UpdateSimpleAd.updatedAt(update, System.currentTimeMillis());
-        Query q = new Query(C.id(simpleAdObjectId)
-                .and(UpdateSimpleAd.parkingStationId).is(parkingStationObjectId)
-                .and(UpdateSimpleAd.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(simpleAdId)
+                .and(UpdateSimpleAd.parkingStationId).is(parkingStationId)
+                .and(UpdateSimpleAd.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId));
@@ -170,21 +166,17 @@ public class HeadquarterParkingStationSimpleAdController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
-
-        if (!headquarterService.existsById(headquarterObjectId)) {
+        if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
 
-        if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(ObjectIdUtils.force(parkingStationId), ObjectIdUtils.force(headquarterId))) {
+        if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationId, headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
         }
 
-        SimpleAd simpleAd = simpleSimpleAdRepository.findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterObjectId)
-                        .and(QSimpleAd.simpleAd.parkingStationId.eq(parkingStationObjectId))
-                        .and(QSimpleAd.simpleAd.id.eq(simpleAdObjectId)))
+        SimpleAd simpleAd = simpleSimpleAdRepository.findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId)
+                        .and(QSimpleAd.simpleAd.parkingStationId.eq(parkingStationId))
+                        .and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId)));
 
         simpleSimpleAdRepository.deleteById(simpleAd.getId());
@@ -198,12 +190,9 @@ public class HeadquarterParkingStationSimpleAdController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
-        SimpleAd simpleAd = simpleSimpleAdRepository.findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterObjectId)
-                        .and(QSimpleAd.simpleAd.parkingStationId.eq(parkingStationObjectId))
-                        .and(QSimpleAd.simpleAd.id.eq(simpleAdObjectId)))
+        SimpleAd simpleAd = simpleSimpleAdRepository.findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId)
+                        .and(QSimpleAd.simpleAd.parkingStationId.eq(parkingStationId))
+                        .and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getPreviewImageFileId();
@@ -232,12 +221,9 @@ public class HeadquarterParkingStationSimpleAdController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
-        SimpleAd simpleAd = simpleSimpleAdRepository.findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterObjectId)
-                        .and(QSimpleAd.simpleAd.parkingStationId.eq(parkingStationObjectId))
-                        .and(QSimpleAd.simpleAd.id.eq(simpleAdObjectId)))
+        SimpleAd simpleAd = simpleSimpleAdRepository.findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId)
+                        .and(QSimpleAd.simpleAd.parkingStationId.eq(parkingStationId))
+                        .and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getIconFileId();

@@ -1,32 +1,29 @@
 package vn.parkngo.cloud.backend.models;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "parkingStationLinking")
-@NoArgsConstructor
 @Getter
 @Setter
 @GenerateUpdateTemplate
 public class ParkingStationLinking {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id1;
-
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id2;
-
+    private String id;
+    private String id1;
+    private String id2;
     private String createdBy;
-
     private Long createdAt;
+
+    public ParkingStationLinking() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "link-" + new ObjectId();
+    }
 }

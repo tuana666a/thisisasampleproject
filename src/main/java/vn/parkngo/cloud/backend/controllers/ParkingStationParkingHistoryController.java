@@ -31,7 +31,6 @@ import vn.parkngo.cloud.backend.payloads.CreateParkingHistoryRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.LinkedList;
@@ -57,15 +56,14 @@ public class ParkingStationParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateParkingHistoryRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         List<ParkingHistory> parkingHistories = new LinkedList<>();
 
         for (CreateParkingHistoryRequest body : bodies.getData()) {
             ParkingHistory parkingHistory = new ParkingHistory();
 
-            parkingHistory.setParkingStationId(parkingStationObjectId);
+            parkingHistory.setParkingStationId(parkingStationId);
             parkingHistory.setHeadquarterId(parkingStation.getHeadquarterId());
             parkingHistory.setParkingStationName(parkingStation.getName());
             parkingHistory.setParkingStationAddress(parkingStation.getAddress());
@@ -75,7 +73,7 @@ public class ParkingStationParkingHistoryController {
 
             parkingHistory.setType(body.getType());
 
-            parkingHistory.setParkingCardId(ObjectIdUtils.optional(body.getParkingCardId()));
+            parkingHistory.setParkingCardId(body.getParkingCardId());
             parkingHistory.setParkingCardType(body.getParkingCardType());
 
             parkingHistory.setCustomerName(body.getCustomerName());
@@ -107,11 +105,11 @@ public class ParkingStationParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateParkingHistory.parkingStationId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingHistory.parkingStationId).is(parkingStationObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingHistory.parkingStationId).is(parkingStationId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -124,13 +122,8 @@ public class ParkingStationParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
-
-        QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(q.parkingStationId.eq(parkingStationObjectId)
-                        .and(q.id.eq(parkingHistoryObjectId)))
+                .findOne(QParkingHistory.parkingHistory.parkingStationId.eq(parkingStationId).and(QParkingHistory.parkingHistory.id.eq(parkingHistoryId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getImageInFileId();
@@ -158,13 +151,8 @@ public class ParkingStationParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
-
-        QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(q.parkingStationId.eq(parkingStationObjectId)
-                        .and(q.id.eq(parkingHistoryObjectId)))
+                .findOne(QParkingHistory.parkingHistory.parkingStationId.eq(parkingStationId).and(QParkingHistory.parkingHistory.id.eq(parkingHistoryId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getImageOutFileId();
@@ -192,13 +180,8 @@ public class ParkingStationParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
-
-        QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(q.parkingStationId.eq(parkingStationObjectId)
-                        .and(q.id.eq(parkingHistoryObjectId)))
+                .findOne(QParkingHistory.parkingHistory.parkingStationId.eq(parkingStationId).and(QParkingHistory.parkingHistory.id.eq(parkingHistoryId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getOverviewImageInFileId();
@@ -226,13 +209,8 @@ public class ParkingStationParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
-
-        QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(q.parkingStationId.eq(parkingStationObjectId)
-                        .and(q.id.eq(parkingHistoryObjectId)))
+                .findOne(QParkingHistory.parkingHistory.parkingStationId.eq(parkingStationId).and(QParkingHistory.parkingHistory.id.eq(parkingHistoryId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getOverviewImageOutFileId();

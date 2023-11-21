@@ -29,7 +29,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
@@ -60,9 +59,7 @@ public class EndUserParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
+        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
 
         Opts opts = new Opts();
@@ -81,11 +78,8 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getImageInFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
-
-        QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(q.id.eq(parkingHistoryObjectId))
+                .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getImageInFileId();
@@ -112,11 +106,8 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getImageOutFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
-
-        QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(q.id.eq(parkingHistoryObjectId))
+                .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getImageOutFileId();
@@ -143,11 +134,8 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getOverviewImageInFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
-
-        QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(q.id.eq(parkingHistoryObjectId))
+                .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getOverviewImageInFileId();
@@ -174,11 +162,8 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getOverviewImageOutFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ObjectId parkingHistoryObjectId = ObjectIdUtils.force(parkingHistoryId);
-
-        QParkingHistory q = QParkingHistory.parkingHistory;
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(q.id.eq(parkingHistoryObjectId))
+                .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getOverviewImageOutFileId();

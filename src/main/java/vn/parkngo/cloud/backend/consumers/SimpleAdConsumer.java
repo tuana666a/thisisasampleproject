@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.consumers;
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -35,7 +34,7 @@ public class SimpleAdConsumer {
     public void notifyOne(SimpleAd simpleAd) {
         try {
             String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse("" /*all end user of headquarter*/);
-            ObjectId headquarterId = simpleAd.getHeadquarterId();
+            String headquarterId = simpleAd.getHeadquarterId();
             Opts opts = new Opts();
             opts.addIgnoredKeys(UpdateTspParkingStationDevice.parking_station_id);
             QueryResolver resolver = new QueryResolver(opts);

@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -13,7 +12,6 @@ import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserRegisterParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -32,9 +30,7 @@ public class ParkingStationEndUserController {
     public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
-        List<EndUserAccount> accounts = simpleEndUserRegisterParkingStationRepository.findByParkingStationId(parkingStationObjectId)
+        List<EndUserAccount> accounts = simpleEndUserRegisterParkingStationRepository.findByParkingStationId(parkingStationId)
                 .stream()
                 .map(x -> x.getEndUserAccountId())
                 .map(x -> simpleEndUserAccountRepository.findById(x).orElse(null))
