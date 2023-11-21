@@ -4,7 +4,6 @@ import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.mongodb.client.result.UpdateResult;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -28,7 +27,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleSoftwareAccountRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.LinkedList;
@@ -51,8 +49,8 @@ public class ParkingStationSoftwareAccountController {
     @GetMapping("/software-accounts/current")
     public ResponseEntity<BaseResponse<SoftwareAccount>> getCurrent() throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId softwareAccountObjectId = ObjectIdUtils.force(accountId);
-        SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findById(softwareAccountObjectId)
+        String softwareAccountId = accountId;
+        SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findById(softwareAccountId)
                 .orElseThrow(() -> new NotFoundException(NS.create().softwareAccounts(accountId)));
         return ResponseEntity.ok(BaseResponse.success(softwareAccount));
     }
@@ -65,11 +63,11 @@ public class ParkingStationSoftwareAccountController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateSoftwareAccount.parkingStationId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -84,9 +82,7 @@ public class ParkingStationSoftwareAccountController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
-        ObjectId softwareAccountObjectId = ObjectIdUtils.force(softwareAccountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountObjectId, parkingStationObjectId)
+        SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
 
         return ResponseEntity.ok(BaseResponse.success(softwareAccount));
@@ -98,9 +94,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId softwareAccountObjectId = ObjectIdUtils.force(softwareAccountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        Query q = new Query(C.id(softwareAccountObjectId).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationObjectId));
+        Query q = new Query(C.id(softwareAccountId).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateSoftwareAccount.apiKey(UUID.randomUUID().toString()), SoftwareAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId));
@@ -114,9 +108,8 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException, JsonProcessingException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ObjectId softwareAccountObjectId = ObjectIdUtils.force(softwareAccountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountObjectId, parkingStationObjectId)
+
+        SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
         Authentication authentication = new Authentication();
         authentication.setAccountId(softwareAccountId);
@@ -130,8 +123,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateSoftwareAccountRequest> bodies
     ) throws SafeException {
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         List<SoftwareAccount> softwareAccounts = bodies.getData().stream().map(body -> {
@@ -158,13 +150,11 @@ public class ParkingStationSoftwareAccountController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<SoftwareAccount> toBeDeleted = new LinkedList<>();
 
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
-                ObjectId objectId = ObjectIdUtils.force(id);
-                SoftwareAccount account = simpleSoftwareAccountRepository.findByIdAndParkingStationId(objectId, parkingStationObjectId)
+                SoftwareAccount account = simpleSoftwareAccountRepository.findByIdAndParkingStationId(id, parkingStationId)
                         .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(id)));
                 toBeDeleted.add(account);
                 return BaseResponse.success();

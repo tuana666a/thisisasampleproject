@@ -1,22 +1,21 @@
 package vn.parkngo.cloud.backend.repositories;
 
-import org.bson.types.ObjectId;
 import org.springframework.stereotype.Repository;
 import vn.parkngo.cloud.backend.models.ParkingCardAccessControl;
 
 @Repository
-public interface SimpleParkingCardAccessControlRepository extends SimpleRepository<ParkingCardAccessControl, ObjectId> {
-    boolean existsByParkingCardIdAndParkingStationIdAndHeadquarterId(String parkingCardId, ObjectId parkingStationId, ObjectId headquarterId);
+public interface SimpleParkingCardAccessControlRepository extends SimpleRepository<ParkingCardAccessControl, String> {
+    boolean existsByParkingCardIdAndParkingStationIdAndHeadquarterId(String parkingCardId, String parkingStationId, String headquarterId);
 
-    boolean existsByParkingCardIdAndParkingStationId(String parkingCardId, ObjectId parkingStationId);
+    boolean existsByParkingCardIdAndParkingStationId(String parkingCardId, String parkingStationId);
 
     boolean existsByParkingCardIdAndParkingStationCode(String parkingCardId, String parkingStationCode);
 
-    boolean existsByParkingCardIdAndHeadquarterId(String parkingCardId, ObjectId headquarterId);
+    boolean existsByParkingCardIdAndHeadquarterId(String parkingCardId, String headquarterId);
 
     boolean existsByParkingCardIdAndHeadquarterCode(String parkingCardId, String headquarterCode);
 
     boolean existsByParkingCardCodeAndParkingStationCode(String parkingCardCode, String parkingStationCode);
 
-    boolean existsByParkingCardCodeAndParkingStationId(String parkingCardCode, ObjectId parkingStationId);
+    boolean existsByParkingCardCodeAndParkingStationId(String parkingCardCode, String parkingStationId);
 }

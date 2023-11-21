@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.controllers;
 
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -26,7 +25,6 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationNotificationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -61,19 +59,16 @@ public class HeadquarterParkingStationParkingStationNotificationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         List<ParkingStationNotification> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
-                if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationObjectId, headquarterObjectId)) {
+                if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationId, headquarterId)) {
                     throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
                 }
-
                 ParkingStationNotification notification = new ParkingStationNotification();
                 notification.setTitle(body.getTitle());
                 notification.setBody(body.getBody());
-                notification.setHeadquarterId(headquarterObjectId);
+                notification.setHeadquarterId(headquarterId);
                 notification.setData(body.getData());
                 notification.setCreatedAt(System.currentTimeMillis());
                 notification.setNotifyAt(body.getNotifyAt());
@@ -97,14 +92,14 @@ public class HeadquarterParkingStationParkingStationNotificationController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateParkingStationNotification.headquarterId, UpdateParkingStationNotification.parkingStationId);
         QueryResolver resolver = new QueryResolver(opts);
         Criteria criteria = resolver.resolveCriteria(queries)
-                .and(UpdateParkingStationNotification.headquarterId).is(headquarterObjectId)
-                .and(UpdateParkingStationNotification.parkingStationId).is(parkingStationObjectId);
+                .and(UpdateParkingStationNotification.headquarterId).is(headquarterId)
+                .and(UpdateParkingStationNotification.parkingStationId).is(parkingStationId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -118,22 +113,18 @@ public class HeadquarterParkingStationParkingStationNotificationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("notificationId") String notificationId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        ObjectId notificationObjectId = ObjectIdUtils.force(notificationId);
-
-        if (!headquarterService.existsById(headquarterObjectId)) {
+        if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
 
-        if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(ObjectIdUtils.force(parkingStationId), ObjectIdUtils.force(headquarterId))) {
+        if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationId, headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
         }
 
         ParkingStationNotification notification = simpleParkingStationNotificationRepository
-                .findOne(QParkingStationNotification.parkingStationNotification.headquarterId.eq(headquarterObjectId)
-                        .and(QParkingStationNotification.parkingStationNotification.parkingStationId.eq(parkingStationObjectId))
-                        .and(QParkingStationNotification.parkingStationNotification.id.eq(notificationObjectId)))
+                .findOne(QParkingStationNotification.parkingStationNotification.headquarterId.eq(headquarterId)
+                        .and(QParkingStationNotification.parkingStationNotification.parkingStationId.eq(parkingStationId))
+                        .and(QParkingStationNotification.parkingStationNotification.id.eq(notificationId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).notifications(notificationId)));
 
         simpleParkingStationNotificationRepository.deleteById(notification.getId());

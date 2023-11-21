@@ -1,36 +1,33 @@
 package vn.parkngo.cloud.backend.models;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
-
-import java.util.LinkedHashMap;
 
 @Document(collection = "parkingStationNotification")
 @Getter
 @Setter
-@NoArgsConstructor
 @GenerateUpdateTemplate
 public class ParkingStationNotification {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId headquarterId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingStationId;
-
-    private LinkedHashMap data;
+    private String id; // TODO: mongodb clustered index: faster write, range query, better for historical data.
+    private String headquarterId;
+    private String parkingStationId;
+    private Object data;
     private String title;
     private String body;
     private String image; // image url
-
     private Long createdAt;
     private Long notifyAt;
+
+    public ParkingStationNotification() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "noti-" + new ObjectId();
+    }
 }

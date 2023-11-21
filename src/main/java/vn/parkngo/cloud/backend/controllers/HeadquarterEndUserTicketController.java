@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.controllers;
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.result.UpdateResult;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -21,7 +20,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.IntegerStatusRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserTicketRepository;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import java.util.List;
 
@@ -42,11 +40,11 @@ public class HeadquarterEndUserTicketController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateEndUserTicket.headquarterId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserTicket.headquarterId).is(headquarterObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserTicket.headquarterId).is(headquarterId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -60,9 +58,7 @@ public class HeadquarterEndUserTicketController {
             @PathVariable("ticketId") String ticketId,
             @RequestBody IntegerStatusRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId ticketObjectId = ObjectIdUtils.force(ticketId);
-        Query q = new Query(C.id(ticketObjectId).and(UpdateEndUserTicket.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(ticketId).and(UpdateEndUserTicket.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserTicket.status(body.getStatus()), EndUserTicket.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().endUsers().tickets(ticketId));
         return ResponseEntity.ok(BaseResponse.success());

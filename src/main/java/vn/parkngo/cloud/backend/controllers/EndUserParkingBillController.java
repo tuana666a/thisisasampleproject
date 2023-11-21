@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.controllers;
 
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -23,7 +22,6 @@ import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.*;
 import vn.parkngo.cloud.backend.security.Authentication;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
@@ -61,23 +59,20 @@ public class EndUserParkingBillController {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        ObjectId billObjectId = ObjectIdUtils.force(billId);
-
-        if (!simpleEndUserHasParkingBillRepository.existsByEndUserAccountIdAndParkingBillId(billObjectId, accountObjectId)) {
+        if (!simpleEndUserHasParkingBillRepository.existsByEndUserAccountIdAndParkingBillId(billId, accountId)) {
             throw new ParkingBillNotBelongToEndUserException(billId, accountId);
         }
-        ParkingBill parkingBill = simpleParkingBillRepository.findById(billObjectId)
+        ParkingBill parkingBill = simpleParkingBillRepository.findById(billId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingBills(billId)));
 
         if (!Objects.equals(parkingBill.getStatus(), ParkingBillStatus.PAID)) {
             throw new ParkingBillPaidException(billId);
         }
 
-        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(accountObjectId)),
+        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(accountId)),
                 new Update().inc(UpdateEndUserAccount.balance, -(parkingBill.getValue())),
                 EndUserAccount.class);
-        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(billObjectId)),
+        mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(billId)),
                 UpdateParkingBill.status(ParkingBillStatus.PAID),
                 ParkingBill.class);
 
@@ -93,11 +88,10 @@ public class EndUserParkingBillController {
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
-        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateEndUserHasParkingBill.endUserAccountId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserHasParkingBill.endUserAccountId).is(accountObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserHasParkingBill.endUserAccountId).is(accountId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);

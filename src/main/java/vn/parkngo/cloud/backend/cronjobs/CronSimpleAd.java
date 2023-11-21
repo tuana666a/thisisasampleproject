@@ -4,7 +4,6 @@ import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.bulk.BulkWriteResult;
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
@@ -58,9 +57,9 @@ public class CronSimpleAd {
                 .and(QSimpleAd.simpleAd.alreadyBroadcastToEndUser.isFalse()));
         for (SimpleAd simpleAd : i) {
             try {
-                ObjectId simpleAdId = simpleAd.getId();
+                String simpleAdId = simpleAd.getId();
                 String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse(""); // default all end user of headquarter
-                ObjectId headquarterId = simpleAd.getHeadquarterId();
+                String headquarterId = simpleAd.getHeadquarterId();
                 Opts opts = new Opts();
                 opts.addIgnoredKeys(UpdateParkingCard.headquarterId);
                 QueryResolver resolver = new QueryResolver(opts);

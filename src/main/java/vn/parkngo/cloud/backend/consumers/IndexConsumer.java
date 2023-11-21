@@ -68,7 +68,8 @@ public class IndexConsumer {
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_PARKING_HISTORY_WHEN_VIP_QR_CONFIRMED, autoDelete = "false"))
     public void createParkingHistoryWhenVIP_QRConfirmed(VIP_QR vipQr) {
         try {
-            ParkingStation parkingStation = simpleParkingStationRepository.findById(vipQr.getParkingStationId()).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(vipQr.getParkingStationId())));
+            String parkingStationId = vipQr.getParkingStationId();
+            ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(vipQr.getParkingStationId())));
             ParkingHistory parkingHistory = new ParkingHistory();
 
             parkingHistory.setParkingStationName(parkingStation.getName());

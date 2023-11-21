@@ -1,12 +1,10 @@
 package vn.parkngo.cloud.backend.models;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "parkingGate")
@@ -15,13 +13,10 @@ import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 @GenerateUpdateTemplate
 public class ParkingGate {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingStationId;
+    private String id;
+    private String parkingStationId;
     private String area;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingAreaId;
+    private String parkingAreaId;
     private String code;
     private String alias;
     private String name;
@@ -33,4 +28,11 @@ public class ParkingGate {
     private Integer status;
     private Long createdAt;
     private String createdBy;
+    public ParkingGate() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "gate-" + new ObjectId();
+    }
 }

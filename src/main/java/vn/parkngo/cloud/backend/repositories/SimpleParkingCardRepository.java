@@ -1,7 +1,5 @@
 package vn.parkngo.cloud.backend.repositories;
 
-import org.bson.types.ObjectId;
-import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.stereotype.Repository;
 import vn.parkngo.cloud.backend.models.ParkingCard;
 
@@ -9,18 +7,18 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface SimpleParkingCardRepository extends SimpleRepository<ParkingCard, ObjectId>, QuerydslPredicateExecutor<ParkingCard> {
-    List<ParkingCard> findByParkingStationId(ObjectId parkingStationId);
+public interface SimpleParkingCardRepository extends SimpleRepository<ParkingCard, String> {
+    List<ParkingCard> findByParkingStationId(String parkingStationId);
 
-    Optional<ParkingCard> findByIdAndParkingStationId(ObjectId id, ObjectId parkingStationId);
+    Optional<ParkingCard> findByIdAndParkingStationId(String id, String parkingStationId);
 
-    Optional<ParkingCard> findByIdAndHeadquarterId(ObjectId id, ObjectId headquarterId);
+    Optional<ParkingCard> findByIdAndHeadquarterId(String id, String headquarterId);
 
-    Optional<ParkingCard> findByHeadquarterIdAndParkingStationIdAndId(ObjectId headquarterId, ObjectId parkingStationId, ObjectId id);
+    Optional<ParkingCard> findByHeadquarterIdAndParkingStationIdAndId(String headquarterId, String parkingStationId, String id);
 
-    List<ParkingCard> findByHeadquarterId(ObjectId headquarterId);
+    List<ParkingCard> findByHeadquarterId(String headquarterId);
 
-    List<ParkingCard> findByHeadquarterIdAndParkingStationId(ObjectId headquarterId, ObjectId parkingStationId);
+    List<ParkingCard> findByHeadquarterIdAndParkingStationId(String headquarterId, String parkingStationId);
 
     boolean existsByCode(String code);
 

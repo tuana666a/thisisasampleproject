@@ -54,14 +54,13 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateSimpleAdRequest> bodies
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         List<SimpleAd> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = new LinkedList<>();
         for (CreateSimpleAdRequest body : bodies.getData()) {
             SimpleAd ad = new SimpleAd();
             ad.setTitle(body.getTitle());
             ad.setContent(body.getContent());
-            ad.setHeadquarterId(headquarterObjectId);
+            ad.setHeadquarterId(headquarterId);
             ad.setLink(body.getLink());
             ad.setLinks(body.getLinks());
             ad.setPreviewImageFileId(ObjectIdUtils.force(body.getPreviewImageFileId()));
@@ -84,11 +83,10 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateSimpleAdRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         SimpleAd ad = new SimpleAd();
         ad.setTitle(body.getTitle());
         ad.setContent(body.getContent());
-        ad.setHeadquarterId(headquarterObjectId);
+        ad.setHeadquarterId(headquarterId);
         ad.setLink(body.getLink());
         ad.setLinks(body.getLinks());
         ad.setPreviewImageFileId(ObjectIdUtils.force(body.getPreviewImageFileId()));
@@ -111,11 +109,11 @@ public class HeadquarterSimpleAdController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateSimpleAd.headquarterId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateSimpleAd.headquarterId).is(headquarterObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateSimpleAd.headquarterId).is(headquarterId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -128,11 +126,8 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
-        QSimpleAd q = QSimpleAd.simpleAd;
         SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(q.headquarterId.eq(headquarterObjectId).and(q.id.eq(simpleAdObjectId)))
+                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId).and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
         return ResponseEntity.ok(BaseResponse.success(simpleAd));
     }
@@ -143,9 +138,6 @@ public class HeadquarterSimpleAdController {
             @PathVariable("simpleAdId") String simpleAdId,
             @Valid @RequestBody UpdateSimpleAdRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
-
         Update update = new Update();
         UpdateSimpleAd.titleIfNotNull(update, body.getTitle());
         UpdateSimpleAd.contentIfNotNull(update, body.getContent());
@@ -159,7 +151,7 @@ public class HeadquarterSimpleAdController {
         UpdateSimpleAd.targetEndUserIfNotNull(update, body.getTargetEndUser());
 
         UpdateSimpleAd.updatedAt(update, System.currentTimeMillis());
-        Query q = new Query(C.id(simpleAdObjectId).and(UpdateSimpleAd.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(simpleAdId).and(UpdateSimpleAd.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId));
@@ -174,14 +166,12 @@ public class HeadquarterSimpleAdController {
             @PathVariable("simpleAdId") String simpleAdId,
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
 
         Update update = new Update();
         UpdateSimpleAd.targetEndUser(update, body.getTargetEndUser());
         UpdateSimpleAd.updatedAt(update, System.currentTimeMillis());
 
-        Query q = new Query(C.id(simpleAdObjectId).and(UpdateSimpleAd.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(simpleAdId).and(UpdateSimpleAd.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId));
@@ -194,11 +184,8 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
         SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterObjectId)
-                        .and(QSimpleAd.simpleAd.id.eq(simpleAdObjectId)))
+                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId).and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getPreviewImageFileId();
@@ -226,11 +213,8 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
         SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterObjectId)
-                        .and(QSimpleAd.simpleAd.id.eq(simpleAdObjectId)))
+                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId).and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getIconFileId();
@@ -258,11 +242,8 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        ObjectId simpleAdObjectId = ObjectIdUtils.force(simpleAdId);
-        QSimpleAd q = QSimpleAd.simpleAd;
         SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(q.id.eq(simpleAdObjectId).and(q.headquarterId.eq(headquarterObjectId)))
+                .findOne(QSimpleAd.simpleAd.id.eq(simpleAdId).and(QSimpleAd.simpleAd.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
         simpleSimpleAdRepository.delete(simpleAd);
         return ResponseEntity.ok(BaseResponse.success(simpleAd));

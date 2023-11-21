@@ -4,7 +4,6 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +26,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.validations.NotInBlackListUsername;
 
 import javax.validation.Valid;
@@ -66,7 +64,8 @@ public class PublicEndUserController {
                         .and(q.isDeleted.isFalse()))
                 .orElseThrow(() -> new LoginFailedException());
 
-        EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId()).orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
+        EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
+                .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
         Authentication authentication = new Authentication();
         authentication.setNameSpace(NS.create().endUsers(account.getId()));
@@ -101,7 +100,8 @@ public class PublicEndUserController {
                         .and(q.isDeleted.isFalse()))
                 .orElseThrow(() -> new LoginFailedException());
 
-        EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId()).orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
+        EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
+                .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
         Authentication authentication = new Authentication();
         authentication.setNameSpace(NS.create().endUsers(account.getId()));
@@ -221,7 +221,6 @@ public class PublicEndUserController {
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
     ) throws SafeException {
         String phoneNumber = body.getPhoneNumber();
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
 
         if (simpleEndUserAccountRepository.existsByPhoneNumber(phoneNumber)) {
             throw new ExistedException(NS.create().phoneNumbers(phoneNumber));
@@ -232,7 +231,7 @@ public class PublicEndUserController {
         account.setName(body.getName());
         account.setAddress(body.getAddress());
         account.setEmail(body.getEmail());
-        account.setHeadquarterId(headquarterObjectId);
+        account.setHeadquarterId(headquarterId);
         account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
@@ -247,7 +246,6 @@ public class PublicEndUserController {
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
     ) throws SafeException {
         String phoneNumber = body.getPhoneNumber();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
 
         if (simpleEndUserAccountRepository.existsByPhoneNumber(phoneNumber)) {
             throw new ExistedException(NS.create().phoneNumbers(phoneNumber));
@@ -258,7 +256,7 @@ public class PublicEndUserController {
         account.setName(body.getName());
         account.setAddress(body.getAddress());
         account.setEmail(body.getEmail());
-        account.setParkingStationId(parkingStationObjectId);
+        account.setParkingStationId(parkingStationId);
         account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 

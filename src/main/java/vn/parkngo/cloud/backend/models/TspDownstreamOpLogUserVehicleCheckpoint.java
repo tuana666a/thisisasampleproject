@@ -14,18 +14,21 @@ import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 @Setter
 @GenerateUpdateTemplate
 public class TspDownstreamOpLogUserVehicleCheckpoint {
-    public static ObjectId DEFAULT_OP_ID = new ObjectId("39472ed80000000000000000"); // default 14-06-2000 @tuana9a's crush birth day
-    @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingStationId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId softwareAccountId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId opId;
+    public static ObjectId MINIMUM_OBJECT_ID = new ObjectId("39472ed80000000000000000"); // 14-06-2000
+
+    public static String genId() {
+        return "checkpoint-" + new ObjectId();
+    }
 
     public TspDownstreamOpLogUserVehicleCheckpoint() {
-        this.opId = DEFAULT_OP_ID;
+        this.id = genId();
+        this.opLogId = TspDownstreamOpLogUserVehicle.genId(MINIMUM_OBJECT_ID);
     }
+
+    @Id
+    private String id; // TODO: mongodb clustered index: faster write, range query, better for historical data.
+    private String parkingStationId;
+    private String softwareAccountId;
+    @JsonSerialize(using = ToStringSerializer.class)
+    private String opLogId;
 }

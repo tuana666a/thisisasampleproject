@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.models;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
@@ -11,42 +10,40 @@ import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "headquarter")
-@NoArgsConstructor
 @Getter
 @Setter
 @GenerateUpdateTemplate
 public class Headquarter {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-
+    private String id;
     private String code;
     private Long level;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId photo1FileId;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId photo2FileId;
-
     private String name;
     private String address;
-
     private Long totalStations = 0L;
-
     private String parkingFeeUnit;
-
     private Double dailyParkingFee = 0.0;
     private Double dailyPetrolMotorbikeParkingFee = 0.0;
     private Double dailyElectricMotorbikeParkingFee = 0.0;
     private Double dailyPetrolCarParkingFee = 0.0;
     private Double dailyElectricCarParkingFee = 0.0;
-
     private Double monthlyParkingFee = 0.0;
     private Double monthlyPetrolMotorbikeParkingFee = 0.0;
     private Double monthlyElectricMotorbikeParkingFee = 0.0;
     private Double monthlyPetrolCarParkingFee = 0.0;
     private Double monthlyElectricCarParkingFee = 0.0;
-
     private Long createdAt;
     private String createdBy;
     private Long updatedAt;
+    public Headquarter() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "hq-" + new ObjectId();
+    }
 }

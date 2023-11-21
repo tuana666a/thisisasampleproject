@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -18,7 +17,6 @@ import vn.parkngo.cloud.backend.payloads.CreateAnonymousParkingBookingRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingBookingRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSlotRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import javax.validation.Valid;
 import java.util.Objects;
@@ -42,8 +40,7 @@ public class PublicBookingController {
             @PathVariable("parkingSlotId") String parkingSlotId,
             @Valid @RequestBody CreateAnonymousParkingBookingRequest body
     ) throws SafeException {
-        ObjectId slotObjectId = ObjectIdUtils.force(parkingSlotId);
-        ParkingSlot parkingSlot = simpleParkingSlotRepository.findById(slotObjectId)
+        ParkingSlot parkingSlot = simpleParkingSlotRepository.findById(parkingSlotId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingSlots(parkingSlotId)));
 
         if (!Objects.equals(parkingSlot.getStatus(), ParkingSlotStatus.FREE)) {

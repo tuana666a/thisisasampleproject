@@ -24,12 +24,12 @@ import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
+import vn.parkngo.cloud.backend.models.QEndUserAccount;
 import vn.parkngo.cloud.backend.models.UpdateEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateEndUserLevelRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import java.util.List;
 
@@ -55,11 +55,10 @@ public class HeadquarterEndUserController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateEndUserAccount.headquarterId);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserAccount.headquarterId).is(headquarterObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserAccount.headquarterId).is(headquarterId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -72,10 +71,8 @@ public class HeadquarterEndUserController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
-        ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByIdAndHeadquarterId(endUserAccountObjectId, headquarterObjectId)
+        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findOne(QEndUserAccount.endUserAccount.id.eq(endUserId)
+                        .and(QEndUserAccount.endUserAccount.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId)));
         ObjectId fileId = endUserAccount.getCitizenIdCardFileId1();
 
@@ -102,10 +99,8 @@ public class HeadquarterEndUserController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
-        ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByIdAndHeadquarterId(endUserAccountObjectId, headquarterObjectId)
+        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findOne(QEndUserAccount.endUserAccount.id.eq(endUserId)
+                        .and(QEndUserAccount.endUserAccount.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId)));
         ObjectId fileId = endUserAccount.getCitizenIdCardFileId2();
 
@@ -133,9 +128,7 @@ public class HeadquarterEndUserController {
             @PathVariable("endUserId") String endUserId,
             @RequestBody UpdateEndUserLevelRequest body
     ) throws SafeException {
-        ObjectId endUserAccountObjectId = ObjectIdUtils.force(endUserId);
-        ObjectId headquarterObjectId = ObjectIdUtils.force(headquarterId);
-        Query q = new Query(C.id(endUserAccountObjectId).and(UpdateEndUserAccount.headquarterId).is(headquarterObjectId));
+        Query q = new Query(C.id(endUserId).and(UpdateEndUserAccount.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserAccount.level(body.getLevel()), EndUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId));

@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.models;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
@@ -11,18 +10,15 @@ import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "tspUpstreamOpLogParkingHistoryImage")
-@NoArgsConstructor
 @Getter
 @Setter
 @GenerateUpdateTemplate
 public class TspUpstreamOpLogParkingHistoryImage {
     @Id
-    private ObjectId id;
+    private String id; // TODO: mongodb clustered index: faster write, range query, better for historical data.
     private String tspParkingHistoryId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingStationId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId headquarterId;
+    private String parkingStationId;
+    private String headquarterId;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId imageInFileId;
     @JsonSerialize(using = ToStringSerializer.class)
@@ -31,4 +27,11 @@ public class TspUpstreamOpLogParkingHistoryImage {
     private ObjectId overviewImageInFileId;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId overviewImageOutFileId;
+    public TspUpstreamOpLogParkingHistoryImage() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "oplog-" + new ObjectId();
+    }
 }

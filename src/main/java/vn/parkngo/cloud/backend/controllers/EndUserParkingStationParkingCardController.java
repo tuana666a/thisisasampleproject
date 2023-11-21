@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +21,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
@@ -60,13 +58,8 @@ public class EndUserParkingStationParkingCardController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId).orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
         EndUserRules.requireLevel1(endUserAccount);
 
@@ -75,7 +68,7 @@ public class EndUserParkingStationParkingCardController {
             ParkingCard parkingCard = new ParkingCard();
 
             parkingCard.setHeadquarterId(parkingStation.getHeadquarterId());
-            parkingCard.setParkingStationId(parkingStationObjectId);
+            parkingCard.setParkingStationId(parkingStationId);
 
             parkingCard.setType(body.getParkingCardType());
 
@@ -107,8 +100,8 @@ public class EndUserParkingStationParkingCardController {
         List<ParkingCard> savedCards = simpleParkingCardRepository.saveAll(toBeInserted);
 
         List<EndUserHasParkingCard> havings = savedCards.stream().map(x -> {
-            ObjectId parkingCardId = x.getId();
-            ObjectId endUserId = endUserAccount.getId();
+            String parkingCardId = x.getId();
+            String endUserId = endUserAccount.getId();
             EndUserHasParkingCard has = new EndUserHasParkingCard();
             has.setParkingCardId(parkingCardId);
             has.setEndUserAccountId(endUserId);
@@ -129,19 +122,16 @@ public class EndUserParkingStationParkingCardController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
 
-        ObjectId accountObjectId = ObjectIdUtils.force(accountId);
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountObjectId)
+        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationObjectId)
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         EndUserRules.requireLevel1(endUserAccount);
         // create new parking card
         ParkingCard parkingCard = new ParkingCard();
 
         parkingCard.setHeadquarterId(parkingStation.getHeadquarterId());
-        parkingCard.setParkingStationId(parkingStationObjectId);
+        parkingCard.setParkingStationId(parkingStationId);
 
         parkingCard.setType(body.getParkingCardType());
 
@@ -170,8 +160,8 @@ public class EndUserParkingStationParkingCardController {
         ParkingCard savedParkingCard = simpleParkingCardRepository.save(parkingCard);
 
         // create end user has parking card
-        ObjectId parkingCardId = savedParkingCard.getId();
-        ObjectId endUserId = endUserAccount.getId();
+        String parkingCardId = savedParkingCard.getId();
+        String endUserId = endUserAccount.getId();
 
         EndUserHasParkingCard has = new EndUserHasParkingCard();
         has.setParkingCardId(parkingCardId);

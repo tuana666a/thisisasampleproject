@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.services;
 
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vn.parkngo.cloud.backend.models.Headquarter;
@@ -26,9 +25,9 @@ public class HeadquarterService {
     @Autowired
     private SimpleHeadquarterLinkingRepository simpleHeadquarterLinkingRepository;
 
-    public List<Headquarter> findLinkingHeadquarters(ObjectId headquarterId) {
+    public List<Headquarter> findLinkingHeadquarters(String headquarterId) {
         QHeadquarterLinking q = QHeadquarterLinking.headquarterLinking;
-        Set<ObjectId> ids = new HashSet<>();
+        Set<String> ids = new HashSet<>();
         for (HeadquarterLinking linking : simpleHeadquarterLinkingRepository.findAll(q.id1.eq(headquarterId).or(q.id2.eq(headquarterId)))) {
             ids.add(linking.getId());
         }
@@ -39,11 +38,11 @@ public class HeadquarterService {
         return headquarters;
     }
 
-    public boolean existsById(ObjectId id) {
+    public boolean existsById(String id) {
         return simpleHeadquarterRepository.existsById(id);
     }
 
-    public boolean isLinking(ObjectId id1, ObjectId id2) {
+    public boolean isLinking(String id1, String id2) {
         return simpleHeadquarterLinkingRepository.existsById1AndId2(id1, id2) || simpleHeadquarterLinkingRepository.existsById1AndId2(id1, id2);
     }
 }

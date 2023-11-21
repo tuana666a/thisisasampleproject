@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.consumers;
 import ai.techpro.springframework.data.mongodb.query.Opts;
 import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -36,7 +35,7 @@ public class NotificationConsumer {
     @RabbitListener(queuesToDeclare = {@Queue(name = QueueName.SEND_ONE_NOTIFICATION)})
     public void sendOne(Notification notification) {
         try {
-            ObjectId headquarterId = notification.getHeadquarterId();
+            String headquarterId = notification.getHeadquarterId();
             String targetEndUser = Optional.ofNullable(notification.getTargetEndUser()).orElse("" /*all end user of headquarter*/);
             Opts opts = new Opts();
             opts.addIgnoredKeys(UpdateEndUserAccount.headquarterId);

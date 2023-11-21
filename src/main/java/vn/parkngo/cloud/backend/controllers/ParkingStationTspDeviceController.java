@@ -33,7 +33,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleTspParkingStationDeviceReposi
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
@@ -75,11 +74,11 @@ public class ParkingStationTspDeviceController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
         Opts opts = new Opts();
         opts.addIgnoredKeys(UpdateTspParkingStationDevice.parking_station_id);
         QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationObjectId);
+        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId);
         Sort sort = resolver.resolveSort(sorts);
         Pageable pageable = resolver.resolvePaging(page, size);
         Query query = new Query(criteria).with(sort).with(pageable);
@@ -92,9 +91,6 @@ public class ParkingStationTspDeviceController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
         List<TspParkingStationDevice> devices = bodies.getData()
                 .stream()
                 .map(body -> {
@@ -105,7 +101,7 @@ public class ParkingStationTspDeviceController {
                     device.setPort(body.getPort());
                     device.setRtsp_url(body.getRtsp_url());
                     device.setImage_url(body.getImage_url());
-                    device.setParking_station_id(parkingStationObjectId);
+                    device.setParking_station_id(parkingStationId);
                     device.setDescribe(body.getDescribe());
                     return device;
                 })
@@ -121,21 +117,21 @@ public class ParkingStationTspDeviceController {
             @Valid @RequestBody ManyRequest<UpdateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
+
 
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, TspParkingStationDevice.class);
         for (UpdateTspParkingStationDeviceRequest body : bodies.getData()) {
             String deviceId = body.getId();
             Update update = new Update();
             UpdateTspParkingStationDevice.rtsp_urlIfNotNull(update, body.getRtsp_url());
-            UpdateTspParkingStationDevice.parking_area_idIfNotNull(update, ObjectIdUtils.force(body.getParking_area_id()));
-            UpdateTspParkingStationDevice.parking_gate_idIfNotNull(update, ObjectIdUtils.force(body.getParking_gate_id()));
+            UpdateTspParkingStationDevice.parking_area_idIfNotNull(update, body.getParking_area_id());
+            UpdateTspParkingStationDevice.parking_gate_idIfNotNull(update, body.getParking_gate_id());
             UpdateTspParkingStationDevice.ipIfNotNull(update, body.getIp());
             UpdateTspParkingStationDevice.portIfNotNull(update, body.getPort());
             UpdateTspParkingStationDevice.image_urlIfNotNull(update, body.getImage_url());
             UpdateTspParkingStationDevice.nameIfNotNull(update, body.getName());
             UpdateTspParkingStationDevice.describeIfNotNull(update, body.getDescribe());
-            Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationObjectId));
+            Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
             bulkOps.updateOne(q, update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();
@@ -151,8 +147,8 @@ public class ParkingStationTspDeviceController {
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationObjectId));
+
+        Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.status(body.getStatus()), TspParkingStationDevice.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).tspParkingDevices(deviceId));
         return ResponseEntity.ok(BaseResponse.success());
@@ -166,9 +162,9 @@ public class ParkingStationTspDeviceController {
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationObjectId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.parking_area_id(ObjectIdUtils.force(body.getId())), TspParkingStationDevice.class);
+
+        Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.parking_area_id(body.getId()), TspParkingStationDevice.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).tspParkingDevices(deviceId));
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -181,9 +177,9 @@ public class ParkingStationTspDeviceController {
     ) throws SafeException {
         Authentication token = SecurityContextUtils.getAuthentication();
         String accountId = token.getAccountId();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-        Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationObjectId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.parking_gate_id(ObjectIdUtils.force(body.getId())), TspParkingStationDevice.class);
+
+        Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.parking_gate_id(body.getId()), TspParkingStationDevice.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).tspParkingDevices(deviceId));
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -198,11 +194,9 @@ public class ParkingStationTspDeviceController {
             throw new NoFileUploadException("file");
         }
 
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
-
         QTspParkingStationDevice q = QTspParkingStationDevice.tspParkingStationDevice;
         TspParkingStationDevice device = simpleTspParkingStationDeviceRepository
-                .findOne(q.id.eq(deviceId).and(q.parking_station_id.eq(parkingStationObjectId)))
+                .findOne(q.id.eq(deviceId).and(q.parking_station_id.eq(parkingStationId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).tspParkingDevices(deviceId)));
 
         String filename = NS.create().tspParkingDevices(deviceId).build() + "/image";
@@ -223,8 +217,6 @@ public class ParkingStationTspDeviceController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
-        ObjectId parkingStationObjectId = ObjectIdUtils.force(parkingStationId);
         simpleTspParkingStationDeviceRepository.deleteAll(simpleTspParkingStationDeviceRepository.findAllById(ids));
 
         QTspParkingStationDevice q = QTspParkingStationDevice.tspParkingStationDevice;
@@ -232,7 +224,7 @@ public class ParkingStationTspDeviceController {
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
                 TspParkingStationDevice device = simpleTspParkingStationDeviceRepository
-                        .findOne(q.id.eq(id).and(q.parking_station_id.eq(parkingStationObjectId)))
+                        .findOne(q.id.eq(id).and(q.parking_station_id.eq(parkingStationId)))
                         .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).tspParkingDevices(id)));
                 toBeDeleted.add(device);
                 return BaseResponse.success();

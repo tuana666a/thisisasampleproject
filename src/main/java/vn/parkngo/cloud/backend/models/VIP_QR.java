@@ -1,12 +1,10 @@
 package vn.parkngo.cloud.backend.models;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Document(collection = "VIP_QR")
@@ -15,12 +13,9 @@ import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 @GenerateUpdateTemplate
 public class VIP_QR {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId headquarterId;
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId parkingStationId;
+    private String id;
+    private String headquarterId;
+    private String parkingStationId;
     private String code;
     private String content;
     private String guestName;
@@ -41,4 +36,11 @@ public class VIP_QR {
     private Integer duration;
     private Long createdAt;
     private Boolean isDoubleCheck = false;
+    public VIP_QR() {
+        this.id = genId();
+    }
+
+    public static String genId() {
+        return "qr-" + new ObjectId();
+    }
 }

@@ -1,32 +1,26 @@
 package vn.parkngo.cloud.backend.models;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
 @Getter
 @Setter
 @Document(collection = "parkingAreaCurrentNumVehicles")
-@NoArgsConstructor
 @GenerateUpdateTemplate
 public class ParkingAreaCurrentNumVehicles {
     @Id
-    @JsonSerialize(using = ToStringSerializer.class)
-    private ObjectId id;
+    private String id; // has the same id as parking station
     private Long currentNumVehicles = 0L;
     private Long currentNumPetrolMotorbikes = 0L;
     private Long currentNumElectricMotorbikes = 0L;
     private Long currentNumPetrolCars = 0L;
     private Long currentNumElectricCars = 0L;
     private Long currentNumBikes = 0L;
-
-    public ParkingAreaCurrentNumVehicles(ObjectId id) {
-        this.id = id;
+    public ParkingAreaCurrentNumVehicles(String id) {
+        this.id = id; // has the same id as parking station
     }
+
 }
