@@ -123,7 +123,7 @@ public class HeadquarterAccountPermissionController {
             permission.setCreatedAt(System.currentTimeMillis());
             permission.setUpdatedAt(System.currentTimeMillis());
             permission.setUpdatedBy(null);
-            toBeInserted.add(PermissionService.format(permission));
+            toBeInserted.add(permission);
             return BaseResponse.success();
         }).collect(Collectors.toList());
         simplePermissionRepository.saveAll(toBeInserted);
@@ -147,7 +147,7 @@ public class HeadquarterAccountPermissionController {
             permission.setResourceType(body.getResourceType());
             permission.setCreatedAt(System.currentTimeMillis());
             permission.setUpdatedAt(System.currentTimeMillis());
-            toBeInserted.add(PermissionService.format(permission));
+            toBeInserted.add(permission);
             return BaseResponse.success();
         }).collect(Collectors.toList());
         simplePermissionRepository.saveAll(toBeInserted);

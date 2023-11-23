@@ -65,8 +65,7 @@ public class PermissionController {
             permission.setType(body.getType());
             permission.setCreatedAt(System.currentTimeMillis());
             permission.setUpdatedAt(System.currentTimeMillis());
-            Permission formatted = PermissionService.format(permission);
-            toBeInserted.add(formatted);
+            toBeInserted.add(permission);
             return BaseResponse.success();
         }).collect(Collectors.toList());
         simplePermissionRepository.saveAll(toBeInserted);

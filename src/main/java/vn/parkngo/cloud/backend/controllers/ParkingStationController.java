@@ -116,8 +116,8 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStation>> getById(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        permissionService.verifyRegex(ActionCode.READ, NS.create().parkingStations(parkingStationId).build());
+        String accountNameSpace = SecurityContextUtils.getAuthentication().getNameSpace();
+        permissionService.check(accountNameSpace, ActionCode.READ, NS.create().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
