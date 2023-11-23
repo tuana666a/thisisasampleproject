@@ -119,7 +119,8 @@ public class HeadquarterController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-        permissionService.verifyRegex(ActionCode.READ, NS.create().headquarters(".*").build());
+        String accountNameSpace = SecurityContextUtils.getAuthentication().getNameSpace();
+        permissionService.check(accountNameSpace, ActionCode.READ, NS.create().headquarters(".*"));
         Opts opts = new Opts();
         QueryResolver resolver = new QueryResolver(opts);
         Criteria criteria = resolver.resolveCriteria(queries);
