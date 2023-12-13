@@ -1,13 +1,13 @@
-# how-to-migrate
+# scripts
 
-## rename database
+## migrate: rename database
 
 ```shell
 mongodump $MONGODB_CONNECTION_STRING --db parkingxcloud --authenticationDatabase=admin
 mongorestore $MONGODB_CONNECTION_STRING --db parkngocloud dump/parkingxcloud --authenticationDatabase=admin
 ```
 
-## drop old indexes
+## migrate: drop old indexes
 
 ```js
 use parkngocloud
@@ -30,7 +30,7 @@ db.tspParkingStationDevice.dropIndex({ "parking_station_id": 1, "_id": 1 });
 db.tspUserVehicleOpLog.dropIndex({ "_id": 1, "parking_station_id": 1 });
 ```
 
-## rename `AccountHasPrivilege` to `Permission`
+## migrate: rename `AccountHasPrivilege` to `Permission`
 
 ```js
 use parkngocloud
@@ -40,7 +40,7 @@ db.permission.deleteMany({accountNameSpace: null})
 db.permission.deleteMany({type: null})
 ```
 
-## rename `ParkingStationSoftwareAccount` to `SoftwareAccount`
+## migrate: rename `ParkingStationSoftwareAccount` to `SoftwareAccount`
 
 ```js
 use parkngocloud
@@ -48,7 +48,7 @@ use parkngocloud
 db.parkingStationSoftwareAccount.find().forEach(x => db.softwareAccount.insertOne(x));
 ```
 
-## move allow page codes to headquarter user preference
+## migrate: move allow page codes to headquarter user preference
 
 ```js
 use parkngocloud
@@ -56,4 +56,30 @@ use parkngocloud
 db.permission.find({resourceType: "webpage"})
 db.permission.find({resourceType: "webpage"}).forEach(x => db.headquarterUserPreference.update({headquarterUserAccountId: ObjectId(x.accountId)}, {$set: {allowPageCodes: x.resource}}, {upsert: true}))
 db.permission.deleteMany({resourceType: "webpage"})
+```
+
+## migrate: rework id
+
+create `.env` file.
+
+```.env
+MONGODB_CONNECTION_STRING=
+MONGODB_DATABASE_NAME=parkngocloud
+MONGODB_DATABASE_NAME_NEW=parkngocloudv2
+```
+
+migrate files (no changes to files)
+
+```bash
+mongodump -d "$MONGODB_DATABASE_NAME" -c "fs.chunks" --authenticationDatabase=admin "$MONGODB_CONNECTION_STRING"
+mongodump -d "$MONGODB_DATABASE_NAME" -c "fs.files" --authenticationDatabase=admin "$MONGODB_CONNECTION_STRING"
+
+mongorestore -d "$MONGODB_DATABASE_NAME_NEW" -c "fs.chunks" --authenticationDatabase=admin "$MONGODB_CONNECTION_STRING" "dump/$MONGODB_DATABASE_NAME/fs.chunks.bson"
+mongorestore -d "$MONGODB_DATABASE_NAME_NEW" -c "fs.files" --authenticationDatabase=admin "$MONGODB_CONNECTION_STRING" "dump/$MONGODB_DATABASE_NAME/fs.files.bson"
+```
+
+migrate data model
+
+```bash
+node rework_id.js
 ```
