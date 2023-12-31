@@ -112,4 +112,4 @@ rabbitmqctl set_permissions -p "parkngocloud" "parkngocloud" ".*" ".*" ".*"
 
 # [scripts](scripts/README.md)
 
-create root headquarter and root headquarter account: [create-headquarter-root.sh](scripts/create-headquarter-root.sh)
+create root stuffs: [create-root-stuffs.sh](scripts/create-root-stuffs.sh)
