@@ -5,9 +5,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
-import vn.parkngo.cloud.backend.models.*;
-import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatusResponse;
-import vn.parkngo.cloud.backend.repositories.*;
+import vn.parkngo.cloud.backend.models.ParkingStation;
+import vn.parkngo.cloud.backend.models.ParkingStationLinking;
+import vn.parkngo.cloud.backend.models.QParkingStation;
+import vn.parkngo.cloud.backend.models.QParkingStationLinking;
+import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatus;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingStationLinkingRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -18,9 +22,6 @@ import java.util.Set;
 public class ParkingStationService {
     private @Autowired SimpleParkingStationLinkingRepository simpleParkingStationLinkingRepository;
     private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;
-    private @Autowired SimpleParkingStationCurrentNumVehiclesRepository simpleParkingStationCurrentNumVehiclesRepository;
-    private @Autowired SimpleParkingStationCurrentNumParkingCardsRepository simpleParkingStationCurrentNumParkingCardsRepository;
-    private @Autowired SimpleParkingStationDeviceStatusRepository simpleParkingStationDeviceStatusRepository;
 
     public ParkingStationService() {
     }
@@ -42,35 +43,19 @@ public class ParkingStationService {
         return simpleParkingStationLinkingRepository.existsById1AndId2(id1, id2) || simpleParkingStationLinkingRepository.existsById1AndId2(id2, id1);
     }
 
-    public ParkingStationCurrentStatusResponse getCurrentStatusById(String parkingStationId) throws NotFoundException {
+    public ParkingStationCurrentStatus getCurrentStatusById(String parkingStationId) throws NotFoundException {
         // TODO: cache
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
-        ParkingStationCurrentNumVehicles currentNumVehicles = simpleParkingStationCurrentNumVehiclesRepository.findById(parkingStationId).orElse(new ParkingStationCurrentNumVehicles(parkingStationId));
-        ParkingStationCurrentNumParkingCards currentNumParkingCards = simpleParkingStationCurrentNumParkingCardsRepository.findById(parkingStationId).orElse(new ParkingStationCurrentNumParkingCards(parkingStationId));
-        ParkingStationDeviceStatus deviceStatus = simpleParkingStationDeviceStatusRepository.findById(parkingStationId).orElse(new ParkingStationDeviceStatus(parkingStationId));
-
-        ParkingStationCurrentStatusResponse currentStatusResponse = new ParkingStationCurrentStatusResponse();
+        ParkingStationCurrentStatus currentStatusResponse = new ParkingStationCurrentStatus();
         BeanUtils.copyProperties(parkingStation, currentStatusResponse);
-        BeanUtils.copyProperties(currentNumVehicles, currentStatusResponse);
-        BeanUtils.copyProperties(currentNumParkingCards, currentStatusResponse);
-        BeanUtils.copyProperties(deviceStatus, currentStatusResponse);
-
         return currentStatusResponse;
     }
 
-    public ParkingStationCurrentStatusResponse getCurrentStatusByIdAndHeadquarterId(String parkingStationId, String headquarterId) throws NotFoundException {
+    public ParkingStationCurrentStatus getCurrentStatusByIdAndHeadquarterId(String parkingStationId, String headquarterId) throws NotFoundException {
         // TODO: cache
         ParkingStation parkingStation = simpleParkingStationRepository.findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId))).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
-        ParkingStationCurrentNumVehicles currentNumVehicles = simpleParkingStationCurrentNumVehiclesRepository.findById(parkingStationId).orElse(new ParkingStationCurrentNumVehicles(parkingStationId));
-        ParkingStationCurrentNumParkingCards currentNumParkingCards = simpleParkingStationCurrentNumParkingCardsRepository.findById(parkingStationId).orElse(new ParkingStationCurrentNumParkingCards(parkingStationId));
-        ParkingStationDeviceStatus deviceStatus = simpleParkingStationDeviceStatusRepository.findById(parkingStationId).orElse(new ParkingStationDeviceStatus(parkingStationId));
-
-        ParkingStationCurrentStatusResponse currentStatusResponse = new ParkingStationCurrentStatusResponse();
+        ParkingStationCurrentStatus currentStatusResponse = new ParkingStationCurrentStatus();
         BeanUtils.copyProperties(parkingStation, currentStatusResponse);
-        BeanUtils.copyProperties(currentNumVehicles, currentStatusResponse);
-        BeanUtils.copyProperties(currentNumParkingCards, currentStatusResponse);
-        BeanUtils.copyProperties(deviceStatus, currentStatusResponse);
-
         return currentStatusResponse;
     }
 }

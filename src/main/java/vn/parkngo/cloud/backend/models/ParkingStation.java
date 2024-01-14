@@ -42,21 +42,21 @@ public class ParkingStation {
     private Long maxNumPetrolCars = 0L;
     private Long maxNumElectricCars = 0L;
     private Long maxNumBikes = 0L;
-    private @Deprecated Long currentNumVehicles = 0L;
-    private @Deprecated Long currentNumPetrolMotorbikes = 0L;
-    private @Deprecated Long currentNumElectricMotorbikes = 0L;
-    private @Deprecated Long currentNumPetrolCars = 0L;
-    private @Deprecated Long currentNumElectricCars = 0L;
-    private @Deprecated Long currentNumBikes = 0L;
+    private Long currentNumVehicles = 0L;
+    private Long currentNumPetrolMotorbikes = 0L;
+    private Long currentNumElectricMotorbikes = 0L;
+    private Long currentNumPetrolCars = 0L;
+    private Long currentNumElectricCars = 0L;
+    private Long currentNumBikes = 0L;
     private Long maxNumMonthlyParkingCards = 0L;
     private Long maxNumDailyParkingCards = 0L;
-    private @Deprecated Long currentNumMonthlyParkingCards = 0L;
-    private @Deprecated Long currentNumDailyParkingCards = 0L;
-    private @Deprecated Long currentNumActivatedMonthlyParkingCards = 0L;
-    private @Deprecated Long currentNumActivatedDailyParkingCards = 0L;
-    private @Deprecated Long currentNumActivatedParkingCards = 0L;
-    private @Deprecated Long currentNumInParkingStationParkingCards = 0L;
-    private @Deprecated Long currentNumOutParkingStationParkingCards = 0L;
+    private Long currentNumMonthlyParkingCards = 0L;
+    private Long currentNumDailyParkingCards = 0L;
+    private Long currentNumActivatedMonthlyParkingCards = 0L;
+    private Long currentNumActivatedDailyParkingCards = 0L;
+    private Long currentNumActivatedParkingCards = 0L;
+    private Long currentNumInParkingStationParkingCards = 0L;
+    private Long currentNumOutParkingStationParkingCards = 0L;
     private String headquarterId;
     private String softwareAccountId;
     private String parkingFeeUnit;
@@ -79,6 +79,11 @@ public class ParkingStation {
     private Integer closedTime = 0;
     private Long createdAt;
     private Long updatedAt;
+    private Long currentNumTspDevices = 0L;
+    private Long currentNumTspInactiveDevices = 0L;
+    private Long currentNumTspActiveDevices = 0L;
+    private Long currentNumCameras = 0L;
+    private Long currentNumComputers = 0L;
 
     public ParkingStation() {
         this.id = genId();

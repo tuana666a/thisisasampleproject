@@ -26,6 +26,12 @@ public class ParkingArea {
     private Double z;
     private Integer parkingVehicleType;
     private Integer status;
+    private Long currentNumVehicles = 0L;
+    private Long currentNumPetrolMotorbikes = 0L;
+    private Long currentNumElectricMotorbikes = 0L;
+    private Long currentNumPetrolCars = 0L;
+    private Long currentNumElectricCars = 0L;
+    private Long currentNumBikes = 0L;
     private Long maxNumVehicles = 0L;
     private Long maxNumPetrolMotorbikes = 0L;
     private Long maxNumElectricMotorbikes = 0L;

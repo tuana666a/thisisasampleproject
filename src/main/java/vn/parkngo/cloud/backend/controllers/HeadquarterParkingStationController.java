@@ -9,6 +9,7 @@ import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Pageable;
@@ -31,11 +32,10 @@ import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.models.ParkingStation;
+import vn.parkngo.cloud.backend.models.QParkingStation;
+import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.*;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumParkingCardsRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumVehiclesRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDeviceStatusRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.security.Authentication;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
@@ -61,15 +61,6 @@ public class HeadquarterParkingStationController {
 
     @Autowired
     private HeadquarterService headquarterService;
-
-    @Autowired
-    private SimpleParkingStationCurrentNumVehiclesRepository simpleParkingStationCurrentNumVehiclesRepository;
-
-    @Autowired
-    private SimpleParkingStationCurrentNumParkingCardsRepository simpleParkingStationCurrentNumParkingCardsRepository;
-
-    @Autowired
-    private SimpleParkingStationDeviceStatusRepository simpleParkingStationDeviceStatusRepository;
 
     @Autowired
     private GridFsTemplate gridFsTemplate;
@@ -419,12 +410,12 @@ public class HeadquarterParkingStationController {
     }
 
     @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/current-status")
-    public ResponseEntity<BaseResponse<ParkingStationCurrentStatusResponse>> getCurrentStatus(
+    public ResponseEntity<BaseResponse<ParkingStationCurrentStatus>> getCurrentStatus(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-        ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusByIdAndHeadquarterId(parkingStationId, headquarterId);
+        ParkingStationCurrentStatus currentStatusResponse = parkingStationService.getCurrentStatusByIdAndHeadquarterId(parkingStationId, headquarterId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
 
@@ -435,11 +426,10 @@ public class HeadquarterParkingStationController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ParkingStation parkingStation = simpleParkingStationRepository
-                .findOne(QParkingStation.parkingStation.id.eq(parkingStationId)
-                        .and(QParkingStation.parkingStation.headquarterId.eq(headquarterId)))
+                .findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
-        ParkingStationCurrentNumVehicles currentNumVehicles = simpleParkingStationCurrentNumVehiclesRepository.findById(parkingStationId)
-                .orElse(new ParkingStationCurrentNumVehicles(parkingStationId));
+        ParkingStationCurrentNumVehicles currentNumVehicles = new ParkingStationCurrentNumVehicles();
+        BeanUtils.copyProperties(parkingStation, currentNumVehicles);
         return ResponseEntity.ok(BaseResponse.success(currentNumVehicles));
     }
 
@@ -450,14 +440,10 @@ public class HeadquarterParkingStationController {
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ParkingStation parkingStation = simpleParkingStationRepository
-                .findOne(QParkingStation.parkingStation.id.eq(parkingStationId)
-                        .and(QParkingStation.parkingStation.headquarterId.eq(headquarterId)))
+                .findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
-
-        ParkingStationCurrentNumParkingCards currentNumParkingCards = simpleParkingStationCurrentNumParkingCardsRepository
-                .findById(parkingStationId)
-                .orElse(new ParkingStationCurrentNumParkingCards(parkingStationId));
-
+        ParkingStationCurrentNumParkingCards currentNumParkingCards = new ParkingStationCurrentNumParkingCards();
+        BeanUtils.copyProperties(parkingStation, currentNumParkingCards);
         return ResponseEntity.ok(BaseResponse.success(currentNumParkingCards));
     }
 
