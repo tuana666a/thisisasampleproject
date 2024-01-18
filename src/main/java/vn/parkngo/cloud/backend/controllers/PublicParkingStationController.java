@@ -19,11 +19,8 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatusResponse;
+import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatus;
 import vn.parkngo.cloud.backend.payloads.ParkingStationGeoResponse;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumParkingCardsRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumVehiclesRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDeviceStatusRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.utils.GeoJsonUtils;
@@ -46,14 +43,6 @@ public class PublicParkingStationController {
     @Autowired
     private MongoTemplate mongoTemplate;
 
-    @Autowired
-    private SimpleParkingStationCurrentNumVehiclesRepository simpleParkingStationCurrentNumVehiclesRepository;
-
-    @Autowired
-    private SimpleParkingStationDeviceStatusRepository simpleParkingStationDeviceStatusRepository;
-
-    @Autowired
-    private SimpleParkingStationCurrentNumParkingCardsRepository simpleParkingStationCurrentNumParkingCardsRepository;
     private @Autowired Config config;
     private @Autowired ParkingStationService parkingStationService;
 
@@ -116,10 +105,10 @@ public class PublicParkingStationController {
     }
 
     @GetMapping("/{parkingStationId}/current-status")
-    public ResponseEntity<BaseResponse<ParkingStationCurrentStatusResponse>> getStatus(
+    public ResponseEntity<BaseResponse<ParkingStationCurrentStatus>> getStatus(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusById(parkingStationId);
+        ParkingStationCurrentStatus currentStatusResponse = parkingStationService.getCurrentStatusById(parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
 }

@@ -13,10 +13,7 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatusResponse;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumParkingCardsRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumVehiclesRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDeviceStatusRepository;
+import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatus;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
@@ -33,14 +30,6 @@ public class PublicHeadquarterParkingStationController {
     @Autowired
     private HeadquarterService headquarterService;
 
-    @Autowired
-    private SimpleParkingStationCurrentNumVehiclesRepository simpleParkingStationCurrentNumVehiclesRepository;
-
-    @Autowired
-    private SimpleParkingStationCurrentNumParkingCardsRepository simpleParkingStationCurrentNumParkingCardsRepository;
-
-    @Autowired
-    private SimpleParkingStationDeviceStatusRepository simpleParkingStationDeviceStatusRepository;
     private @Autowired ParkingStationService parkingStationService;
 
     @GetMapping("/{headquarterId}/parking-stations")
@@ -67,11 +56,11 @@ public class PublicHeadquarterParkingStationController {
     }
 
     @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/current-status")
-    public ResponseEntity<BaseResponse<ParkingStationCurrentStatusResponse>> getCurrentStatus(
+    public ResponseEntity<BaseResponse<ParkingStationCurrentStatus>> getCurrentStatus(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        ParkingStationCurrentStatusResponse currentStatusResponse = parkingStationService.getCurrentStatusByIdAndHeadquarterId(parkingStationId, headquarterId);
+        ParkingStationCurrentStatus currentStatusResponse = parkingStationService.getCurrentStatusByIdAndHeadquarterId(parkingStationId, headquarterId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
 }

@@ -12,11 +12,10 @@ import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.constants.ParkingCardType;
 import vn.parkngo.cloud.backend.models.ParkingCard;
-import vn.parkngo.cloud.backend.models.ParkingStationCurrentNumParkingCards;
-import vn.parkngo.cloud.backend.models.UpdateParkingStationCurrentNumParkingCards;
+import vn.parkngo.cloud.backend.models.ParkingStation;
+import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.CountParkingCard;
 import vn.parkngo.cloud.backend.payloads.CountParkingCardActivateStatus;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationCurrentNumParkingCardsRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.Q;
 
@@ -29,7 +28,6 @@ public class CronUpdateParkingStationParkingCardCount {
 
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
-    private @Autowired SimpleParkingStationCurrentNumParkingCardsRepository simpleParkingStationCurrentNumParkingCardsRepository;
 
     @Scheduled(cron = "0 0 0 * * *") // every night at 0:00
     public void countTotalAndDailyAndMonthly() {
@@ -51,9 +49,9 @@ public class CronUpdateParkingStationParkingCardCount {
         results.getMappedResults().forEach(count -> {
             String parkingStationId = count.getParkingStationId();
             Update update = new Update();
-            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumMonthlyParkingCards, count.getCountMonthlyParkingCard());
-            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumDailyParkingCards, count.getCountDailyParkingCard());
-            mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationCurrentNumParkingCards.class);
+            update.set(UpdateParkingStation.currentNumMonthlyParkingCards, count.getCountMonthlyParkingCard());
+            update.set(UpdateParkingStation.currentNumDailyParkingCards, count.getCountDailyParkingCard());
+            mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStation.class);
             log.info("parking-station {} current-num-parking-card daily {} monthly {}", parkingStationId, count.getCountDailyParkingCard(), count.getCountMonthlyParkingCard());
         });
     }
@@ -95,11 +93,11 @@ public class CronUpdateParkingStationParkingCardCount {
         results.getMappedResults().forEach(count -> {
             ObjectId parkingStationId = count.getParkingStationId();
             Update update = new Update();
-            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumActivatedParkingCards, count.getCountActivated());
-            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumActivatedParkingCards, count.getCountActivated());
-            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumActivatedDailyParkingCards, count.getCountActivatedDailyParkingCard());
-            update.set(UpdateParkingStationCurrentNumParkingCards.currentNumActivatedMonthlyParkingCards, count.getCountActivatedMonthlyParkingCard());
-            mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStationCurrentNumParkingCards.class);
+            update.set(UpdateParkingStation.currentNumActivatedParkingCards, count.getCountActivated());
+            update.set(UpdateParkingStation.currentNumActivatedParkingCards, count.getCountActivated());
+            update.set(UpdateParkingStation.currentNumActivatedDailyParkingCards, count.getCountActivatedDailyParkingCard());
+            update.set(UpdateParkingStation.currentNumActivatedMonthlyParkingCards, count.getCountActivatedMonthlyParkingCard());
+            mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStation.class);
             log.info("parking-station {} current-num-activated-parking-card daily {} monthly {}", parkingStationId, count.getCountActivatedDailyParkingCard(), count.getCountActivatedMonthlyParkingCard());
         });
     }

@@ -5,7 +5,8 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class ParkingStationCurrentStatusResponse {
+public class ParkingStationCurrentStatus {
+    private String id;
     private Long maxNumVehicles;
     private Long maxNumPetrolMotorbikes;
     private Long maxNumElectricMotorbikes;
