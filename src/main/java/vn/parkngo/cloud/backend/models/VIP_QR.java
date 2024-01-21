@@ -36,6 +36,7 @@ public class VIP_QR {
     private Integer duration;
     private Long createdAt;
     private Boolean isDoubleCheck = false;
+
     public VIP_QR() {
         this.id = genId();
     }

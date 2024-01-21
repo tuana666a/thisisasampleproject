@@ -30,9 +30,9 @@
             <version>1.1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
-            <groupId>ai.techpro</groupId>
-            <artifactId>spring-data-mongodb-query</artifactId>
-            <version>1.1.0-SNAPSHOT</version>
+            <groupId>com.tuana9a</groupId>
+            <artifactId>spring-data-mongodb</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.auth0</groupId>
@@ -170,12 +170,15 @@
 
     <repositories>
         <repository>
-            <id>central</id>
-            <name>Maven Central</name>
+            <id>maven-central</id>
             <url>https://repo.maven.apache.org/maven2</url>
         </repository>
         <repository>
-            <id>parkngo-devops-nexus</id>
+            <id>maven-snapshot</id>
+            <url>https://s01.oss.sonatype.org/content/repositories/snapshots</url>
+        </repository>
+        <repository>
+            <id>parkngo-public</id>
             <url>https://nexus.parkngo.vn/repository/maven-public/</url>
         </repository>
     </repositories>

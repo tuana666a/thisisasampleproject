@@ -38,6 +38,7 @@ public class SimpleAd {
     private Boolean alreadyBroadcastToEndUser = false;
     private Boolean notifyEndUser = false;
     private Boolean alreadyNotifiedEndUser = false;
+
     public SimpleAd() {
         this.id = genId();
     }

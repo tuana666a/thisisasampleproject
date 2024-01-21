@@ -17,6 +17,7 @@ public class EndUserRegisterParkingStation {
     private String endUserAccountId;
     private String parkingStationId;
     private String headquarterId;
+
     public EndUserRegisterParkingStation() {
         this.id = genId();
     }

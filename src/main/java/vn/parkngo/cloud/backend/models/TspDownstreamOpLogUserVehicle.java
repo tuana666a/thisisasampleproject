@@ -23,6 +23,7 @@ public class TspDownstreamOpLogUserVehicle {
     private Boolean ack = false;
     private Long createdAt;
     private String createdBy;
+
     public TspDownstreamOpLogUserVehicle() {
         this.id = genId();
     }

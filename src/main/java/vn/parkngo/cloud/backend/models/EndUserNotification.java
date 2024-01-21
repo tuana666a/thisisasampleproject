@@ -24,6 +24,7 @@ public class EndUserNotification {
     private Long createdAt;
     private Long notifyAt;
     private Boolean sent = false;
+
     public EndUserNotification() {
         this.id = genId();
     }

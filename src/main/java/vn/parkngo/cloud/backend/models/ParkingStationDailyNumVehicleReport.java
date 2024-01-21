@@ -26,6 +26,7 @@ public class ParkingStationDailyNumVehicleReport {
     private Long dailyNumPetrolCars = 0L;
     private Long dailyNumElectricCars = 0L;
     private Long createdAt;
+
     public ParkingStationDailyNumVehicleReport() {
         this.id = genId();
     }

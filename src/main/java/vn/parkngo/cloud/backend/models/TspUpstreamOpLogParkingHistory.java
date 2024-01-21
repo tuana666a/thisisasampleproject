@@ -23,6 +23,7 @@ public class TspUpstreamOpLogParkingHistory {
     private Boolean ack = false;
     private Long createdAt;
     private String createdBy;
+
     public TspUpstreamOpLogParkingHistory() {
         this.id = genId();
     }

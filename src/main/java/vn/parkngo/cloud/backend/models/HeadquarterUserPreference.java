@@ -19,6 +19,7 @@ public class HeadquarterUserPreference {
     private String allowPageCodes;
     private String language;
     private Long createdAt;
+
     public HeadquarterUserPreference() {
         this.id = genId();
         this.allowPageCodes = "";

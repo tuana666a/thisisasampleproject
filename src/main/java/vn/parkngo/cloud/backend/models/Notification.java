@@ -24,6 +24,7 @@ public class Notification {
     private Long createdAt;
     private Long notifyAt;
     private Boolean sent = false;
+
     public Notification() {
         this.id = genId();
     }

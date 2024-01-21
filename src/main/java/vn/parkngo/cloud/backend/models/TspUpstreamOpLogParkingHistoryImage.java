@@ -27,6 +27,7 @@ public class TspUpstreamOpLogParkingHistoryImage {
     private ObjectId overviewImageInFileId;
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId overviewImageOutFileId;
+
     public TspUpstreamOpLogParkingHistoryImage() {
         this.id = genId();
     }

@@ -57,6 +57,7 @@ public class ParkingHistory {
     private String tspNearCard;
     private String tspFarCard;
     private Long createdAt;
+
     public ParkingHistory() {
         this.id = genId();
     }

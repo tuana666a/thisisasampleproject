@@ -31,6 +31,7 @@ public class ParkingBookingHistory {
     private Long startTime;
     private Long endTime;
     private Boolean isCanceled = false;
+
     public ParkingBookingHistory() {
         this.id = genId();
     }

@@ -16,6 +16,7 @@ public class EndUserFirebaseMessagingToken {
     private String id;
     private String endUserAccountId;
     private String token;
+
     public EndUserFirebaseMessagingToken() {
         this.id = genId();
     }

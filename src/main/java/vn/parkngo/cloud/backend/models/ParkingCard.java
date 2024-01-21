@@ -63,6 +63,7 @@ public class ParkingCard {
     private Long createdAt;
     private Long updatedAt;
     private String createdBy;
+
     public ParkingCard() {
         this.id = genId();
     }

@@ -23,6 +23,7 @@ public class ParkingStationMonthlyParkingCardUsageReport {
     private Long totalDailyParkingCardsUsage = 0L;
     private Long totalMonthlyParkingCardsUsage = 0L;
     private Long createdAt;
+
     public ParkingStationMonthlyParkingCardUsageReport() {
         this.id = genId();
     }

@@ -28,6 +28,7 @@ public class ParkingGate {
     private Integer status;
     private Long createdAt;
     private String createdBy;
+
     public ParkingGate() {
         this.id = genId();
     }

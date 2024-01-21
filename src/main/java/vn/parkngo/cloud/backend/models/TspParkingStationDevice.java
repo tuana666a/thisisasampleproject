@@ -33,9 +33,11 @@ public class TspParkingStationDevice {
     private Long startup_at; // ngay hoat dong
     private String name;
     private String describe;
+
     public TspParkingStationDevice() {
         this.id = genId();
     }
+
     public TspParkingStationDevice(String id) {
         this.id = id;
     }
