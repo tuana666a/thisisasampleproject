@@ -23,6 +23,7 @@ public class ParkingCardAccessControl {
     private Long createdAt;
     private String createdBy;
     private String describe;
+
     public ParkingCardAccessControl() {
         this.id = genId();
     }

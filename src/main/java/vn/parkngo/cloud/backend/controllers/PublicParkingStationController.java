@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import ai.techpro.springframework.data.mongodb.query.Opts;
-import ai.techpro.springframework.data.mongodb.query.QueryResolver;
+import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +22,7 @@ import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatus;
 import vn.parkngo.cloud.backend.payloads.ParkingStationGeoResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.GeoJsonUtils;
 
 import javax.validation.Valid;
@@ -51,15 +51,17 @@ public class PublicParkingStationController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+            @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) {
         Opts opts = new Opts();
-        QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries);
-        Sort sort = resolver.resolveSort(sorts);
-        Pageable pageable = resolver.resolvePaging(page, size);
-        Query query = new Query(criteria).with(sort).with(pageable);
-        List<ParkingStation> parkingStations = mongoTemplate.find(query, ParkingStation.class);
+        opts.regexOptions = regexOptions;
+        List<ParkingStation> parkingStations = new QueryExecutor<>(mongoTemplate, ParkingStation.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .find();
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
@@ -71,15 +73,21 @@ public class PublicParkingStationController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+            @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) {
         /* https://docs.spring.io/spring-data/mongodb/docs/2.2.x/reference/html/#mongodb.repositories.queries.geo-spatial */
         GeoJsonPoint point = GeoJsonUtils.createPoint(lat, lng);
         Opts opts = new Opts();
-        QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries);
-        Sort sort = resolver.resolveSort(sorts);
-        Pageable pageable = resolver.resolvePaging(page, size);
+        opts.regexOptions = regexOptions;
+        QueryExecutor<ParkingStation> queryExecutor = new QueryExecutor<>(mongoTemplate, ParkingStation.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size);
+        Criteria criteria = queryExecutor.buildCriteria();
+        Sort sort = queryExecutor.buildSort();
+        Pageable pageable = queryExecutor.buildPageable();
         criteria.and("geoLocation").near(point).maxDistance(maxDistance);
         List<ParkingStation> parkingStations = mongoTemplate.find(new Query(criteria).with(sort).with(pageable), ParkingStation.class);
         List<ParkingStationGeoResponse> parkingStationGeoResponses = parkingStations

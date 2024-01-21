@@ -10,21 +10,19 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Setter
 @Document(collection = "roleAssociation")
 public class RoleAssociation {
-    public String genId() {
-        return "assoc-" + new ObjectId();
-    }
-
-    public RoleAssociation() {
-        this.id = genId();
-    }
-
     @Id
     private String id;
-
     private String accountNameSpace;
     private String roleId;
     private Long createdAt;
     private String createdBy;
     private String headquarterId;
     private String parkingStationId;
+    public RoleAssociation() {
+        this.id = genId();
+    }
+
+    public String genId() {
+        return "assoc-" + new ObjectId();
+    }
 }

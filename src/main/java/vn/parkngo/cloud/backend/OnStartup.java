@@ -30,11 +30,6 @@ public class OnStartup {
     }
 
     @Bean
-    public CommandLineRunner setupQueryResolver() {
-        return (String... args) -> ai.techpro.springframework.data.mongodb.query.Config.DEFAULT_REGEX_OPTIONS = "i";
-    }
-
-    @Bean
     public CommandLineRunner prepareSystemRootAccount(Config config, SimpleSystemAccountRepository simpleSystemAccountRepository) {
         return (String... args) -> {
             log.info("Prepare system root account");

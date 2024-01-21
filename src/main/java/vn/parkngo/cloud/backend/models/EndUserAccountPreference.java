@@ -22,6 +22,7 @@ public class EndUserAccountPreference {
     private List<ParkingVehicle> parkingVehicles = new LinkedList<>();
     private Boolean enableQuickLoginWithFingerprint = false;
     private String language;
+
     public EndUserAccountPreference() {
         this.id = genId();
     }

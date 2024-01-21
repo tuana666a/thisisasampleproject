@@ -28,6 +28,7 @@ public class SoftwareAccount {
     private Long lastLoginAt;
     private Long createdAt;
     private Long updatedAt;
+
     public SoftwareAccount() {
         this.id = genId();
     }

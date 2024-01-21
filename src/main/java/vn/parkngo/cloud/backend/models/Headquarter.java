@@ -39,6 +39,7 @@ public class Headquarter {
     private Long createdAt;
     private String createdBy;
     private Long updatedAt;
+
     public Headquarter() {
         this.id = genId();
     }

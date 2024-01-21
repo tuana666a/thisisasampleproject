@@ -1,16 +1,14 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import ai.techpro.springframework.data.mongodb.query.Opts;
-import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
+import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -35,6 +33,7 @@ import vn.parkngo.cloud.backend.payloads.UpdateSimpleAdRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
@@ -109,20 +108,21 @@ public class HeadquarterParkingStationSimpleAdController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-
-
         Opts opts = new Opts();
-        opts.addIgnoredKeys(UpdateSimpleAd.headquarterId, UpdateSimpleAd.parkingStationId);
-        QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries)
-                .and(UpdateSimpleAd.headquarterId).is(headquarterId)
-                .and(UpdateSimpleAd.parkingStationId).is(parkingStationId);
-        Sort sort = resolver.resolveSort(sorts);
-        Pageable pageable = resolver.resolvePaging(page, size);
-        Query query = new Query(criteria).with(sort).with(pageable);
-        List<SimpleAd> simpleAds = mongoTemplate.find(query, SimpleAd.class);
+        opts.regexOptions = regexOptions;
+        List<SimpleAd> simpleAds = new QueryExecutor<>(mongoTemplate, SimpleAd.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .addDropKey(UpdateSimpleAd.headquarterId)
+                .addDropKey(UpdateSimpleAd.parkingStationId)
+                .addCriteriaPartLater(UpdateSimpleAd.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPartLater(UpdateSimpleAd.parkingStationId, Config.EQ, parkingStationId)
+                .find();
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 

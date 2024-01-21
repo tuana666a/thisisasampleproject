@@ -25,6 +25,7 @@ public class ParkingBill {
     private Integer status;
     private String describe;
     private Long createdAt;
+
     public ParkingBill() {
         this.id = genId();
     }

@@ -34,6 +34,7 @@ public class TspLicense {
     private String algorithm;
     private String secret;
     private String token;
+
     public TspLicense() {
         this.id = genId();
     }

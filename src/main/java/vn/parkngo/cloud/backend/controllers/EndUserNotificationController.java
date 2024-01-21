@@ -1,13 +1,9 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import ai.techpro.springframework.data.mongodb.query.Opts;
-import ai.techpro.springframework.data.mongodb.query.QueryResolver;
+import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,6 +13,7 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.models.UpdateEndUserNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
@@ -32,17 +29,21 @@ public class EndUserNotificationController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         Opts opts = new Opts();
-        opts.addIgnoredKeys(UpdateEndUserNotification.endUserAccountId);
-        QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateEndUserNotification.endUserAccountId).is(accountId);
-        Sort sort = resolver.resolveSort(sorts);
-        Pageable pageable = resolver.resolvePaging(page, size);
-        Query query = new Query(criteria).with(sort).with(pageable);
-        List<EndUserNotification> notifications = mongoTemplate.find(query, EndUserNotification.class);
+        opts.regexOptions = regexOptions;
+
+        List<EndUserNotification> notifications = new QueryExecutor<>(mongoTemplate, EndUserNotification.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .addDropKey(UpdateEndUserNotification.endUserAccountId)
+                .addCriteriaPartLater(UpdateEndUserNotification.endUserAccountId, Config.EQ, accountId)
+                .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }
 }

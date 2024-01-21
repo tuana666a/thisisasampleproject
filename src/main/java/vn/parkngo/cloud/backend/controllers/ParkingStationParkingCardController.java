@@ -1,17 +1,15 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import ai.techpro.springframework.data.mongodb.query.Opts;
-import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
+import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -37,6 +35,7 @@ import vn.parkngo.cloud.backend.models.UpdateParkingCard;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
@@ -164,19 +163,23 @@ public class ParkingStationParkingCardController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         Opts opts = new Opts();
-        opts.addIgnoredKeys(UpdateParkingCard.parkingStationId);
-        QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingCard.parkingStationId).is(parkingStationId);
-        Sort sort = resolver.resolveSort(sorts);
-        Pageable pageable = resolver.resolvePaging(page, size);
-        Query query = new Query(criteria).with(sort).with(pageable);
-        List<ParkingCard> parkingCards = mongoTemplate.find(query, ParkingCard.class);
+        opts.regexOptions = regexOptions;
+
+        List<ParkingCard> parkingCards = new QueryExecutor<>(mongoTemplate, ParkingCard.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .addDropKey(UpdateParkingCard.parkingStationId)
+                .addCriteriaPartLater(UpdateParkingCard.parkingStationId, Config.EQ, parkingStationId)
+                .find();
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }
 

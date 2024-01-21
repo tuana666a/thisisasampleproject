@@ -17,6 +17,7 @@ public class EndUserSimpleAd {
     private String endUserAccountId;
     private String simpleAdId;
     private Long updatedAt;
+
     public EndUserSimpleAd() {
         this.id = genId();
     }

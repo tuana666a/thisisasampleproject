@@ -1,7 +1,7 @@
 package vn.parkngo.cloud.backend.consumers;
 
-import ai.techpro.springframework.data.mongodb.query.Opts;
-import ai.techpro.springframework.data.mongodb.query.QueryResolver;
+import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -9,14 +9,14 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.ManyMessage;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserNotificationRepository;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -36,11 +36,13 @@ public class SimpleAdConsumer {
             String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse("" /*all end user of headquarter*/);
             String headquarterId = simpleAd.getHeadquarterId();
             Opts opts = new Opts();
-            opts.addIgnoredKeys(UpdateTspParkingStationDevice.parking_station_id);
-            QueryResolver resolver = new QueryResolver(opts);
-            Criteria criteria = resolver.resolveCriteria(targetEndUser).and(UpdateEndUserAccount.headquarterId).is(headquarterId);
-            Query query = new Query(criteria);
-            List<EndUserAccount> endUsers = mongoTemplate.find(query, EndUserAccount.class);
+            opts.regexOptions = "i";
+            List<EndUserAccount> endUsers = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
+                    .opts(opts)
+                    .addDropKey(UpdateTspParkingStationDevice.parking_station_id)
+                    .queries(Arrays.asList(targetEndUser.split(",")))
+                    .addCriteriaPartLater(UpdateEndUserAccount.headquarterId, Config.EQ, headquarterId)
+                    .find();
             List<EndUserNotification> endUserNotifications = endUsers.stream().map(x -> {
                 EndUserNotification endUserNotification = new EndUserNotification();
                 endUserNotification.setEndUserAccountId(x.getId());

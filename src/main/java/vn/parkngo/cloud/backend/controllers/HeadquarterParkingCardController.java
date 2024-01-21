@@ -1,13 +1,10 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import ai.techpro.springframework.data.mongodb.query.Opts;
-import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.client.result.UpdateResult;
+import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +22,7 @@ import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
@@ -110,18 +108,20 @@ public class HeadquarterParkingCardController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
         String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
         Opts opts = new Opts();
-        opts.addIgnoredKeys(UpdateParkingStation.headquarterId);
-        QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries).and(UpdateParkingStation.headquarterId).is(headquarterId);
-        Sort sort = resolver.resolveSort(sorts);
-        Pageable pageable = resolver.resolvePaging(page, size);
-        Query query = new Query(criteria).with(sort).with(pageable);
-        List<ParkingCard> parkingCards = mongoTemplate.find(query, ParkingCard.class);
+        opts.regexOptions = regexOptions;
+        List<ParkingCard> parkingCards = new QueryExecutor<>(mongoTemplate, ParkingCard.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .addDropKey(UpdateParkingStation.headquarterId)
+                .addCriteriaPartLater(UpdateParkingStation.headquarterId, Config.EQ, headquarterId)
+                .find();
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }
 

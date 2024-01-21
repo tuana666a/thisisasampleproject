@@ -13,14 +13,6 @@ import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 @GenerateUpdateTemplate
 // TODO: this class in on implementation authorization so ignore it for now
 public class Permission {
-    public String genId() {
-        return "pem-" + new ObjectId();
-    }
-
-    public Permission() {
-        this.id = genId();
-    }
-
     @Id
     private String id;
     private String accountId;
@@ -40,4 +32,11 @@ public class Permission {
     private Integer type; // vn.parkngo.cloud.backend.constants.PermissionType
     private String headquarterId;
     private String parkingStationId;
+    public Permission() {
+        this.id = genId();
+    }
+
+    public String genId() {
+        return "pem-" + new ObjectId();
+    }
 }

@@ -16,6 +16,7 @@ public class EndUserHasParkingBill {
     private String id;
     private String endUserAccountId;
     private String parkingBillId;
+
     public EndUserHasParkingBill() {
         this.id = genId();
     }

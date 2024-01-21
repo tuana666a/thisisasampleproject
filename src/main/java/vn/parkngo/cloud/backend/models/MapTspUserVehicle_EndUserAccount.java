@@ -18,6 +18,7 @@ public class MapTspUserVehicle_EndUserAccount {
     private String endUserAccountId;
     private String phoneNumber;
     private String describe;
+
     public MapTspUserVehicle_EndUserAccount() {
         this.id = genId();
     }

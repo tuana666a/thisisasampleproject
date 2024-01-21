@@ -1,8 +1,8 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
-import ai.techpro.springframework.data.mongodb.query.Opts;
-import ai.techpro.springframework.data.mongodb.query.QueryResolver;
 import com.mongodb.bulk.BulkWriteResult;
+import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +17,10 @@ import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.Q;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,11 +63,14 @@ public class CronSimpleAd {
                 String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse(""); // default all end user of headquarter
                 String headquarterId = simpleAd.getHeadquarterId();
                 Opts opts = new Opts();
-                opts.addIgnoredKeys(UpdateParkingCard.headquarterId);
-                QueryResolver resolver = new QueryResolver(opts);
-                Criteria criteria = resolver.resolveCriteria(targetEndUser).and(UpdateParkingCard.headquarterId).is(headquarterId);
-                Query query = new Query(criteria);
-                List<EndUserAccount> endUsers = mongoTemplate.find(query, EndUserAccount.class);
+                opts.regexOptions = "i";
+                List<EndUserAccount> endUsers = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
+                        .opts(opts)
+                        .queries(Arrays.asList(targetEndUser.split(",")))
+                        .addDropKey(UpdateParkingCard.headquarterId)
+                        .addCriteriaPartLater(UpdateParkingCard.headquarterId, Config.EQ, headquarterId)
+                        .find();
+
                 BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, EndUserSimpleAd.class);
                 for (EndUserAccount endUser : endUsers) {
                     Query q = new Query(Criteria.where(UpdateEndUserSimpleAd.endUserAccountId).is(endUser.getId()).and(UpdateEndUserSimpleAd.simpleAdId).is(simpleAdId));

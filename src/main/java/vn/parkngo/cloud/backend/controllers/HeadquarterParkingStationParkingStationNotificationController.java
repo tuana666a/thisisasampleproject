@@ -1,14 +1,10 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import ai.techpro.springframework.data.mongodb.query.Opts;
-import ai.techpro.springframework.data.mongodb.query.QueryResolver;
+import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -25,6 +21,7 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationNotificationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -90,20 +87,22 @@ public class HeadquarterParkingStationParkingStationNotificationController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-
-
         Opts opts = new Opts();
-        opts.addIgnoredKeys(UpdateParkingStationNotification.headquarterId, UpdateParkingStationNotification.parkingStationId);
-        QueryResolver resolver = new QueryResolver(opts);
-        Criteria criteria = resolver.resolveCriteria(queries)
-                .and(UpdateParkingStationNotification.headquarterId).is(headquarterId)
-                .and(UpdateParkingStationNotification.parkingStationId).is(parkingStationId);
-        Sort sort = resolver.resolveSort(sorts);
-        Pageable pageable = resolver.resolvePaging(page, size);
-        Query query = new Query(criteria).with(sort).with(pageable);
-        List<ParkingStationNotification> notifications = mongoTemplate.find(query, ParkingStationNotification.class);
+        opts.regexOptions = regexOptions;
+
+        List<ParkingStationNotification> notifications = new QueryExecutor<>(mongoTemplate, ParkingStationNotification.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .addDropKey(UpdateParkingStationNotification.headquarterId)
+                .addDropKey(UpdateParkingStationNotification.parkingStationId)
+                .addCriteriaPartLater(UpdateParkingStationNotification.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPartLater(UpdateParkingStationNotification.parkingStationId, Config.EQ, parkingStationId)
+                .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }
 
