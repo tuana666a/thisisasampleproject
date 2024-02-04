@@ -67,12 +67,47 @@ public class TspUserVehicleConsumerV2 {
                     Criteria.where(UpdateMapTspUserVehicleParkingCard.tspUserVehicleId).is(uvId)
                             .and(UpdateMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
             ), MapTspUserVehicleParkingCard.class);
-            boolean isCardExists = false;
-            if (!isNull(mapCard) && !isNull(mapCard.getParkingCardId())) {
-                if (!isNull(mongoTemplate.findById(mapCard.getParkingCardId(), ParkingCard.class))) isCardExists = true;
-            }
-            if (isCardExists) {
-                String parkingCardId = mapCard.getParkingCardId();
+            String parkingCardId;
+            if (isNull(mapCard)) {
+                // need to manually create parking card instead of upsert is because of custom id generation
+                ParkingCard parkingCard = new ParkingCard();
+                parkingCardId = parkingCard.getId();
+                parkingCard.setCode(userVehicle.getUser().getNearcard());
+
+                parkingCard.setParkingStationId(parkingStationId);
+                parkingCard.setHeadquarterId(parkingStation.getHeadquarterId());
+
+                parkingCard.setCustomerPhoneNumber(userVehicle.getUser().getPhone());
+                parkingCard.setCustomerFullName(userVehicle.getUser().getFullname());
+                parkingCard.setCustomerEmail(userVehicle.getUser().getEmail());
+
+                parkingCard.setParkingVehiclePlateNumber(userVehicle.getVehicle().getPlate());
+                parkingCard.setParkingVehicleType(tspUtils.getMapVehicleType().get(userVehicle.getVehicle().getType()));
+                parkingCard.setParkingVehicleColor(userVehicle.getVehicle().getColor());
+                parkingCard.setParkingVehicleBrand(userVehicle.getVehicle().getBrand());
+
+                if (userVehicle.getTicket() != null) {
+                    parkingCard.setStartedAt(userVehicle.getTicket().getStart_date() * 1000);
+                    parkingCard.setExpiredAt(userVehicle.getTicket().getEnd_date() * 1000);
+                    parkingCard.setActivateStatus(userVehicle.getTicket().getIs_disable() ? ParkingCardActivateStatus.DE_ACTIVATED : ParkingCardActivateStatus.ACTIVATED);
+                }
+
+                if (Objects.equals(userVehicle.getIo_status(), "ENTRANCE")) {
+                    parkingCard.setUsingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
+                } else if (Objects.equals(userVehicle.getIo_status(), "EXIT")) {
+                    parkingCard.setUsingStatus(ParkingCardUsingStatus.OUT_PARKING_STATION);
+                }
+
+                parkingCard.setQrCode(userVehicle.getUser().getQr_code());
+                // TODO: store parking card as list, saveAll them then send in batch to that queue
+                ParkingCard saved = simpleParkingCardRepository.save(parkingCard);
+                mapCard = new MapTspUserVehicleParkingCard();
+                mapCard.setParkingCardId(parkingCardId);
+                mapCard.setParkingStationId(parkingStationId);
+                mapCard.setTspUserVehicleId(uvId);
+                mongoTemplate.save(mapCard);
+            } else {
+                parkingCardId = mapCard.getParkingCardId();
                 Update update = new Update();
                 UpdateParkingCard.code(update, userVehicle.getUser().getNearcard());
                 UpdateParkingCard.parkingStationId(update, parkingStationId);
@@ -101,42 +136,9 @@ public class TspUserVehicleConsumerV2 {
 
                 UpdateParkingCard.qrCode(update, userVehicle.getUser().getQr_code());
                 mongoTemplate.updateFirst(Q.id(parkingCardId), update, ParkingCard.class);
-                rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
-                continue;
             }
-            // need to manually create parking card instead of upsert is because of custom id generation
-            ParkingCard parkingCard = new ParkingCard();
-            parkingCard.setCode(userVehicle.getUser().getNearcard());
-
-            parkingCard.setParkingStationId(parkingStationId);
-            parkingCard.setHeadquarterId(parkingStation.getHeadquarterId());
-
-            parkingCard.setCustomerPhoneNumber(userVehicle.getUser().getPhone());
-            parkingCard.setCustomerFullName(userVehicle.getUser().getFullname());
-            parkingCard.setCustomerEmail(userVehicle.getUser().getEmail());
-
-            parkingCard.setParkingVehiclePlateNumber(userVehicle.getVehicle().getPlate());
-            parkingCard.setParkingVehicleType(tspUtils.getMapVehicleType().get(userVehicle.getVehicle().getType()));
-            parkingCard.setParkingVehicleColor(userVehicle.getVehicle().getColor());
-            parkingCard.setParkingVehicleBrand(userVehicle.getVehicle().getBrand());
-
-            if (userVehicle.getTicket() != null) {
-                parkingCard.setStartedAt(userVehicle.getTicket().getStart_date() * 1000);
-                parkingCard.setExpiredAt(userVehicle.getTicket().getEnd_date() * 1000);
-                parkingCard.setActivateStatus(userVehicle.getTicket().getIs_disable() ? ParkingCardActivateStatus.DE_ACTIVATED : ParkingCardActivateStatus.ACTIVATED);
-            }
-
-            if (Objects.equals(userVehicle.getIo_status(), "ENTRANCE")) {
-                parkingCard.setUsingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
-            } else if (Objects.equals(userVehicle.getIo_status(), "EXIT")) {
-                parkingCard.setUsingStatus(ParkingCardUsingStatus.OUT_PARKING_STATION);
-            }
-
-            parkingCard.setQrCode(userVehicle.getUser().getQr_code());
-            // TODO: store parking card as list, saveAll them then send in batch to that queue
-            ParkingCard saved = simpleParkingCardRepository.save(parkingCard);
-            rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, saved.getId());
-            log.info("mapToParkingCardV2 tsp {} card {}", userVehicle.getId(), saved.getId());
+            rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
+            log.info("mapToParkingCardV2 tsp {} card {}", userVehicle.getId(), parkingCardId);
         }
     }
 
