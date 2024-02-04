@@ -33,9 +33,9 @@ public class EndUserConsumer {
     private MongoTemplate mongoTemplate;
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, autoDelete = "false"))
-    public void createHasParkingCardByPhoneNumber(ParkingCard parkingCard) {
+    public void createHasParkingCardByPhoneNumber(String parkingCardId) {
         try {
-            String parkingCardId = parkingCard.getId();
+            ParkingCard parkingCard = mongoTemplate.findById(parkingCardId, ParkingCard.class);
             String customerPhoneNumber = parkingCard.getCustomerPhoneNumber();
 
             if (!StringUtils.hasText(customerPhoneNumber)) {

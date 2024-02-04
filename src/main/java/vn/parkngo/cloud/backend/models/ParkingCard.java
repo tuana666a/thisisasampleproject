@@ -44,7 +44,6 @@ public class ParkingCard {
     private Double balance = 0.0;
     private String parkingStationId;
     private String headquarterId;
-    private String tspUserVehicleId;
     private Boolean autoPayWithBalance = false;
     private Integer activateStatus;
     private Integer usingStatus;

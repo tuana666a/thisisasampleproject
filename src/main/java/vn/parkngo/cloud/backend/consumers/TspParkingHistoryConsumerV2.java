@@ -371,8 +371,7 @@ public class TspParkingHistoryConsumerV2 {
             UpdateParkingSession.imageOutFileIdIfNotNull(update, message.getImageOutFileId());
             UpdateParkingSession.overviewImageInFileIdIfNotNull(update, message.getOverviewImageInFileId());
             UpdateParkingSession.overviewImageOutFileIdIfNotNull(update, message.getOverviewImageOutFileId());
-            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(UpdateParkingSession.tspParkingHistoryId).is(tspParkingHistoryId)
-                            .and(UpdateParkingSession.parkingStationId).is(parkingStationId)),
+            UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(mapSession.getParkingSessionId()),
                     update,
                     ParkingSession.class);
             // TODO: check update result

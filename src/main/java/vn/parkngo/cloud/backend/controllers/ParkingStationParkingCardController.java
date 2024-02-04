@@ -117,7 +117,8 @@ public class ParkingStationParkingCardController {
         }).collect(Collectors.toList());
 
         List<ParkingCard> savedCards = simpleParkingCardRepository.saveAll(parkingCards);
-        savedCards.forEach(x -> rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, x));
+        // TODO: batch message
+        savedCards.forEach(x -> rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, x.getId()));
         if (parkingStation.getIsTspBackSyncEnabled()) {
             savedCards.forEach(x -> rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, x.getId()));
         }
