@@ -35,9 +35,6 @@ public class TspUserVehicleConsumer {
     private RabbitTemplate rabbitTemplate;
 
     @Autowired
-    private SimpleMapTspUserVehicle_EndUserAccountRepository simpleMapTspUserVehicleEndUserAccountRepository;
-
-    @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SimpleTspDownstreamOpLogUserVehicleRepository simpleTspDownstreamOpLogUserVehicleRepository;

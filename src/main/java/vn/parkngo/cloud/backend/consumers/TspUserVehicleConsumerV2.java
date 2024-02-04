@@ -101,9 +101,11 @@ public class TspUserVehicleConsumerV2 {
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_USER_VEHICLE_TO_END_USER_ACCOUNT_V2, autoDelete = "false"))
     public void mapToEndUserAccountV2(ManyMessage2<Object> message) {
         ObjectMapper objectMapper = new ObjectMapper();
+        String parkingStationId = message.getParkingStationId();
         // FIXME: bui manh truong
-        for (TspUserVehicle userVehicle : message.getData().stream().map(x -> objectMapper.convertValue(x, TspUserVehicle.class)).collect(Collectors.toList())) {
+        for (Object x : message.getData()) {
             try {
+                TspUserVehicle userVehicle = objectMapper.convertValue(x, TspUserVehicle.class);
                 if (userVehicle.getUser() == null) continue;
                 String phoneNumber = userVehicle.getUser().getPhone();
                 if (phoneNumber == null) continue;
@@ -111,11 +113,14 @@ public class TspUserVehicleConsumerV2 {
                 if (userVehicle.getTicket() == null) userVehicle.setTicket(new TspTicket());
                 EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByPhoneNumber(phoneNumber)
                         .orElseThrow(() -> new NotFoundException(NS.create().endUsers().phoneNumbers(userVehicle.getUser().getPhone())));
+                // add mapping between user vehicle and end user account via phone number
                 mongoTemplate.upsert(
-                        new Query(Criteria.where(UpdateMapTspUserVehicle_EndUserAccount.endUserAccountId).is(endUserAccount.getId())
-                                .and(UpdateMapTspUserVehicle_EndUserAccount.tspUserVehicleId).is(userVehicle.getId())),
-                        UpdateMapTspUserVehicle_EndUserAccount.phoneNumber(phoneNumber),
-                        MapTspUserVehicle_EndUserAccount.class
+                        new Query(Criteria.where(UpdateMapTspUserVehicleEndUserAccount.endUserAccountId).is(endUserAccount.getId())
+                                .and(UpdateMapTspUserVehicleEndUserAccount.tspUserVehicleId).is(userVehicle.getId())
+                                .and(UpdateMapTspUserVehicleEndUserAccount.parkingStationId).is(parkingStationId)
+                        ),
+                        UpdateMapTspUserVehicleEndUserAccount.phoneNumber(phoneNumber),
+                        MapTspUserVehicleEndUserAccount.class
                 );
                 log.info("mapToEndUserAccountV2 tsp {} user {}", userVehicle.getId(), endUserAccount.getId());
             } catch (NotFoundException e) {
