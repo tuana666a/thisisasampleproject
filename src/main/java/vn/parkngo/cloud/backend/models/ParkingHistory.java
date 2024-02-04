@@ -22,8 +22,6 @@ public class ParkingHistory {
     private String parkingStationId;
     private String headquarterId;
     private String relatedParkingHistoryId;
-    private String tspParkingHistoryId;
-    private String tspParkingHistoryStatus;
     private String parkingSessionId;
     private String parkingStationName;
     private String parkingStationAddress;
