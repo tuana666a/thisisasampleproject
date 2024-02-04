@@ -48,6 +48,14 @@ use parkngocloud
 db.parkingStationSoftwareAccount.find().forEach(x => db.softwareAccount.insertOne(x));
 ```
 
+## migrate: rename `mapTspUserVehicle_EndUserAccount` to `mapTspUserVehicleEndUserAccount`
+
+```js
+use parkngocloud
+
+db.mapTspUserVehicle_EndUserAccount.find().forEach(x => db.mapTspUserVehicleEndUserAccount.insertOne(x));
+```
+
 ## migrate: move allow page codes to headquarter user preference
 
 ```js
