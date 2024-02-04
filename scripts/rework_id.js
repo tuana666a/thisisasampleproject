@@ -152,7 +152,7 @@ async function dryRun() {
 async function main() {
     const client = new mongodb.MongoClient(process.env.MONGODB_CONNECTION_STRING);
     await client.connect();
-    const db = client.db(process.env.MONGODB_DATABASE_NAME);
+    const db = client.db(process.env.MONGODB_DATABASE_NAME_OLD);
     const dbnew = client.db(process.env.MONGODB_DATABASE_NAME_NEW);
     const collectionCursor = db.listCollections();
     while (await collectionCursor.hasNext()) {

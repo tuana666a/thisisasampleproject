@@ -21,11 +21,10 @@ import java.util.Optional;
 
 import static java.util.Objects.isNull;
 
-// parking station software account api key
-public class PSSAApiKeyHeaderFilter extends OncePerRequestFilter {
+public class SoftwareAccountHeaderFilter extends OncePerRequestFilter {
     private final MongoTemplate mongoTemplate;
 
-    public PSSAApiKeyHeaderFilter(MongoTemplate mongoTemplate) {
+    public SoftwareAccountHeaderFilter(MongoTemplate mongoTemplate) {
         this.mongoTemplate = mongoTemplate;
     }
 
@@ -42,7 +41,7 @@ public class PSSAApiKeyHeaderFilter extends OncePerRequestFilter {
                 chain.doFilter(request, response);
                 return;
             }
-            if (!Objects.equals(parts[0], "PSSA")) {
+            if (!Objects.equals(parts[0], "PSSA") && !Objects.equals(parts[0], "SA")) {
                 // other mechanism
                 chain.doFilter(request, response);
                 return;

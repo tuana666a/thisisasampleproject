@@ -11,7 +11,7 @@ import org.springframework.security.web.authentication.www.BasicAuthenticationFi
 import vn.parkngo.cloud.backend.security.AccessDeniedEntryPoint;
 import vn.parkngo.cloud.backend.security.JwtHeaderFilter;
 import vn.parkngo.cloud.backend.security.JwtHeaderFilterV2;
-import vn.parkngo.cloud.backend.security.PSSAApiKeyHeaderFilter;
+import vn.parkngo.cloud.backend.security.SoftwareAccountHeaderFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -31,7 +31,7 @@ public class WebSecurityConfig {
                 .exceptionHandling().authenticationEntryPoint(new AccessDeniedEntryPoint()).and()
                 .addFilterAfter(new JwtHeaderFilter(config.JWT_SECRET), BasicAuthenticationFilter.class)
                 .addFilterAfter(new JwtHeaderFilterV2(config.JWT_SECRET), JwtHeaderFilter.class)
-                .addFilterAfter(new PSSAApiKeyHeaderFilter(mongoTemplate), JwtHeaderFilterV2.class);
+                .addFilterAfter(new SoftwareAccountHeaderFilter(mongoTemplate), JwtHeaderFilterV2.class);
         return http.build();
     }
 }

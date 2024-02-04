@@ -7,19 +7,19 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
-@Document(collection = "mapTspUserVehicle_EndUserAccount")
+@Document(collection = "mapTspUserVehicleParkingCard")
 @Getter
 @Setter
 @GenerateUpdateTemplate
-public class MapTspUserVehicle_EndUserAccount {
+public class MapTspUserVehicleParkingCard {
     @Id
     private String id;
+    private String parkingStationId;
     private String tspUserVehicleId;
-    private String endUserAccountId;
-    private String phoneNumber;
+    private String parkingCardId;
     private String describe;
 
-    public MapTspUserVehicle_EndUserAccount() {
+    public MapTspUserVehicleParkingCard() {
         this.id = genId();
     }
 

@@ -125,7 +125,8 @@ public class HeadquarterParkingStationParkingCardController {
             }
         }).collect(Collectors.toList());
         List<ParkingCard> savedCards = simpleParkingCardRepository.saveAll(parkingCards);
-        savedCards.forEach(x -> rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, x));
+        // TODO: batch message
+        savedCards.forEach(x -> rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, x.getId()));
         if (parkingStation.getIsTspBackSyncEnabled()) {
             savedCards.forEach(x -> rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, x.getId()));
         }
@@ -170,7 +171,7 @@ public class HeadquarterParkingStationParkingCardController {
         parkingCard.setUpdatedAt(System.currentTimeMillis());
         parkingCard.setUsingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
         parkingCard = simpleParkingCardRepository.save(parkingCard);
-        rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCard);
+        rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCard.getId());
         if (parkingStation.getIsTspBackSyncEnabled()) {
             rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, parkingCard.getId());
         }
