@@ -32,5 +32,6 @@ build/
 ### @tuana9a ###
 *.env
 *tmp*
+*secret*
 .idea/
 .mvn/

@@ -57,44 +57,9 @@ db.createUser(
 )
 ```
 
-create indexes
+## create indexes
 
-```js
-db.permission.createIndex({ "accountNameSpace": 1 });
-
-db.endUserFirebaseMessagingToken.createIndex({ "endUserAccountId": 1 });
-
-db.VIP_QR.createIndex({ "code": 1 });
-db.VIP_QR.createIndex({ "headquarterId": 1 });
-db.VIP_QR.createIndex({ "parkingStationId": 1 });
-
-db.notification.createIndex({ "headquarterId": 1 });
-db.notification.createIndex({ "parkingStationId": 1 });
-
-db.parkingHistory.createIndex({ "tspParkingHistoryId": 1 });
-db.parkingHistory.createIndex({ "parkingStationId": 1 });
-db.parkingHistory.createIndex({ "customerPhoneNumber": 1 });
-
-db.parkingStationDailyRevenue.createIndex({ "parkingStationId": 1 });
-
-db.parkingStationNotification.createIndex({ "headquarterId": 1 });
-db.parkingStationNotification.createIndex({ "parkingStationId": 1 });
-
-// TODO: need to optimize
-db.tspDownstreamOpLogUserVehicle.createIndex({ "parkingStationId": 1 });
-
-db.parkingStation.createIndex({ "headquarterId": 1 });
-db.parkingStation.createIndex({ "geoLocation": "2dsphere" });
-
-db.headquarter.createIndex({ "code": 1 });
-```
-
-check indexes with
-
-```js
-use parkngocloud
-db.getCollectionNames().forEach((x) => db[x].getIndexes().map((i) => i.key).forEach(k => console.log(x, k)))
-```
+see [scripts/resync_db_indexes.js](scripts/resync_db_indexes.js)
 
 ## message queue
 
