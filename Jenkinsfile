@@ -33,9 +33,6 @@ pipeline {
             }
         }
         stage('Build') {
-            when {
-                branch 'main'
-            }
             steps {
                 script {
                     // Build the Docker image
@@ -48,9 +45,6 @@ pipeline {
             }
         }
         stage('Push') {
-            when {
-                branch 'main'
-            }
             steps {
                 script {
                     // Push the Docker image to a Docker registry

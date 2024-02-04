@@ -9,6 +9,7 @@ import lombok.Setter;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TspUserVehicle {
     private String id;
+    private String parkingCardId;
     private TspUser user;
     private TspVehicle vehicle;
     private TspTicket ticket;
