@@ -56,7 +56,7 @@ public class TspParkingHistoryConsumerV2 {
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY_V2, autoDelete = "false"))
     public void mapToParkingHistory(ManyMessage2<SyncTspParkingHistoryRequest> message) {
         String parkingStationId = message.getParkingStationId();
-        ParkingStation parkingStation = mongoTemplate.findOne(Q.id(parkingStationId), ParkingStation.class);
+        ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
         if (isNull(parkingStation)) {
             log.warn("mapToParkingHistory parking-station {} not found", parkingStationId);
             return;
@@ -92,7 +92,7 @@ public class TspParkingHistoryConsumerV2 {
                     mongoTemplate.save(mapSession);
                 } else {
                     String parkingSessionId = mapSession.getParkingSessionId();
-                    parkingSession = Optional.ofNullable(mongoTemplate.findOne(Q.id(parkingSessionId), ParkingSession.class))
+                    parkingSession = Optional.ofNullable(mongoTemplate.findById(parkingSessionId, ParkingSession.class))
                             .orElseThrow(() -> new NotFoundException(NS.create().parkingSessions(parkingSessionId)));
                 }
                 ParkingHistory parkingHistory;
@@ -115,7 +115,7 @@ public class TspParkingHistoryConsumerV2 {
                             mongoTemplate.save(mapHistoryIn);
                         } else {
                             String parkingHistoryId = mapHistoryIn.getParkingHistoryId();
-                            parkingHistory = Optional.ofNullable(mongoTemplate.findOne(Q.id(parkingHistoryId), ParkingHistory.class))
+                            parkingHistory = Optional.ofNullable(mongoTemplate.findById(parkingHistoryId, ParkingHistory.class))
                                     .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
                         }
                         mapTspParkingHistoryIn(MapArgs.builder()
@@ -142,7 +142,7 @@ public class TspParkingHistoryConsumerV2 {
                             mongoTemplate.save(mapHistoryOut);
                         } else {
                             String parkingHistoryId = mapHistoryOut.getParkingHistoryId();
-                            parkingHistory = Optional.ofNullable(mongoTemplate.findOne(Q.id(parkingHistoryId), ParkingHistory.class))
+                            parkingHistory = Optional.ofNullable(mongoTemplate.findById(parkingHistoryId, ParkingHistory.class))
                                     .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
                         }
                         mapTspParkingHistoryOut(MapArgs.builder()
