@@ -91,7 +91,7 @@ public class CronUpdateParkingStationParkingCardCount {
         AggregationResults<CountParkingCardActivateStatus> results = mongoTemplate.aggregate(agg, CountParkingCardActivateStatus.class);
 
         results.getMappedResults().forEach(count -> {
-            ObjectId parkingStationId = count.getParkingStationId();
+            String parkingStationId = count.getParkingStationId();
             Update update = new Update();
             update.set(UpdateParkingStation.currentNumActivatedParkingCards, count.getCountActivated());
             update.set(UpdateParkingStation.currentNumActivatedParkingCards, count.getCountActivated());

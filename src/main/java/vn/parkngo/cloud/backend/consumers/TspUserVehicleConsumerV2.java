@@ -21,7 +21,6 @@ import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.TspUtils;
 
@@ -35,9 +34,6 @@ import static java.util.Objects.isNull;
 public class TspUserVehicleConsumerV2 {
     @Autowired
     private SimpleParkingCardRepository simpleParkingCardRepository;
-
-    @Autowired
-    private SimpleParkingStationRepository simpleParkingStationRepository;
 
     @Autowired
     private RabbitTemplate rabbitTemplate;
@@ -138,7 +134,7 @@ public class TspUserVehicleConsumerV2 {
                 mongoTemplate.updateFirst(Q.id(parkingCardId), update, ParkingCard.class);
             }
             rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
-            log.info("mapToParkingCardV2 tsp {} card {}", userVehicle.getId(), parkingCardId);
+            log.info("mapToParkingCardV2 map {} uv {} card {}", mapCard.getId(), userVehicle.getId(), parkingCardId);
         }
     }
 
