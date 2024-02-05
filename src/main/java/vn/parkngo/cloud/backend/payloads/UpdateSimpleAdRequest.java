@@ -24,11 +24,9 @@ public class UpdateSimpleAdRequest {
 
     private List<String> links;
 
-    @NotNull
     @Min(0)
     private Long startAt;
 
-    @NotNull
     @Min(0)
     private Long endAt;
 

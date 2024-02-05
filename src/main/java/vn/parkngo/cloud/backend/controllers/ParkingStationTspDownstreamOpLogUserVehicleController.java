@@ -63,6 +63,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
                 UpdateTspDownstreamOpLogUserVehicle.ack(true),
                 TspDownstreamOpLogUserVehicle.class
         );
+        // TODO: optimize as updating checkpoint will be async
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = simpleTspDownstreamOpLogUserVehicleCheckpointRepository
                 .findOne(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.parkingStationId.eq(parkingStationId)
                         .and(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.softwareAccountId.eq(accountId)))

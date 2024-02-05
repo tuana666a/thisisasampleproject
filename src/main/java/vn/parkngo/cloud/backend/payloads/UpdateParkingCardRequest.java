@@ -13,15 +13,15 @@ import javax.validation.constraints.NotNull;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateParkingCardRequest {
-    private @NotNull Integer type;
+    private Integer type;
 
-    private @NotBlank String parkingVehiclePlateNumber;
-    private @NotNull Integer parkingVehicleType;
+    private String parkingVehiclePlateNumber;
+    private Integer parkingVehicleType;
     private String parkingVehicleBrand;
     private String parkingVehicleColor;
 
-    private @NotBlank String customerPhoneNumber;
-    private @NotBlank String customerName;
+    private String customerPhoneNumber;
+    private String customerName;
     private String customerFullName;
     private String customerAddress;
     private String customerEmail;

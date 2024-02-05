@@ -16,6 +16,5 @@ public class UpdateNotificationRequest {
     @Size(max = 200)
     private String image; // image url
     private String targetEndUser;
-    @NotNull
     private Long notifyAt;
 }
