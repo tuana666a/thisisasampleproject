@@ -1,15 +1,12 @@
 pipeline {
     agent any
-    triggers {
-        gitlab(triggerOnPush: true, triggerOnMergeRequest: true, branchFilterType: 'All')
-    }
     environment {
         IMAGE_NAME = 'registry2.parkngo.vn/parkngo-cloud-backend'
         BUILD_TAG_MONTHLY = sh (script: 'date +"%Y.%m"', returnStdout: true).trim()
         BUILD_TAG_DAILY = sh (script: 'date +"%Y.%m.%d"', returnStdout: true).trim()
         BUILD_TAG_SECONDLY = sh (script: 'date +"%Y.%m.%d.%H%M%S"', returnStdout: true).trim()
         TELEGRAM_BOT_TOKEN = credentials('telegram-bot-token')
-        TELEGRAM_CHAT_ID = credentials('telegram-ci-cd-chat-id')
+        TELEGRAM_CHAT_ID = credentials('telegram-chat-id')
     }
     stages {
         stage("Package") {
