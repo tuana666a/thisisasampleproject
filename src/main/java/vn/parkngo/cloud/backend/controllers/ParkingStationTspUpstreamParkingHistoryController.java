@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.MultiValueMap;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,10 +18,7 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.TspUpstreamOpLogParkingHistory;
 import vn.parkngo.cloud.backend.models.TspUpstreamOpLogParkingHistoryImage;
-import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.payloads.ManyMessage2;
-import vn.parkngo.cloud.backend.payloads.ManyRequest;
-import vn.parkngo.cloud.backend.payloads.Op;
+import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 
@@ -71,10 +69,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
     public ResponseEntity<BaseResponse<?>> updateImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
-            @RequestParam("imageInFile") MultipartFile imageInFile,
-            @RequestParam("imageOutFile") MultipartFile imageOutFile,
-            @RequestParam("overviewImageInFile") MultipartFile overviewImageInFile,
-            @RequestParam("overviewImageOutFile") MultipartFile overviewImageOutFile
+            @RequestParam MultiValueMap<String,MultipartFile> formData
     ) throws SafeException, IOException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
@@ -82,6 +77,10 @@ public class ParkingStationTspUpstreamParkingHistoryController {
         imageOpLog.setParkingStationId(parkingStationId);
         imageOpLog.setHeadquarterId(parkingStation.getHeadquarterId());
         imageOpLog.setTspParkingHistoryId(parkingHistoryId);
+        MultipartFile imageInFile = formData.getFirst("imageInFile");
+        MultipartFile imageOutFile = formData.getFirst("imageOutFile");
+        MultipartFile overviewImageInFile = formData.getFirst("overviewImageInFile");
+        MultipartFile overviewImageOutFile = formData.getFirst("overviewImageOutFile");
         if (imageInFile != null) {
             String filename = NS.create().tspParkingHistories(parkingHistoryId).build() + "/image-in";
             Document metadata = new Document();
