@@ -9,7 +9,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.configs.Config;
+import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -21,7 +21,7 @@ import vn.parkngo.cloud.backend.payloads.HeadquarterUserLoginResponse;
 import vn.parkngo.cloud.backend.payloads.UserNameAndPasswordLoginRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountRepository;
-import vn.parkngo.cloud.backend.security.Authentication;
+import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 
@@ -39,7 +39,7 @@ public class PublicHeadquarterController {
     private SimpleHeadquarterUserAccountRepository simpleHeadquarterUserAccountRepository;
 
     @Autowired
-    private Config config;
+    private Cfg cfg;
 
     @Autowired
     private SimpleHeadquarterRepository simpleHeadquarterRepository;
@@ -59,14 +59,14 @@ public class PublicHeadquarterController {
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByUsernameAndPassword(username, hashedPassword)
                 .orElseThrow(() -> new LoginFailedException());
 
-        Authentication authentication = new Authentication();
-        authentication.setNameSpace(NS.create().headquarters(account.getHeadquarterId()).accounts(account.getId()));
-        authentication.setAccountId(account.getId());
+        Principal principal = new Principal();
+        principal.setAccountNameSpace(NS.create().headquarters(account.getHeadquarterId()).accounts(account.getId()).build());
+        principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(authentication.toJson())
-                .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
-                .sign(Algorithm.HMAC512(config.JWT_SECRET));
+                .withSubject(principal.toJson())
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
 
         HeadquarterUserLoginResponse result = new HeadquarterUserLoginResponse();
         result.setId(String.valueOf(account.getId()));

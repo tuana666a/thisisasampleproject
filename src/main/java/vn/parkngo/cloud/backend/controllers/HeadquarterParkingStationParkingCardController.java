@@ -19,6 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.constants.ParkingCardUsingStatus;
@@ -34,10 +35,10 @@ import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.time.Instant;
@@ -69,6 +70,8 @@ public class HeadquarterParkingStationParkingCardController {
 
     @Autowired
     private GridFsTemplate gridFsTemplate;
+    private @Autowired AuthService authService;
+
 
     @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
@@ -76,6 +79,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Post", NS.create().headquarters(headquarterId));
         ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
         List<ParkingCard> parkingCards = new LinkedList<>();
@@ -139,6 +143,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody CreateParkingCardRequest body
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Post", NS.create().headquarters(headquarterId));
         ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
 
@@ -188,8 +193,7 @@ public class HeadquarterParkingStationParkingCardController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
@@ -199,8 +203,8 @@ public class HeadquarterParkingStationParkingCardController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addCriteriaPartLater(UpdateParkingCard.parkingStationId, Config.EQ, parkingStationId)
-                .addCriteriaPartLater(UpdateParkingCard.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPart(UpdateParkingCard.parkingStationId, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateParkingCard.headquarterId, Config.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }
@@ -212,8 +216,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
 
         ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
@@ -258,7 +261,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ActivateParkingCardRequest body
     ) throws SafeException {
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
 
         LocalDate startedAt = Instant.ofEpochMilli(body.getStartedAt()).atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate expiredAt = startedAt.plusMonths(body.getRegisteredMonths());
@@ -287,7 +290,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(headquarterId));
 
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
@@ -311,6 +314,8 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
@@ -348,6 +353,8 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
@@ -385,6 +392,8 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }
@@ -422,6 +431,8 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.create().headquarters(headquarterId));
         }

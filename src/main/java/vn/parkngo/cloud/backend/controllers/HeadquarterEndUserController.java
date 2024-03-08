@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -27,6 +28,7 @@ import vn.parkngo.cloud.backend.models.UpdateEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateEndUserLevelRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
 
@@ -45,6 +47,7 @@ public class HeadquarterEndUserController {
 
     @Autowired
     private MongoTemplate mongoTemplate;
+    private @Autowired AuthService authService;
 
     @GetMapping("/{headquarterId}/end-users")
     public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
@@ -55,6 +58,7 @@ public class HeadquarterEndUserController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<EndUserAccount> accounts = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
@@ -63,7 +67,7 @@ public class HeadquarterEndUserController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateEndUserAccount.headquarterId)
-                .addCriteriaPartLater(UpdateEndUserAccount.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPart(UpdateEndUserAccount.headquarterId, Config.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(accounts));
     }
@@ -73,6 +77,7 @@ public class HeadquarterEndUserController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findOne(QEndUserAccount.endUserAccount.id.eq(endUserId)
                         .and(QEndUserAccount.endUserAccount.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId)));
@@ -101,6 +106,7 @@ public class HeadquarterEndUserController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findOne(QEndUserAccount.endUserAccount.id.eq(endUserId)
                         .and(QEndUserAccount.endUserAccount.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId)));
@@ -130,6 +136,7 @@ public class HeadquarterEndUserController {
             @PathVariable("endUserId") String endUserId,
             @RequestBody UpdateEndUserLevelRequest body
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
         Query q = new Query(C.id(endUserId).and(UpdateEndUserAccount.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserAccount.level(body.getLevel()), EndUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {

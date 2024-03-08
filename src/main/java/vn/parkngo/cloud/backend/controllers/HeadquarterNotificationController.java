@@ -131,7 +131,7 @@ public class HeadquarterNotificationController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateNotification.headquarterId)
-                .addCriteriaPartLater(UpdateNotification.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPart(UpdateNotification.headquarterId, Config.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }

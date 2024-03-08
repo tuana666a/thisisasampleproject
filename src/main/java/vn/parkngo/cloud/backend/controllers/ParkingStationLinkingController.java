@@ -15,8 +15,8 @@ import vn.parkngo.cloud.backend.payloads.CreateParkingStationLinkingRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationLinkingRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -41,7 +41,7 @@ public class ParkingStationLinkingController {
     public ResponseEntity<BaseResponse<List<ParkingStationLinking>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<ParkingStationLinking> linkings = simpleParkingStationLinkingRepository.findById1(parkingStationId);
         linkings.addAll(simpleParkingStationLinkingRepository.findById2(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(linkings));
@@ -51,7 +51,7 @@ public class ParkingStationLinkingController {
     public ResponseEntity<BaseResponse<List<ParkingStation>>> findLinkedParkingStations(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<ParkingStation> parkingStations = parkingStationService.findLinkingParkingStations(parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }

@@ -89,7 +89,7 @@ public class ParkingStationTspLicenseController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateTspLicense.parking_station_id)
-                .addCriteriaPartLater(UpdateTspLicense.parking_station_id, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateTspLicense.parking_station_id, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(tspLicenses));
     }

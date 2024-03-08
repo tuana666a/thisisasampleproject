@@ -14,8 +14,8 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingCardUsageReportRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDailyParkingCardUsageReportRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 
@@ -57,7 +57,7 @@ public class ParkingStationDailyParkingCardUsageReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -68,7 +68,7 @@ public class ParkingStationDailyParkingCardUsageReportController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateParkingStationDailyParkingCardUsageReport.parkingStationId)
-                .addCriteriaPartLater(UpdateParkingStationDailyParkingCardUsageReport.parkingStationId, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateParkingStationDailyParkingCardUsageReport.parkingStationId, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(reports));
     }

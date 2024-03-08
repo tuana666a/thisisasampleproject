@@ -77,7 +77,7 @@ public class ExceptionController {
 
     @ExceptionHandler
     public ResponseEntity<BaseResponse<?>> NeedPermissionException(NeedPermissionException e) {
-        return ResponseEntity.ok(BaseResponse.failed(e.getList()).message(e.getMessage()));
+        return ResponseEntity.ok(BaseResponse.failed().message(e.getMessage()));
     }
 
     @ExceptionHandler

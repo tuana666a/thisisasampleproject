@@ -50,7 +50,7 @@ public class ParkingStationVipQrController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateVIP_QR.parkingStationId)
-                .addCriteriaPartLater(UpdateVIP_QR.parkingStationId, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateVIP_QR.parkingStationId, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(vipQrs));
     }

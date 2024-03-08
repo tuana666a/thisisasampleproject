@@ -119,7 +119,7 @@ public class HeadquarterSimpleAdController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateSimpleAd.headquarterId)
-                .addCriteriaPartLater(UpdateSimpleAd.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPart(UpdateSimpleAd.headquarterId, Config.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }

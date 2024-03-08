@@ -21,7 +21,7 @@ public class C {
             return Criteria.where(_id).gt(value);
         }
 
-        public Criteria in(Collection<Object> values) {
+        public Criteria in(Collection<?> values) {
             return Criteria.where(_id).in(values);
         }
     }

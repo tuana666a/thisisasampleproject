@@ -28,9 +28,9 @@ import vn.parkngo.cloud.backend.payloads.UpdateAutoPayWithBalanceRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.Q;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -63,7 +63,7 @@ public class EndUserParkingCardController {
 
     @GetMapping("/current/parking-cards")
     public ResponseEntity<BaseResponse<List<ParkingCard>>> getCurrentParkingCards() throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         if (!simpleEndUserAccountRepository.existsById(accountId)) {
             throw new NotFoundException(NS.create().endUsers(accountId));
@@ -85,7 +85,7 @@ public class EndUserParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountId)
@@ -123,7 +123,7 @@ public class EndUserParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
@@ -160,7 +160,7 @@ public class EndUserParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
@@ -196,7 +196,7 @@ public class EndUserParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateAutoPayWithBalanceRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
         EndUserRules.requireLevel1(endUserAccount);
@@ -216,7 +216,7 @@ public class EndUserParkingCardController {
     public ResponseEntity<Resource> getParkingVehicleRegistration1_V2(
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountId, parkingCardId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
@@ -249,7 +249,7 @@ public class EndUserParkingCardController {
     public ResponseEntity<Resource> getParkingVehicleRegistration2_V2(
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountId, parkingCardId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
@@ -282,7 +282,7 @@ public class EndUserParkingCardController {
     public ResponseEntity<Resource> getParkingVehicleImage_V2(
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountId, parkingCardId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
@@ -315,7 +315,7 @@ public class EndUserParkingCardController {
     public ResponseEntity<BaseResponse<ParkingCard>> getById(
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountId, parkingCardId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);

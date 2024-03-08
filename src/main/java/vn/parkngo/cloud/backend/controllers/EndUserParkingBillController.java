@@ -19,10 +19,10 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.*;
-import vn.parkngo.cloud.backend.security.Authentication;
+import vn.parkngo.cloud.backend.security.Principal;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.Q;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 import java.util.Objects;
@@ -55,7 +55,7 @@ public class EndUserParkingBillController {
     public ResponseEntity<BaseResponse<String>> payBill(
             @PathVariable("billId") String billId
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        Principal token = AuthService.getCurrentPrincipal();
         String accountId = token.getAccountId();
 
         if (!simpleEndUserHasParkingBillRepository.existsByEndUserAccountIdAndParkingBillId(billId, accountId)) {
@@ -86,7 +86,7 @@ public class EndUserParkingBillController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        Principal token = AuthService.getCurrentPrincipal();
         String accountId = token.getAccountId();
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -96,7 +96,7 @@ public class EndUserParkingBillController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addCriteriaPartLater(UpdateEndUserHasParkingBill.endUserAccountId, Config.EQ, accountId)
+                .addCriteriaPart(UpdateEndUserHasParkingBill.endUserAccountId, Config.EQ, accountId)
                 .addDropKey(UpdateEndUserHasParkingBill.endUserAccountId)
                 .find()
                 .stream()

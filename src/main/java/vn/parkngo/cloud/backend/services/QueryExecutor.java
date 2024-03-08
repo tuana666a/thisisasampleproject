@@ -51,12 +51,12 @@ public class QueryExecutor<T> {
         return this;
     }
 
-    public QueryExecutor<T> addCriteriaPartLater(CriteriaPart part) {
+    public QueryExecutor<T> addCriteriaPart(CriteriaPart part) {
         this.laterCriteriaParts.add(part);
         return this;
     }
 
-    public QueryExecutor<T> addCriteriaPartLater(String key, String op, Object value) {
+    public QueryExecutor<T> addCriteriaPart(String key, String op, Object value) {
         this.laterCriteriaParts.add(new CriteriaPart(key, op, value));
         return this;
     }

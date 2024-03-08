@@ -20,7 +20,7 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserRegisterParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.services.AuthService;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -47,7 +47,7 @@ public class EndUserParkingStationController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> registerMany(
             @Valid @RequestBody ManyRequest<EndUserRegisterParkingStationRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
 
@@ -85,7 +85,7 @@ public class EndUserParkingStationController {
 
     @GetMapping("/current/registered-parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> getRegistered() throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<ParkingStation> parkingStations = simpleEndUserRegisterParkingStationRepository.findByEndUserAccountId(accountId)
                 .stream()
                 .map(x -> x.getParkingStationId())
@@ -99,7 +99,7 @@ public class EndUserParkingStationController {
     public ResponseEntity<BaseResponse<?>> deleteRegistered(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         simpleEndUserRegisterParkingStationRepository.deleteByEndUserAccountIdAndParkingStationId(accountId, parkingStationId);
         return ResponseEntity.ok(BaseResponse.success());
     }

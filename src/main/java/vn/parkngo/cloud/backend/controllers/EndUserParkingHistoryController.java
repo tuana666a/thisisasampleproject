@@ -26,9 +26,9 @@ import vn.parkngo.cloud.backend.models.UpdateParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 
@@ -58,7 +58,7 @@ public class EndUserParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
 
@@ -70,7 +70,7 @@ public class EndUserParkingHistoryController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateParkingHistory.customerPhoneNumber)
-                .addCriteriaPartLater(UpdateParkingHistory.customerPhoneNumber, Config.EQ, endUserAccount.getPhoneNumber())
+                .addCriteriaPart(UpdateParkingHistory.customerPhoneNumber, Config.EQ, endUserAccount.getPhoneNumber())
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));

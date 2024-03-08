@@ -17,7 +17,7 @@ import vn.parkngo.cloud.backend.security.SoftwareAccountHeaderFilter;
 @EnableWebSecurity
 public class WebSecurityConfig {
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, Config config, MongoTemplate mongoTemplate) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, Cfg cfg, MongoTemplate mongoTemplate) throws Exception {
         http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
                 .cors()
                 .and()
@@ -29,8 +29,8 @@ public class WebSecurityConfig {
                 .antMatchers("/api/**").authenticated()
                 .and()
                 .exceptionHandling().authenticationEntryPoint(new AccessDeniedEntryPoint()).and()
-                .addFilterAfter(new JwtHeaderFilter(config.JWT_SECRET), BasicAuthenticationFilter.class)
-                .addFilterAfter(new JwtHeaderFilterV2(config.JWT_SECRET), JwtHeaderFilter.class)
+                .addFilterAfter(new JwtHeaderFilter(cfg.JWT_SECRET), BasicAuthenticationFilter.class)
+                .addFilterAfter(new JwtHeaderFilterV2(cfg.JWT_SECRET), JwtHeaderFilter.class)
                 .addFilterAfter(new SoftwareAccountHeaderFilter(mongoTemplate), JwtHeaderFilterV2.class);
         return http.build();
     }

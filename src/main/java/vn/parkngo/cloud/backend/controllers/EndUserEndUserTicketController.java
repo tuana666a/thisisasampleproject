@@ -14,8 +14,8 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateEndUserTicketRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserTicketRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -38,7 +38,7 @@ public class EndUserEndUserTicketController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
@@ -48,7 +48,7 @@ public class EndUserEndUserTicketController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateEndUserTicket.endUserAccountId)
-                .addCriteriaPartLater(UpdateEndUserTicket.endUserAccountId, Config.EQ, accountId)
+                .addCriteriaPart(UpdateEndUserTicket.endUserAccountId, Config.EQ, accountId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(data));
     }
@@ -58,7 +58,7 @@ public class EndUserEndUserTicketController {
             @PathVariable("headquarterId") String headquarterId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<EndUserTicket> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             EndUserTicket ticket = new EndUserTicket();
@@ -88,7 +88,7 @@ public class EndUserEndUserTicketController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<EndUserTicket> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             EndUserTicket ticket = new EndUserTicket();
@@ -119,7 +119,7 @@ public class EndUserEndUserTicketController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<EndUserTicket> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             EndUserTicket ticket = new EndUserTicket();

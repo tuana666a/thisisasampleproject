@@ -21,7 +21,7 @@ import javax.validation.constraints.NotNull;
 @RequestMapping("/api/system")
 @Validated
 @Slf4j
-public class SystemController {
+public class SystemSettingsController {
     private @Autowired MongoTemplate mongoTemplate;
 
     @PutMapping("/settings/vip-qr-base-url")

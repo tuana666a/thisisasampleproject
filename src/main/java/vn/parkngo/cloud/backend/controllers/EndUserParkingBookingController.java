@@ -20,8 +20,8 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingBookingRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSlotRepository;
-import vn.parkngo.cloud.backend.security.Authentication;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.security.Principal;
+import vn.parkngo.cloud.backend.services.AuthService;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -49,7 +49,7 @@ public class EndUserParkingBookingController {
             @PathVariable("parkingSlotId") String parkingSlotId,
             @Valid @RequestBody CreateParkingBookingRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         String parkingCardId = body.getParkingCardId();
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId).orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
@@ -102,7 +102,7 @@ public class EndUserParkingBookingController {
 
     @GetMapping("/current/bookings")
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> findCurrentBookings() throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        Principal token = AuthService.getCurrentPrincipal();
         String accountId = token.getAccountId();
         List<ParkingBooking> bookings = simpleParkingBookingRepository.findByEndUserAccountId(accountId);
         return ResponseEntity.ok(BaseResponse.success(bookings));

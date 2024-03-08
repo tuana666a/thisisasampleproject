@@ -41,7 +41,7 @@ public class SimpleAdConsumer {
                     .opts(opts)
                     .addDropKey(UpdateTspParkingStationDevice.parking_station_id)
                     .queries(Arrays.asList(targetEndUser.split(",")))
-                    .addCriteriaPartLater(UpdateEndUserAccount.headquarterId, Config.EQ, headquarterId)
+                    .addCriteriaPart(UpdateEndUserAccount.headquarterId, Config.EQ, headquarterId)
                     .find();
             List<EndUserNotification> endUserNotifications = endUsers.stream().map(x -> {
                 EndUserNotification endUserNotification = new EndUserNotification();

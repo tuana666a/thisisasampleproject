@@ -68,7 +68,7 @@ public class CronSimpleAd {
                         .opts(opts)
                         .queries(Arrays.asList(targetEndUser.split(",")))
                         .addDropKey(UpdateParkingCard.headquarterId)
-                        .addCriteriaPartLater(UpdateParkingCard.headquarterId, Config.EQ, headquarterId)
+                        .addCriteriaPart(UpdateParkingCard.headquarterId, Config.EQ, headquarterId)
                         .find();
 
                 BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, EndUserSimpleAd.class);

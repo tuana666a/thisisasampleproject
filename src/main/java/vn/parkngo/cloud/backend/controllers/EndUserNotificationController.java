@@ -13,8 +13,8 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
 import vn.parkngo.cloud.backend.models.UpdateEndUserNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 
@@ -32,7 +32,7 @@ public class EndUserNotificationController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
@@ -42,7 +42,7 @@ public class EndUserNotificationController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateEndUserNotification.endUserAccountId)
-                .addCriteriaPartLater(UpdateEndUserNotification.endUserAccountId, Config.EQ, accountId)
+                .addCriteriaPart(UpdateEndUserNotification.endUserAccountId, Config.EQ, accountId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }

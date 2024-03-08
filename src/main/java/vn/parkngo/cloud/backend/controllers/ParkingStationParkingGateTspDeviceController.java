@@ -10,8 +10,8 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateTspParkingStationDeviceRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleTspParkingStationDeviceRepository;
-import vn.parkngo.cloud.backend.security.Authentication;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.security.Principal;
+import vn.parkngo.cloud.backend.services.AuthService;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -41,7 +41,7 @@ public class ParkingStationParkingGateTspDeviceController {
             @PathVariable("parkingGateId") String parkingGateId,
             @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        Principal token = AuthService.getCurrentPrincipal();
         List<TspParkingStationDevice> devices = bodies.getData()
                 .stream()
                 .map(x -> {

@@ -28,9 +28,9 @@ import vn.parkngo.cloud.backend.models.UpdateEndUserSimpleAd;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.Q;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -56,7 +56,7 @@ public class EndUserSimpleAdController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<Object> simpleAdObjectIds = new QueryExecutor<>(mongoTemplate, EndUserSimpleAd.class)
@@ -65,7 +65,7 @@ public class EndUserSimpleAdController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateEndUserSimpleAd.endUserAccountId)
-                .addCriteriaPartLater(UpdateEndUserSimpleAd.endUserAccountId, Config.EQ, accountId)
+                .addCriteriaPart(UpdateEndUserSimpleAd.endUserAccountId, Config.EQ, accountId)
                 .find()
                 .stream()
                 .map(EndUserSimpleAd::getSimpleAdId)
@@ -78,7 +78,7 @@ public class EndUserSimpleAdController {
     public ResponseEntity<Resource> getIcon(
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         simpleEndUserSimpleAdRepository.findOne(QEndUserSimpleAd.endUserSimpleAd.simpleAdId.eq(simpleAdId).and(QEndUserSimpleAd.endUserSimpleAd.endUserAccountId.eq(accountId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId).simpleAds(simpleAdId)));
         SimpleAd simpleAd = simpleSimpleAdRepository
@@ -109,7 +109,7 @@ public class EndUserSimpleAdController {
     public ResponseEntity<Resource> getPreviewImage(
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         simpleEndUserSimpleAdRepository.findOne(QEndUserSimpleAd.endUserSimpleAd.simpleAdId.eq(simpleAdId).and(QEndUserSimpleAd.endUserSimpleAd.endUserAccountId.eq(accountId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId).simpleAds(simpleAdId)));
         SimpleAd simpleAd = simpleSimpleAdRepository

@@ -48,7 +48,7 @@ public class HeadquarterEndUserTicketController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateEndUserTicket.headquarterId)
-                .addCriteriaPartLater(UpdateEndUserTicket.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPart(UpdateEndUserTicket.headquarterId, Config.EQ, headquarterId)
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(data));

@@ -83,7 +83,7 @@ public class HeadquarterTspLicenseController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateTspLicense.headquarter_id)
-                .addCriteriaPartLater(UpdateTspLicense.headquarter_id, Config.EQ, headquarterId)
+                .addCriteriaPart(UpdateTspLicense.headquarter_id, Config.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(tspLicenses));
     }

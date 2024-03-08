@@ -35,14 +35,12 @@ import vn.parkngo.cloud.backend.models.QParkingStation;
 import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.security.Authentication;
-import vn.parkngo.cloud.backend.services.HeadquarterService;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.Q;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -59,9 +57,6 @@ public class HeadquarterParkingStationController {
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
     @Autowired
-    private HeadquarterService headquarterService;
-
-    @Autowired
     private GridFsTemplate gridFsTemplate;
 
     @Autowired
@@ -73,13 +68,14 @@ public class HeadquarterParkingStationController {
     @Autowired
     private SimpleGridFsService simpleGridFsService;
     private @Autowired ParkingStationService parkingStationService;
+    private @Autowired AuthService authService;
 
     @PostMapping("/{headquarterId}/parking-stations")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateParkingStationRequest2> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Post", NS.create().headquarters(headquarterId));
         List<ParkingStation> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             ParkingStation parkingStation = new ParkingStation();
@@ -128,7 +124,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateParkingStationRequest2 body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Post", NS.create().headquarters(headquarterId));
         ParkingStation parkingStation = new ParkingStation();
         parkingStation.setCode(UUID.randomUUID().toString());
 
@@ -176,7 +172,7 @@ public class HeadquarterParkingStationController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
@@ -186,7 +182,7 @@ public class HeadquarterParkingStationController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateParkingStation.headquarterId)
-                .addCriteriaPartLater(UpdateParkingStation.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPart(UpdateParkingStation.headquarterId, Config.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
@@ -197,8 +193,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationRequest2 body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
 
         Update update = new Update();
         UpdateParkingStation.nameIfNotNull(update, body.getName());
@@ -227,7 +222,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
 
         if (file == null) {
             throw new NoFileUploadException("file");
@@ -254,7 +249,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
 
         ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
@@ -285,6 +280,8 @@ public class HeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
+        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
+
         if (file == null) {
             throw new NoFileUploadException("file");
         }
@@ -309,6 +306,8 @@ public class HeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+
         ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
 
@@ -338,9 +337,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
         Update update = new Update();
         UpdateParkingStation.dailyParkingFeeIfNotNull(update, body.getDailyParkingFee());
         UpdateParkingStation.dailyPetrolCarParkingFeeIfNotNull(update, body.getDailyPetrolCarParkingFee());
@@ -362,9 +359,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
         Update update = new Update();
         UpdateParkingStation.monthlyParkingFee(update, body.getMonthlyParkingFee());
         UpdateParkingStation.monthlyPetrolCarParkingFee(update, body.getMonthlyPetrolCarParkingFee());
@@ -384,7 +379,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<UpdateParkingStationRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
 
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, ParkingStation.class);
         for (UpdateParkingStationRequest body : bodies.getData()) {
@@ -406,7 +401,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
         ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
@@ -417,7 +412,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
         ParkingStationCurrentStatus currentStatusResponse = parkingStationService.getCurrentStatusByIdAndHeadquarterId(parkingStationId, headquarterId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
@@ -427,7 +422,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
         ParkingStation parkingStation = simpleParkingStationRepository
                 .findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
@@ -441,7 +436,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
         ParkingStation parkingStation = simpleParkingStationRepository
                 .findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
@@ -455,7 +450,7 @@ public class HeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(headquarterId));
         ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
         simpleParkingStationRepository.deleteById(parkingStation.getId());
