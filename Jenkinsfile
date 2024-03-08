@@ -30,6 +30,9 @@ pipeline {
             }
         }
         stage('Build') {
+            when {
+                branch "dev"
+            }
             steps {
                 script {
                     // Build the Docker image
@@ -42,6 +45,9 @@ pipeline {
             }
         }
         stage('Push') {
+            when {
+                branch "dev"
+            }
             steps {
                 script {
                     // Push the Docker image to a Docker registry
@@ -52,13 +58,25 @@ pipeline {
                 }
             }
         }
+        stage('Deploy:dev') {
+            when {
+                branch "dev"
+            }
+            steps {
+                script {
+                    withCredentials([file(credentialsId: 'parkngo-devops-ssh-key-file', variable: 'sshKey')]) {
+                        def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.4 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
+                        sh "${cmd}"
+                    }
+                }
+            }
+        }
     }
     post {
         always {
             script {
-                def msg = "${currentBuild.result} ${env.BUILD_URL}"
-                sh "echo \"${msg}\""
-                sh 'curl -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -d "chat_id=$TELEGRAM_CHAT_ID" -d "text=' + msg + '"'
+                def body = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"text\":\"${currentBuild.result} ${env.BUILD_URL}\\nimage: $IMAGE_NAME:$BUILD_TAG_SECONDLY\""
+                sh "curl -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${body}'"
             }
         }
     }
