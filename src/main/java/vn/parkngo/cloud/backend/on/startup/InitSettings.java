@@ -1,22 +1,24 @@
-package vn.parkngo.cloud.backend.services;
+package vn.parkngo.cloud.backend.on.startup;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.models.Settings;
 
 import java.util.LinkedList;
 
 import static java.util.Objects.isNull;
 
-@Service
 @Slf4j
-public class SettingsService {
+@Component
+public class InitSettings implements CommandLineRunner {
     private @Autowired MongoTemplate mongoTemplate;
 
-    public Settings init() {
+    @Override
+    public void run(String... args) throws Exception {
         boolean isNeedToSave = false;
         Settings settings = mongoTemplate.findOne(new Query(), Settings.class);
         if (isNull(settings)) {
@@ -37,16 +39,7 @@ public class SettingsService {
         }
         if (isNeedToSave) {
             log.info("Save: {}", settings);
-            settings = mongoTemplate.save(settings);
+            mongoTemplate.save(settings);
         }
-        return settings;
-    }
-
-    public Settings load() {
-        return mongoTemplate.findOne(new Query(), Settings.class);
-    }
-
-    public Settings save(Settings settings) {
-        return mongoTemplate.save(settings);
     }
 }

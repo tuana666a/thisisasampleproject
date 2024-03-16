@@ -13,8 +13,8 @@ import vn.parkngo.cloud.backend.models.ParkingHistory;
 import vn.parkngo.cloud.backend.models.UpdateParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 
@@ -34,7 +34,7 @@ public class EndUserParkingCardParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountId, parkingCardId)) {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
@@ -48,7 +48,7 @@ public class EndUserParkingCardParkingHistoryController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateParkingHistory.parkingCardId)
-                .addCriteriaPartLater(UpdateParkingHistory.parkingCardId, Config.EQ, parkingCardId)
+                .addCriteriaPart(UpdateParkingHistory.parkingCardId, Config.EQ, parkingCardId)
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));

@@ -14,14 +14,10 @@ public class UpdateParkingCardWithIdRequest {
 
     @NotBlank
     private String parkingCardCode;
-
-    @NotNull
     private Integer parkingCardType;
 
     @NotBlank
     private String parkingVehiclePlateNumber;
-
-    @NotNull
     private Integer parkingVehicleType;
 
     private @NotBlank String customerPhoneNumber;

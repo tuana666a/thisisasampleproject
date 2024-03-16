@@ -14,8 +14,8 @@ import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 
@@ -36,7 +36,7 @@ public class StandaloneParkingStationController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
@@ -46,7 +46,7 @@ public class StandaloneParkingStationController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateParkingStation.headquarterId)
-                .addCriteriaPartLater(UpdateParkingStation.headquarterId, Config.EQ, null)
+                .addCriteriaPart(UpdateParkingStation.headquarterId, Config.EQ, null)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }

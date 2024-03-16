@@ -17,8 +17,8 @@ import vn.parkngo.cloud.backend.models.UpdateTspDownstreamOpLogUserVehicle;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleCheckpointRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 
@@ -57,12 +57,13 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("opLogId") String opLogId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         mongoTemplate.updateFirst(
                 new Query(C.id(opLogId).and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
                 UpdateTspDownstreamOpLogUserVehicle.ack(true),
                 TspDownstreamOpLogUserVehicle.class
         );
+        // TODO: optimize as updating checkpoint will be async
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = simpleTspDownstreamOpLogUserVehicleCheckpointRepository
                 .findOne(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.parkingStationId.eq(parkingStationId)
                         .and(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.softwareAccountId.eq(accountId)))
@@ -83,7 +84,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
     public ResponseEntity<BaseResponse<TspDownstreamOpLogUserVehicleCheckpoint>> getCheckpoint(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         QTspDownstreamOpLogUserVehicleCheckpoint q = QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint;
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = simpleTspDownstreamOpLogUserVehicleCheckpointRepository
                 .findOne(q.softwareAccountId.eq(accountId).and(q.parkingStationId.eq(parkingStationId)))

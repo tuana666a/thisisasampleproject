@@ -29,8 +29,8 @@ import vn.parkngo.cloud.backend.payloads.CreateParkingHistoryRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -104,7 +104,7 @@ public class ParkingStationParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -115,7 +115,7 @@ public class ParkingStationParkingHistoryController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateParkingHistory.parkingStationId)
-                .addCriteriaPartLater(UpdateParkingHistory.parkingStationId, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateParkingHistory.parkingStationId, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));
     }

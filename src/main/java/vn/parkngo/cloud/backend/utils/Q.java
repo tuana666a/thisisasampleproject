@@ -12,7 +12,7 @@ public class Q {
     }
 
     public static class Id {
-        public Query in(Collection<Object> values) {
+        public Query in(Collection<?> values) {
             return new Query(C.id.in(values));
         }
     }

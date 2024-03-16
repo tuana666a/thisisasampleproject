@@ -6,24 +6,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class CreatePermissionRequest {
-    private String nameSpace;
-    private String nameSpaceId;
-    @NotBlank
+public class CreateRoleAssociationRequest {
     private String accountNameSpace;
-    private String accountType;
-    @NotNull
-    private Integer type;
-    @NotBlank
     private String accountId;
-    @NotBlank
-    private String action;
+    private String roleName;
     private String resourceType;
-    private String resource;
+    private String resourceNameSpace;
 }

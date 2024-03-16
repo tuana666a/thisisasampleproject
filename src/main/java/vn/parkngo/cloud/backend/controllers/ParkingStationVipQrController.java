@@ -5,6 +5,7 @@ import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,6 @@ import vn.parkngo.cloud.backend.payloads.CreateVipQrRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleVIP_QRRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.services.SettingsService;
 
 import java.util.List;
 
@@ -30,7 +30,6 @@ public class ParkingStationVipQrController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;
     private @Autowired SimpleVIP_QRRepository simpleVIPQrRepository;
-    private @Autowired SettingsService settingsService;
 
     @GetMapping("/{parkingStationId}/vip-qr-s")
     public ResponseEntity<BaseResponse<List<VIP_QR>>> find(
@@ -51,7 +50,7 @@ public class ParkingStationVipQrController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateVIP_QR.parkingStationId)
-                .addCriteriaPartLater(UpdateVIP_QR.parkingStationId, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateVIP_QR.parkingStationId, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(vipQrs));
     }
@@ -62,7 +61,7 @@ public class ParkingStationVipQrController {
             @RequestBody CreateVipQrRequest body
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
-        Settings settings = settingsService.load();
+        Settings settings = mongoTemplate.findOne(new Query(), Settings.class);
         VIP_QR vipQr = new VIP_QR();
         String code = vipQr.getId();
         vipQr.setParkingStationId(parkingStationId);

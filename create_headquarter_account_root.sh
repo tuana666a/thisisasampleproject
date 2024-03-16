@@ -13,24 +13,16 @@
 # export HEADQUARTER_ACCOUNT_ROOT_PASSWORD=
 
 echo 1. login
-JWT=$(curl -s -X POST "$BASE_URL/api/public/system/login?isTokenOnly=1" -H "Content-Type: application/json" -d "{\"username\":\"$SYSTEM_ROOT_ACCOUNT_USERNAME\",\"password\":\"$SYSTEM_ROOT_ACCOUNT_PASSWORD\"}")
+JWT=$(curl -X POST "$BASE_URL/api/public/system/login?isTokenOnly=1" -H "Content-Type: application/json" -d "{\"username\":\"$SYSTEM_ROOT_ACCOUNT_USERNAME\",\"password\":\"$SYSTEM_ROOT_ACCOUNT_PASSWORD\"}")
 echo $JWT
 echo
 
 echo 2. create headquarters/root
-HEADQUARTER_ROOT_CODE=root
-HEADQUARTER_ROOT_NAME=root
-HEADQUARTER_ROOT_ADDRESS=root
-
-RESPONSE=$(curl -s -X POST "$BASE_URL/api/headquarters" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: JWT $JWT" \
-  -d "{\"data\":[{\"name\":\"$HEADQUARTER_ROOT_NAME\",\"code\":\"$HEADQUARTER_ROOT_CODE\",\"address\":\"$HEADQUARTER_ROOT_ADDRESS\"}]}")
-echo $RESPONSE
+echo skipped as managed in other script
 echo
 
 echo 3. find headquarters/root
-RESPONSE=$(curl -s -X GET "$BASE_URL/api/headquarters?q=code==root" -H "Authorization: JWT $JWT")
+RESPONSE=$(curl -X GET "$BASE_URL/api/headquarters?q=code==root" -H "Authorization: JWT $JWT")
 echo $RESPONSE
 echo
 
@@ -51,7 +43,7 @@ echo 4. create headquarter-accounts/root
 HEADQUARTER_ACCOUNT_ROOT_USERNAME=root
 HEADQUARTER_ACCOUNT_ROOT_NAME=root
 
-RESPONSE=$(curl -s -X POST "$BASE_URL/api/headquarters/$HEADQUARTER_ROOT_ID/account" \
+RESPONSE=$(curl -X POST "$BASE_URL/api/headquarters/$HEADQUARTER_ROOT_ID/account" \
   -H "Content-Type: application/json" \
   -H "Authorization: JWT $JWT" \
   -d "{\"username\":\"$HEADQUARTER_ACCOUNT_ROOT_USERNAME\",\"password\":\"$HEADQUARTER_ACCOUNT_ROOT_PASSWORD\",\"name\":\"$HEADQUARTER_ACCOUNT_ROOT_NAME\"}")
@@ -59,7 +51,7 @@ echo $RESPONSE
 echo
 
 echo 5. find headquarter-accounts/root
-RESPONSE=$(curl -s -X GET "$BASE_URL/api/headquarter-accounts?q=username==root" -H "Authorization: JWT $JWT")
+RESPONSE=$(curl -X GET "$BASE_URL/api/headquarter-accounts?q=username==root" -H "Authorization: JWT $JWT")
 echo $RESPONSE
 echo
 
@@ -102,7 +94,7 @@ echo 7. update allow page codes
 # ALLOW_PAGE_CODES="/dashboard/general.view,/dashboard/device.view,/user/end-user.view,/user/end-user.detail,/user/end-user.active,/report/vehicle-in.view,/report/vehicle-in.detail,/report/registered-monthly-parking-card.view,/report/registered-monthly-parking-card.detail,/report/daily-revenues.view,/report/monthly-revenues.view,/report/parking-session.view,/report/parking-session.detail,/report/abnormal-history.view,/report/abnormal-history.detail,/parking-station.view,/parking-station.create,/parking-station.update,/parking-station.delete,/parking-station.detail,/parking-card.view,/parking-card.create,/parking-card.update,/parking-card.delete,/parking-card.detail,/parking-card.active,/service/parking-fee.update,/advertisement/simple-ad-manager.view,/advertisement/simple-ad-manager.create,/advertisement/simple-ad-manager.update,/advertisement/simple-ad-manager.delete,/notification.view,/notification.create,/notification.update,/notification.delete,/notification.pushSMS,/notification.pushImmediate,/gate.view,/gate.create,/gate.update,/gate.delete,/gate.detail,/device.view,/device.create,/device.update,/device.delete"
 ALLOW_PAGE_CODES="/dashboard/general,/user/allow-page-codes"
 
-RESPONSE=$(curl -s -X PUT "$BASE_URL/api/headquarters/$HEADQUARTER_ROOT_ID/accounts/$HEADQUARTER_ACCOUNT_ROOT_ID/allow-page-codes" \
+RESPONSE=$(curl -X PUT "$BASE_URL/api/headquarters/$HEADQUARTER_ROOT_ID/accounts/$HEADQUARTER_ACCOUNT_ROOT_ID/allow-page-codes" \
   -H "Content-Type: application/json" \
   -H "Authorization: JWT $JWT" \
   -d "{\"value\":\"$ALLOW_PAGE_CODES\"}")
@@ -112,7 +104,7 @@ echo
 echo 8. update default page code
 DEFAULT_PAGE_CODE="/dashboard/general"
 
-RESPONSE=$(curl -s -X PUT "$BASE_URL/api/headquarters/$HEADQUARTER_ROOT_ID/accounts/$HEADQUARTER_ACCOUNT_ROOT_ID/default-page-code" \
+RESPONSE=$(curl -X PUT "$BASE_URL/api/headquarters/$HEADQUARTER_ROOT_ID/accounts/$HEADQUARTER_ACCOUNT_ROOT_ID/default-page-code" \
   -H "Content-Type: application/json" \
   -H "Authorization: JWT $JWT" \
   -d "{\"value\":\"$DEFAULT_PAGE_CODE\"}")
@@ -127,7 +119,7 @@ echo
 #RESOURCE="headquarters.*"
 #
 #echo get list permissions
-#RESPONSE=$(curl -s -X GET "$BASE_URL/api/permissions?q=accountNameSpace==$ACCOUNT_NAME_SPACE" -H "Authorization: JWT $JWT")
+#RESPONSE=$(curl -X GET "$BASE_URL/api/permissions?q=accountNameSpace==$ACCOUNT_NAME_SPACE" -H "Authorization: JWT $JWT")
 #echo $RESPONSE
 #echo
 #
@@ -135,7 +127,7 @@ echo
 #  echo permission is existed, no need to add
 #else
 #  echo permission is missing, adding permission
-#  RESPONSE=$(curl -s -X POST "$BASE_URL/api/permissions" \
+#  RESPONSE=$(curl -X POST "$BASE_URL/api/permissions" \
 #    -H "Content-Type: application/json" \
 #    -H "Authorization: JWT $JWT" \
 #    -d "{\"data\":[{\"accountNameSpace\":\"$ACCOUNT_NAME_SPACE\",\"accountId\":\"$HEADQUARTER_ACCOUNT_ROOT_ID\",\"action\":\"$ACTION\",\"resource\":\"$RESOURCE\",\"type\":$PERMISSION_TYPE}]}")

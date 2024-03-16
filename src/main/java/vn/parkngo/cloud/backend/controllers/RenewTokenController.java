@@ -9,12 +9,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vn.parkngo.cloud.backend.configs.Config;
+import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.EndUserLoginResponse;
-import vn.parkngo.cloud.backend.security.Authentication;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.security.Principal;
+import vn.parkngo.cloud.backend.services.AuthService;
 
 import java.util.Date;
 
@@ -22,21 +22,21 @@ import java.util.Date;
 @RestController
 public class RenewTokenController {
     @Autowired
-    private Config config;
+    private Cfg cfg;
 
     @GetMapping()
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> renewToken() throws SafeException, JsonProcessingException, IllegalArgumentException, JWTCreationException {
-        Authentication authentication = SecurityContextUtils.getAuthentication();
-        Authentication refreshedAuthentication = new Authentication();
-        refreshedAuthentication.setAccountId(authentication.getAccountId());
-        refreshedAuthentication.setNameSpace(authentication.getNameSpace());
-        refreshedAuthentication.setNameSpaceType(authentication.getNameSpaceType());
-        refreshedAuthentication.setApiKey(authentication.getApiKey());
+        Principal principal = AuthService.getCurrentPrincipal();
+        Principal refreshedPrincipal = new Principal();
+        refreshedPrincipal.setAccountId(principal.getAccountId());
+        refreshedPrincipal.setAccountNameSpace(principal.getAccountNameSpace());
+        refreshedPrincipal.setAccountNameSpaceType(principal.getAccountNameSpaceType());
+        refreshedPrincipal.setApiKey(principal.getApiKey());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(refreshedAuthentication.toJson())
-                .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
-                .sign(Algorithm.HMAC512(config.JWT_SECRET));
+                .withSubject(refreshedPrincipal.toJson())
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
         EndUserLoginResponse result = new EndUserLoginResponse();
         result.setToken(token);
         return ResponseEntity.ok(BaseResponse.success(result));

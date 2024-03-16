@@ -35,9 +35,9 @@ import vn.parkngo.cloud.backend.models.UpdateParkingCard;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.time.Instant;
@@ -167,7 +167,7 @@ public class ParkingStationParkingCardController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         Opts opts = new Opts();
@@ -179,7 +179,7 @@ public class ParkingStationParkingCardController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateParkingCard.parkingStationId)
-                .addCriteriaPartLater(UpdateParkingCard.parkingStationId, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateParkingCard.parkingStationId, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }
@@ -271,8 +271,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
@@ -336,7 +335,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));

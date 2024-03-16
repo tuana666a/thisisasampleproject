@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vn.parkngo.cloud.backend.configs.Config;
+import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
 import vn.parkngo.cloud.backend.models.SoftwareAccount;
@@ -19,7 +19,7 @@ import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginReque
 import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.payloads.TspParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleSoftwareAccountRepository;
-import vn.parkngo.cloud.backend.security.Authentication;
+import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 
 import javax.validation.Valid;
@@ -33,7 +33,7 @@ public class PublicParkingStationSoftwareAccountController {
     private SimpleSoftwareAccountRepository simpleSoftwareAccountRepository;
 
     @Autowired
-    private Config config;
+    private Cfg cfg;
 
     @PostMapping("/software-accounts/login")
     public ResponseEntity<BaseResponse<ParkingStationSoftwareAccountLoginResponse>> login(
@@ -49,15 +49,15 @@ public class PublicParkingStationSoftwareAccountController {
         account.setLastLoginAt(System.currentTimeMillis());
         simpleSoftwareAccountRepository.save(account);
 
-        Authentication authentication = new Authentication();
-        authentication.setNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()));
-        authentication.setAccountId(account.getId());
+        Principal principal = new Principal();
+        principal.setAccountNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
+        principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(Authentication.create()
+                .withSubject(Principal.create()
                         .toJson())
-                .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
-                .sign(Algorithm.HMAC512(config.JWT_SECRET));
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
 
         ParkingStationSoftwareAccountLoginResponse result = new ParkingStationSoftwareAccountLoginResponse();
         result.setId(String.valueOf(account.getId()));
@@ -82,14 +82,14 @@ public class PublicParkingStationSoftwareAccountController {
         account.setLastLoginAt(System.currentTimeMillis());
         simpleSoftwareAccountRepository.save(account);
 
-        Authentication authentication = new Authentication();
-        authentication.setNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()));
-        authentication.setAccountId(account.getId());
+        Principal principal = new Principal();
+        principal.setAccountNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
+        principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(authentication.toJson())
-                .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
-                .sign(Algorithm.HMAC512(config.JWT_SECRET));
+                .withSubject(principal.toJson())
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
 
         TspParkingStationSoftwareAccountLoginResponse result = new TspParkingStationSoftwareAccountLoginResponse();
         result.setId(String.valueOf(account.getId()));

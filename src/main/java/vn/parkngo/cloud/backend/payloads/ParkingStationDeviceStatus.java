@@ -1,4 +1,4 @@
-package vn.parkngo.cloud.backend.models;
+package vn.parkngo.cloud.backend.payloads;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -8,7 +8,6 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class ParkingStationDeviceStatus {
-    private String id; // has the same id as parking device
     private Long currentNumTspDevices = 0L;
     private Long currentNumTspInactiveDevices = 0L;
     private Long currentNumTspActiveDevices = 0L;

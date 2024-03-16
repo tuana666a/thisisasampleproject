@@ -24,19 +24,15 @@ public class UpdateParkingStationRequest2 {
     @URL
     private String parkingStationImageUrl;
 
-    @NotNull
     @Min(0)
     private Long maxNumPetrolMotorbikes;
 
-    @NotNull
     @Min(0)
     private Long maxNumPetrolCars;
 
-    @NotNull
     @Min(0)
     private Long maxNumMonthlyParkingCards;
 
-    @NotNull
     @Min(0)
     private Long maxNumDailyParkingCards;
 

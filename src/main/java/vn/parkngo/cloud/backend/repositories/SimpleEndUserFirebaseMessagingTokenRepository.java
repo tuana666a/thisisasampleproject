@@ -9,7 +9,5 @@ import java.util.List;
 public interface SimpleEndUserFirebaseMessagingTokenRepository extends SimpleRepository<EndUserFirebaseMessagingToken, String> {
     List<EndUserFirebaseMessagingToken> findByEndUserAccountId(String accountId);
 
-    boolean existsByToken(String token);
-
     boolean existsByEndUserAccountIdAndToken(String endUserAccountId, String token);
 }

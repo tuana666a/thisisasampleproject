@@ -27,12 +27,12 @@ import vn.parkngo.cloud.backend.models.UpdateTspParkingStationDevice;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspParkingStationDeviceRepository;
-import vn.parkngo.cloud.backend.security.Authentication;
+import vn.parkngo.cloud.backend.security.Principal;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.Q;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -72,7 +72,7 @@ public class ParkingStationTspDeviceController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        Principal token = AuthService.getCurrentPrincipal();
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -83,7 +83,7 @@ public class ParkingStationTspDeviceController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateTspParkingStationDevice.parking_station_id)
-                .addCriteriaPartLater(UpdateTspParkingStationDevice.parking_station_id, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateTspParkingStationDevice.parking_station_id, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
@@ -118,7 +118,7 @@ public class ParkingStationTspDeviceController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        Principal token = AuthService.getCurrentPrincipal();
 
 
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, TspParkingStationDevice.class);
@@ -147,7 +147,7 @@ public class ParkingStationTspDeviceController {
             @PathVariable("deviceId") String deviceId,
             @Valid @RequestBody StringStatusRequest body
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        Principal token = AuthService.getCurrentPrincipal();
         String accountId = token.getAccountId();
 
         Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
@@ -162,7 +162,7 @@ public class ParkingStationTspDeviceController {
             @PathVariable("deviceId") String deviceId,
             @Valid @RequestBody IdRequest body
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        Principal token = AuthService.getCurrentPrincipal();
         String accountId = token.getAccountId();
 
         Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
@@ -177,7 +177,7 @@ public class ParkingStationTspDeviceController {
             @PathVariable("deviceId") String deviceId,
             @Valid @RequestBody IdRequest body
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
+        Principal token = AuthService.getCurrentPrincipal();
         String accountId = token.getAccountId();
 
         Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));

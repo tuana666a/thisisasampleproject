@@ -5,7 +5,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import org.springframework.web.filter.OncePerRequestFilter;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
+import vn.parkngo.cloud.backend.services.AuthService;
 
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
@@ -44,8 +44,8 @@ public class JwtHeaderFilterV2 extends OncePerRequestFilter {
             }
             String token = parts[1];
             String subject = JWT.require(Algorithm.HMAC512(this.secret)).build().verify(token).getSubject();
-            Authentication authentication = Authentication.parse(subject);
-            SecurityContextUtils.setAuthentication(authentication);
+            Principal principal = Principal.parse(subject);
+            AuthService.setCurrentPrincipal(principal);
         } catch (JWTVerificationException | SafeException ignored) {
         } catch (Exception e) {
             logger.error(request.getMethod() + " " + request.getRequestURL(), e);

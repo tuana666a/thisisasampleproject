@@ -5,7 +5,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.BadAuthException;
@@ -18,33 +17,32 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@Slf4j
-public class Authentication {
+public class Principal {
     public static final String DEFAULT_DELIMITER = ":";
-    private String nameSpaceType;
-    private String nameSpace;
+    private String accountNameSpaceType;
+    private String accountNameSpace;
     private String accountId;
     private String apiKey;
 
-    public static Authentication create() {
-        return new Authentication();
+    public static Principal create() {
+        return new Principal();
     }
 
-    public static void assertNameSpace(Authentication authentication, String desired) throws NameSpaceNotMatchException {
-        String nameSpace = authentication.getNameSpace();
+    public static void assertNameSpace(Principal principal, String desired) throws NameSpaceNotMatchException {
+        String nameSpace = principal.getAccountNameSpace();
         if (!Objects.equals(nameSpace, desired)) {
             throw new NameSpaceNotMatchException(nameSpace, desired);
         }
     }
 
-    public static void assertNameSpace(Authentication authentication, NS desired) throws NameSpaceNotMatchException {
-        assertNameSpace(authentication, desired.build());
+    public static void assertNameSpace(Principal principal, NS desired) throws NameSpaceNotMatchException {
+        assertNameSpace(principal, desired.build());
     }
 
-    public static Authentication parse(String input) throws BadAuthException {
+    public static Principal parse(String input) throws BadAuthException {
         if (input == null) throw new BadAuthException(null);
         try {
-            return JsonUtils.read(input, Authentication.class);
+            return JsonUtils.read(input, Principal.class);
         } catch (JsonProcessingException e) {
             throw new BadAuthException(input);
         }
@@ -58,33 +56,7 @@ public class Authentication {
         return input.split(DEFAULT_DELIMITER);
     }
 
-    public void setNameSpace(String nameSpace) {
-        this.nameSpace = nameSpace;
-    }
-
-    public void setNameSpace(NS nameSpace) {
-        this.nameSpace = nameSpace.build();
-    }
-
-    public void setAccountId(String accountId) {
-        this.accountId = accountId;
-    }
-
-    public void setAccountId(ObjectId accountId) {
-        this.accountId = String.valueOf(accountId);
-    }
-
     public String toJson() throws JsonProcessingException {
         return JsonUtils.toJson(this);
-    }
-
-    @Override
-    public String toString() {
-        try {
-            return this.toJson();
-        } catch (JsonProcessingException e) {
-            log.error("Authentication", e);
-            return "Error";
-        }
     }
 }

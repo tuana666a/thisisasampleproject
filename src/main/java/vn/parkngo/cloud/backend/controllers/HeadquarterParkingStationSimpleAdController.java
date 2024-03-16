@@ -120,8 +120,8 @@ public class HeadquarterParkingStationSimpleAdController {
                 .page(page).size(size)
                 .addDropKey(UpdateSimpleAd.headquarterId)
                 .addDropKey(UpdateSimpleAd.parkingStationId)
-                .addCriteriaPartLater(UpdateSimpleAd.headquarterId, Config.EQ, headquarterId)
-                .addCriteriaPartLater(UpdateSimpleAd.parkingStationId, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateSimpleAd.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPart(UpdateSimpleAd.parkingStationId, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }

@@ -123,6 +123,7 @@ public class ParkingCardConsumer {
             String parkingStationId = parkingCard.getParkingStationId();
             String uvId = TspUtils.genTspUserVehicleId();
             TspUserVehicle uv = new TspUserVehicle();
+            uv.setParkingCardId(parkingCardId);
             uv.setUser(new TspUser());
             uv.setVehicle(new TspVehicle());
             uv.setTicket(new TspTicket());

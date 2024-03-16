@@ -72,14 +72,14 @@ public class CronCreateParkingBill {
                     Integer vehicleType = parkingCard.getParkingVehicleType();
 
                     Double value;
-                    String parkingStationObjectId = parkingCard.getParkingStationId();
-                    String headquarterObjectId = parkingCard.getHeadquarterId();
+                    String parkingStationId = parkingCard.getParkingStationId();
+                    String headquarterId = parkingCard.getHeadquarterId();
 
-                    if (parkingStationObjectId != null) {
-                        ParkingStation parkingStation = mongoTemplate.findById(parkingStationObjectId, ParkingStation.class);
+                    if (parkingStationId != null) {
+                        ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
                         value = parkingFeeUtils.getMonthlyParkingStationParkingFee(parkingStation, vehicleType);
-                    } else if (headquarterObjectId != null) {
-                        Headquarter headquarter = mongoTemplate.findById(headquarterObjectId, Headquarter.class);
+                    } else if (headquarterId != null) {
+                        Headquarter headquarter = mongoTemplate.findById(headquarterId, Headquarter.class);
                         value = parkingFeeUtils.getMonthlyHeadquarterParkingFee(headquarter, vehicleType);
                     } else {
                         // BothParkingStation And HeadquarterOfParkingCard IsNullException

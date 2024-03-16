@@ -14,31 +14,25 @@ import javax.validation.constraints.NotNull;
 public class UpdateParkingStationCurrentNumVehiclesRequest {
     @Min(0)
     @Max(1000000)
-    @NotNull
     private Long currentNumVehicles;
 
     @Min(0)
     @Max(1000000)
-    @NotNull
     private Long currentNumPetrolMotorbikes;
 
     @Min(0)
     @Max(1000000)
-    @NotNull
     private Long currentNumElectricMotorbikes;
 
     @Min(0)
     @Max(1000000)
-    @NotNull
     private Long currentNumPetrolCars;
 
     @Min(0)
     @Max(1000000)
-    @NotNull
     private Long currentNumElectricCars;
 
     @Min(0)
     @Max(1000000)
-    @NotNull
     private Long currentNumBikes;
 }

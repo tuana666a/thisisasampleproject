@@ -2,13 +2,12 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Opts;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
@@ -20,6 +19,7 @@ import vn.parkngo.cloud.backend.payloads.CreateNotificationRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationNotificationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 
@@ -42,13 +42,8 @@ public class HeadquarterParkingStationParkingStationNotificationController {
     private HeadquarterService headquarterService;
 
     @Autowired
-    private MongoTemplate mongoTemplate;
-
-    @Autowired
-    private RabbitTemplate rabbitTemplate;
-
-    @Autowired
-    private GridFsTemplate gridFsTemplate;
+    private MongoTemplate mongoTemplate;    
+    private @Autowired AuthService authService;
 
     @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-station-notifications")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
@@ -100,8 +95,8 @@ public class HeadquarterParkingStationParkingStationNotificationController {
                 .page(page).size(size)
                 .addDropKey(UpdateParkingStationNotification.headquarterId)
                 .addDropKey(UpdateParkingStationNotification.parkingStationId)
-                .addCriteriaPartLater(UpdateParkingStationNotification.headquarterId, Config.EQ, headquarterId)
-                .addCriteriaPartLater(UpdateParkingStationNotification.parkingStationId, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateParkingStationNotification.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPart(UpdateParkingStationNotification.parkingStationId, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }

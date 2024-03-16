@@ -15,25 +15,21 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.constants.ActionCode;
 import vn.parkngo.cloud.backend.constants.FeeUnit;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.ParkingStationDeviceStatus;
 import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.security.Authentication;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
-import vn.parkngo.cloud.backend.services.PermissionService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.GeoJsonUtils;
 import vn.parkngo.cloud.backend.utils.Q;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -55,7 +51,7 @@ public class ParkingStationController {
     private RabbitTemplate rabbitTemplate;
 
     private @Autowired ParkingStationService parkingStationService;
-    private @Autowired PermissionService permissionService;
+    private @Autowired AuthService authService;
 
     @GetMapping()
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
@@ -65,7 +61,7 @@ public class ParkingStationController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("List", NS.create().parkingStations());
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
@@ -82,7 +78,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<CreateParkingStationRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Post", NS.create().parkingStations());
         List<ParkingStation> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             ParkingStation parkingStation = new ParkingStation();
@@ -108,8 +104,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStation>> getById(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountNameSpace = SecurityContextUtils.getAuthentication().getNameSpace();
-        permissionService.check(accountNameSpace, ActionCode.READ, NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
@@ -121,6 +116,7 @@ public class ParkingStationController {
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findByCode(code)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations().codes(code)));
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStation.getId()));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
@@ -128,7 +124,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatus>> getStatus(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
         ParkingStationCurrentStatus currentStatusResponse = parkingStationService.getCurrentStatusById(parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
@@ -137,7 +133,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStationCurrentNumParkingCards>> getCurrentNumParkingCards(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         ParkingStationCurrentNumParkingCards currentNumParkingCards = new ParkingStationCurrentNumParkingCards();
@@ -150,7 +146,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.nameIfNotNull(update, body.getName());
         UpdateParkingStation.parkingStationImageUrlIfNotNull(update, body.getParkingStationImageUrl());
@@ -165,6 +161,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationCurrentNumVehiclesRequest body
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.currentNumVehiclesIfNotNull(update, body.getCurrentNumVehicles());
         UpdateParkingStation.currentNumPetrolCarsIfNotNull(update, body.getCurrentNumPetrolCars());
@@ -182,6 +179,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ParkingStationDeviceStatus body
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.currentNumCamerasIfNotNull(update, body.getCurrentNumCameras());
         UpdateParkingStation.currentNumTspDevicesIfNotNull(update, body.getCurrentNumTspDevices());
@@ -198,6 +196,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody TspUpdateCurrentNumDevicesRequest body
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.currentNumCamerasIfNotNull(update, body.getCurrent_num_cameras());
         UpdateParkingStation.currentNumTspDevicesIfNotNull(update, body.getCurrent_num_tsp_devices());
@@ -214,10 +213,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationMaxNumVehiclesRequest body
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.getAccountId();
-
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.maxNumVehiclesIfNotNull(update, body.getMaxNumVehicles());
         UpdateParkingStation.maxNumPetrolCarsIfNotNull(update, body.getMaxNumPetrolCars());
@@ -235,8 +231,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody TspUpdateParkingStationCurrentNumVehiclesRequest body
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.currentNumVehiclesIfNotNull(update, body.getCurrent_num_vehicles());
         UpdateParkingStation.currentNumPetrolCarsIfNotNull(update, body.getCurrent_num_petrol_cars());
@@ -254,9 +249,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody TspUpdateParkingStationMaxNumVehiclesRequest body
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.getAccountId();
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.maxNumVehiclesIfNotNull(update, body.getMax_num_vehicles());
         UpdateParkingStation.maxNumPetrolCarsIfNotNull(update, body.getMax_num_petrol_cars());
@@ -274,9 +267,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody TspUpdateCurrentNumParkingCardsRequest body
     ) throws SafeException {
-        Authentication token = SecurityContextUtils.getAuthentication();
-        String accountId = token.getAccountId();
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.currentNumDailyParkingCardsIfNotNull(update, body.getCurrent_num_daily_parking_cards());
         UpdateParkingStation.currentNumInParkingStationParkingCardsIfNotNull(update, body.getCurrent_num_in_parking_station_parking_cards());
@@ -293,7 +284,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationGeoLocationRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
 
         double lat = body.getLat();
         double lng = body.getLng();
@@ -314,7 +305,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
 
         String headquarterId = body.getHeadquarterId();
 
@@ -331,9 +322,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.dailyParkingFeeIfNotNull(update, body.getDailyParkingFee());
         UpdateParkingStation.dailyPetrolCarParkingFeeIfNotNull(update, body.getDailyPetrolCarParkingFee());
@@ -352,9 +341,7 @@ public class ParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
-
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Update update = new Update();
         UpdateParkingStation.monthlyParkingFeeIfNotNull(update, body.getMonthlyParkingFee());
         UpdateParkingStation.monthlyPetrolCarParkingFeeIfNotNull(update, body.getMonthlyPetrolCarParkingFee());
@@ -372,7 +359,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<Long>> enableTspBackSync(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.isTspBackSyncEnabled(true), ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
@@ -383,7 +370,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<Long>> disableTspBackSync(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.isTspBackSyncEnabled(false), ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId));
@@ -394,7 +381,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<ParkingStation>> deleteById(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Delete", NS.create().parkingStations(parkingStationId));
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
@@ -408,7 +395,7 @@ public class ParkingStationController {
     public ResponseEntity<BaseResponse<Integer>> updateMany(
             @Valid @RequestBody ManyRequest<UpdateParkingStationRequest> bodies
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations());
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, ParkingStation.class);
         for (UpdateParkingStationRequest body : bodies.getData()) {
             String parkingStationId = body.getId();

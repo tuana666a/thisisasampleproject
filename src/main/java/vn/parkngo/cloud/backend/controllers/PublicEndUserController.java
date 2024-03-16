@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.configs.Config;
+import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.EndUserLevel;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.ExistedException;
@@ -23,7 +23,7 @@ import vn.parkngo.cloud.backend.models.QEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountPreferenceRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
-import vn.parkngo.cloud.backend.security.Authentication;
+import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
 import vn.parkngo.cloud.backend.validations.NotInBlackListUsername;
@@ -47,7 +47,7 @@ public class PublicEndUserController {
     private RabbitTemplate rabbitTemplate;
 
     @Autowired
-    private Config config;
+    private Cfg cfg;
 
     @PostMapping("/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> login(
@@ -67,14 +67,14 @@ public class PublicEndUserController {
         EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
-        Authentication authentication = new Authentication();
-        authentication.setNameSpace(NS.create().endUsers(account.getId()));
-        authentication.setAccountId(account.getId());
+        Principal principal = new Principal();
+        principal.setAccountNameSpace(NS.create().endUsers(account.getId()).build());
+        principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(authentication.toJson())
-                .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
-                .sign(Algorithm.HMAC512(config.JWT_SECRET));
+                .withSubject(principal.toJson())
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
 
         EndUserLoginResponse response = new EndUserLoginResponse();
         BeanUtils.copyProperties(account, response);
@@ -103,14 +103,14 @@ public class PublicEndUserController {
         EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
-        Authentication authentication = new Authentication();
-        authentication.setNameSpace(NS.create().endUsers(account.getId()));
-        authentication.setAccountId(account.getId());
+        Principal principal = new Principal();
+        principal.setAccountNameSpace(NS.create().endUsers(account.getId()).build());
+        principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(authentication.toJson())
-                .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
-                .sign(Algorithm.HMAC512(config.JWT_SECRET));
+                .withSubject(principal.toJson())
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
 
         EndUserLoginResponse response = new EndUserLoginResponse();
         BeanUtils.copyProperties(account, response);
@@ -138,15 +138,15 @@ public class PublicEndUserController {
         EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
-        Authentication authentication = new Authentication();
-        authentication.setNameSpace(NS.create().endUsers(account.getId()));
-        authentication.setAccountId(account.getId());
+        Principal principal = new Principal();
+        principal.setAccountNameSpace(NS.create().endUsers(account.getId()).build());
+        principal.setAccountId(account.getId());
 
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(authentication.toJson())
-                .withExpiresAt(new Date((new Date()).getTime() + config.JWT_DURATION_MS))
-                .sign(Algorithm.HMAC512(config.JWT_SECRET));
+                .withSubject(principal.toJson())
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
 
         EndUserLoginResponse response = new EndUserLoginResponse();
         BeanUtils.copyProperties(account, response);

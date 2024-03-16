@@ -9,7 +9,7 @@ import org.bson.types.ObjectId;
 @Setter
 @Getter
 public class CountParkingCardActivateStatus {
-    ObjectId parkingStationId;
+    String parkingStationId;
     Long countActivated;
     Long countWaitForActivate;
     Long countActivatedDailyParkingCard;

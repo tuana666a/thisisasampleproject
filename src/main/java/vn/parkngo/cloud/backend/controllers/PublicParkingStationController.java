@@ -12,7 +12,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.parkngo.cloud.backend.configs.Config;
+import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
@@ -43,7 +43,7 @@ public class PublicParkingStationController {
     @Autowired
     private MongoTemplate mongoTemplate;
 
-    private @Autowired Config config;
+    private @Autowired Cfg cfg;
     private @Autowired ParkingStationService parkingStationService;
 
     @GetMapping()

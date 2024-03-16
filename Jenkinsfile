@@ -1,15 +1,12 @@
 pipeline {
     agent any
-    triggers {
-        gitlab(triggerOnPush: true, triggerOnMergeRequest: true, branchFilterType: 'All')
-    }
     environment {
         IMAGE_NAME = 'registry2.parkngo.vn/parkngo-cloud-backend'
         BUILD_TAG_MONTHLY = sh (script: 'date +"%Y.%m"', returnStdout: true).trim()
         BUILD_TAG_DAILY = sh (script: 'date +"%Y.%m.%d"', returnStdout: true).trim()
         BUILD_TAG_SECONDLY = sh (script: 'date +"%Y.%m.%d.%H%M%S"', returnStdout: true).trim()
         TELEGRAM_BOT_TOKEN = credentials('telegram-bot-token')
-        TELEGRAM_CHAT_ID = credentials('telegram-ci-cd-chat-id')
+        TELEGRAM_CHAT_ID = credentials('telegram-chat-id')
     }
     stages {
         stage("Package") {
@@ -33,9 +30,6 @@ pipeline {
             }
         }
         stage('Build') {
-            when {
-                branch 'main'
-            }
             steps {
                 script {
                     // Build the Docker image
@@ -48,9 +42,6 @@ pipeline {
             }
         }
         stage('Push') {
-            when {
-                branch 'main'
-            }
             steps {
                 script {
                     // Push the Docker image to a Docker registry
@@ -61,13 +52,38 @@ pipeline {
                 }
             }
         }
+        stage('Deploy:dev') {
+            when {
+                branch "dev"
+            }
+            steps {
+                script {
+                    withCredentials([file(credentialsId: 'parkngo-devops-ssh-key-file', variable: 'sshKey')]) {
+                        def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.4 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
+                        sh "${cmd}"
+                    }
+                }
+            }
+        }
+        stage('Deploy:prod') {
+            when {
+                branch "main"
+            }
+            steps {
+                script {
+                    withCredentials([file(credentialsId: 'parkngo-devops-ssh-key-file', variable: 'sshKey')]) {
+                        def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.3 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
+                        sh "${cmd}"
+                    }
+                }
+            }
+        }
     }
     post {
         always {
             script {
-                def msg = "${currentBuild.result} ${env.BUILD_URL}"
-                sh "echo \"${msg}\""
-                sh 'curl -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -d "chat_id=$TELEGRAM_CHAT_ID" -d "text=' + msg + '"'
+                def body = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"text\":\"${currentBuild.result} ${env.BUILD_URL}\\nimage: $IMAGE_NAME:$BUILD_TAG_SECONDLY\""
+                sh "curl -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${body}'"
             }
         }
     }

@@ -11,8 +11,8 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStationDailyRevenue;
 import vn.parkngo.cloud.backend.models.UpdateParkingStationDailyRevenue;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.SecurityContextUtils;
 
 import java.util.List;
 
@@ -33,7 +33,7 @@ public class ParkingStationDailyRevenueController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = SecurityContextUtils.getAuthentication().getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -45,7 +45,7 @@ public class ParkingStationDailyRevenueController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(UpdateParkingStationDailyRevenue.parkingStationId)
-                .addCriteriaPartLater(UpdateParkingStationDailyRevenue.parkingStationId, Config.EQ, parkingStationId)
+                .addCriteriaPart(UpdateParkingStationDailyRevenue.parkingStationId, Config.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(reports));
     }

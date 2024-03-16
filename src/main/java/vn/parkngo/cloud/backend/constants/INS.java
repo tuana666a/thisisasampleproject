@@ -34,7 +34,11 @@ public interface INS {
 
     void endUsersRegisterParkingStation();
 
-    void permission();
+    void roleAssociation();
+
+    void actionLevel();
+
+    void roleLevel();
 
     void tspParkingDevice();
 
