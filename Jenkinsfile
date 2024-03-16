@@ -30,9 +30,6 @@ pipeline {
             }
         }
         stage('Build') {
-            when {
-                branch "dev"
-            }
             steps {
                 script {
                     // Build the Docker image
@@ -45,9 +42,6 @@ pipeline {
             }
         }
         stage('Push') {
-            when {
-                branch "dev"
-            }
             steps {
                 script {
                     // Push the Docker image to a Docker registry
@@ -66,6 +60,19 @@ pipeline {
                 script {
                     withCredentials([file(credentialsId: 'parkngo-devops-ssh-key-file', variable: 'sshKey')]) {
                         def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.4 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
+                        sh "${cmd}"
+                    }
+                }
+            }
+        }
+        stage('Deploy:prod') {
+            when {
+                branch "main"
+            }
+            steps {
+                script {
+                    withCredentials([file(credentialsId: 'parkngo-devops-ssh-key-file', variable: 'sshKey')]) {
+                        def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.3 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
                         sh "${cmd}"
                     }
                 }
