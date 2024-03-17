@@ -41,7 +41,7 @@ public class IndexConsumer {
 
     @PostConstruct
     private void imAlive() {
-        log.info("loaded: consumer");
+        log.info("Loaded: consumer");
     }
 
     @RabbitListener(queuesToDeclare = {@Queue(name = QueueName.ENSURE_INDEX, autoDelete = "false")})
