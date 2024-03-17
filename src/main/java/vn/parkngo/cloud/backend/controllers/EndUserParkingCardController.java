@@ -112,7 +112,7 @@ public class EndUserParkingCardController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId1());
         mongoTemplate.updateFirst(Q.id(parkingCardId),
-                UpdateParkingCard.parkingVehicleRegistrationFileId1(fileId),
+                UpdateParkingCard.builder().parkingVehicleRegistrationFileId1(fileId).build(),
                 ParkingCard.class);
 
         return ResponseEntity.ok(BaseResponse.success());
@@ -149,7 +149,7 @@ public class EndUserParkingCardController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId2());
         mongoTemplate.updateFirst(Q.id(parkingCardId),
-                UpdateParkingCard.parkingVehicleRegistrationFileId2(fileId),
+                UpdateParkingCard.builder().parkingVehicleRegistrationFileId2(fileId).build(),
                 ParkingCard.class);
 
         return ResponseEntity.ok(BaseResponse.success());
@@ -186,7 +186,7 @@ public class EndUserParkingCardController {
 
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleImageFileId());
         mongoTemplate.updateFirst(Q.id(parkingCardId),
-                UpdateParkingCard.parkingVehicleImageFileId(fileId),
+                UpdateParkingCard.builder().parkingVehicleImageFileId(fileId).build(),
                 ParkingCard.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -206,7 +206,7 @@ public class EndUserParkingCardController {
         }
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingCardId),
-                UpdateParkingCard.autoPayWithBalance(body.getAuto()),
+                UpdateParkingCard.builder().autoPayWithBalance(body.getAuto()).build(),
                 ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingCards(parkingCardId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));

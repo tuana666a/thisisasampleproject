@@ -138,7 +138,7 @@ public class HeadquarterEndUserController {
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
         Query q = new Query(C.id(endUserId).and(UpdateEndUserAccount.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserAccount.level(body.getLevel()), EndUserAccount.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserAccount.builder().level(body.getLevel()).build(), EndUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId));
         }

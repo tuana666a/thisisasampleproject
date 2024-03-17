@@ -142,13 +142,14 @@ public class HeadquarterNotificationController {
             @PathVariable("notificationId") String notificationId,
             @Valid @RequestBody UpdateNotificationRequest body
     ) throws SafeException {
-        Update update = new Update();
-        UpdateNotification.titleIfNotNull(update, body.getTitle());
-        UpdateNotification.bodyIfNotNull(update, body.getBody());
-        UpdateNotification.dataIfNotNull(update, body.getData());
-        UpdateNotification.notifyAtIfNotNull(update, body.getNotifyAt());
-        UpdateNotification.imageIfNotNull(update, body.getImage());
-        UpdateNotification.targetEndUserIfNotNull(update, body.getTargetEndUser());
+        Update update = UpdateNotification.builder()
+                .titleIfNotNull(body.getTitle())
+                .bodyIfNotNull(body.getBody())
+                .dataIfNotNull(body.getData())
+                .notifyAtIfNotNull(body.getNotifyAt())
+                .imageIfNotNull(body.getImage())
+                .targetEndUserIfNotNull(body.getTargetEndUser())
+                .build();
 
         Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, Notification.class);
@@ -165,7 +166,9 @@ public class HeadquarterNotificationController {
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
         Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateNotification.targetEndUser(body.getTargetEndUser()), Notification.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(q,
+                UpdateNotification.builder().targetEndUser(body.getTargetEndUser()).build(),
+                Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         }

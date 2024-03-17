@@ -78,7 +78,7 @@ public class PrepareSystemRootAccount implements CommandLineRunner {
                     new CriteriaPart(UpdateRoleAssociation.roleName, com.tuana9a.spring.data.mongodb.Config.EQ, "ROOT"),
                     new CriteriaPart(UpdateRoleAssociation.resourceNameSpace, com.tuana9a.spring.data.mongodb.Config.EQ, resourceNameSpace)
             );
-            bulkOps.upsert(new Query(ToolBox.buildCriteria(parts, Opts.DEFAULT)), UpdateRoleAssociation.resourceType(resourceNameSpace));
+            bulkOps.upsert(new Query(ToolBox.buildCriteria(parts, Opts.DEFAULT)), UpdateRoleAssociation.builder().resourceType(resourceNameSpace).build());
         });
         bulkOps.execute();
     }

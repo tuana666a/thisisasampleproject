@@ -183,7 +183,7 @@ public class ParkingCardConsumer {
                                     .and(UpdateMapTspUserVehicleParkingCard.tspUserVehicleId).is(uvId)
                                     .and(UpdateMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
                     ),
-                    UpdateMapTspUserVehicleParkingCard.describe("from cloud with love"),
+                    UpdateMapTspUserVehicleParkingCard.builder().describe("from cloud with love").build(),
                     MapTspUserVehicleParkingCard.class
             );
         } catch (SafeException e) {

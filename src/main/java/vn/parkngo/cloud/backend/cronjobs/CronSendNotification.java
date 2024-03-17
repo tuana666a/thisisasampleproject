@@ -31,7 +31,7 @@ public class CronSendNotification {
     public void notifyEndUsers() {
         for (Notification notification : simpleNotificationRepository.findAll(QNotification.notification.notifyAt.lt(System.currentTimeMillis())
                 .and(QNotification.notification.sent.isFalse()))) {
-            mongoTemplate.updateFirst(Q.id(notification.getId()), UpdateNotification.sent(true), Notification.class);
+            mongoTemplate.updateFirst(Q.id(notification.getId()), UpdateNotification.builder().sent(true).build(), Notification.class);
             rabbitTemplate.convertAndSend(QueueName.SEND_ONE_NOTIFICATION, notification);
             log.info("send-notification {}", notification.getId());
         }

@@ -26,7 +26,7 @@ public class SystemSettingsController {
 
     @PutMapping("/settings/vip-qr-base-url")
     public ResponseEntity<BaseResponse<?>> updateVipQrBaseUrl(@NotNull @RequestBody UpdateVipQrBaseUrlRequest body) {
-        mongoTemplate.updateFirst(new Query(), UpdateSettings.vipQrBaseUrl(body.getVipQrBaseUrl()), Settings.class);
+        mongoTemplate.updateFirst(new Query(), UpdateSettings.builder().vipQrBaseUrl(body.getVipQrBaseUrl()).build(), Settings.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 

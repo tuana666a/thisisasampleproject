@@ -113,16 +113,15 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingAreaId") String parkingAreaId,
             @Valid @RequestBody UpdateParkingAreaRequest body
     ) throws SafeException {
-
-
-        Update update = new Update();
-        UpdateParkingArea.nameIfNotNull(update, body.getName());
-        UpdateParkingArea.latIfNotNull(update, body.getLat());
-        UpdateParkingArea.lngIfNotNull(update, body.getLng());
-        UpdateParkingArea.xIfNotNull(update, body.getX());
-        UpdateParkingArea.yIfNotNull(update, body.getY());
-        UpdateParkingArea.zIfNotNull(update, body.getZ());
-        UpdateParkingArea.parkingVehicleTypeIfNotNull(update, body.getParkingVehicleType());
+        Update update = UpdateParkingArea.builder()
+                .nameIfNotNull(body.getName())
+                .latIfNotNull(body.getLat())
+                .lngIfNotNull(body.getLng())
+                .xIfNotNull(body.getX())
+                .yIfNotNull(body.getY())
+                .zIfNotNull(body.getZ())
+                .parkingVehicleTypeIfNotNull(body.getParkingVehicleType())
+                .build();
 
         Query q = new Query(C.id(parkingAreaId).and(UpdateParkingArea.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
@@ -139,13 +138,14 @@ public class ParkingStationParkingAreaController {
         ParkingArea parkingArea = simpleParkingAreaRepository.findByIdAndParkingStationId(parkingAreaId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingAreas(parkingAreaId)));
 
-        Update update = new Update();
-        UpdateParkingArea.currentNumVehiclesIfNotNull(update, body.getCurrentNumVehicles());
-        UpdateParkingArea.currentNumPetrolCarsIfNotNull(update, body.getCurrentNumPetrolCars());
-        UpdateParkingArea.currentNumPetrolMotorbikesIfNotNull(update, body.getCurrentNumPetrolMotorbikes());
-        UpdateParkingArea.currentNumElectricCarsIfNotNull(update, body.getCurrentNumElectricCars());
-        UpdateParkingArea.currentNumElectricMotorbikesIfNotNull(update, body.getCurrentNumElectricMotorbikes());
-        UpdateParkingArea.currentNumBikesIfNotNull(update, body.getCurrentNumBikes());
+        Update update = UpdateParkingArea.builder()
+                .currentNumVehiclesIfNotNull(body.getCurrentNumVehicles())
+                .currentNumPetrolCarsIfNotNull(body.getCurrentNumPetrolCars())
+                .currentNumPetrolMotorbikesIfNotNull(body.getCurrentNumPetrolMotorbikes())
+                .currentNumElectricCarsIfNotNull(body.getCurrentNumElectricCars())
+                .currentNumElectricMotorbikesIfNotNull(body.getCurrentNumElectricMotorbikes())
+                .currentNumBikesIfNotNull(body.getCurrentNumBikes())
+                .build();
 
         mongoTemplate.upsert(Q.id(parkingAreaId), update, ParkingArea.class);
         return ResponseEntity.ok(BaseResponse.success());
@@ -158,14 +158,14 @@ public class ParkingStationParkingAreaController {
             @Valid @RequestBody UpdateParkingStationMaxNumVehiclesRequest body
     ) throws SafeException {
 
-
-        Update update = new Update();
-        UpdateParkingArea.maxNumVehiclesIfNotNull(update, body.getMaxNumVehicles());
-        UpdateParkingArea.maxNumPetrolCarsIfNotNull(update, body.getMaxNumPetrolCars());
-        UpdateParkingArea.maxNumPetrolMotorbikesIfNotNull(update, body.getMaxNumPetrolMotorbikes());
-        UpdateParkingArea.maxNumElectricCarsIfNotNull(update, body.getMaxNumElectricCars());
-        UpdateParkingArea.maxNumElectricMotorbikesIfNotNull(update, body.getMaxNumElectricMotorbikes());
-        UpdateParkingArea.maxNumBikesIfNotNull(update, body.getMaxNumBikes());
+        Update update = UpdateParkingArea.builder()
+                .maxNumVehiclesIfNotNull(body.getMaxNumVehicles())
+                .maxNumPetrolCarsIfNotNull(body.getMaxNumPetrolCars())
+                .maxNumPetrolMotorbikesIfNotNull(body.getMaxNumPetrolMotorbikes())
+                .maxNumElectricCarsIfNotNull(body.getMaxNumElectricCars())
+                .maxNumElectricMotorbikesIfNotNull(body.getMaxNumElectricMotorbikes())
+                .maxNumBikesIfNotNull(body.getMaxNumBikes())
+                .build();
 
         Query q = new Query(C.id(parkingAreaId).and(UpdateParkingArea.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
@@ -182,13 +182,14 @@ public class ParkingStationParkingAreaController {
         ParkingArea parkingArea = simpleParkingAreaRepository.findByIdAndParkingStationId(parkingAreaId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingAreas(parkingAreaId)));
 
-        Update update = new Update();
-        UpdateParkingArea.currentNumVehiclesIfNotNull(update, body.getCurrent_num_vehicles());
-        UpdateParkingArea.currentNumPetrolCarsIfNotNull(update, body.getCurrent_num_petrol_cars());
-        UpdateParkingArea.currentNumPetrolMotorbikesIfNotNull(update, body.getCurrent_num_petrol_motorbikes());
-        UpdateParkingArea.currentNumElectricCarsIfNotNull(update, body.getCurrent_num_electric_cars());
-        UpdateParkingArea.currentNumElectricMotorbikesIfNotNull(update, body.getCurrent_num_electric_motorbikes());
-        UpdateParkingArea.currentNumBikesIfNotNull(update, body.getCurrent_num_bikes());
+        Update update = UpdateParkingArea.builder()
+                .currentNumVehiclesIfNotNull(body.getCurrent_num_vehicles())
+                .currentNumPetrolCarsIfNotNull(body.getCurrent_num_petrol_cars())
+                .currentNumPetrolMotorbikesIfNotNull(body.getCurrent_num_petrol_motorbikes())
+                .currentNumElectricCarsIfNotNull(body.getCurrent_num_electric_cars())
+                .currentNumElectricMotorbikesIfNotNull(body.getCurrent_num_electric_motorbikes())
+                .currentNumBikesIfNotNull(body.getCurrent_num_bikes())
+                .build();
 
         mongoTemplate.upsert(Q.id(parkingAreaId), update, ParkingArea.class);
         return ResponseEntity.ok(BaseResponse.success());
@@ -205,13 +206,14 @@ public class ParkingStationParkingAreaController {
         ParkingArea parkingArea = simpleParkingAreaRepository.findByIdAndParkingStationId(parkingAreaId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingAreas(parkingAreaId)));
 
-        Update update = new Update();
-        UpdateParkingArea.maxNumVehiclesIfNotNull(update, body.getMax_num_vehicles());
-        UpdateParkingArea.maxNumPetrolCarsIfNotNull(update, body.getMax_num_petrol_cars());
-        UpdateParkingArea.maxNumPetrolMotorbikesIfNotNull(update, body.getMax_num_petrol_motorbikes());
-        UpdateParkingArea.maxNumElectricCarsIfNotNull(update, body.getMax_num_electric_cars());
-        UpdateParkingArea.maxNumElectricMotorbikesIfNotNull(update, body.getMax_num_electric_motorbikes());
-        UpdateParkingArea.maxNumBikesIfNotNull(update, body.getMax_num_bikes());
+        Update update = UpdateParkingArea.builder()
+                .maxNumVehiclesIfNotNull(body.getMax_num_vehicles())
+                .maxNumPetrolCarsIfNotNull(body.getMax_num_petrol_cars())
+                .maxNumPetrolMotorbikesIfNotNull(body.getMax_num_petrol_motorbikes())
+                .maxNumElectricCarsIfNotNull(body.getMax_num_electric_cars())
+                .maxNumElectricMotorbikesIfNotNull(body.getMax_num_electric_motorbikes())
+                .maxNumBikesIfNotNull(body.getMax_num_bikes())
+                .build();
 
         Query q = new Query(C.id(parkingAreaId).and(UpdateParkingArea.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);

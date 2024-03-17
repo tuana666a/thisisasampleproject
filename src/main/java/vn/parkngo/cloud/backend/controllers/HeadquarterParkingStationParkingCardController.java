@@ -221,23 +221,20 @@ public class HeadquarterParkingStationParkingCardController {
         ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
                 .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
 
-        Update update = new Update();
-
-        UpdateParkingCard.customerNameIfNotNull(update, body.getCustomerName());
-        UpdateParkingCard.customerAddressIfNotNull(update, body.getCustomerAddress());
-        UpdateParkingCard.customerFullNameIfNotNull(update, body.getCustomerFullName());
-        UpdateParkingCard.customerEmailIfNotNull(update, body.getCustomerEmail());
-        UpdateParkingCard.customerPhoneNumberIfNotNull(update, body.getCustomerPhoneNumber());
-
-        UpdateParkingCard.parkingVehiclePlateNumberIfNotNull(update, body.getParkingVehiclePlateNumber());
-        UpdateParkingCard.parkingVehicleTypeIfNotNull(update, body.getParkingVehicleType());
-        UpdateParkingCard.parkingVehicleBrandIfNotNull(update, body.getParkingVehicleBrand());
-        UpdateParkingCard.parkingVehicleColorIfNotNull(update, body.getParkingVehicleColor());
-
-        UpdateParkingCard.typeIfNotNull(update, body.getType());
-        UpdateParkingCard.descriptionIfNotNull(update, body.getDescription());
-
-        UpdateParkingCard.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateParkingCard.builder()
+                .customerNameIfNotNull(body.getCustomerName())
+                .customerAddressIfNotNull(body.getCustomerAddress())
+                .customerFullNameIfNotNull(body.getCustomerFullName())
+                .customerEmailIfNotNull(body.getCustomerEmail())
+                .customerPhoneNumberIfNotNull(body.getCustomerPhoneNumber())
+                .parkingVehiclePlateNumberIfNotNull(body.getParkingVehiclePlateNumber())
+                .parkingVehicleTypeIfNotNull(body.getParkingVehicleType())
+                .parkingVehicleBrandIfNotNull(body.getParkingVehicleBrand())
+                .parkingVehicleColorIfNotNull(body.getParkingVehicleColor())
+                .typeIfNotNull(body.getType())
+                .descriptionIfNotNull(body.getDescription())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         Query q = new Query(C.id(parkingCardId)
                 .and(UpdateParkingCard.parkingStationId).is(parkingStationId)
@@ -266,12 +263,13 @@ public class HeadquarterParkingStationParkingCardController {
         LocalDate startedAt = Instant.ofEpochMilli(body.getStartedAt()).atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate expiredAt = startedAt.plusMonths(body.getRegisteredMonths());
 
-        Update update = new Update();
-        UpdateParkingCard.startedAt(update, body.getStartedAt());
-        UpdateParkingCard.registeredMonths(update, body.getRegisteredMonths());
-        UpdateParkingCard.expiredAt(update, expiredAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
-        UpdateParkingCard.activateStatus(update, ParkingCardActivateStatus.ACTIVATED);
-        UpdateParkingCard.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateParkingCard.builder()
+                .startedAt(body.getStartedAt())
+                .registeredMonths(body.getRegisteredMonths())
+                .expiredAt(expiredAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
+                .activateStatus(ParkingCardActivateStatus.ACTIVATED)
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         Query q = new Query(C.id(parkingCardId)
                 .and(UpdateParkingCard.parkingStationId).is(parkingStationId)

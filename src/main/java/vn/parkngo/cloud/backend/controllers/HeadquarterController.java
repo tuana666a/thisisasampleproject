@@ -145,12 +145,13 @@ public class HeadquarterController {
             @Valid @RequestBody UpdateHeadquarterRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
-        Update update = new Update();
-        UpdateHeadquarter.nameIfNotNull(update, body.getName());
-        UpdateHeadquarter.addressIfNotNull(update, body.getAddress());
-        UpdateHeadquarter.totalStationsIfNotNull(update, body.getTotalStations());
-        UpdateHeadquarter.levelIfNotNull(update, body.getLevel());
-        UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateHeadquarter.builder()
+                .nameIfNotNull(body.getName())
+                .addressIfNotNull(body.getAddress())
+                .totalStationsIfNotNull(body.getTotalStations())
+                .levelIfNotNull(body.getLevel())
+                .updatedAt(System.currentTimeMillis())
+                .build();
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));
@@ -182,7 +183,7 @@ public class HeadquarterController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
         simpleGridFsService.deleteById(existedHeadquarter.getPhoto1FileId());
         mongoTemplate.updateFirst(Q.id(headquarterId),
-                UpdateHeadquarter.photo1FileId(fileId),
+                UpdateHeadquarter.builder().photo1FileId(fileId).build(),
                 Headquarter.class);
 
         return ResponseEntity.ok(BaseResponse.success());
@@ -223,13 +224,14 @@ public class HeadquarterController {
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
 
-        Update update = new Update();
-        UpdateHeadquarter.dailyParkingFee(update, body.getDailyParkingFee());
-        UpdateHeadquarter.dailyPetrolCarParkingFee(update, body.getDailyPetrolCarParkingFee());
-        UpdateHeadquarter.dailyPetrolMotorbikeParkingFee(update, body.getDailyPetrolMotorbikeParkingFee());
-        UpdateHeadquarter.dailyElectricCarParkingFee(update, body.getDailyElectricCarParkingFee());
-        UpdateHeadquarter.dailyElectricMotorbikeParkingFee(update, body.getDailyElectricMotorbikeParkingFee());
-        UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateHeadquarter.builder()
+                .dailyParkingFee(body.getDailyParkingFee())
+                .dailyPetrolCarParkingFee(body.getDailyPetrolCarParkingFee())
+                .dailyPetrolMotorbikeParkingFee(body.getDailyPetrolMotorbikeParkingFee())
+                .dailyElectricCarParkingFee(body.getDailyElectricCarParkingFee())
+                .dailyElectricMotorbikeParkingFee(body.getDailyElectricMotorbikeParkingFee())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId));
@@ -243,13 +245,14 @@ public class HeadquarterController {
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
 
-        Update update = new Update();
-        UpdateHeadquarter.monthlyParkingFee(update, body.getMonthlyParkingFee());
-        UpdateHeadquarter.monthlyPetrolCarParkingFee(update, body.getMonthlyPetrolCarParkingFee());
-        UpdateHeadquarter.monthlyPetrolMotorbikeParkingFee(update, body.getMonthlyPetrolMotorbikeParkingFee());
-        UpdateHeadquarter.monthlyElectricCarParkingFee(update, body.getMonthlyElectricCarParkingFee());
-        UpdateHeadquarter.monthlyElectricMotorbikeParkingFee(update, body.getMonthlyElectricMotorbikeParkingFee());
-        UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateHeadquarter.builder()
+                .monthlyParkingFee(body.getMonthlyParkingFee())
+                .monthlyPetrolCarParkingFee(body.getMonthlyPetrolCarParkingFee())
+                .monthlyPetrolMotorbikeParkingFee(body.getMonthlyPetrolMotorbikeParkingFee())
+                .monthlyElectricCarParkingFee(body.getMonthlyElectricCarParkingFee())
+                .monthlyElectricMotorbikeParkingFee(body.getMonthlyElectricMotorbikeParkingFee())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId));

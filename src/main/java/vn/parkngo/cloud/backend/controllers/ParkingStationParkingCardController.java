@@ -139,21 +139,21 @@ public class ParkingStationParkingCardController {
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, ParkingCard.class);
         for (UpdateParkingCardWithIdRequest body : bodies.getData()) {
             String parkingCardId = body.getId();
-            Update update = new Update();
-            UpdateParkingCard.headquarterIdIfNotNull(update, headquarterId);
-            UpdateParkingCard.typeIfNotNull(update, body.getParkingCardType());
-            UpdateParkingCard.codeIfNotNull(update, body.getParkingCardCode());
-            UpdateParkingCard.parkingVehiclePlateNumberIfNotNull(update, body.getParkingVehiclePlateNumber());
-            UpdateParkingCard.parkingVehicleTypeIfNotNull(update, body.getParkingVehicleType());
-            UpdateParkingCard.customerPhoneNumberIfNotNull(update, body.getCustomerPhoneNumber());
-            UpdateParkingCard.customerNameIfNotNull(update, body.getCustomerName());
-            UpdateParkingCard.customerFullNameIfNotNull(update, body.getCustomerFullName());
-            UpdateParkingCard.customerUsernameIfNotNull(update, body.getCustomerUsername());
-            UpdateParkingCard.customerAddressIfNotNull(update, body.getCustomerAddress());
-            UpdateParkingCard.customerEmailIfNotNull(update, body.getCustomerEmail());
-            UpdateParkingCard.descriptionIfNotNull(update, body.getDescription());
-            UpdateParkingCard.updatedAt(update, System.currentTimeMillis());
-
+            Update update = UpdateParkingCard.builder()
+                    .headquarterIdIfNotNull(headquarterId)
+                    .typeIfNotNull(body.getParkingCardType())
+                    .codeIfNotNull(body.getParkingCardCode())
+                    .parkingVehiclePlateNumberIfNotNull(body.getParkingVehiclePlateNumber())
+                    .parkingVehicleTypeIfNotNull(body.getParkingVehicleType())
+                    .customerPhoneNumberIfNotNull(body.getCustomerPhoneNumber())
+                    .customerNameIfNotNull(body.getCustomerName())
+                    .customerFullNameIfNotNull(body.getCustomerFullName())
+                    .customerUsernameIfNotNull(body.getCustomerUsername())
+                    .customerAddressIfNotNull(body.getCustomerAddress())
+                    .customerEmailIfNotNull(body.getCustomerEmail())
+                    .descriptionIfNotNull(body.getDescription())
+                    .updatedAt(System.currentTimeMillis())
+                    .build();
             Query q = new Query(C.id(parkingCardId).and(UpdateParkingCard.parkingStationId).is(parkingStationId));
             bulkOps.updateOne(q, update);
         }
@@ -278,19 +278,20 @@ public class ParkingStationParkingCardController {
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
-        Update update = new Update();
-        UpdateParkingCard.typeIfNotNull(update, body.getType());
-        UpdateParkingCard.customerEmailIfNotNull(update, body.getCustomerEmail());
-        UpdateParkingCard.customerNameIfNotNull(update, body.getCustomerName());
-        UpdateParkingCard.customerAddressIfNotNull(update, body.getCustomerAddress());
-        UpdateParkingCard.customerFullNameIfNotNull(update, body.getCustomerFullName());
-        UpdateParkingCard.customerPhoneNumberIfNotNull(update, body.getCustomerPhoneNumber());
-        UpdateParkingCard.parkingVehicleTypeIfNotNull(update, body.getParkingVehicleType());
-        UpdateParkingCard.parkingVehiclePlateNumberIfNotNull(update, body.getParkingVehiclePlateNumber());
-        UpdateParkingCard.parkingVehicleBrandIfNotNull(update, body.getParkingVehicleBrand());
-        UpdateParkingCard.parkingVehicleColorIfNotNull(update, body.getParkingVehicleColor());
-        UpdateParkingCard.descriptionIfNotNull(update, body.getDescription());
-        UpdateParkingCard.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateParkingCard.builder()
+                .typeIfNotNull(body.getType())
+                .customerEmailIfNotNull(body.getCustomerEmail())
+                .customerNameIfNotNull(body.getCustomerName())
+                .customerAddressIfNotNull(body.getCustomerAddress())
+                .customerFullNameIfNotNull(body.getCustomerFullName())
+                .customerPhoneNumberIfNotNull(body.getCustomerPhoneNumber())
+                .parkingVehicleTypeIfNotNull(body.getParkingVehicleType())
+                .parkingVehiclePlateNumberIfNotNull(body.getParkingVehiclePlateNumber())
+                .parkingVehicleBrandIfNotNull(body.getParkingVehicleBrand())
+                .parkingVehicleColorIfNotNull(body.getParkingVehicleColor())
+                .descriptionIfNotNull(body.getDescription())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         Query q = new Query(C.id(parkingCardId).and(UpdateParkingCard.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
@@ -315,12 +316,13 @@ public class ParkingStationParkingCardController {
         LocalDate startedAt = Instant.ofEpochMilli(body.getStartedAt()).atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate expiredAt = startedAt.plusMonths(body.getRegisteredMonths());
 
-        Update update = new Update();
-        UpdateParkingCard.startedAt(update, body.getStartedAt());
-        UpdateParkingCard.registeredMonths(update, body.getRegisteredMonths());
-        UpdateParkingCard.expiredAt(update, expiredAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
-        UpdateParkingCard.activateStatus(update, ParkingCardActivateStatus.ACTIVATED);
-        UpdateParkingCard.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateParkingCard.builder()
+                .startedAt(body.getStartedAt())
+                .registeredMonths(body.getRegisteredMonths())
+                .expiredAt(expiredAt.atTime(0, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
+                .activateStatus(ParkingCardActivateStatus.ACTIVATED)
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         Query q = new Query(C.id(parkingCardId).and(UpdateParkingCard.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);

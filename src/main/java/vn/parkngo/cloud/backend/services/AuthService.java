@@ -33,9 +33,10 @@ public class AuthService {
         if (level > Cfg.MAX_LEVEL) {
             throw new SafeException("level is greater than max level");
         }
-        Update update = new Update();
-        UpdateActionLevel.actionLevel(update, level);
-        UpdateActionLevel.actionName(update, actionName);
+        Update update = UpdateActionLevel.builder()
+                .actionLevel(level)
+                .actionName(actionName)
+                .build();
         return mongoTemplate.upsert(Q.id(actionName), update, ActionLevel.class);
     }
 
@@ -43,9 +44,10 @@ public class AuthService {
         if (level > Cfg.MAX_LEVEL) {
             throw new SafeException("level is greater than max level");
         }
-        Update update = new Update();
-        UpdateRoleLevel.roleLevel(update, level);
-        UpdateRoleLevel.roleName(update, roleName);
+        Update update = UpdateRoleLevel.builder()
+                .roleLevel(level)
+                .roleName(roleName)
+                .build();
         return mongoTemplate.upsert(Q.id(roleName), update, RoleLevel.class);
     }
 

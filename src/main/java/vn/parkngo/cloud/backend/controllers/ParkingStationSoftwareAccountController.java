@@ -97,7 +97,9 @@ public class ParkingStationSoftwareAccountController {
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
         Query q = new Query(C.id(softwareAccountId).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateSoftwareAccount.apiKey(UUID.randomUUID().toString()), SoftwareAccount.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(q,
+                UpdateSoftwareAccount.builder().apiKey(UUID.randomUUID().toString()).build(),
+                SoftwareAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().parkingStations(parkingStationId).softwareAccounts(softwareAccountId));
         }

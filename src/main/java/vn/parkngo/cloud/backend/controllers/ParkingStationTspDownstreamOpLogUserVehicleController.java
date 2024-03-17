@@ -64,7 +64,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
         authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
         mongoTemplate.updateFirst(
                 new Query(C.id(opLogId).and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
-                UpdateTspDownstreamOpLogUserVehicle.ack(true),
+                UpdateTspDownstreamOpLogUserVehicle.builder().ack(true).build(),
                 TspDownstreamOpLogUserVehicle.class
         );
         // TODO: optimize as updating checkpoint will be async

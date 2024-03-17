@@ -339,9 +339,10 @@ public class TspParkingHistoryConsumerV2 {
                         .and(UpdateMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
         ), MapTspParkingHistoryParkingHistory.class);
         if (!isNull(mapHistoryIn)) {
-            Update update = new Update();
-            UpdateParkingHistory.imageInFileIdIfNotNull(update, message.getImageInFileId());
-            UpdateParkingHistory.overviewImageInFileIdIfNotNull(update, message.getOverviewImageInFileId());
+            Update update = UpdateParkingHistory.builder()
+                    .imageInFileIdIfNotNull(message.getImageInFileId())
+                    .overviewImageInFileIdIfNotNull(message.getOverviewImageInFileId())
+                    .build();
             UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(mapHistoryIn.getParkingHistoryId()), update, ParkingHistory.class);
             // TODO: check update result
         }
@@ -352,9 +353,10 @@ public class TspParkingHistoryConsumerV2 {
                         .and(UpdateMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
         ), MapTspParkingHistoryParkingHistory.class);
         if (!isNull(mapHistoryOut)) {
-            Update update = new Update();
-            UpdateParkingHistory.imageOutFileIdIfNotNull(update, message.getImageOutFileId());
-            UpdateParkingHistory.overviewImageOutFileIdIfNotNull(update, message.getOverviewImageOutFileId());
+            Update update = UpdateParkingHistory.builder()
+                    .imageOutFileIdIfNotNull(message.getImageOutFileId())
+                    .overviewImageOutFileIdIfNotNull(message.getOverviewImageOutFileId())
+                    .build();
             UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(mapHistoryOut.getParkingHistoryId()),
                     update,
                     ParkingHistory.class);
@@ -366,11 +368,12 @@ public class TspParkingHistoryConsumerV2 {
                         .and(UpdateMapTspParkingHistoryParkingSession.parkingStationId).is(parkingStationId)
         ), MapTspParkingHistoryParkingSession.class);
         if (!isNull(mapSession)) {
-            Update update = new Update();
-            UpdateParkingSession.imageInFileIdIfNotNull(update, message.getImageInFileId());
-            UpdateParkingSession.imageOutFileIdIfNotNull(update, message.getImageOutFileId());
-            UpdateParkingSession.overviewImageInFileIdIfNotNull(update, message.getOverviewImageInFileId());
-            UpdateParkingSession.overviewImageOutFileIdIfNotNull(update, message.getOverviewImageOutFileId());
+            Update update = UpdateParkingSession.builder()
+                    .imageInFileIdIfNotNull(message.getImageInFileId())
+                    .imageOutFileIdIfNotNull(message.getImageOutFileId())
+                    .overviewImageInFileIdIfNotNull(message.getOverviewImageInFileId())
+                    .overviewImageOutFileIdIfNotNull(message.getOverviewImageOutFileId())
+                    .build();
             UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(mapSession.getParkingSessionId()),
                     update,
                     ParkingSession.class);

@@ -123,14 +123,15 @@ public class ParkingStationParkingGateController {
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, ParkingGate.class);
         for (UpdateParkingGateRequest body : bodies.getData()) {
             String parkingGateId = body.getId();
-            Update update = new Update();
-            UpdateParkingGate.nameIfNotNull(update, body.getName());
-            UpdateParkingGate.parkingAreaIdIfNotNull(update, body.getParkingAreaId());
-            UpdateParkingGate.latIfNotNull(update, body.getLat());
-            UpdateParkingGate.lngIfNotNull(update, body.getLng());
-            UpdateParkingGate.xIfNotNull(update, body.getX());
-            UpdateParkingGate.yIfNotNull(update, body.getY());
-            UpdateParkingGate.zIfNotNull(update, body.getZ());
+            Update update = UpdateParkingGate.builder()
+                    .nameIfNotNull(body.getName())
+                    .parkingAreaIdIfNotNull(body.getParkingAreaId())
+                    .latIfNotNull(body.getLat())
+                    .lngIfNotNull(body.getLng())
+                    .xIfNotNull(body.getX())
+                    .yIfNotNull(body.getY())
+                    .zIfNotNull(body.getZ())
+                    .build();
             Query q = new Query(C.id(parkingGateId).and(UpdateParkingGate.parkingStationId).is(parkingStationId));
             bulkOps.updateOne(q, update);
         }
@@ -147,14 +148,15 @@ public class ParkingStationParkingGateController {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
-        Update update = new Update();
-        UpdateParkingGate.nameIfNotNull(update, body.getName());
-        UpdateParkingGate.parkingAreaIdIfNotNull(update, body.getParkingAreaId());
-        UpdateParkingGate.latIfNotNull(update, body.getLat());
-        UpdateParkingGate.lngIfNotNull(update, body.getLng());
-        UpdateParkingGate.xIfNotNull(update, body.getX());
-        UpdateParkingGate.yIfNotNull(update, body.getY());
-        UpdateParkingGate.zIfNotNull(update, body.getZ());
+        Update update = UpdateParkingGate.builder()
+                .nameIfNotNull(body.getName())
+                .parkingAreaIdIfNotNull(body.getParkingAreaId())
+                .latIfNotNull(body.getLat())
+                .lngIfNotNull(body.getLng())
+                .xIfNotNull(body.getX())
+                .yIfNotNull(body.getY())
+                .zIfNotNull(body.getZ())
+                .build();
 
         Query q = new Query(C.id(parkingGateId).and(UpdateParkingGate.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingGate.class);

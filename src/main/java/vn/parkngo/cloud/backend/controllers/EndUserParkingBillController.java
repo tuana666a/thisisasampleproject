@@ -71,7 +71,7 @@ public class EndUserParkingBillController {
                 new Update().inc(UpdateEndUserAccount.balance, -(parkingBill.getValue())),
                 EndUserAccount.class);
         mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(billId)),
-                UpdateParkingBill.status(ParkingBillStatus.PAID),
+                UpdateParkingBill.builder().status(ParkingBillStatus.PAID).build(),
                 ParkingBill.class);
 
         return ResponseEntity.ok(BaseResponse.success(billId));

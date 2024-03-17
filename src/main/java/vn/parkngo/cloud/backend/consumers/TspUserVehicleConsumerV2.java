@@ -104,33 +104,29 @@ public class TspUserVehicleConsumerV2 {
                 mongoTemplate.save(mapCard);
             } else {
                 parkingCardId = mapCard.getParkingCardId();
-                Update update = new Update();
-                UpdateParkingCard.code(update, userVehicle.getUser().getNearcard());
-                UpdateParkingCard.parkingStationId(update, parkingStationId);
-                UpdateParkingCard.headquarterId(update, parkingStation.getHeadquarterId());
-
-                UpdateParkingCard.customerPhoneNumber(update, userVehicle.getUser().getPhone());
-                UpdateParkingCard.customerFullName(update, userVehicle.getUser().getFullname());
-                UpdateParkingCard.customerEmail(update, userVehicle.getUser().getEmail());
-
-                UpdateParkingCard.parkingVehiclePlateNumber(update, userVehicle.getVehicle().getPlate());
-                UpdateParkingCard.parkingVehicleType(update, tspUtils.getMapVehicleType().get(userVehicle.getVehicle().getType()));
-                UpdateParkingCard.parkingVehicleColor(update, userVehicle.getVehicle().getColor());
-                UpdateParkingCard.parkingVehicleBrand(update, userVehicle.getVehicle().getBrand());
-
+                UpdateParkingCard updateBuilder = UpdateParkingCard.builder();
+                updateBuilder.code(userVehicle.getUser().getNearcard());
+                updateBuilder.parkingStationId(parkingStationId);
+                updateBuilder.headquarterId(parkingStation.getHeadquarterId());
+                updateBuilder.customerPhoneNumber(userVehicle.getUser().getPhone());
+                updateBuilder.customerFullName(userVehicle.getUser().getFullname());
+                updateBuilder.customerEmail(userVehicle.getUser().getEmail());
+                updateBuilder.parkingVehiclePlateNumber(userVehicle.getVehicle().getPlate());
+                updateBuilder.parkingVehicleType(tspUtils.getMapVehicleType().get(userVehicle.getVehicle().getType()));
+                updateBuilder.parkingVehicleColor(userVehicle.getVehicle().getColor());
+                updateBuilder.parkingVehicleBrand(userVehicle.getVehicle().getBrand());
+                updateBuilder.qrCode(userVehicle.getUser().getQr_code());
                 if (userVehicle.getTicket() != null) {
-                    UpdateParkingCard.startedAt(update, userVehicle.getTicket().getStart_date() * 1000);
-                    UpdateParkingCard.expiredAt(update, userVehicle.getTicket().getEnd_date() * 1000);
-                    UpdateParkingCard.activateStatus(update, userVehicle.getTicket().getIs_disable() ? ParkingCardActivateStatus.DE_ACTIVATED : ParkingCardActivateStatus.ACTIVATED);
+                    updateBuilder.startedAt(userVehicle.getTicket().getStart_date() * 1000);
+                    updateBuilder.expiredAt(userVehicle.getTicket().getEnd_date() * 1000);
+                    updateBuilder.activateStatus(userVehicle.getTicket().getIs_disable() ? ParkingCardActivateStatus.DE_ACTIVATED : ParkingCardActivateStatus.ACTIVATED);
                 }
-
                 if (Objects.equals(userVehicle.getIo_status(), "ENTRANCE")) {
-                    UpdateParkingCard.usingStatus(update, ParkingCardUsingStatus.IN_PARKING_STATION);
+                    updateBuilder.usingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
                 } else if (Objects.equals(userVehicle.getIo_status(), "EXIT")) {
-                    UpdateParkingCard.usingStatus(update, ParkingCardUsingStatus.OUT_PARKING_STATION);
+                    updateBuilder.usingStatus(ParkingCardUsingStatus.OUT_PARKING_STATION);
                 }
-
-                UpdateParkingCard.qrCode(update, userVehicle.getUser().getQr_code());
+                Update update = updateBuilder.build();
                 mongoTemplate.updateFirst(Q.id(parkingCardId), update, ParkingCard.class);
             }
             rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
@@ -159,7 +155,7 @@ public class TspUserVehicleConsumerV2 {
                                 .and(UpdateMapTspUserVehicleEndUserAccount.tspUserVehicleId).is(userVehicle.getId())
                                 .and(UpdateMapTspUserVehicleEndUserAccount.parkingStationId).is(parkingStationId)
                         ),
-                        UpdateMapTspUserVehicleEndUserAccount.phoneNumber(phoneNumber),
+                        UpdateMapTspUserVehicleEndUserAccount.builder().phoneNumber(phoneNumber).build(),
                         MapTspUserVehicleEndUserAccount.class
                 );
                 log.info("mapToEndUserAccountV2 tsp {} user {}", userVehicle.getId(), endUserAccount.getId());

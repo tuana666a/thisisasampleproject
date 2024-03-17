@@ -141,19 +141,19 @@ public class HeadquarterSimpleAdController {
             @PathVariable("simpleAdId") String simpleAdId,
             @Valid @RequestBody UpdateSimpleAdRequest body
     ) throws SafeException {
-        Update update = new Update();
-        UpdateSimpleAd.titleIfNotNull(update, body.getTitle());
-        UpdateSimpleAd.contentIfNotNull(update, body.getContent());
-        UpdateSimpleAd.linkIfNotNull(update, body.getLink());
-        UpdateSimpleAd.linksIfNotNull(update, body.getLinks());
-        UpdateSimpleAd.previewImageFileIdIfNotNull(update, ObjectIdUtils.force(body.getPreviewImageFileId()));
-        UpdateSimpleAd.iconFileIdIfNotNull(update, ObjectIdUtils.force(body.getIconFileId()));
-        UpdateSimpleAd.startAtIfNotNull(update, body.getStartAt());
-        UpdateSimpleAd.endAtIfNotNull(update, body.getEndAt());
-        UpdateSimpleAd.placementIfNotNull(update, body.getPlacement());
-        UpdateSimpleAd.targetEndUserIfNotNull(update, body.getTargetEndUser());
-
-        UpdateSimpleAd.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateSimpleAd.builder()
+                .titleIfNotNull(body.getTitle())
+                .contentIfNotNull(body.getContent())
+                .linkIfNotNull(body.getLink())
+                .linksIfNotNull(body.getLinks())
+                .previewImageFileIdIfNotNull(ObjectIdUtils.force(body.getPreviewImageFileId()))
+                .iconFileIdIfNotNull(ObjectIdUtils.force(body.getIconFileId()))
+                .startAtIfNotNull(body.getStartAt())
+                .endAtIfNotNull(body.getEndAt())
+                .placementIfNotNull(body.getPlacement())
+                .targetEndUserIfNotNull(body.getTargetEndUser())
+                .updatedAt(System.currentTimeMillis())
+                .build();
         Query q = new Query(C.id(simpleAdId).and(UpdateSimpleAd.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
@@ -169,10 +169,10 @@ public class HeadquarterSimpleAdController {
             @PathVariable("simpleAdId") String simpleAdId,
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
-
-        Update update = new Update();
-        UpdateSimpleAd.targetEndUser(update, body.getTargetEndUser());
-        UpdateSimpleAd.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateSimpleAd.builder()
+                .targetEndUser(body.getTargetEndUser())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         Query q = new Query(C.id(simpleAdId).and(UpdateSimpleAd.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);

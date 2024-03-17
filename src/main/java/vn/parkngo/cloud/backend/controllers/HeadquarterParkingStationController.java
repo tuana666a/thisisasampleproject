@@ -195,18 +195,19 @@ public class HeadquarterParkingStationController {
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
 
-        Update update = new Update();
-        UpdateParkingStation.nameIfNotNull(update, body.getName());
-        UpdateParkingStation.addressIfNotNull(update, body.getAddress());
-        UpdateParkingStation.mapUrlIfNotNull(update, body.getMapUrl());
-        UpdateParkingStation.parkingStationImageUrlIfNotNull(update, body.getParkingStationImageUrl());
-        UpdateParkingStation.maxNumPetrolCarsIfNotNull(update, body.getMaxNumPetrolCars());
-        UpdateParkingStation.maxNumPetrolMotorbikesIfNotNull(update, body.getMaxNumPetrolMotorbikes());
-        UpdateParkingStation.maxNumMonthlyParkingCardsIfNotNull(update, body.getMaxNumMonthlyParkingCards());
-        UpdateParkingStation.maxNumDailyParkingCardsIfNotNull(update, body.getMaxNumDailyParkingCards());
-        UpdateParkingStation.openTimeIfNotNull(update, body.getOpenTime());
-        UpdateParkingStation.closedTimeIfNotNull(update, body.getClosedTime());
-        UpdateParkingStation.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateParkingStation.builder()
+                .nameIfNotNull(body.getName())
+                .addressIfNotNull(body.getAddress())
+                .mapUrlIfNotNull(body.getMapUrl())
+                .parkingStationImageUrlIfNotNull(body.getParkingStationImageUrl())
+                .maxNumPetrolCarsIfNotNull(body.getMaxNumPetrolCars())
+                .maxNumPetrolMotorbikesIfNotNull(body.getMaxNumPetrolMotorbikes())
+                .maxNumMonthlyParkingCardsIfNotNull(body.getMaxNumMonthlyParkingCards())
+                .maxNumDailyParkingCardsIfNotNull(body.getMaxNumDailyParkingCards())
+                .openTimeIfNotNull(body.getOpenTime())
+                .closedTimeIfNotNull(body.getClosedTime())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         Query q = new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingStation.class);
@@ -239,7 +240,7 @@ public class HeadquarterParkingStationController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
 
         simpleGridFsService.deleteById(parkingStation.getAvatarFileId());
-        mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.avatarFileId(fileId), ParkingStation.class);
+        mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.builder().avatarFileId(fileId).build(), ParkingStation.class);
 
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -297,7 +298,7 @@ public class HeadquarterParkingStationController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
 
         simpleGridFsService.deleteById(parkingStation.getPhoto1FileId());
-        mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.photo1FileId(fileId), ParkingStation.class);
+        mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.builder().photo1FileId(fileId).build(), ParkingStation.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -338,13 +339,14 @@ public class HeadquarterParkingStationController {
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
-        Update update = new Update();
-        UpdateParkingStation.dailyParkingFeeIfNotNull(update, body.getDailyParkingFee());
-        UpdateParkingStation.dailyPetrolCarParkingFeeIfNotNull(update, body.getDailyPetrolCarParkingFee());
-        UpdateParkingStation.dailyPetrolMotorbikeParkingFeeIfNotNull(update, body.getDailyPetrolMotorbikeParkingFee());
-        UpdateParkingStation.dailyElectricCarParkingFeeIfNotNull(update, body.getDailyElectricCarParkingFee());
-        UpdateParkingStation.dailyElectricMotorbikeParkingFeeIfNotNull(update, body.getDailyElectricMotorbikeParkingFee());
-        UpdateParkingStation.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateParkingStation.builder()
+                .dailyParkingFeeIfNotNull(body.getDailyParkingFee())
+                .dailyPetrolCarParkingFeeIfNotNull(body.getDailyPetrolCarParkingFee())
+                .dailyPetrolMotorbikeParkingFeeIfNotNull(body.getDailyPetrolMotorbikeParkingFee())
+                .dailyElectricCarParkingFeeIfNotNull(body.getDailyElectricCarParkingFee())
+                .dailyElectricMotorbikeParkingFeeIfNotNull(body.getDailyElectricMotorbikeParkingFee())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         Query q = new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingStation.class);
@@ -360,13 +362,14 @@ public class HeadquarterParkingStationController {
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
-        Update update = new Update();
-        UpdateParkingStation.monthlyParkingFee(update, body.getMonthlyParkingFee());
-        UpdateParkingStation.monthlyPetrolCarParkingFee(update, body.getMonthlyPetrolCarParkingFee());
-        UpdateParkingStation.monthlyPetrolMotorbikeParkingFee(update, body.getMonthlyPetrolMotorbikeParkingFee());
-        UpdateParkingStation.monthlyElectricCarParkingFee(update, body.getMonthlyElectricCarParkingFee());
-        UpdateParkingStation.monthlyElectricMotorbikeParkingFee(update, body.getMonthlyElectricMotorbikeParkingFee());
-        UpdateParkingStation.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateParkingStation.builder()
+                .monthlyParkingFee(body.getMonthlyParkingFee())
+                .monthlyPetrolCarParkingFee(body.getMonthlyPetrolCarParkingFee())
+                .monthlyPetrolMotorbikeParkingFee(body.getMonthlyPetrolMotorbikeParkingFee())
+                .monthlyElectricCarParkingFee(body.getMonthlyElectricCarParkingFee())
+                .monthlyElectricMotorbikeParkingFee(body.getMonthlyElectricMotorbikeParkingFee())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         Query q = new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingStation.class);
@@ -385,10 +388,11 @@ public class HeadquarterParkingStationController {
         for (UpdateParkingStationRequest body : bodies.getData()) {
             String parkingStationId = body.getId();
 
-            Update update = new Update();
-            UpdateParkingStation.addressIfNotNull(update, body.getAddress());
-            UpdateParkingStation.nameIfNotNull(update, body.getName());
-            UpdateParkingStation.updatedAt(update, System.currentTimeMillis());
+            Update update = UpdateParkingStation.builder()
+                    .addressIfNotNull(body.getAddress())
+                    .nameIfNotNull(body.getName())
+                    .updatedAt(System.currentTimeMillis())
+                    .build();
             Query q = new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId));
             bulkOps.updateOne(q, update);
         }

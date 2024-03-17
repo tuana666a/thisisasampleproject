@@ -130,13 +130,13 @@ public class HeadquarterAccountController {
             @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarterUsers());
-        Update update = new Update();
-        UpdateHeadquarterUserAccount.phoneNumberIfNotNull(update, body.getPhoneNumber());
-        UpdateHeadquarterUserAccount.nameIfNotNull(update, body.getName());
-        UpdateHeadquarterUserAccount.fullNameIfNotNull(update, body.getFullName());
-        UpdateHeadquarterUserAccount.addressIfNotNull(update, body.getAddress());
-        // not allow to update headquarterId, email
-        UpdateHeadquarterUserAccount.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateHeadquarterUserAccount.builder()
+                .phoneNumberIfNotNull(body.getPhoneNumber())
+                .nameIfNotNull(body.getName())
+                .fullNameIfNotNull(body.getFullName())
+                .addressIfNotNull(body.getAddress())
+                .updatedAt(System.currentTimeMillis())
+                .build();
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId), update, HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
 
@@ -152,7 +152,7 @@ public class HeadquarterAccountController {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarterUsers());
         String hashedPassword = EncodeUtils.sha256().update(body.getPassword()).hex();
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId),
-                UpdateHeadquarterUserAccount.password(hashedPassword),
+                UpdateHeadquarterUserAccount.builder().password(hashedPassword).build(),
                 HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -255,7 +255,7 @@ public class HeadquarterAccountController {
         String newHashedPassword = EncodeUtils.sha256().update(body.getNewPassword()).hex();
 
         UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountId).and(UpdateHeadquarterUserAccount.password).is(oldHashedPassword)),
-                UpdateHeadquarterUserAccount.password(newHashedPassword),
+                UpdateHeadquarterUserAccount.builder().password(newHashedPassword).build(),
                 HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -283,7 +283,7 @@ public class HeadquarterAccountController {
         simpleGridFsService.deleteById(headquarterUserAccount.getAvatarFileId());
 
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId),
-                UpdateHeadquarterUserAccount.avatarFileId(fileId),
+                UpdateHeadquarterUserAccount.builder().avatarFileId(fileId).build(),
                 HeadquarterUserAccount.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -430,12 +430,13 @@ public class HeadquarterAccountController {
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarterUsers(headquarterId));
 
-        Update update = new Update();
-        UpdateHeadquarterUserAccount.phoneNumberIfNotNull(update, body.getPhoneNumber());
-        UpdateHeadquarterUserAccount.nameIfNotNull(update, body.getName());
-        UpdateHeadquarterUserAccount.fullNameIfNotNull(update, body.getFullName());
-        UpdateHeadquarterUserAccount.addressIfNotNull(update, body.getAddress());
-        UpdateHeadquarterUserAccount.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateHeadquarterUserAccount.builder()
+                .phoneNumberIfNotNull(body.getPhoneNumber())
+                .nameIfNotNull(body.getName())
+                .fullNameIfNotNull(body.getFullName())
+                .addressIfNotNull(body.getAddress())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
         Query q = new Query(C.id(accountId).and(UpdateHeadquarterUserAccount.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, HeadquarterUserAccount.class);
@@ -456,7 +457,9 @@ public class HeadquarterAccountController {
         String newHashedPassword = EncodeUtils.sha256().update(body.getPassword()).hex();
 
         Query q = new Query(C.id(accountId).and(UpdateHeadquarterUserAccount.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateHeadquarterUserAccount.password(newHashedPassword), HeadquarterUserAccount.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(q,
+                UpdateHeadquarterUserAccount.builder().password(newHashedPassword).build(),
+                HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId));
         }

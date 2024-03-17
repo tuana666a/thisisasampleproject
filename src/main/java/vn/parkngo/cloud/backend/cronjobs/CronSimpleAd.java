@@ -74,10 +74,10 @@ public class CronSimpleAd {
                 BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, EndUserSimpleAd.class);
                 for (EndUserAccount endUser : endUsers) {
                     Query q = new Query(Criteria.where(UpdateEndUserSimpleAd.endUserAccountId).is(endUser.getId()).and(UpdateEndUserSimpleAd.simpleAdId).is(simpleAdId));
-                    bulkOps.upsert(q, UpdateEndUserSimpleAd.updatedAt(System.currentTimeMillis()));
+                    bulkOps.upsert(q, UpdateEndUserSimpleAd.builder().updatedAt(System.currentTimeMillis()).build());
                 }
                 BulkWriteResult result = bulkOps.execute();
-                mongoTemplate.updateFirst(Q.id(simpleAdId), UpdateSimpleAd.alreadyBroadcastToEndUser(true), SimpleAd.class);
+                mongoTemplate.updateFirst(Q.id(simpleAdId), UpdateSimpleAd.builder().alreadyBroadcastToEndUser(true).build(), SimpleAd.class);
                 log.info("send simple ads {} to {} end users", simpleAdId, result.getMatchedCount());
             } catch (Exception e) {
                 log.error("", e);
