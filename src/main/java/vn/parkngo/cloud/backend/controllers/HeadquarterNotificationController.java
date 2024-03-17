@@ -153,7 +153,7 @@ public class HeadquarterNotificationController {
         Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, Notification.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         }
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -167,7 +167,7 @@ public class HeadquarterNotificationController {
         Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateNotification.targetEndUser(body.getTargetEndUser()), Notification.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         }
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -179,7 +179,7 @@ public class HeadquarterNotificationController {
     ) throws SafeException {
         Notification notification = simpleNotificationRepository
                 .findOne(QNotification.notification.headquarterId.eq(headquarterId).and(QNotification.notification.id.eq(notificationId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId)));
         return ResponseEntity.ok(BaseResponse.success(notification));
     }
 
@@ -190,7 +190,7 @@ public class HeadquarterNotificationController {
     ) throws SafeException {
         Notification notification = simpleNotificationRepository
                 .findOne(QNotification.notification.id.eq(notificationId).and(QNotification.notification.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId)));
         simpleNotificationRepository.delete(notification);
         return ResponseEntity.ok(BaseResponse.success(notification));
     }

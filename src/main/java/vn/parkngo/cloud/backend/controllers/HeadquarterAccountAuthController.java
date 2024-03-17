@@ -34,9 +34,9 @@ public class HeadquarterAccountAuthController {
     public ResponseEntity<BaseResponse<List<RoleAssociation>>> getRoleAssociations(
             @PathVariable("accountId") String accountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarterUsers());
+        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarterUsers());
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, NS.create().headquarterUsers(accountId).build())
+                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, NS.builder().headquarterUsers(accountId).build())
                 .find();
         return ResponseEntity.ok(BaseResponse.success(roleAssociations));
     }
@@ -59,12 +59,12 @@ public class HeadquarterAccountAuthController {
         if (!Cfg.hqAssignableRoleNames.contains(body.getRoleName())) {
             return ResponseEntity.ok(BaseResponse.failed().message("role is not in allow list"));
         }
-        authService.hasRoleLvGteActionLv("Post", NS.create().headquarters(headquarterId));
+        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters(headquarterId));
         RoleAssociation roleAssociation = new RoleAssociation();
-        roleAssociation.setAccountNameSpace(NS.create().headquarterUsers(accountId).build());
+        roleAssociation.setAccountNameSpace(NS.builder().headquarterUsers(accountId).build());
         roleAssociation.setRoleName(body.getRoleName());
-        roleAssociation.setResourceNameSpace(NS.create().headquarters(headquarterId).build());
-        roleAssociation.setResourceType(NS.create().headquarters().build());
+        roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
+        roleAssociation.setResourceType(NS.builder().headquarters().build());
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
     }
 
@@ -73,7 +73,7 @@ public class HeadquarterAccountAuthController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateRoleAssociationRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.create().headquarters(headquarterId));
+        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters(headquarterId));
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, RoleAssociation.class);
         bodies.getData().forEach(body -> {
             if (!Cfg.hqAssignableRoleNames.contains(body.getRoleName())) {
@@ -82,8 +82,8 @@ public class HeadquarterAccountAuthController {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(body.getAccountNameSpace());
             roleAssociation.setRoleName(body.getRoleName()); // TODO limit which role name can be
-            roleAssociation.setResourceNameSpace(NS.create().headquarters(headquarterId).build());
-            roleAssociation.setResourceType(NS.create().headquarters().build());
+            roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
+            roleAssociation.setResourceType(NS.builder().headquarters().build());
             bulkOps.insert(roleAssociation);
         });
         bulkOps.execute();

@@ -60,7 +60,7 @@ public class EndUserParkingHistoryController {
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -82,7 +82,7 @@ public class EndUserParkingHistoryController {
     ) throws SafeException {
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
                 .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getImageInFileId();
 
@@ -110,7 +110,7 @@ public class EndUserParkingHistoryController {
     ) throws SafeException {
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
                 .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getImageOutFileId();
 
@@ -138,7 +138,7 @@ public class EndUserParkingHistoryController {
     ) throws SafeException {
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
                 .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getOverviewImageInFileId();
 
@@ -166,7 +166,7 @@ public class EndUserParkingHistoryController {
     ) throws SafeException {
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
                 .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
 
         ObjectId fileId = parkingHistory.getOverviewImageOutFileId();
 

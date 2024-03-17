@@ -93,7 +93,7 @@ public class TspParkingHistoryConsumerV2 {
                 } else {
                     String parkingSessionId = mapSession.getParkingSessionId();
                     parkingSession = Optional.ofNullable(mongoTemplate.findById(parkingSessionId, ParkingSession.class))
-                            .orElseThrow(() -> new NotFoundException(NS.create().parkingSessions(parkingSessionId)));
+                            .orElseThrow(() -> new NotFoundException(NS.builder().parkingSessions(parkingSessionId)));
                 }
                 ParkingHistory parkingHistory;
                 // TODO: scan for duplicate mapping between tsp parking history and parking history
@@ -116,7 +116,7 @@ public class TspParkingHistoryConsumerV2 {
                         } else {
                             String parkingHistoryId = mapHistoryIn.getParkingHistoryId();
                             parkingHistory = Optional.ofNullable(mongoTemplate.findById(parkingHistoryId, ParkingHistory.class))
-                                    .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
+                                    .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
                         }
                         mapTspParkingHistoryIn(MapArgs.builder()
                                 .tspParkingHistory(history)
@@ -143,7 +143,7 @@ public class TspParkingHistoryConsumerV2 {
                         } else {
                             String parkingHistoryId = mapHistoryOut.getParkingHistoryId();
                             parkingHistory = Optional.ofNullable(mongoTemplate.findById(parkingHistoryId, ParkingHistory.class))
-                                    .orElseThrow(() -> new NotFoundException(NS.create().parkingHistories(parkingHistoryId)));
+                                    .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
                         }
                         mapTspParkingHistoryOut(MapArgs.builder()
                                 .tspParkingHistory(history)

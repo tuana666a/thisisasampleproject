@@ -74,7 +74,7 @@ public class HeadquarterParkingStationSimpleAdController {
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationId, headquarterId)) {
-                    throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
+                    throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
                 }
 
                 SimpleAd ad = new SimpleAd();
@@ -154,7 +154,7 @@ public class HeadquarterParkingStationSimpleAdController {
                 .and(UpdateSimpleAd.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId));
         }
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -167,17 +167,17 @@ public class HeadquarterParkingStationSimpleAdController {
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
         if (!headquarterService.existsById(headquarterId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
 
         if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationId, headquarterId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         }
 
         SimpleAd simpleAd = simpleSimpleAdRepository.findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId)
                         .and(QSimpleAd.simpleAd.parkingStationId.eq(parkingStationId))
                         .and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId)));
 
         simpleSimpleAdRepository.deleteById(simpleAd.getId());
 
@@ -193,7 +193,7 @@ public class HeadquarterParkingStationSimpleAdController {
         SimpleAd simpleAd = simpleSimpleAdRepository.findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId)
                         .and(QSimpleAd.simpleAd.parkingStationId.eq(parkingStationId))
                         .and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getPreviewImageFileId();
 
@@ -224,7 +224,7 @@ public class HeadquarterParkingStationSimpleAdController {
         SimpleAd simpleAd = simpleSimpleAdRepository.findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId)
                         .and(QSimpleAd.simpleAd.parkingStationId.eq(parkingStationId))
                         .and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getIconFileId();
 

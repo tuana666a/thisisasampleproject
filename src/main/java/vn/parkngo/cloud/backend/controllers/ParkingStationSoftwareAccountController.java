@@ -49,7 +49,7 @@ public class ParkingStationSoftwareAccountController {
     public ResponseEntity<BaseResponse<SoftwareAccount>> getCurrent() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().softwareAccounts(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().softwareAccounts(accountId)));
         return ResponseEntity.ok(BaseResponse.success(softwareAccount));
     }
 
@@ -82,10 +82,10 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
 
         SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
 
         return ResponseEntity.ok(BaseResponse.success(softwareAccount));
     }
@@ -95,11 +95,11 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
         Query q = new Query(C.id(softwareAccountId).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateSoftwareAccount.apiKey(UUID.randomUUID().toString()), SoftwareAccount.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId));
+            throw new NotFoundException(NS.builder().parkingStations(parkingStationId).softwareAccounts(softwareAccountId));
         }
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -109,12 +109,12 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException, JsonProcessingException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
         SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
         Principal principal = new Principal();
         principal.setAccountId(softwareAccountId);
-        principal.setAccountNameSpace(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId).build());
+        principal.setAccountNameSpace(NS.builder().parkingStations(parkingStationId).softwareAccounts(softwareAccountId).build());
         principal.setApiKey(softwareAccount.getApiKey());
         return ResponseEntity.ok(BaseResponse.success(Principal.join(softwareAccountId, softwareAccount.getApiKey())));
     }
@@ -125,7 +125,7 @@ public class ParkingStationSoftwareAccountController {
             @RequestBody ManyRequest<CreateSoftwareAccountRequest> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         List<SoftwareAccount> softwareAccounts = bodies.getData().stream().map(body -> {
             SoftwareAccount account = new SoftwareAccount();
@@ -149,13 +149,13 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Delete", NS.builder().parkingStations(parkingStationId));
         List<SoftwareAccount> toBeDeleted = new LinkedList<>();
 
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
                 SoftwareAccount account = simpleSoftwareAccountRepository.findByIdAndParkingStationId(id, parkingStationId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(id)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).softwareAccounts(id)));
                 toBeDeleted.add(account);
                 return BaseResponse.success();
             } catch (SafeException e) {

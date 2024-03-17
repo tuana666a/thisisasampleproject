@@ -50,7 +50,7 @@ public class PublicParkingStationSoftwareAccountController {
         simpleSoftwareAccountRepository.save(account);
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
@@ -83,7 +83,7 @@ public class PublicParkingStationSoftwareAccountController {
         simpleSoftwareAccountRepository.save(account);
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())

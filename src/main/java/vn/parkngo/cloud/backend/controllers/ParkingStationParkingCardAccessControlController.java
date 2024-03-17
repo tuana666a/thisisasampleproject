@@ -49,17 +49,17 @@ public class ParkingStationParkingCardAccessControlController {
             @Valid @RequestBody ManyRequest<CreateParkingStationAccessControlRequest> bodies
     ) throws SafeException {
         if (!simpleParkingStationRepository.existsById(parkingStationId)) {
-            throw new NotFoundException(NS.create().parkingStations(parkingStationId));
+            throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         }
 
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
         List<ParkingCardAccessControl> toBeSaved = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 String otherParkingStationId = body.getParkingStationId();
                 ParkingStation otherParkingStation = simpleParkingStationRepository.findById(otherParkingStationId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(otherParkingStationId)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(otherParkingStationId)));
 
                 if (simpleParkingCardAccessControlRepository.existsByParkingCardIdAndParkingStationId(parkingCardId, otherParkingStationId)) {
                     throw new ParkingCardAccessControlExistedException(parkingCardId, otherParkingStationId);
@@ -90,7 +90,7 @@ public class ParkingStationParkingCardAccessControlController {
             @Valid @RequestBody ManyRequest<HeadquarterIdRequest> bodies
     ) throws SafeException {
         if (!simpleParkingStationRepository.existsById(parkingStationId)) {
-            throw new NotFoundException(NS.create().parkingStations(parkingStationId));
+            throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         }
         List<ParkingCardAccessControl> toBeSaved = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
@@ -102,9 +102,9 @@ public class ParkingStationParkingCardAccessControlController {
                 }
 
                 Headquarter otherHeadquarter = simpleHeadquarterRepository.findById(otherHeadquarterId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().headquarters(otherHeadquarterId)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(otherHeadquarterId)));
                 ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
 
                 ParkingCardAccessControl accessControl = new ParkingCardAccessControl();
                 accessControl.setParkingCardId(parkingCard.getId());

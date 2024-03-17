@@ -37,9 +37,9 @@ public class PublicTspLicenceController {
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
         TspLicense tspLicense = simpleTspLicenseRepository.findById(tspLicenseId)
-                .orElseThrow(() -> new NotFoundException(NS.create().tspLicenses(tspLicenseId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().tspLicenses(tspLicenseId)));
         if (tspLicense.getToken() != null && !tspLicense.getToken().isEmpty()) {
-            throw new TspLicenseActivatedException(NS.create().tspLicenses(tspLicenseId).build());
+            throw new TspLicenseActivatedException(NS.builder().tspLicenses(tspLicenseId).build());
         }
 
         LocalDate startedAt = LocalDate.now();
@@ -69,7 +69,7 @@ public class PublicTspLicenceController {
     ) throws SafeException, JsonProcessingException {
         QTspLicense q = QTspLicense.tspLicense;
         TspLicense tspLicense = simpleTspLicenseRepository.findById(tspLicenseId)
-                .orElseThrow(() -> new NotFoundException(NS.create().tspLicenses(tspLicenseId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().tspLicenses(tspLicenseId)));
         String token = tspLicense.getToken();
 
         return ResponseEntity.ok(BaseResponse.success(token));

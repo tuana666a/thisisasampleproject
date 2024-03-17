@@ -60,7 +60,7 @@ public class ParkingStationVipQrController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateVipQrRequest body
     ) throws SafeException {
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         Settings settings = mongoTemplate.findOne(new Query(), Settings.class);
         VIP_QR vipQr = new VIP_QR();
         String code = vipQr.getId();
@@ -99,7 +99,7 @@ public class ParkingStationVipQrController {
     ) throws SafeException {
         VIP_QR vipQr = simpleVIPQrRepository
                 .findOne(QVIP_QR.vIP_QR.parkingStationId.eq(parkingStationId).and(QVIP_QR.vIP_QR.id.eq(vipQrId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).vipQrs(vipQrId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).vipQrs(vipQrId)));
         simpleVIPQrRepository.delete(vipQr);
         return ResponseEntity.ok(BaseResponse.success(vipQr));
     }

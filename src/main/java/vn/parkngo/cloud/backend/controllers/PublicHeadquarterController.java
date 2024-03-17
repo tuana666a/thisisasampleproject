@@ -60,7 +60,7 @@ public class PublicHeadquarterController {
                 .orElseThrow(() -> new LoginFailedException());
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().headquarters(account.getHeadquarterId()).accounts(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().headquarters(account.getHeadquarterId()).accounts(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
@@ -104,7 +104,7 @@ public class PublicHeadquarterController {
             @NotBlank @NotNull @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId)));
         return ResponseEntity.ok(BaseResponse.success(headquarter));
     }
 }

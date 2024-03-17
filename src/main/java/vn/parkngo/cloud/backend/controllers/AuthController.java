@@ -31,7 +31,7 @@ public class AuthController {
 
     @PostMapping("/role-associations")
     public ResponseEntity<BaseResponse<?>> createManyRoleAssociations(@RequestBody ManyRequest<CreateRoleAssociationRequest> bodies) throws SafeException {
-        authService.hasRoleLvGteActionLv("CreateMany", NS.create().roleAssociations());
+        authService.hasRoleLvGteActionLv("CreateMany", NS.builder().roleAssociations());
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, RoleAssociation.class);
         bodies.getData().forEach(body -> {
             RoleAssociation roleAssociation = new RoleAssociation();
@@ -47,21 +47,21 @@ public class AuthController {
 
     @DeleteMapping("/role-associations/ids")
     public ResponseEntity<BaseResponse<?>> deleteRoleAssociationsByIds(@RequestParam("ids") List<String> ids) throws SafeException {
-        authService.hasRoleLvGteActionLv("DeleteByIds", NS.create().roleAssociations());
+        authService.hasRoleLvGteActionLv("DeleteByIds", NS.builder().roleAssociations());
         DeleteResult deleteResult = mongoTemplate.remove(Q.id.in(ids), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
 
     @PutMapping("/action-level/{actionName}")
     public ResponseEntity<BaseResponse<?>> setActionLevel(@PathVariable("actionName") String actionName, @RequestBody UpdateLevelRequest body) throws SafeException {
-        authService.hasRoleLvGteActionLv("auth:SetLevel", NS.create().actionLevels());
+        authService.hasRoleLvGteActionLv("auth:SetLevel", NS.builder().actionLevels());
         UpdateResult updateResult = authService.setActionLevel(actionName, body.getLevel());
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
     @PutMapping("/role-level/{roleName}")
     public ResponseEntity<BaseResponse<?>> setRoleLevel(@PathVariable("roleName") String roleName, @RequestBody UpdateLevelRequest body) throws SafeException {
-        authService.hasRoleLvGteActionLv("auth:SetLevel", NS.create().roleLevels());
+        authService.hasRoleLvGteActionLv("auth:SetLevel", NS.builder().roleLevels());
         UpdateResult updateResult = authService.setRoleLevel(roleName, body.getLevel());
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }

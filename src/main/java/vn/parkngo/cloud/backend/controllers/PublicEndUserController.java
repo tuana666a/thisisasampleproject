@@ -68,7 +68,7 @@ public class PublicEndUserController {
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().endUsers(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().endUsers(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
@@ -104,7 +104,7 @@ public class PublicEndUserController {
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().endUsers(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().endUsers(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
@@ -139,7 +139,7 @@ public class PublicEndUserController {
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().endUsers(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().endUsers(account.getId()).build());
         principal.setAccountId(account.getId());
 
         String token = JWT.create()
@@ -181,7 +181,7 @@ public class PublicEndUserController {
         String phoneNumber = body.getPhoneNumber();
 
         if (simpleEndUserAccountRepository.existsByPhoneNumber(phoneNumber)) {
-            throw new ExistedException(NS.create().phoneNumbers(phoneNumber));
+            throw new ExistedException(NS.builder().phoneNumbers(phoneNumber));
         }
 
         EndUserAccount account = new EndUserAccount();
@@ -201,7 +201,7 @@ public class PublicEndUserController {
         String email = body.getEmail();
 
         if (simpleEndUserAccountRepository.existsByEmail(email)) {
-            throw new ExistedException(NS.create().emails(email));
+            throw new ExistedException(NS.builder().emails(email));
         }
 
         EndUserAccount account = new EndUserAccount();
@@ -223,7 +223,7 @@ public class PublicEndUserController {
         String phoneNumber = body.getPhoneNumber();
 
         if (simpleEndUserAccountRepository.existsByPhoneNumber(phoneNumber)) {
-            throw new ExistedException(NS.create().phoneNumbers(phoneNumber));
+            throw new ExistedException(NS.builder().phoneNumbers(phoneNumber));
         }
 
         EndUserAccount account = new EndUserAccount();
@@ -248,7 +248,7 @@ public class PublicEndUserController {
         String phoneNumber = body.getPhoneNumber();
 
         if (simpleEndUserAccountRepository.existsByPhoneNumber(phoneNumber)) {
-            throw new ExistedException(NS.create().phoneNumbers(phoneNumber));
+            throw new ExistedException(NS.builder().phoneNumbers(phoneNumber));
         }
 
         EndUserAccount account = new EndUserAccount();

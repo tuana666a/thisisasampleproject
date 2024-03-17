@@ -68,14 +68,14 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> createOne(
             @Valid @RequestBody CreateHeadquarterUserAccountRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.create().headquarterUsers());
+        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarterUsers());
         String username = body.getUsername();
         String headquarterId = body.getHeadquarterId();
         if (isNull(headquarterId)) {
             throw new SafeException("body.headquarterId is required");
         }
         if (!headquarterService.existsById(headquarterId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
         if (simpleHeadquarterUserAccountRepository.existsByUsername(username)) {
             throw new UsernameTakenException(username);
@@ -102,7 +102,7 @@ public class HeadquarterAccountController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("List", NS.create().headquarterUsers());
+        authService.hasRoleLvGteActionLv("List", NS.builder().headquarterUsers());
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<HeadquarterUserAccount> accounts = new QueryExecutor<>(mongoTemplate, HeadquarterUserAccount.class)
@@ -118,9 +118,9 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> findById(
             @PathVariable("accountId") String accountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarterUsers());
+        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarterUsers());
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarterUsers(accountId)));
         return ResponseEntity.ok(BaseResponse.success(account));
     }
 
@@ -129,7 +129,7 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarterUsers());
+        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarterUsers());
         Update update = new Update();
         UpdateHeadquarterUserAccount.phoneNumberIfNotNull(update, body.getPhoneNumber());
         UpdateHeadquarterUserAccount.nameIfNotNull(update, body.getName());
@@ -138,7 +138,7 @@ public class HeadquarterAccountController {
         // not allow to update headquarterId, email
         UpdateHeadquarterUserAccount.updatedAt(update, System.currentTimeMillis());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId), update, HeadquarterUserAccount.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -149,12 +149,12 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody PasswordRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarterUsers());
+        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarterUsers());
         String hashedPassword = EncodeUtils.sha256().update(body.getPassword()).hex();
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId),
                 UpdateHeadquarterUserAccount.password(hashedPassword),
                 HeadquarterUserAccount.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
@@ -162,9 +162,9 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> deleteById(
             @PathVariable("accountId") String accountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarterUsers());
+        authService.hasRoleLvGteActionLv("Delete", NS.builder().headquarterUsers());
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarterUsers(accountId)));
         simpleHeadquarterUserAccountRepository.delete(account);
         return ResponseEntity.ok(BaseResponse.success(account));
     }
@@ -173,7 +173,7 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<HeadquarterUserAccount>> getCurrent() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarterUsers(accountId)));
         return ResponseEntity.ok(BaseResponse.success(account));
     }
 
@@ -183,8 +183,8 @@ public class HeadquarterAccountController {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
-        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
-        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
                 .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
                 .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
@@ -202,8 +202,8 @@ public class HeadquarterAccountController {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
-        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
-        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
                 .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
                 .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
@@ -223,9 +223,9 @@ public class HeadquarterAccountController {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
-        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String defaultPageCode = body.getValue();
-        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
                 .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
                 .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
@@ -234,7 +234,7 @@ public class HeadquarterAccountController {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(accountNameSpace);
             roleAssociation.setResourceNameSpace(resourceNameSpace);
-            roleAssociation.setResourceType(NS.create().headquarters().build());
+            roleAssociation.setResourceType(NS.builder().headquarters().build());
             roleAssociation.setRoleName("Guest");
             roleAssociation.setDefaultPageCode(defaultPageCode);
             mongoTemplate.save(roleAssociation);
@@ -257,7 +257,7 @@ public class HeadquarterAccountController {
         UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountId).and(UpdateHeadquarterUserAccount.password).is(oldHashedPassword)),
                 UpdateHeadquarterUserAccount.password(newHashedPassword),
                 HeadquarterUserAccount.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
@@ -271,9 +271,9 @@ public class HeadquarterAccountController {
         }
 
         HeadquarterUserAccount headquarterUserAccount = simpleHeadquarterUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarterUsers(accountId)));
 
-        String fileName = NS.create().endUsers(accountId).build() + "/avatar";
+        String fileName = NS.builder().endUsers(accountId).build() + "/avatar";
         Document metadata = new Document();
         metadata.append("contentType", file.getContentType());
         metadata.append("originalFileName", file.getOriginalFilename());
@@ -292,7 +292,7 @@ public class HeadquarterAccountController {
     public ResponseEntity<Resource> getAvatarImage_v2() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         HeadquarterUserAccount headquarterUserAccount = simpleHeadquarterUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarterUsers(accountId)));
 
         ObjectId fileId = headquarterUserAccount.getAvatarFileId();
 
@@ -319,11 +319,11 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateHeadquarterUserAccountRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.create().headquarterUsers(headquarterId));
+        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarterUsers(headquarterId));
         String username = body.getUsername();
 
         if (!headquarterService.existsById(headquarterId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
 
         if (simpleHeadquarterUserAccountRepository.existsByUsername(username)) {
@@ -349,10 +349,10 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateHeadquarterUserAccountRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.create().headquarterUsers(headquarterId));
+        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarterUsers(headquarterId));
 
         if (!headquarterService.existsById(headquarterId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
 
         List<HeadquarterUserAccount> toBeInserted = new LinkedList<>();
@@ -394,17 +394,17 @@ public class HeadquarterAccountController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("List", NS.create().headquarterUsers(headquarterId));
+        authService.hasRoleLvGteActionLv("List", NS.builder().headquarterUsers(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<?> ids = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
                 .opts(opts)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, NS.create().headquarters(headquarterId).build())
+                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, NS.builder().headquarters(headquarterId).build())
                 .find()
                 .stream()
                 .map(x -> x.getAccountNameSpace())
-                .filter(x -> x.startsWith(NS.create().headquarters().build()))
-                .map(x -> x.split(NS.DEFAULT_DELIMITER)[1] /* arr[1] seems risky, will improve later */) // TODO: should rename it into DELIMITER state that this will be use accross services
+                .filter(x -> x.startsWith(NS.builder().headquarters().build()))
+                .map(x -> x.split(NS.DELIMITER)[1] /* arr[1] seems risky, will improve later */) // TODO: should rename it into DELIMITER state that this will be use accross services
                 .collect(Collectors.toList());
         List<HeadquarterUserAccount> accounts = mongoTemplate.find(Q.id.in(ids), HeadquarterUserAccount.class);
         return ResponseEntity.ok(BaseResponse.success(accounts));
@@ -415,9 +415,9 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("accountId") String accountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarterUsers(headquarterId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarterUsers(headquarterId));
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterId, accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId)));
 
         return ResponseEntity.ok(BaseResponse.success(account));
     }
@@ -428,7 +428,7 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody UpdateHeadquarterUserAccountRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarterUsers(headquarterId));
+        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarterUsers(headquarterId));
 
         Update update = new Update();
         UpdateHeadquarterUserAccount.phoneNumberIfNotNull(update, body.getPhoneNumber());
@@ -440,7 +440,7 @@ public class HeadquarterAccountController {
         Query q = new Query(C.id(accountId).and(UpdateHeadquarterUserAccount.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).accounts(accountId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId));
         }
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -452,13 +452,13 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody PasswordRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarterUsers(headquarterId));
+        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarterUsers(headquarterId));
         String newHashedPassword = EncodeUtils.sha256().update(body.getPassword()).hex();
 
         Query q = new Query(C.id(accountId).and(UpdateHeadquarterUserAccount.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateHeadquarterUserAccount.password(newHashedPassword), HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).accounts(accountId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId));
         }
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -470,11 +470,11 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody StringValueRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
-        String accountNameSpace = NS.create().headquarterUsers(accountId).build();
+        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
+        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
-        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
-        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         String allowPageCodes = body.getValue();
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
                 .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
@@ -484,7 +484,7 @@ public class HeadquarterAccountController {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(accountNameSpace);
             roleAssociation.setResourceNameSpace(resourceNameSpace);
-            roleAssociation.setResourceType(NS.create().headquarters().build());
+            roleAssociation.setResourceType(NS.builder().headquarters().build());
             roleAssociation.setRoleName("Guest");
             roleAssociation.setAllowPageCodes(allowPageCodes);
             mongoTemplate.save(roleAssociation);
@@ -501,11 +501,11 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("accountId") String accountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
-        String accountNameSpace = NS.create().headquarterUsers(accountId).build();
+        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
-        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
-        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
                 .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
                 .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
@@ -523,11 +523,11 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId,
             @RequestBody StringValueRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
-        String accountNameSpace = NS.create().headquarterUsers(accountId).build();
+        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
+        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
-        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
-        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         String defaultPageCode = body.getValue();
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
                 .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
@@ -537,7 +537,7 @@ public class HeadquarterAccountController {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(accountNameSpace);
             roleAssociation.setResourceNameSpace(resourceNameSpace);
-            roleAssociation.setResourceType(NS.create().headquarters().build());
+            roleAssociation.setResourceType(NS.builder().headquarters().build());
             roleAssociation.setRoleName("Guest");
             roleAssociation.setDefaultPageCode(defaultPageCode);
             mongoTemplate.save(roleAssociation);
@@ -554,11 +554,11 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("accountId") String accountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
-        String accountNameSpace = NS.create().headquarterUsers(accountId).build();
+        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
-        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
-        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
                 .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
                 .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
@@ -575,9 +575,9 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("accountId") String accountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(headquarterId));
+        authService.hasRoleLvGteActionLv("Delete", NS.builder().headquarters(headquarterId));
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterId, accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId)));
 
         simpleHeadquarterUserAccountRepository.deleteById(accountId);
 

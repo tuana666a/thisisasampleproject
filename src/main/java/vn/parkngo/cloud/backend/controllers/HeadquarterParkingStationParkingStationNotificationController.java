@@ -55,7 +55,7 @@ public class HeadquarterParkingStationParkingStationNotificationController {
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationId, headquarterId)) {
-                    throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
+                    throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
                 }
                 ParkingStationNotification notification = new ParkingStationNotification();
                 notification.setTitle(body.getTitle());
@@ -108,18 +108,18 @@ public class HeadquarterParkingStationParkingStationNotificationController {
             @PathVariable("notificationId") String notificationId
     ) throws SafeException {
         if (!headquarterService.existsById(headquarterId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
 
         if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationId, headquarterId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         }
 
         ParkingStationNotification notification = simpleParkingStationNotificationRepository
                 .findOne(QParkingStationNotification.parkingStationNotification.headquarterId.eq(headquarterId)
                         .and(QParkingStationNotification.parkingStationNotification.parkingStationId.eq(parkingStationId))
                         .and(QParkingStationNotification.parkingStationNotification.id.eq(notificationId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId).notifications(notificationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).notifications(notificationId)));
 
         simpleParkingStationNotificationRepository.deleteById(notification.getId());
 

@@ -41,7 +41,7 @@ public class PublicBookingController {
             @Valid @RequestBody CreateAnonymousParkingBookingRequest body
     ) throws SafeException {
         ParkingSlot parkingSlot = simpleParkingSlotRepository.findById(parkingSlotId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingSlots(parkingSlotId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingSlots(parkingSlotId)));
 
         if (!Objects.equals(parkingSlot.getStatus(), ParkingSlotStatus.FREE)) {
             throw new ParkingSlotTakenException(parkingSlotId, parkingSlot.getStatus());

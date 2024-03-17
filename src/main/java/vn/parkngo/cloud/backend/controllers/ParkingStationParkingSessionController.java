@@ -56,7 +56,7 @@ public class ParkingStationParkingSessionController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -80,7 +80,7 @@ public class ParkingStationParkingSessionController {
     ) throws SafeException {
         ParkingSession parkingSession = simpleParkingSessionRepository
                 .findOne(QParkingSession.parkingSession.parkingStationId.eq(parkingStationId).and(QParkingSession.parkingSession.id.eq(parkingSessionId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
 
         ObjectId fileId = parkingSession.getImageInFileId();
 
@@ -109,7 +109,7 @@ public class ParkingStationParkingSessionController {
     ) throws SafeException {
         ParkingSession parkingSession = simpleParkingSessionRepository
                 .findOne(QParkingSession.parkingSession.parkingStationId.eq(parkingStationId).and(QParkingSession.parkingSession.id.eq(parkingSessionId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
 
         ObjectId fileId = parkingSession.getImageOutFileId();
 
@@ -138,7 +138,7 @@ public class ParkingStationParkingSessionController {
     ) throws SafeException {
         ParkingSession parkingSession = simpleParkingSessionRepository
                 .findOne(QParkingSession.parkingSession.parkingStationId.eq(parkingStationId).and(QParkingSession.parkingSession.id.eq(parkingSessionId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
 
         ObjectId fileId = parkingSession.getOverviewImageInFileId();
 
@@ -167,7 +167,7 @@ public class ParkingStationParkingSessionController {
     ) throws SafeException {
         ParkingSession parkingSession = simpleParkingSessionRepository
                 .findOne(QParkingSession.parkingSession.parkingStationId.eq(parkingStationId).and(QParkingSession.parkingSession.id.eq(parkingSessionId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
 
         ObjectId fileId = parkingSession.getOverviewImageOutFileId();
 

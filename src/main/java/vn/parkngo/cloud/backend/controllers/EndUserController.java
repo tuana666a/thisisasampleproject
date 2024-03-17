@@ -65,14 +65,14 @@ public class EndUserController {
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody UpdateEndUserRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().endUsers());
+        authService.hasRoleLvGteActionLv("Put", NS.builder().endUsers());
         Update update = new Update();
         UpdateEndUserAccount.address(body.getAddress());
         UpdateEndUserAccount.name(body.getName());
         UpdateEndUserAccount.fullName(body.getFullName());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId), update, EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
@@ -81,13 +81,13 @@ public class EndUserController {
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().endUsers());
+        authService.hasRoleLvGteActionLv("Put", NS.builder().endUsers());
         String headquarterId = body.getHeadquarterId();
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId),
                 UpdateEndUserAccount.headquarterId(headquarterId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
@@ -97,7 +97,7 @@ public class EndUserController {
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
         return ResponseEntity.ok(BaseResponse.success(endUserAccount));
     }
@@ -115,7 +115,7 @@ public class EndUserController {
                 UpdateEndUserAccount.password(hashedNewPassword),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
@@ -131,7 +131,7 @@ public class EndUserController {
         UpdateEndUserAccount.fullName(body.getFullName());
         UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId), update, EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
@@ -147,9 +147,9 @@ public class EndUserController {
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
-        String fileName = NS.create().endUsers(accountId).build() + "/avatar";
+        String fileName = NS.builder().endUsers(accountId).build() + "/avatar";
         Document metadata = new Document();
         metadata.append("contentType", file.getContentType());
         metadata.append("originalFileName", file.getOriginalFilename());
@@ -162,7 +162,7 @@ public class EndUserController {
                 UpdateEndUserAccount.avatarFileId(fileId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -178,9 +178,9 @@ public class EndUserController {
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
-        String filename = NS.create().endUsers(accountId).build() + "/citizen-id-card-1";
+        String filename = NS.builder().endUsers(accountId).build() + "/citizen-id-card-1";
         Document metadata = new Document();
         metadata.append("contentType", file.getContentType());
         metadata.append("originalFileName", file.getOriginalFilename());
@@ -193,7 +193,7 @@ public class EndUserController {
                 UpdateEndUserAccount.citizenIdCardFileId1(fileId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -209,9 +209,9 @@ public class EndUserController {
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
-        String fileName = NS.create().endUsers(accountId).build() + "/citizen-id-card-2";
+        String fileName = NS.builder().endUsers(accountId).build() + "/citizen-id-card-2";
         Document metadata = new Document();
         metadata.append("contentType", file.getContentType());
         metadata.append("originalFileName", file.getOriginalFilename());
@@ -224,7 +224,7 @@ public class EndUserController {
                 UpdateEndUserAccount.citizenIdCardFileId2(fileId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -233,7 +233,7 @@ public class EndUserController {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
         ObjectId fileId = endUserAccount.getAvatarFileId();
 
@@ -261,7 +261,7 @@ public class EndUserController {
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
         ObjectId fileId = endUserAccount.getCitizenIdCardFileId1();
 
@@ -289,7 +289,7 @@ public class EndUserController {
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
         ObjectId fileId = endUserAccount.getCitizenIdCardFileId2();
 
@@ -321,7 +321,7 @@ public class EndUserController {
                 UpdateEndUserAccount.parkingStationId(parkingStationId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
@@ -331,7 +331,7 @@ public class EndUserController {
         // TODO check privilege
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
                 .findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
         endUserAccount.setIsDeleted(true);
         simpleEndUserAccountRepository.save(endUserAccount);
         return ResponseEntity.ok(BaseResponse.success());
@@ -347,7 +347,7 @@ public class EndUserController {
                 UpdateEndUserAccount.headquarterId(headquarterId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
@@ -445,7 +445,7 @@ public class EndUserController {
         token.setToken(body.getToken());
 
         if (simpleEndUserFirebaseMessagingTokenRepository.existsByEndUserAccountIdAndToken(accountId, body.getToken())) {
-            throw new ExistedException(NS.create().tokens(body.getToken()));
+            throw new ExistedException(NS.builder().tokens(body.getToken()));
         }
 
         simpleEndUserFirebaseMessagingTokenRepository.save(token);

@@ -45,9 +45,9 @@ public class EndUserConsumer {
             QEndUserAccount qEndUser = QEndUserAccount.endUserAccount;
             EndUserAccount endUserAccount = simpleEndUserAccountRepository
                     .findOne(qEndUser.phoneNumber.eq(customerPhoneNumber))
-                    .orElseThrow(() -> new NotFoundException(NS.create().endUsers().phoneNumbers(customerPhoneNumber)));
+                    .orElseThrow(() -> new NotFoundException(NS.builder().endUsers().phoneNumbers(customerPhoneNumber)));
             // TODO: default map by phone number, in future may be there are many ways
-            String reason = NS.create().phoneNumbers(customerPhoneNumber).build();
+            String reason = NS.builder().phoneNumbers(customerPhoneNumber).build();
 
             QEndUserHasParkingCard qHas = QEndUserHasParkingCard.endUserHasParkingCard;
             String endUserAccountId = endUserAccount.getId();

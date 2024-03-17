@@ -37,7 +37,7 @@ public class PublicHeadquarterParkingStationController {
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         if (!headquarterService.existsById(headquarterId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
 
         List<ParkingStation> parkingStations = simpleParkingStationRepository.findByHeadquarterId(headquarterId);
@@ -51,7 +51,7 @@ public class PublicHeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 

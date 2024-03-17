@@ -58,7 +58,7 @@ public class HeadquarterEndUserController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<EndUserAccount> accounts = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
@@ -77,10 +77,10 @@ public class HeadquarterEndUserController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findOne(QEndUserAccount.endUserAccount.id.eq(endUserId)
                         .and(QEndUserAccount.endUserAccount.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId)));
         ObjectId fileId = endUserAccount.getCitizenIdCardFileId1();
 
         if (fileId == null) {
@@ -106,10 +106,10 @@ public class HeadquarterEndUserController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findOne(QEndUserAccount.endUserAccount.id.eq(endUserId)
                         .and(QEndUserAccount.endUserAccount.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId)));
         ObjectId fileId = endUserAccount.getCitizenIdCardFileId2();
 
         if (fileId == null) {
@@ -136,11 +136,11 @@ public class HeadquarterEndUserController {
             @PathVariable("endUserId") String endUserId,
             @RequestBody UpdateEndUserLevelRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
+        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
         Query q = new Query(C.id(endUserId).and(UpdateEndUserAccount.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserAccount.level(body.getLevel()), EndUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).endUsers(endUserId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId));
         }
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }

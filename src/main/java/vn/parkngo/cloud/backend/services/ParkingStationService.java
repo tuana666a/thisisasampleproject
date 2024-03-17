@@ -45,7 +45,7 @@ public class ParkingStationService {
 
     public ParkingStationCurrentStatus getCurrentStatusById(String parkingStationId) throws NotFoundException {
         // TODO: cache
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         ParkingStationCurrentStatus currentStatusResponse = new ParkingStationCurrentStatus();
         BeanUtils.copyProperties(parkingStation, currentStatusResponse);
         return currentStatusResponse;
@@ -53,7 +53,7 @@ public class ParkingStationService {
 
     public ParkingStationCurrentStatus getCurrentStatusByIdAndHeadquarterId(String parkingStationId, String headquarterId) throws NotFoundException {
         // TODO: cache
-        ParkingStation parkingStation = simpleParkingStationRepository.findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId))).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        ParkingStation parkingStation = simpleParkingStationRepository.findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId))).orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         ParkingStationCurrentStatus currentStatusResponse = new ParkingStationCurrentStatus();
         BeanUtils.copyProperties(parkingStation, currentStatusResponse);
         return currentStatusResponse;

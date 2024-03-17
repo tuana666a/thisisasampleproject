@@ -34,7 +34,7 @@ public class ParkingStationMapTspUserVehicleParkingCardController {
             @RequestBody UpdateMapTspUserVehicleParkingCardRequest body
     ) throws SafeException {
         ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findById(parkingStationId, ParkingStation.class))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         MapTspUserVehicleParkingCard mapCard = mongoTemplate.findOne(new Query(
                 Criteria.where(UpdateMapTspUserVehicleParkingCard.parkingCardId).is(body.getParkingCardId())
                         .and(UpdateMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)

@@ -45,7 +45,7 @@ public class ParkingStationParkingSlotController {
             @Valid @RequestBody ManyRequest<CreateParkingSlotRequest> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         List<ParkingSlot> parkingSlots = bodies.getData().stream().map(body -> {
             // TODO: check exists parking slot
@@ -81,7 +81,7 @@ public class ParkingStationParkingSlotController {
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
                 ParkingSlot slot = simpleParkingSlotRepository.findByIdAndParkingStationId(id, parkingStationId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingSlots(id)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingSlots(id)));
                 toBeDeleted.add(slot);
                 return BaseResponse.success();
             } catch (SafeException e) {

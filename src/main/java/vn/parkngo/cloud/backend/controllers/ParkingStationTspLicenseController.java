@@ -51,7 +51,7 @@ public class ParkingStationTspLicenseController {
             @Valid @RequestBody ManyRequest<CreateTspLicenseRequest> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         List<TspLicense> tspLicenses = bodies.getData().stream().map(body -> {
             TspLicense l = new TspLicense();
             l.setId(UUID.randomUUID().toString());
@@ -101,9 +101,9 @@ public class ParkingStationTspLicenseController {
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.parking_station_id.eq(parkingStationId).and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).tspLicenses(tspLicenseId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).tspLicenses(tspLicenseId)));
         if (tspLicense.getToken() != null && !tspLicense.getToken().isEmpty()) {
-            throw new TspLicenseActivatedException(NS.create().parkingStations(parkingStationId).tspLicenses(tspLicenseId).build());
+            throw new TspLicenseActivatedException(NS.builder().parkingStations(parkingStationId).tspLicenses(tspLicenseId).build());
         }
 
         LocalDate startedAt = LocalDate.now();
@@ -136,7 +136,7 @@ public class ParkingStationTspLicenseController {
     ) throws SafeException, JsonProcessingException {
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.parking_station_id.eq(parkingStationId)
                         .and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).tspLicenses(tspLicenseId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).tspLicenses(tspLicenseId)));
 
         LocalDate startedAt = LocalDate.now();
         LocalDate expiredAt = startedAt.plusMonths(tspLicense.getDuration_months());
@@ -166,7 +166,7 @@ public class ParkingStationTspLicenseController {
             @PathVariable("tspLicenseId") String tspLicenseId
     ) throws SafeException {
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.parking_station_id.eq(parkingStationId).and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).tspLicenses(tspLicenseId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).tspLicenses(tspLicenseId)));
         String token = tspLicense.getToken();
 
         return ResponseEntity.ok(BaseResponse.success(token));

@@ -44,7 +44,7 @@ public class ParkingCardConsumer {
     public void createTspUserVehicleUpdatedOpLog(String parkingCardId) {
         try {
             ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId)
-                    .orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
+                    .orElseThrow(() -> new NotFoundException(NS.builder().parkingCards(parkingCardId)));
             String parkingStationId = parkingCard.getParkingStationId();
             MapTspUserVehicleParkingCard mapCard = mongoTemplate.findOne(new Query(
                     Criteria.where(UpdateMapTspUserVehicleParkingCard.parkingCardId).is(parkingCardId)
@@ -119,7 +119,7 @@ public class ParkingCardConsumer {
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, autoDelete = "false"))
     public void createTspUserVehicleCreatedOpLog(String parkingCardId) {
         try {
-            ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId).orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
+            ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId).orElseThrow(() -> new NotFoundException(NS.builder().parkingCards(parkingCardId)));
             String parkingStationId = parkingCard.getParkingStationId();
             String uvId = TspUtils.genTspUserVehicleId();
             TspUserVehicle uv = new TspUserVehicle();

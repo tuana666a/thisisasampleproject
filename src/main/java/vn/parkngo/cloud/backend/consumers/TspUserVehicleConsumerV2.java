@@ -152,7 +152,7 @@ public class TspUserVehicleConsumerV2 {
                 if (userVehicle.getVehicle() == null) userVehicle.setVehicle(new TspVehicle());
                 if (userVehicle.getTicket() == null) userVehicle.setTicket(new TspTicket());
                 EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByPhoneNumber(phoneNumber)
-                        .orElseThrow(() -> new NotFoundException(NS.create().endUsers().phoneNumbers(userVehicle.getUser().getPhone())));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().endUsers().phoneNumbers(userVehicle.getUser().getPhone())));
                 // add mapping between user vehicle and end user account via phone number
                 mongoTemplate.upsert(
                         new Query(Criteria.where(UpdateMapTspUserVehicleEndUserAccount.endUserAccountId).is(endUserAccount.getId())

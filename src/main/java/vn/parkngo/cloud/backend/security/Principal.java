@@ -5,7 +5,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.bson.types.ObjectId;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.BadAuthException;
 import vn.parkngo.cloud.backend.exceptions.NameSpaceNotMatchException;
@@ -18,7 +17,7 @@ import java.util.Objects;
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Principal {
-    public static final String DEFAULT_DELIMITER = ":";
+    public static final String DELIMITER = ":";
     private String accountNameSpaceType;
     private String accountNameSpace;
     private String accountId;
@@ -49,11 +48,11 @@ public class Principal {
     }
 
     public static String join(String... parts) {
-        return String.join(DEFAULT_DELIMITER, parts);
+        return String.join(DELIMITER, parts);
     }
 
     public static String[] split(String input) {
-        return input.split(DEFAULT_DELIMITER);
+        return input.split(DELIMITER);
     }
 
     public String toJson() throws JsonProcessingException {

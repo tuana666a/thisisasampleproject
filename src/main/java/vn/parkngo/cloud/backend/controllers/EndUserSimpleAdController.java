@@ -80,10 +80,10 @@ public class EndUserSimpleAdController {
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         simpleEndUserSimpleAdRepository.findOne(QEndUserSimpleAd.endUserSimpleAd.simpleAdId.eq(simpleAdId).and(QEndUserSimpleAd.endUserSimpleAd.endUserAccountId.eq(accountId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId).simpleAds(simpleAdId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId).simpleAds(simpleAdId)));
         SimpleAd simpleAd = simpleSimpleAdRepository
                 .findById(simpleAdId)
-                .orElseThrow(() -> new NotFoundException(NS.create().simpleAds(simpleAdId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getIconFileId();
 
@@ -111,10 +111,10 @@ public class EndUserSimpleAdController {
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         simpleEndUserSimpleAdRepository.findOne(QEndUserSimpleAd.endUserSimpleAd.simpleAdId.eq(simpleAdId).and(QEndUserSimpleAd.endUserSimpleAd.endUserAccountId.eq(accountId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId).simpleAds(simpleAdId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId).simpleAds(simpleAdId)));
         SimpleAd simpleAd = simpleSimpleAdRepository
                 .findById(simpleAdId)
-                .orElseThrow(() -> new NotFoundException(NS.create().simpleAds(simpleAdId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getPreviewImageFileId();
 

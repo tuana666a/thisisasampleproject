@@ -54,11 +54,11 @@ public class SoftwareAccountHeaderFilter extends OncePerRequestFilter {
             String accountId = idAndKey[0];
             String apiKey = idAndKey[1];
             SoftwareAccount account = mongoTemplate.findOne(new Query(C.id(accountId).and(UpdateSoftwareAccount.apiKey).is(apiKey)), SoftwareAccount.class);
-            if (isNull(account)) throw new NotFoundException(NS.create().softwareAccounts(accountId));
+            if (isNull(account)) throw new NotFoundException(NS.builder().softwareAccounts(accountId));
             Principal principal = new Principal();
             principal.setAccountId(accountId);
             principal.setApiKey(apiKey);
-            principal.setAccountNameSpace(NS.create().softwareAccounts(accountId).build());
+            principal.setAccountNameSpace(NS.builder().softwareAccounts(accountId).build());
             AuthService.setCurrentPrincipal(principal);
         } catch (SafeException ignored) {
         } catch (Exception e) {

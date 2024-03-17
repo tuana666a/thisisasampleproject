@@ -11,7 +11,7 @@ public class PrincipalTests {
     @Test
     public void test() throws BadAuthException, JsonProcessingException {
         Principal origin = new Principal();
-        origin.setAccountNameSpace(NS.create().endUsers().build());
+        origin.setAccountNameSpace(NS.builder().endUsers().build());
         origin.setAccountId("12341234");
         Principal parsed = Principal.parse(origin.toJson());
         Assertions.assertEquals(parsed.getAccountNameSpaceType(), origin.getAccountNameSpaceType());

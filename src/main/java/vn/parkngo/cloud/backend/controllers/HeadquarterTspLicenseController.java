@@ -96,9 +96,9 @@ public class HeadquarterTspLicenseController {
     ) throws SafeException, JsonProcessingException {
         QTspLicense q = QTspLicense.tspLicense;
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.headquarter_id.eq(headquarterId).and(q.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).tspLicenses(tspLicenseId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId)));
         if (tspLicense.getToken() != null && !tspLicense.getToken().isEmpty()) {
-            throw new TspLicenseActivatedException(NS.create().headquarters(headquarterId).tspLicenses(tspLicenseId).build());
+            throw new TspLicenseActivatedException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId).build());
         }
 
         LocalDate startedAt = LocalDate.now();
@@ -129,7 +129,7 @@ public class HeadquarterTspLicenseController {
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.headquarter_id.eq(headquarterId).and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).tspLicenses(tspLicenseId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId)));
 
         LocalDate startedAt = LocalDate.now();
         LocalDate expiredAt = startedAt.plusMonths(tspLicense.getDuration_months());
@@ -159,7 +159,7 @@ public class HeadquarterTspLicenseController {
             @PathVariable("tspLicenseId") String tspLicenseId
     ) throws SafeException {
         TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.headquarter_id.eq(headquarterId).and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).tspLicenses(tspLicenseId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId)));
         String token = tspLicense.getToken();
 
         return ResponseEntity.ok(BaseResponse.success(token));

@@ -46,7 +46,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("opLogId") String opLogId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
         Criteria c = C.id.gt(opLogId)
                 .and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)
                 .and(UpdateTspDownstreamOpLogUserVehicle.ack).is(false);
@@ -61,7 +61,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("opLogId") String opLogId
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
         mongoTemplate.updateFirst(
                 new Query(C.id(opLogId).and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
                 UpdateTspDownstreamOpLogUserVehicle.ack(true),
@@ -89,7 +89,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
         QTspDownstreamOpLogUserVehicleCheckpoint q = QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint;
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = simpleTspDownstreamOpLogUserVehicleCheckpointRepository
                 .findOne(q.softwareAccountId.eq(accountId).and(q.parkingStationId.eq(parkingStationId)))

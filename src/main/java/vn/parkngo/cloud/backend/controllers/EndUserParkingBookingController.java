@@ -52,9 +52,9 @@ public class EndUserParkingBookingController {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         String parkingCardId = body.getParkingCardId();
 
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId).orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-        ParkingSlot parkingSlot = simpleParkingSlotRepository.findById(parkingSlotId).orElseThrow(() -> new NotFoundException(NS.create().parkingSlots(parkingSlotId)));
-        ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId).orElseThrow(() -> new NotFoundException(NS.create().parkingCards(parkingCardId)));
+        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId).orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
+        ParkingSlot parkingSlot = simpleParkingSlotRepository.findById(parkingSlotId).orElseThrow(() -> new NotFoundException(NS.builder().parkingSlots(parkingSlotId)));
+        ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId).orElseThrow(() -> new NotFoundException(NS.builder().parkingCards(parkingCardId)));
 
         if (!Objects.equals(parkingSlot.getStatus(), ParkingSlotStatus.FREE)) {
             throw new ParkingSlotTakenException(parkingSlotId, parkingSlot.getStatus());

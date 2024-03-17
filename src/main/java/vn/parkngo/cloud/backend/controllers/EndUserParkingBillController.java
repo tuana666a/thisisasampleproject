@@ -61,7 +61,7 @@ public class EndUserParkingBillController {
             throw new ParkingBillNotBelongToEndUserException(billId, accountId);
         }
         ParkingBill parkingBill = simpleParkingBillRepository.findById(billId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingBills(billId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingBills(billId)));
 
         if (!Objects.equals(parkingBill.getStatus(), ParkingBillStatus.PAID)) {
             throw new ParkingBillPaidException(billId);

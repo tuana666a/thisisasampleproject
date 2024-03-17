@@ -72,16 +72,16 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Post", NS.builder().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         String headquarterId = parkingStation.getHeadquarterId();
         List<ParkingCard> parkingCards = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 if (simpleParkingCardRepository.existsByCode(body.getCode())) {
-                    throw new ExistedException(NS.create().parkingCards().codes(body.getCode()));
+                    throw new ExistedException(NS.builder().parkingCards().codes(body.getCode()));
                 }
 
                 ParkingCard parkingCard = new ParkingCard();
@@ -132,9 +132,9 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateParkingCardWithIdRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         String headquarterId = parkingStation.getHeadquarterId();
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, ParkingCard.class);
         for (UpdateParkingCardWithIdRequest body : bodies.getData()) {
@@ -170,9 +170,9 @@ public class ParkingStationParkingCardController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
@@ -193,7 +193,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
         ObjectId fileId = parkingCard.getParkingVehicleRegistrationFileId1();
 
         if (fileId == null) {
@@ -220,7 +220,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
         ObjectId fileId = parkingCard.getParkingVehicleRegistrationFileId2();
 
         if (fileId == null) {
@@ -247,7 +247,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
         ObjectId fileId = parkingCard.getParkingVehicleImageFileId();
 
         if (fileId == null) {
@@ -274,10 +274,10 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         Update update = new Update();
         UpdateParkingCard.typeIfNotNull(update, body.getType());
         UpdateParkingCard.customerEmailIfNotNull(update, body.getCustomerEmail());
@@ -294,7 +294,7 @@ public class ParkingStationParkingCardController {
 
         Query q = new Query(C.id(parkingCardId).and(UpdateParkingCard.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId));
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId));
         rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
         if (parkingStation.getIsTspBackSyncEnabled()) {
             rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
@@ -311,7 +311,7 @@ public class ParkingStationParkingCardController {
     ) throws SafeException {
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         LocalDate startedAt = Instant.ofEpochMilli(body.getStartedAt()).atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate expiredAt = startedAt.plusMonths(body.getRegisteredMonths());
 
@@ -324,7 +324,7 @@ public class ParkingStationParkingCardController {
 
         Query q = new Query(C.id(parkingCardId).and(UpdateParkingCard.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId));
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId));
         rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
         if (parkingStation.getIsTspBackSyncEnabled()) {
             rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
@@ -338,10 +338,10 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Delete", NS.builder().parkingStations(parkingStationId));
 
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
         simpleParkingCardRepository.deleteById(parkingCardId);
         return ResponseEntity.ok(BaseResponse.success(parkingCard));
     }
@@ -353,7 +353,7 @@ public class ParkingStationParkingCardController {
     ) throws SafeException {
 
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
 
         ObjectId fileId = parkingCard.getLastImageInFileId();
 
@@ -381,7 +381,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
 
         ObjectId fileId = parkingCard.getLastImageOutFileId();
 
@@ -409,7 +409,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
 
         ObjectId fileId = parkingCard.getLastOverviewImageInFileId();
 
@@ -437,7 +437,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
 
         ObjectId fileId = parkingCard.getLastOverviewImageOutFileId();
 

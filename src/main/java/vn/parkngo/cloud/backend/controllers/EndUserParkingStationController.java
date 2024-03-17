@@ -49,7 +49,7 @@ public class EndUserParkingStationController {
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
         List<EndUserRegisterParkingStation> registrations = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
@@ -73,7 +73,7 @@ public class EndUserParkingStationController {
         for (EndUserRegisterParkingStation registration : registrations) {
             EndUserRegisterParkingStationMessage message = new EndUserRegisterParkingStationMessage();
             String parkingStationId = registration.getParkingStationId();
-            ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+            ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
             message.setEndUserAccountId(endUserAccount.getId());
             message.setParkingStationId(parkingStation.getId());
             if (parkingStation.getIsTspBackSyncEnabled()) {

@@ -62,7 +62,7 @@ public class HeadquarterEndUserTicketController {
     ) throws SafeException {
         Query q = new Query(C.id(ticketId).and(UpdateEndUserTicket.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserTicket.status(body.getStatus()), EndUserTicket.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().endUsers().tickets(ticketId));
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().endUsers().tickets(ticketId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 }

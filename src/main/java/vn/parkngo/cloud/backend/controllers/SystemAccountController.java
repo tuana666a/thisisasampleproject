@@ -35,7 +35,7 @@ public class SystemAccountController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<SignupWithUserNameAndPasswordRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.create().systemUsers());
+        authService.hasRoleLvGteActionLv("Post", NS.builder().systemUsers());
         List<SystemAccount> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {

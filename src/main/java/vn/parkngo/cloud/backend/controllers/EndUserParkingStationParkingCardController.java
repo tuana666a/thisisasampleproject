@@ -58,8 +58,8 @@ public class EndUserParkingStationParkingCardController {
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId).orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId).orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         EndUserRules.requireLevel1(endUserAccount);
 
@@ -123,9 +123,9 @@ public class EndUserParkingStationParkingCardController {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         EndUserRules.requireLevel1(endUserAccount);
         // create new parking card
         ParkingCard parkingCard = new ParkingCard();

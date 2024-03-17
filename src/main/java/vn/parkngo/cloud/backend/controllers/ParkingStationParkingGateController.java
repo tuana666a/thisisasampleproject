@@ -55,7 +55,7 @@ public class ParkingStationParkingGateController {
             @PathVariable("parkingGateId") String parkingGateId
     ) throws SafeException {
         ParkingGate parkingGate = simpleParkingGateRepository.findByIdAndParkingStationId(parkingGateId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingGates(parkingGateId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingGates(parkingGateId)));
         return ResponseEntity.ok(BaseResponse.success(parkingGate));
     }
 
@@ -65,7 +65,7 @@ public class ParkingStationParkingGateController {
             @Valid @RequestBody ManyRequest<CreateParkingGateRequest> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         List<ParkingGate> parkingGates = bodies.getData().stream().map(body -> {
             ParkingGate gate = new ParkingGate();
@@ -93,7 +93,7 @@ public class ParkingStationParkingGateController {
             @Valid @RequestBody CreateParkingGateRequest body
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         ParkingGate gate = new ParkingGate();
 
@@ -118,7 +118,7 @@ public class ParkingStationParkingGateController {
             @Valid @RequestBody ManyRequest<UpdateParkingGateRequest> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, ParkingGate.class);
         for (UpdateParkingGateRequest body : bodies.getData()) {
@@ -145,7 +145,7 @@ public class ParkingStationParkingGateController {
             @Valid @RequestBody UpdateParkingGateRequest body
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         Update update = new Update();
         UpdateParkingGate.nameIfNotNull(update, body.getName());
@@ -158,7 +158,7 @@ public class ParkingStationParkingGateController {
 
         Query q = new Query(C.id(parkingGateId).and(UpdateParkingGate.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingGate.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingGates(parkingGateId));
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingGates(parkingGateId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
@@ -173,7 +173,7 @@ public class ParkingStationParkingGateController {
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
                 ParkingGate gate = simpleParkingGateRepository.findByIdAndParkingStationId(id, parkingStationId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingGates(id)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingGates(id)));
                 toBeDeleted.add(gate);
                 return BaseResponse.success();
             } catch (SafeException e) {

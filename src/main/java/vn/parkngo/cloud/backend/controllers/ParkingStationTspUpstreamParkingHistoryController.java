@@ -51,7 +51,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
             @RequestBody ManyRequest<Op<Object>> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         TspUpstreamOpLogParkingHistory opLog = new TspUpstreamOpLogParkingHistory();
         opLog.setCreatedAt(System.currentTimeMillis());
         opLog.setParkingStationId(parkingStationId);
@@ -72,7 +72,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
             @RequestParam MultiValueMap<String,MultipartFile> formData
     ) throws SafeException, IOException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         TspUpstreamOpLogParkingHistoryImage imageOpLog = new TspUpstreamOpLogParkingHistoryImage();
         imageOpLog.setParkingStationId(parkingStationId);
         imageOpLog.setHeadquarterId(parkingStation.getHeadquarterId());
@@ -82,7 +82,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
         MultipartFile overviewImageInFile = formData.getFirst("overviewImageInFile");
         MultipartFile overviewImageOutFile = formData.getFirst("overviewImageOutFile");
         if (imageInFile != null) {
-            String filename = NS.create().tspParkingHistories(parkingHistoryId).build() + "/image-in";
+            String filename = NS.builder().tspParkingHistories(parkingHistoryId).build() + "/image-in";
             Document metadata = new Document();
             metadata.append("contentType", Optional.ofNullable(imageInFile.getContentType()).orElse("image/jpeg"));
             metadata.append("originalFileName", imageInFile.getOriginalFilename());
@@ -91,7 +91,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
             imageOpLog.setImageInFileId(fileId);
         }
         if (imageOutFile != null) {
-            String filename = NS.create().tspParkingHistories(parkingHistoryId).build() + "/image-out";
+            String filename = NS.builder().tspParkingHistories(parkingHistoryId).build() + "/image-out";
             Document metadata = new Document();
             metadata.append("contentType", Optional.ofNullable(imageOutFile.getContentType()).orElse("image/jpeg"));
             metadata.append("originalFileName", imageOutFile.getOriginalFilename());
@@ -100,7 +100,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
             imageOpLog.setImageOutFileId(fileId);
         }
         if (overviewImageInFile != null) {
-            String filename = NS.create().tspParkingHistories(parkingHistoryId).build() + "/overview-image-in";
+            String filename = NS.builder().tspParkingHistories(parkingHistoryId).build() + "/overview-image-in";
             Document metadata = new Document();
             metadata.append("contentType", Optional.ofNullable(overviewImageInFile.getContentType()).orElse("image/jpeg"));
             metadata.append("originalFileName", overviewImageInFile.getOriginalFilename());
@@ -109,7 +109,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
             imageOpLog.setOverviewImageInFileId(fileId);
         }
         if (overviewImageOutFile != null) {
-            String filename = NS.create().tspParkingHistories(parkingHistoryId).build() + "/overview-image-out";
+            String filename = NS.builder().tspParkingHistories(parkingHistoryId).build() + "/overview-image-out";
             Document metadata = new Document();
             metadata.append("contentType", Optional.ofNullable(overviewImageOutFile.getContentType()).orElse("image/jpeg"));
             metadata.append("originalFileName", overviewImageOutFile.getOriginalFilename());

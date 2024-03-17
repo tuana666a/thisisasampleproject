@@ -43,7 +43,7 @@ public class PublicSystemController {
         SystemAccount account = simpleSystemAccountRepository.findByUsernameAndPassword(username, hashedPassword).orElseThrow(() -> new LoginFailedException());
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().systemUsers(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().systemUsers(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())

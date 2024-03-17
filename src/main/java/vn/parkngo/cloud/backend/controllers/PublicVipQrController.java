@@ -29,14 +29,14 @@ public class PublicVipQrController {
     @GetMapping("/{id}")
     public ResponseEntity<BaseResponse<VIP_QR>> getById(@PathVariable("id") String id) throws SafeException {
         VIP_QR vipQr = simpleVIPQrRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException(NS.create().vipQrs(id)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().vipQrs(id)));
         return ResponseEntity.ok(BaseResponse.success(vipQr));
     }
 
     @GetMapping("/{id}/confirm")
     public ResponseEntity<BaseResponse<?>> confirmById(@PathVariable("id") String id) throws SafeException {
         VIP_QR vipQr = simpleVIPQrRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException(NS.create().vipQrs(id)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().vipQrs(id)));
         if (vipQr.getUsingStatus() == VIP_QRUsingStatus.USED) {
             return ResponseEntity.ok(BaseResponse.failed("qr code used"));
         }

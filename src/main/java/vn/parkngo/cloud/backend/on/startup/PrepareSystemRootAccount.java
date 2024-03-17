@@ -61,16 +61,16 @@ public class PrepareSystemRootAccount implements CommandLineRunner {
             account = mongoTemplate.save(account);
         }
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, RoleAssociation.class);
-        String accountNameSpace = NS.create().systemUsers(account.getId()).build();
+        String accountNameSpace = NS.builder().systemUsers(account.getId()).build();
         List<String> resourceNameSpaces = Arrays.asList(
-                NS.create().headquarters().build(),
-                NS.create().parkingStations().build(),
-                NS.create().headquarterUsers().build(),
-                NS.create().softwareAccounts().build(),
-                NS.create().roleAssociations().build(),
-                NS.create().roleLevels().build(),
-                NS.create().actionLevels().build(),
-                NS.create().parkingCards().build()
+                NS.builder().headquarters().build(),
+                NS.builder().parkingStations().build(),
+                NS.builder().headquarterUsers().build(),
+                NS.builder().softwareAccounts().build(),
+                NS.builder().roleAssociations().build(),
+                NS.builder().roleLevels().build(),
+                NS.builder().actionLevels().build(),
+                NS.builder().parkingCards().build()
         );
         resourceNameSpaces.forEach(resourceNameSpace -> {
             List<CriteriaPart> parts = Arrays.asList(

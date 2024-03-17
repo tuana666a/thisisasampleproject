@@ -40,7 +40,7 @@ public class ParkingStationDailyNumVehicleReportController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateDailyNumVehicleReportRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Post", NS.builder().parkingStations(parkingStationId));
         ParkingStationDailyNumVehicleReport report = new ParkingStationDailyNumVehicleReport();
         report.setParkingStationId(parkingStationId);
         report.setDailyNumVehicles(body.getDailyNumVehicles());
@@ -63,7 +63,7 @@ public class ParkingStationDailyNumVehicleReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
+        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;

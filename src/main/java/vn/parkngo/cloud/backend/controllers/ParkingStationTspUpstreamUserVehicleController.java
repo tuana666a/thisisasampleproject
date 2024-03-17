@@ -36,7 +36,7 @@ public class ParkingStationTspUpstreamUserVehicleController {
             @RequestBody ManyRequest<Op<Object>> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         TspUpstreamOpLogUserVehicle opLog = new TspUpstreamOpLogUserVehicle();
         opLog.setCreatedAt(System.currentTimeMillis());
         opLog.setParkingStationId(parkingStationId);
