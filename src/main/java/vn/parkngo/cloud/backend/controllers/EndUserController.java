@@ -109,7 +109,7 @@ public class EndUserController {
         String hashedOldPassword = EncodeUtils.sha256().update(body.getOldPassword()).hex();
         String hashedNewPassword = EncodeUtils.sha256().update(body.getNewPassword()).hex();
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountId).and(UpdateEndUserAccount.password).is(hashedOldPassword)),
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountId).and(KEndUserAccount.password).is(hashedOldPassword)),
                 UpdateEndUserAccount.builder().password(hashedNewPassword).build(),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();

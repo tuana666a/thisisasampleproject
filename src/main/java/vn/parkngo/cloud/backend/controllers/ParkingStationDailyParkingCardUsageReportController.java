@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -9,6 +10,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingStationDailyParkingCardUsageReport;
 import vn.parkngo.cloud.backend.models.ParkingStationDailyParkingCardUsageReport;
 import vn.parkngo.cloud.backend.models.UpdateParkingStationDailyParkingCardUsageReport;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -70,8 +72,8 @@ public class ParkingStationDailyParkingCardUsageReportController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateParkingStationDailyParkingCardUsageReport.parkingStationId)
-                .addCriteriaPart(UpdateParkingStationDailyParkingCardUsageReport.parkingStationId, Config.EQ, parkingStationId)
+                .addDropKey(KParkingStationDailyParkingCardUsageReport.parkingStationId)
+                .addCriteriaPart(KParkingStationDailyParkingCardUsageReport.parkingStationId, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(reports));
     }

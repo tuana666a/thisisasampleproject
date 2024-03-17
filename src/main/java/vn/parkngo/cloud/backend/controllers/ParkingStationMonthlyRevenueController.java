@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -9,6 +10,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingStationMonthlyRevenue;
 import vn.parkngo.cloud.backend.models.ParkingStationMonthlyRevenue;
 import vn.parkngo.cloud.backend.models.UpdateParkingStationMonthlyRevenue;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -53,8 +55,8 @@ public class ParkingStationMonthlyRevenueController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateParkingStationMonthlyRevenue.parkingStationId)
-                .addCriteriaPart(UpdateParkingStationMonthlyRevenue.parkingStationId, Config.EQ, parkingStationId)
+                .addDropKey(KParkingStationMonthlyRevenue.parkingStationId)
+                .addCriteriaPart(KParkingStationMonthlyRevenue.parkingStationId, Operator.EQ, parkingStationId)
 
                 .find();
         return ResponseEntity.ok(BaseResponse.success(reports));

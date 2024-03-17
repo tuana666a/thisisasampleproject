@@ -4,6 +4,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -22,10 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
-import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
-import vn.parkngo.cloud.backend.models.RoleAssociation;
-import vn.parkngo.cloud.backend.models.UpdateHeadquarterUserAccount;
-import vn.parkngo.cloud.backend.models.UpdateRoleAssociation;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
@@ -185,10 +183,9 @@ public class HeadquarterAccountController {
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         if (roleAssociations.isEmpty()) {
             return ResponseEntity.ok(BaseResponse.success(""));
         }
@@ -204,10 +201,9 @@ public class HeadquarterAccountController {
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         if (roleAssociations.isEmpty()) {
             return ResponseEntity.ok(BaseResponse.success(""));
         }
@@ -226,10 +222,9 @@ public class HeadquarterAccountController {
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String defaultPageCode = body.getValue();
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         if (roleAssociations.isEmpty()) {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(accountNameSpace);
@@ -254,7 +249,7 @@ public class HeadquarterAccountController {
         String oldHashedPassword = EncodeUtils.sha256().update(body.getOldPassword()).hex();
         String newHashedPassword = EncodeUtils.sha256().update(body.getNewPassword()).hex();
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountId).and(UpdateHeadquarterUserAccount.password).is(oldHashedPassword)),
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(C.id(accountId).and(KHeadquarterUserAccount.password).is(oldHashedPassword)),
                 UpdateHeadquarterUserAccount.builder().password(newHashedPassword).build(),
                 HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
@@ -399,7 +394,7 @@ public class HeadquarterAccountController {
         opts.regexOptions = regexOptions;
         List<?> ids = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
                 .opts(opts)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, NS.builder().headquarters(headquarterId).build())
+                .addCriteriaPart(KRoleAssociation.resourceNameSpace, Operator.EQ, NS.builder().headquarters(headquarterId).build())
                 .find()
                 .stream()
                 .map(x -> x.getAccountNameSpace())
@@ -438,7 +433,7 @@ public class HeadquarterAccountController {
                 .updatedAt(System.currentTimeMillis())
                 .build();
 
-        Query q = new Query(C.id(accountId).and(UpdateHeadquarterUserAccount.headquarterId).is(headquarterId));
+        Query q = new Query(C.id(accountId).and(KHeadquarterUserAccount.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, HeadquarterUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId));
@@ -456,7 +451,7 @@ public class HeadquarterAccountController {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarterUsers(headquarterId));
         String newHashedPassword = EncodeUtils.sha256().update(body.getPassword()).hex();
 
-        Query q = new Query(C.id(accountId).and(UpdateHeadquarterUserAccount.headquarterId).is(headquarterId));
+        Query q = new Query(C.id(accountId).and(KHeadquarterUserAccount.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q,
                 UpdateHeadquarterUserAccount.builder().password(newHashedPassword).build(),
                 HeadquarterUserAccount.class);
@@ -479,10 +474,9 @@ public class HeadquarterAccountController {
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         String allowPageCodes = body.getValue();
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         if (roleAssociations.isEmpty()) {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(accountNameSpace);
@@ -509,10 +503,9 @@ public class HeadquarterAccountController {
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         if (roleAssociations.isEmpty()) {
             return ResponseEntity.ok(BaseResponse.success(""));
         }
@@ -532,10 +525,9 @@ public class HeadquarterAccountController {
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         String defaultPageCode = body.getValue();
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         if (roleAssociations.isEmpty()) {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(accountNameSpace);
@@ -562,10 +554,9 @@ public class HeadquarterAccountController {
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         if (roleAssociations.isEmpty()) {
             return ResponseEntity.ok(BaseResponse.success(""));
         }

@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -120,10 +121,10 @@ public class HeadquarterParkingStationSimpleAdController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateSimpleAd.headquarterId)
-                .addDropKey(UpdateSimpleAd.parkingStationId)
-                .addCriteriaPart(UpdateSimpleAd.headquarterId, Config.EQ, headquarterId)
-                .addCriteriaPart(UpdateSimpleAd.parkingStationId, Config.EQ, parkingStationId)
+                .addDropKey(KSimpleAd.headquarterId)
+                .addDropKey(KSimpleAd.parkingStationId)
+                .addCriteriaPart(KSimpleAd.headquarterId, Operator.EQ, headquarterId)
+                .addCriteriaPart(KSimpleAd.parkingStationId, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
@@ -149,8 +150,8 @@ public class HeadquarterParkingStationSimpleAdController {
                 .updatedAt(System.currentTimeMillis())
                 .build();
         Query q = new Query(C.id(simpleAdId)
-                .and(UpdateSimpleAd.parkingStationId).is(parkingStationId)
-                .and(UpdateSimpleAd.headquarterId).is(headquarterId));
+                .and(KSimpleAd.parkingStationId).is(parkingStationId)
+                .and(KSimpleAd.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId));

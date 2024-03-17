@@ -6,6 +6,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KSoftwareAccount;
 import vn.parkngo.cloud.backend.models.SoftwareAccount;
 import vn.parkngo.cloud.backend.models.UpdateSoftwareAccount;
 import vn.parkngo.cloud.backend.services.AuthService;
@@ -53,7 +54,7 @@ public class SoftwareAccountHeaderFilter extends OncePerRequestFilter {
             }
             String accountId = idAndKey[0];
             String apiKey = idAndKey[1];
-            SoftwareAccount account = mongoTemplate.findOne(new Query(C.id(accountId).and(UpdateSoftwareAccount.apiKey).is(apiKey)), SoftwareAccount.class);
+            SoftwareAccount account = mongoTemplate.findOne(new Query(C.id(accountId).and(KSoftwareAccount.apiKey).is(apiKey)), SoftwareAccount.class);
             if (isNull(account)) throw new NotFoundException(NS.builder().softwareAccounts(accountId));
             Principal principal = new Principal();
             principal.setAccountId(accountId);

@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.cronjobs;
 
 import com.mongodb.bulk.BulkWriteResult;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -71,13 +72,13 @@ public class CronSimpleAd {
                 List<EndUserAccount> endUsers = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
                         .opts(opts)
                         .queries(Arrays.asList(targetEndUser.split(",")))
-                        .addDropKey(UpdateParkingCard.headquarterId)
-                        .addCriteriaPart(UpdateParkingCard.headquarterId, Config.EQ, headquarterId)
+                        .addDropKey(KParkingCard.headquarterId)
+                        .addCriteriaPart(KParkingCard.headquarterId, Operator.EQ, headquarterId)
                         .find();
 
                 BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, EndUserSimpleAd.class);
                 for (EndUserAccount endUser : endUsers) {
-                    Query q = new Query(Criteria.where(UpdateEndUserSimpleAd.endUserAccountId).is(endUser.getId()).and(UpdateEndUserSimpleAd.simpleAdId).is(simpleAdId));
+                    Query q = new Query(Criteria.where(KEndUserSimpleAd.endUserAccountId).is(endUser.getId()).and(KEndUserSimpleAd.simpleAdId).is(simpleAdId));
                     bulkOps.upsert(q, UpdateEndUserSimpleAd.builder().updatedAt(System.currentTimeMillis()).build());
                 }
                 BulkWriteResult result = bulkOps.execute();

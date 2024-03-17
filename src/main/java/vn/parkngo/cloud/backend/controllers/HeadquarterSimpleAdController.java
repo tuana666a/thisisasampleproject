@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -120,8 +121,8 @@ public class HeadquarterSimpleAdController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateSimpleAd.headquarterId)
-                .addCriteriaPart(UpdateSimpleAd.headquarterId, Config.EQ, headquarterId)
+                .addDropKey(KSimpleAd.headquarterId)
+                .addCriteriaPart(KSimpleAd.headquarterId, Operator.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
@@ -157,7 +158,7 @@ public class HeadquarterSimpleAdController {
                 .targetEndUserIfNotNull(body.getTargetEndUser())
                 .updatedAt(System.currentTimeMillis())
                 .build();
-        Query q = new Query(C.id(simpleAdId).and(UpdateSimpleAd.headquarterId).is(headquarterId));
+        Query q = new Query(C.id(simpleAdId).and(KSimpleAd.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
@@ -177,7 +178,7 @@ public class HeadquarterSimpleAdController {
                 .updatedAt(System.currentTimeMillis())
                 .build();
 
-        Query q = new Query(C.id(simpleAdId).and(UpdateSimpleAd.headquarterId).is(headquarterId));
+        Query q = new Query(C.id(simpleAdId).and(KSimpleAd.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));

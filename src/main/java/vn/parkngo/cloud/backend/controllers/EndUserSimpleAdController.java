@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -24,7 +25,7 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.KEndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
-import vn.parkngo.cloud.backend.models.UpdateEndUserSimpleAd;
+import vn.parkngo.cloud.backend.models.KEndUserSimpleAd;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
@@ -63,8 +64,8 @@ public class EndUserSimpleAdController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateEndUserSimpleAd.endUserAccountId)
-                .addCriteriaPart(UpdateEndUserSimpleAd.endUserAccountId, Config.EQ, accountId)
+                .addDropKey(KEndUserSimpleAd.endUserAccountId)
+                .addCriteriaPart(KEndUserSimpleAd.endUserAccountId, Operator.EQ, accountId)
                 .find()
                 .stream()
                 .map(EndUserSimpleAd::getSimpleAdId)

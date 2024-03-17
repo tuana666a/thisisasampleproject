@@ -124,7 +124,7 @@ public class ParkingStationParkingAreaController {
                 .parkingVehicleTypeIfNotNull(body.getParkingVehicleType())
                 .build();
 
-        Query q = new Query(C.id(parkingAreaId).and(UpdateParkingArea.parkingStationId).is(parkingStationId));
+        Query q = new Query(C.id(parkingAreaId).and(KParkingArea.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingAreas(parkingAreaId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -168,7 +168,7 @@ public class ParkingStationParkingAreaController {
                 .maxNumBikesIfNotNull(body.getMaxNumBikes())
                 .build();
 
-        Query q = new Query(C.id(parkingAreaId).and(UpdateParkingArea.parkingStationId).is(parkingStationId));
+        Query q = new Query(C.id(parkingAreaId).and(KParkingArea.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingAreas(parkingAreaId));
         return ResponseEntity.ok(BaseResponse.success(body.getMaxNumVehicles()));
@@ -216,7 +216,7 @@ public class ParkingStationParkingAreaController {
                 .maxNumBikesIfNotNull(body.getMax_num_bikes())
                 .build();
 
-        Query q = new Query(C.id(parkingAreaId).and(UpdateParkingArea.parkingStationId).is(parkingStationId));
+        Query q = new Query(C.id(parkingAreaId).and(KParkingArea.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingArea.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingAreas(parkingAreaId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));

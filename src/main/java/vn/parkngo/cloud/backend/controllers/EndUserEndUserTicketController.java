@@ -1,6 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.EndUserTicketStatus;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserTicket;
-import vn.parkngo.cloud.backend.models.UpdateEndUserTicket;
+import vn.parkngo.cloud.backend.models.KEndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateEndUserTicketRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -47,8 +47,8 @@ public class EndUserEndUserTicketController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateEndUserTicket.endUserAccountId)
-                .addCriteriaPart(UpdateEndUserTicket.endUserAccountId, Config.EQ, accountId)
+                .addDropKey(KEndUserTicket.endUserAccountId)
+                .addCriteriaPart(KEndUserTicket.endUserAccountId, Operator.EQ, accountId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(data));
     }

@@ -11,10 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.KTspDownstreamOpLogUserVehicleCheckpoint;
-import vn.parkngo.cloud.backend.models.TspDownstreamOpLogUserVehicle;
-import vn.parkngo.cloud.backend.models.TspDownstreamOpLogUserVehicleCheckpoint;
-import vn.parkngo.cloud.backend.models.UpdateTspDownstreamOpLogUserVehicle;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleCheckpointRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleRepository;
@@ -50,8 +47,8 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
         Criteria c = C.id.gt(opLogId)
-                .and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)
-                .and(UpdateTspDownstreamOpLogUserVehicle.ack).is(false);
+                .and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)
+                .and(KTspDownstreamOpLogUserVehicle.ack).is(false);
         List<TspDownstreamOpLogUserVehicle> opLogs = mongoTemplate.find(new Query(c).limit(50), TspDownstreamOpLogUserVehicle.class);
 
         return ResponseEntity.ok(BaseResponse.success(opLogs));
@@ -65,7 +62,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
         mongoTemplate.updateFirst(
-                new Query(C.id(opLogId).and(UpdateTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
+                new Query(C.id(opLogId).and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
                 UpdateTspDownstreamOpLogUserVehicle.builder().ack(true).build(),
                 TspDownstreamOpLogUserVehicle.class
         );

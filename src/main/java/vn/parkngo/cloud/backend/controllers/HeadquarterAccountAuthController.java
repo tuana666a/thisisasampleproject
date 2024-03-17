@@ -1,9 +1,11 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -11,8 +13,8 @@ import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotImplementedException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KRoleAssociation;
 import vn.parkngo.cloud.backend.models.RoleAssociation;
-import vn.parkngo.cloud.backend.models.UpdateRoleAssociation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateRoleAssociationRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -35,18 +37,19 @@ public class HeadquarterAccountAuthController {
             @PathVariable("accountId") String accountId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.builder().headquarterUsers());
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, NS.builder().headquarterUsers(accountId).build())
-                .find();
+        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+        ), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(roleAssociations));
     }
 
     @GetMapping("/headquarter-accounts/current/role-associations")
     public ResponseEntity<BaseResponse<List<RoleAssociation>>> getCurrentPermissions() throws SafeException {
         String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+        ), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(roleAssociations));
     }
 

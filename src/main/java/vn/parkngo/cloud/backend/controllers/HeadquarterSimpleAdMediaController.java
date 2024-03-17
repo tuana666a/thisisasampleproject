@@ -5,8 +5,6 @@ import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.gridfs.GridFsResource;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.MediaType;
@@ -18,6 +16,7 @@ import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.Q;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -54,7 +53,7 @@ public class HeadquarterSimpleAdMediaController {
     ) throws SafeException {
         // TODO: check privilege
         ObjectId fileObjectId = ObjectIdUtils.force(fileId);
-        gridFsTemplate.delete(new Query(Criteria.where("_id").is(fileObjectId)));
+        gridFsTemplate.delete(Q.id(fileObjectId));
         return ResponseEntity.ok(BaseResponse.success(fileObjectId.toString()));
     }
 
@@ -65,7 +64,7 @@ public class HeadquarterSimpleAdMediaController {
         // TODO: check privilege
         ObjectId fileObjectId = ObjectIdUtils.force(fileId);
 
-        GridFSFile file = gridFsTemplate.findOne(Query.query(Criteria.where("_id").is(fileObjectId)));
+        GridFSFile file = gridFsTemplate.findOne(Q.id(fileObjectId));
 
         if (file == null) {
             return ResponseEntity.notFound().build();

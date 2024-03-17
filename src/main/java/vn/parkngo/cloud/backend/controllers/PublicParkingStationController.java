@@ -16,6 +16,7 @@ import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingStation;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatus;
@@ -88,7 +89,7 @@ public class PublicParkingStationController {
         Criteria criteria = queryExecutor.buildCriteria();
         Sort sort = queryExecutor.buildSort();
         Pageable pageable = queryExecutor.buildPageable();
-        criteria.and("geoLocation").near(point).maxDistance(maxDistance);
+        criteria.and(KParkingStation.geoLocation).near(point).maxDistance(maxDistance);
         List<ParkingStation> parkingStations = mongoTemplate.find(new Query(criteria).with(sort).with(pageable), ParkingStation.class);
         List<ParkingStationGeoResponse> parkingStationGeoResponses = parkingStations
                 .stream()

@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -63,14 +64,13 @@ public class ParkingStationParkingSessionController {
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
-
         List<ParkingSession> parkingSessions = new QueryExecutor<>(mongoTemplate, ParkingSession.class)
                 .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateParkingSession.parkingStationId)
-                .addCriteriaPart(UpdateParkingSession.parkingStationId, Config.EQ, parkingStationId)
+                .addDropKey(KParkingSession.parkingStationId)
+                .addCriteriaPart(KParkingSession.parkingStationId, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingSessions));
     }

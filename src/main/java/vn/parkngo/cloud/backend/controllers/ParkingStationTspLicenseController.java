@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -92,8 +93,8 @@ public class ParkingStationTspLicenseController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateTspLicense.parking_station_id)
-                .addCriteriaPart(UpdateTspLicense.parking_station_id, Config.EQ, parkingStationId)
+                .addDropKey(KTspLicense.parking_station_id)
+                .addCriteriaPart(KTspLicense.parking_station_id, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(tspLicenses));
     }

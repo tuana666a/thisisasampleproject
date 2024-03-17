@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -9,6 +10,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.exceptions.EndUserAccountNotHaveParkingCardException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingHistory;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
 import vn.parkngo.cloud.backend.models.UpdateParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
@@ -47,8 +49,8 @@ public class EndUserParkingCardParkingHistoryController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateParkingHistory.parkingCardId)
-                .addCriteriaPart(UpdateParkingHistory.parkingCardId, Config.EQ, parkingCardId)
+                .addDropKey(KParkingHistory.parkingCardId)
+                .addCriteriaPart(KParkingHistory.parkingCardId, Operator.EQ, parkingCardId)
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));

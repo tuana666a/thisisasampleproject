@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.consumers;
 
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.Queue;
@@ -11,7 +12,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.models.EndUserAccount;
+import vn.parkngo.cloud.backend.models.EndUserNotification;
+import vn.parkngo.cloud.backend.models.KEndUserAccount;
+import vn.parkngo.cloud.backend.models.SimpleAd;
 import vn.parkngo.cloud.backend.payloads.ManyMessage;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserNotificationRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
@@ -39,9 +43,9 @@ public class SimpleAdConsumer {
             opts.regexOptions = "i";
             List<EndUserAccount> endUsers = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
                     .opts(opts)
-                    .addDropKey(UpdateTspParkingStationDevice.parking_station_id)
+                    .addDropKey(KEndUserAccount.headquarterId)
                     .queries(Arrays.asList(targetEndUser.split(",")))
-                    .addCriteriaPart(UpdateEndUserAccount.headquarterId, Config.EQ, headquarterId)
+                    .addCriteriaPart(KEndUserAccount.headquarterId, Operator.EQ, headquarterId)
                     .find();
             List<EndUserNotification> endUserNotifications = endUsers.stream().map(x -> {
                 EndUserNotification endUserNotification = new EndUserNotification();

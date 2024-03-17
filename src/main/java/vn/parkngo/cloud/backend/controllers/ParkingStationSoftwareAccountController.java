@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KSoftwareAccount;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.SoftwareAccount;
 import vn.parkngo.cloud.backend.models.UpdateSoftwareAccount;
@@ -71,8 +73,8 @@ public class ParkingStationSoftwareAccountController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateSoftwareAccount.parkingStationId)
-                .addCriteriaPart(UpdateSoftwareAccount.parkingStationId, Config.EQ, parkingStationId)
+                .addDropKey(KSoftwareAccount.parkingStationId)
+                .addCriteriaPart(KSoftwareAccount.parkingStationId, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(softwareAccounts));
     }
@@ -96,7 +98,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
-        Query q = new Query(C.id(softwareAccountId).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationId));
+        Query q = new Query(C.id(softwareAccountId).and(KSoftwareAccount.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q,
                 UpdateSoftwareAccount.builder().apiKey(UUID.randomUUID().toString()).build(),
                 SoftwareAccount.class);

@@ -2,7 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -30,6 +30,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
+import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.List;
 
@@ -67,8 +68,8 @@ public class HeadquarterEndUserController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateEndUserAccount.headquarterId)
-                .addCriteriaPart(UpdateEndUserAccount.headquarterId, Config.EQ, headquarterId)
+                .addDropKey(KEndUserAccount.headquarterId)
+                .addCriteriaPart(KEndUserAccount.headquarterId, Operator.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(accounts));
     }
@@ -88,7 +89,7 @@ public class HeadquarterEndUserController {
             throw new FileIdIsNullException();
         }
 
-        GridFSFile file = gridFsTemplate.findOne(Query.query(Criteria.where("_id").is(fileId)));
+        GridFSFile file = gridFsTemplate.findOne(Q.id(fileId));
 
         if (file == null) {
             return ResponseEntity.notFound().build();
@@ -138,7 +139,7 @@ public class HeadquarterEndUserController {
             @RequestBody UpdateEndUserLevelRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
-        Query q = new Query(C.id(endUserId).and(UpdateEndUserAccount.headquarterId).is(headquarterId));
+        Query q = new Query(C.id(endUserId).and(KEndUserAccount.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserAccount.builder().level(body.getLevel()).build(), EndUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId));

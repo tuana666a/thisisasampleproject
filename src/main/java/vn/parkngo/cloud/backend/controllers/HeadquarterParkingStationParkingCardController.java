@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -28,10 +29,7 @@ import vn.parkngo.cloud.backend.exceptions.ExistedException;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.ParkingCard;
-import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.UpdateParkingCard;
-import vn.parkngo.cloud.backend.models.UpdateParkingStation;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
@@ -80,7 +78,7 @@ public class HeadquarterParkingStationParkingCardController {
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters(headquarterId));
-        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
+        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
                 .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
         List<ParkingCard> parkingCards = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
@@ -144,7 +142,7 @@ public class HeadquarterParkingStationParkingCardController {
             @Valid @RequestBody CreateParkingCardRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters(headquarterId));
-        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
+        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
                 .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
 
         if (simpleParkingCardRepository.existsByCode(body.getCode())) {
@@ -199,12 +197,12 @@ public class HeadquarterParkingStationParkingCardController {
 
         List<ParkingCard> parkingCards = new QueryExecutor<>(mongoTemplate, ParkingCard.class)
                 .opts(opts)
-                .addDropKey(UpdateParkingCard.parkingStationId, UpdateParkingCard.headquarterId)
+                .addDropKey(KParkingCard.parkingStationId, KParkingCard.headquarterId)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addCriteriaPart(UpdateParkingCard.parkingStationId, Config.EQ, parkingStationId)
-                .addCriteriaPart(UpdateParkingCard.headquarterId, Config.EQ, headquarterId)
+                .addCriteriaPart(KParkingCard.parkingStationId, Operator.EQ, parkingStationId)
+                .addCriteriaPart(KParkingCard.headquarterId, Operator.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }
@@ -218,7 +216,7 @@ public class HeadquarterParkingStationParkingCardController {
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
 
-        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(UpdateParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
+        ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findOne(new Query(C.id(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)), ParkingStation.class))
                 .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
 
         Update update = UpdateParkingCard.builder()
@@ -237,8 +235,8 @@ public class HeadquarterParkingStationParkingCardController {
                 .build();
 
         Query q = new Query(C.id(parkingCardId)
-                .and(UpdateParkingCard.parkingStationId).is(parkingStationId)
-                .and(UpdateParkingCard.headquarterId).is(headquarterId));
+                .and(KParkingCard.parkingStationId).is(parkingStationId)
+                .and(KParkingCard.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
@@ -272,8 +270,8 @@ public class HeadquarterParkingStationParkingCardController {
                 .build();
 
         Query q = new Query(C.id(parkingCardId)
-                .and(UpdateParkingCard.parkingStationId).is(parkingStationId)
-                .and(UpdateParkingCard.headquarterId).is(headquarterId));
+                .and(KParkingCard.parkingStationId).is(parkingStationId)
+                .and(KParkingCard.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));

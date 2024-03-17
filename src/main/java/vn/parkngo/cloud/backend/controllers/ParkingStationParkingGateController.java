@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingGate;
 import vn.parkngo.cloud.backend.models.ParkingGate;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.UpdateParkingGate;
@@ -132,7 +133,7 @@ public class ParkingStationParkingGateController {
                     .yIfNotNull(body.getY())
                     .zIfNotNull(body.getZ())
                     .build();
-            Query q = new Query(C.id(parkingGateId).and(UpdateParkingGate.parkingStationId).is(parkingStationId));
+            Query q = new Query(C.id(parkingGateId).and(KParkingGate.parkingStationId).is(parkingStationId));
             bulkOps.updateOne(q, update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();
@@ -158,7 +159,7 @@ public class ParkingStationParkingGateController {
                 .zIfNotNull(body.getZ())
                 .build();
 
-        Query q = new Query(C.id(parkingGateId).and(UpdateParkingGate.parkingStationId).is(parkingStationId));
+        Query q = new Query(C.id(parkingGateId).and(KParkingGate.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingGate.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingGates(parkingGateId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));

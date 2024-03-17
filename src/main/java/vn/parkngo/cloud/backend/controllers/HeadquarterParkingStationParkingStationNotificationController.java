@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -96,10 +97,10 @@ public class HeadquarterParkingStationParkingStationNotificationController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateParkingStationNotification.headquarterId)
-                .addDropKey(UpdateParkingStationNotification.parkingStationId)
-                .addCriteriaPart(UpdateParkingStationNotification.headquarterId, Config.EQ, headquarterId)
-                .addCriteriaPart(UpdateParkingStationNotification.parkingStationId, Config.EQ, parkingStationId)
+                .addDropKey(KParkingStationNotification.headquarterId)
+                .addDropKey(KParkingStationNotification.parkingStationId)
+                .addCriteriaPart(KParkingStationNotification.headquarterId, Operator.EQ, headquarterId)
+                .addCriteriaPart(KParkingStationNotification.parkingStationId, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }

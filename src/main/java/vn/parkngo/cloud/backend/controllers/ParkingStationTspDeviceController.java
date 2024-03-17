@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -85,8 +86,8 @@ public class ParkingStationTspDeviceController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateTspParkingStationDevice.parking_station_id)
-                .addCriteriaPart(UpdateTspParkingStationDevice.parking_station_id, Config.EQ, parkingStationId)
+                .addDropKey(KTspParkingStationDevice.parking_station_id)
+                .addCriteriaPart(KTspParkingStationDevice.parking_station_id, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
@@ -136,7 +137,7 @@ public class ParkingStationTspDeviceController {
                     .nameIfNotNull(body.getName())
                     .describeIfNotNull(body.getDescribe())
                     .build();
-            Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
+            Query q = new Query(C.id(deviceId).and(KTspParkingStationDevice.parking_station_id).is(parkingStationId));
             bulkOps.updateOne(q, update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();
@@ -151,7 +152,7 @@ public class ParkingStationTspDeviceController {
             @Valid @RequestBody StringStatusRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
-        Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
+        Query q = new Query(C.id(deviceId).and(KTspParkingStationDevice.parking_station_id).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.builder().status(body.getStatus()).build(), TspParkingStationDevice.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspParkingDevices(deviceId));
         return ResponseEntity.ok(BaseResponse.success());
@@ -164,7 +165,7 @@ public class ParkingStationTspDeviceController {
             @Valid @RequestBody IdRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
-        Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
+        Query q = new Query(C.id(deviceId).and(KTspParkingStationDevice.parking_station_id).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.builder().parking_area_id(body.getId()).build(), TspParkingStationDevice.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspParkingDevices(deviceId));
         return ResponseEntity.ok(BaseResponse.success());
@@ -177,7 +178,7 @@ public class ParkingStationTspDeviceController {
             @Valid @RequestBody IdRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
-        Query q = new Query(C.id(deviceId).and(UpdateTspParkingStationDevice.parking_station_id).is(parkingStationId));
+        Query q = new Query(C.id(deviceId).and(KTspParkingStationDevice.parking_station_id).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.builder().parking_gate_id(body.getId()).build(), TspParkingStationDevice.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspParkingDevices(deviceId));
         return ResponseEntity.ok(BaseResponse.success());

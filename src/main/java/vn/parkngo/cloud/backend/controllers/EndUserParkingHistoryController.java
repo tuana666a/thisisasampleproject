@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -71,7 +72,7 @@ public class EndUserParkingHistoryController {
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KParkingHistory.customerPhoneNumber)
-                .addCriteriaPart(KParkingHistory.customerPhoneNumber, Config.EQ, endUserAccount.getPhoneNumber())
+                .addCriteriaPart(KParkingHistory.customerPhoneNumber, Operator.EQ, endUserAccount.getPhoneNumber())
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));

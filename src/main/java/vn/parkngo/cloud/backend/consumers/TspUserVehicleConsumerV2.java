@@ -60,8 +60,8 @@ public class TspUserVehicleConsumerV2 {
             // TODO: scan for duplicate tsp user vehicle and parking card mapping
             String uvId = userVehicle.getId();
             MapTspUserVehicleParkingCard mapCard = mongoTemplate.findOne(new Query(
-                    Criteria.where(UpdateMapTspUserVehicleParkingCard.tspUserVehicleId).is(uvId)
-                            .and(UpdateMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
+                    Criteria.where(KMapTspUserVehicleParkingCard.tspUserVehicleId).is(uvId)
+                            .and(KMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
             ), MapTspUserVehicleParkingCard.class);
             String parkingCardId;
             if (isNull(mapCard)) {
@@ -150,10 +150,9 @@ public class TspUserVehicleConsumerV2 {
                 EndUserAccount endUserAccount = simpleEndUserAccountRepository.findByPhoneNumber(phoneNumber)
                         .orElseThrow(() -> new NotFoundException(NS.builder().endUsers().phoneNumbers(userVehicle.getUser().getPhone())));
                 // add mapping between user vehicle and end user account via phone number
-                mongoTemplate.upsert(
-                        new Query(Criteria.where(UpdateMapTspUserVehicleEndUserAccount.endUserAccountId).is(endUserAccount.getId())
-                                .and(UpdateMapTspUserVehicleEndUserAccount.tspUserVehicleId).is(userVehicle.getId())
-                                .and(UpdateMapTspUserVehicleEndUserAccount.parkingStationId).is(parkingStationId)
+                mongoTemplate.upsert(new Query(Criteria.where(KMapTspUserVehicleEndUserAccount.endUserAccountId).is(endUserAccount.getId())
+                                .and(KMapTspUserVehicleEndUserAccount.tspUserVehicleId).is(userVehicle.getId())
+                                .and(KMapTspUserVehicleEndUserAccount.parkingStationId).is(parkingStationId)
                         ),
                         UpdateMapTspUserVehicleEndUserAccount.builder().phoneNumber(phoneNumber).build(),
                         MapTspUserVehicleEndUserAccount.class

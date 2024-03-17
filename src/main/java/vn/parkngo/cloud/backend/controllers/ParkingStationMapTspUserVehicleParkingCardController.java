@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KMapTspUserVehicleParkingCard;
 import vn.parkngo.cloud.backend.models.MapTspUserVehicleParkingCard;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.UpdateMapTspUserVehicleParkingCard;
@@ -36,9 +37,9 @@ public class ParkingStationMapTspUserVehicleParkingCardController {
         ParkingStation parkingStation = Optional.ofNullable(mongoTemplate.findById(parkingStationId, ParkingStation.class))
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         MapTspUserVehicleParkingCard mapCard = mongoTemplate.findOne(new Query(
-                Criteria.where(UpdateMapTspUserVehicleParkingCard.parkingCardId).is(body.getParkingCardId())
-                        .and(UpdateMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
-                        .and(UpdateMapTspUserVehicleParkingCard.tspUserVehicleId).is(body.getTspUserVehicleId())
+                Criteria.where(KMapTspUserVehicleParkingCard.parkingCardId).is(body.getParkingCardId())
+                        .and(KMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
+                        .and(KMapTspUserVehicleParkingCard.tspUserVehicleId).is(body.getTspUserVehicleId())
         ), MapTspUserVehicleParkingCard.class);
         if (isNull(mapCard)) {
             mapCard = new MapTspUserVehicleParkingCard();

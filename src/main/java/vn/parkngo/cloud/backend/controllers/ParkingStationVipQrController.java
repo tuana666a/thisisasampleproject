@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,8 +53,8 @@ public class ParkingStationVipQrController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateVIP_QR.parkingStationId)
-                .addCriteriaPart(UpdateVIP_QR.parkingStationId, Config.EQ, parkingStationId)
+                .addDropKey(KVIP_QR.parkingStationId)
+                .addCriteriaPart(KVIP_QR.parkingStationId, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(vipQrs));
     }

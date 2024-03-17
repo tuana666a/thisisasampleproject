@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -68,7 +69,7 @@ public class EndUserParkingBillController {
         }
 
         mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(accountId)),
-                new Update().inc(UpdateEndUserAccount.balance, -(parkingBill.getValue())),
+                new Update().inc(KEndUserAccount.balance, -(parkingBill.getValue())),
                 EndUserAccount.class);
         mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(billId)),
                 UpdateParkingBill.builder().status(ParkingBillStatus.PAID).build(),
@@ -94,8 +95,8 @@ public class EndUserParkingBillController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addCriteriaPart(UpdateEndUserHasParkingBill.endUserAccountId, Config.EQ, accountId)
-                .addDropKey(UpdateEndUserHasParkingBill.endUserAccountId)
+                .addCriteriaPart(KEndUserHasParkingBill.endUserAccountId, Operator.EQ, accountId)
+                .addDropKey(KEndUserHasParkingBill.endUserAccountId)
                 .find()
                 .stream()
                 .map(EndUserHasParkingBill::getParkingBillId)

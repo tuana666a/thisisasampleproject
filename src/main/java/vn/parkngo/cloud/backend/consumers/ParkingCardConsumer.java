@@ -14,10 +14,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.MapTspUserVehicleParkingCard;
-import vn.parkngo.cloud.backend.models.ParkingCard;
-import vn.parkngo.cloud.backend.models.TspDownstreamOpLogUserVehicle;
-import vn.parkngo.cloud.backend.models.UpdateMapTspUserVehicleParkingCard;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
@@ -47,8 +44,8 @@ public class ParkingCardConsumer {
                     .orElseThrow(() -> new NotFoundException(NS.builder().parkingCards(parkingCardId)));
             String parkingStationId = parkingCard.getParkingStationId();
             MapTspUserVehicleParkingCard mapCard = mongoTemplate.findOne(new Query(
-                    Criteria.where(UpdateMapTspUserVehicleParkingCard.parkingCardId).is(parkingCardId)
-                            .and(UpdateMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
+                    Criteria.where(KMapTspUserVehicleParkingCard.parkingCardId).is(parkingCardId)
+                            .and(KMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
             ), MapTspUserVehicleParkingCard.class);
             if (isNull(mapCard)) {
                 log.warn("createTspUserVehicleUpdatedOpLog no mapCard for card {} found", parkingCardId);
@@ -179,9 +176,9 @@ public class ParkingCardConsumer {
             TspDownstreamOpLogUserVehicle savedOpLog = simpleTspDownstreamOpLogUserVehicleRepository.save(opLog);
             log.info("createTspUserVehicleCreatedOpLog card {} uv {} op-logs {}", parkingCardId, uvId, savedOpLog.getId());
             mongoTemplate.upsert(new Query(
-                            Criteria.where(UpdateMapTspUserVehicleParkingCard.parkingCardId).is(parkingCardId)
-                                    .and(UpdateMapTspUserVehicleParkingCard.tspUserVehicleId).is(uvId)
-                                    .and(UpdateMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
+                            Criteria.where(KMapTspUserVehicleParkingCard.parkingCardId).is(parkingCardId)
+                                    .and(KMapTspUserVehicleParkingCard.tspUserVehicleId).is(uvId)
+                                    .and(KMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
                     ),
                     UpdateMapTspUserVehicleParkingCard.builder().describe("from cloud with love").build(),
                     MapTspUserVehicleParkingCard.class

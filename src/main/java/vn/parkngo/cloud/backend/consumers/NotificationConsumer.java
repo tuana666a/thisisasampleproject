@@ -1,6 +1,6 @@
 package vn.parkngo.cloud.backend.consumers;
 
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.Queue;
@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.EndUserNotification;
+import vn.parkngo.cloud.backend.models.KEndUserAccount;
 import vn.parkngo.cloud.backend.models.Notification;
-import vn.parkngo.cloud.backend.models.UpdateEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.ManyMessage;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserNotificationRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
@@ -42,8 +42,8 @@ public class NotificationConsumer {
             List<EndUserAccount> endUsers = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
                     .opts(opts)
                     .queries(Arrays.asList(targetEndUser.split(",")))
-                    .addDropKey(UpdateEndUserAccount.headquarterId)
-                    .addCriteriaPart(UpdateEndUserAccount.headquarterId, Config.EQ, headquarterId)
+                    .addDropKey(KEndUserAccount.headquarterId)
+                    .addCriteriaPart(KEndUserAccount.headquarterId, Operator.EQ, headquarterId)
                     .find();
             List<EndUserNotification> endUserNotifications = endUsers.stream().map(x -> {
                 EndUserNotification endUserNotification = new EndUserNotification();

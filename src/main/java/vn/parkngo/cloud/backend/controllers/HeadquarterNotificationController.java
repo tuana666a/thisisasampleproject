@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -133,8 +134,8 @@ public class HeadquarterNotificationController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateNotification.headquarterId)
-                .addCriteriaPart(UpdateNotification.headquarterId, Config.EQ, headquarterId)
+                .addDropKey(KNotification.headquarterId)
+                .addCriteriaPart(KNotification.headquarterId, Operator.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }
@@ -154,7 +155,7 @@ public class HeadquarterNotificationController {
                 .targetEndUserIfNotNull(body.getTargetEndUser())
                 .build();
 
-        Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
+        Query q = new Query(C.id(notificationId).and(KNotification.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, update, Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
@@ -168,7 +169,7 @@ public class HeadquarterNotificationController {
             @PathVariable("notificationId") String notificationId,
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
-        Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
+        Query q = new Query(C.id(notificationId).and(KNotification.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q,
                 UpdateNotification.builder().targetEndUser(body.getTargetEndUser()).build(),
                 Notification.class);

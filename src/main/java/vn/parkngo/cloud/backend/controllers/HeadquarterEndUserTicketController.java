@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -12,6 +13,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserTicket;
+import vn.parkngo.cloud.backend.models.KEndUserTicket;
 import vn.parkngo.cloud.backend.models.UpdateEndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.IntegerStatusRequest;
@@ -47,8 +49,8 @@ public class HeadquarterEndUserTicketController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateEndUserTicket.headquarterId)
-                .addCriteriaPart(UpdateEndUserTicket.headquarterId, Config.EQ, headquarterId)
+                .addDropKey(KEndUserTicket.headquarterId)
+                .addCriteriaPart(KEndUserTicket.headquarterId, Operator.EQ, headquarterId)
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(data));
@@ -60,7 +62,7 @@ public class HeadquarterEndUserTicketController {
             @PathVariable("ticketId") String ticketId,
             @RequestBody IntegerStatusRequest body
     ) throws SafeException {
-        Query q = new Query(C.id(ticketId).and(UpdateEndUserTicket.headquarterId).is(headquarterId));
+        Query q = new Query(C.id(ticketId).and(KEndUserTicket.headquarterId).is(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserTicket.builder().status(body.getStatus()).build(), EndUserTicket.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().endUsers().tickets(ticketId));
         return ResponseEntity.ok(BaseResponse.success());

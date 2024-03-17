@@ -1,9 +1,10 @@
 package vn.parkngo.cloud.backend.services;
 
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -83,10 +84,9 @@ public class AuthService {
         String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
         String resourceNameSpace = resourceNS.build();
         Set<String> roleSet = new HashSet<>(roleNames);
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         for (RoleAssociation roleAssociation : roleAssociations) {
             if (roleSet.contains(roleAssociation.getRoleName())) {
                 return;
@@ -99,10 +99,9 @@ public class AuthService {
         int actionLevel = this.getActionLevel(actionName);
         String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
         String resourceNameSpace = resourceNS.build();
-        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
-                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
-                .find();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         for (RoleAssociation roleAssociation : roleAssociations) {
             String roleName = roleAssociation.getRoleName();
             int roleLevel = this.getRoleLevel(roleName);

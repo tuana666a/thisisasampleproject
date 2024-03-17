@@ -77,7 +77,7 @@ public class TspParkingHistoryConsumerV2 {
                 }
                 // TODO: scan for duplicate map parking sessions
                 MapTspParkingHistoryParkingSession mapSession = mongoTemplate.findOne(new Query(
-                        Criteria.where(UpdateMapTspParkingHistoryParkingSession.tspParkingHistoryId).is(history.getId())
+                        Criteria.where(KMapTspParkingHistoryParkingSession.tspParkingHistoryId).is(history.getId())
                 ), MapTspParkingHistoryParkingSession.class);
                 ParkingSession parkingSession;
                 if (isNull(mapSession)) {
@@ -101,9 +101,9 @@ public class TspParkingHistoryConsumerV2 {
                 switch (historyStatusLowerCase) {
                     case "in":
                         MapTspParkingHistoryParkingHistory mapHistoryIn = mongoTemplate.findOne(new Query(
-                                Criteria.where(UpdateMapTspParkingHistoryParkingHistory.tspParkingHistoryId).is(history.getId())
-                                        .and(UpdateMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
-                                        .and(UpdateMapTspParkingHistoryParkingHistory.tspParkingHistoryType).is(historyStatusLowerCase)
+                                Criteria.where(KMapTspParkingHistoryParkingHistory.tspParkingHistoryId).is(history.getId())
+                                        .and(KMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
+                                        .and(KMapTspParkingHistoryParkingHistory.tspParkingHistoryType).is(historyStatusLowerCase)
                         ), MapTspParkingHistoryParkingHistory.class);
                         if (isNull(mapHistoryIn)) {
                             parkingHistory = new ParkingHistory();
@@ -128,9 +128,9 @@ public class TspParkingHistoryConsumerV2 {
                         break;
                     case "out":
                         MapTspParkingHistoryParkingHistory mapHistoryOut = mongoTemplate.findOne(new Query(
-                                Criteria.where(UpdateMapTspParkingHistoryParkingHistory.tspParkingHistoryId).is(history.getId())
-                                        .and(UpdateMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
-                                        .and(UpdateMapTspParkingHistoryParkingHistory.tspParkingHistoryType).is(historyStatusLowerCase)
+                                Criteria.where(KMapTspParkingHistoryParkingHistory.tspParkingHistoryId).is(history.getId())
+                                        .and(KMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
+                                        .and(KMapTspParkingHistoryParkingHistory.tspParkingHistoryType).is(historyStatusLowerCase)
                         ), MapTspParkingHistoryParkingHistory.class);
                         if (isNull(mapHistoryOut)) {
                             parkingHistory = new ParkingHistory();
@@ -334,9 +334,9 @@ public class TspParkingHistoryConsumerV2 {
         String parkingStationId = message.getParkingStationId();
 
         MapTspParkingHistoryParkingHistory mapHistoryIn = mongoTemplate.findOne(new Query(
-                Criteria.where(UpdateMapTspParkingHistoryParkingHistory.tspParkingHistoryId).is(tspParkingHistoryId)
-                        .and(UpdateMapTspParkingHistoryParkingHistory.tspParkingHistoryType).is("in")
-                        .and(UpdateMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
+                Criteria.where(KMapTspParkingHistoryParkingHistory.tspParkingHistoryId).is(tspParkingHistoryId)
+                        .and(KMapTspParkingHistoryParkingHistory.tspParkingHistoryType).is("in")
+                        .and(KMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
         ), MapTspParkingHistoryParkingHistory.class);
         if (!isNull(mapHistoryIn)) {
             Update update = UpdateParkingHistory.builder()
@@ -348,9 +348,9 @@ public class TspParkingHistoryConsumerV2 {
         }
 
         MapTspParkingHistoryParkingHistory mapHistoryOut = mongoTemplate.findOne(new Query(
-                Criteria.where(UpdateMapTspParkingHistoryParkingHistory.tspParkingHistoryId).is(tspParkingHistoryId)
-                        .and(UpdateMapTspParkingHistoryParkingHistory.tspParkingHistoryType).is("out")
-                        .and(UpdateMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
+                Criteria.where(KMapTspParkingHistoryParkingHistory.tspParkingHistoryId).is(tspParkingHistoryId)
+                        .and(KMapTspParkingHistoryParkingHistory.tspParkingHistoryType).is("out")
+                        .and(KMapTspParkingHistoryParkingHistory.parkingStationId).is(parkingStationId)
         ), MapTspParkingHistoryParkingHistory.class);
         if (!isNull(mapHistoryOut)) {
             Update update = UpdateParkingHistory.builder()
@@ -364,8 +364,8 @@ public class TspParkingHistoryConsumerV2 {
         }
 
         MapTspParkingHistoryParkingSession mapSession = mongoTemplate.findOne(new Query(
-                Criteria.where(UpdateMapTspParkingHistoryParkingSession.tspParkingHistoryId).is(tspParkingHistoryId)
-                        .and(UpdateMapTspParkingHistoryParkingSession.parkingStationId).is(parkingStationId)
+                Criteria.where(KMapTspParkingHistoryParkingSession.tspParkingHistoryId).is(tspParkingHistoryId)
+                        .and(KMapTspParkingHistoryParkingSession.parkingStationId).is(parkingStationId)
         ), MapTspParkingHistoryParkingSession.class);
         if (!isNull(mapSession)) {
             Update update = UpdateParkingSession.builder()
