@@ -1,6 +1,7 @@
 pipeline {
     agent any
     environment {
+        REGISTRY_URL = 'registry2.parkngo.vn'
         IMAGE_NAME = 'registry2.parkngo.vn/parkngo-cloud-backend'
         BUILD_TAG_MONTHLY = sh (script: 'date +"%Y.%m"', returnStdout: true).trim()
         BUILD_TAG_DAILY = sh (script: 'date +"%Y.%m.%d"', returnStdout: true).trim()
@@ -44,6 +45,9 @@ pipeline {
         stage('Push') {
             steps {
                 script {
+                    withCredentials([usernamePassword(credentialsId: 'registry-login', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                        sh 'docker login $REGISTRY_URL -u $USERNAME -p $PASSWORD'
+                    }
                     // Push the Docker image to a Docker registry
                     sh 'docker push $IMAGE_NAME:latest'
                     sh 'docker push $IMAGE_NAME:$BUILD_TAG_SECONDLY'
