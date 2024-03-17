@@ -6,12 +6,13 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.*;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.ParkingVehicleType;
+import vn.parkngo.cloud.backend.models.KParkingStationDailyNumVehicleReport;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
 import vn.parkngo.cloud.backend.models.ParkingStationDailyNumVehicleReport;
-import vn.parkngo.cloud.backend.models.QParkingStationDailyNumVehicleReport;
 import vn.parkngo.cloud.backend.payloads.CountNumVehicle;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDailyNumVehicleReportRepository;
 
@@ -19,6 +20,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
+import static java.util.Objects.isNull;
 import static org.springframework.data.mongodb.core.aggregation.Aggregation.newAggregation;
 
 @Component
@@ -65,10 +67,11 @@ public class CronCreateParkingStationNumVehicleReport {
         results.getMappedResults().forEach(count -> {
             String parkingStationId = count.getParkingStationId();
 
-            ParkingStationDailyNumVehicleReport report = simpleParkingStationDailyNumVehicleReportRepository
-                    .findOne(QParkingStationDailyNumVehicleReport.parkingStationDailyNumVehicleReport.parkingStationId.eq(parkingStationId)
-                            .and(QParkingStationDailyNumVehicleReport.parkingStationDailyNumVehicleReport.reportTimeId.eq(reportTimeId)))
-                    .orElse(new ParkingStationDailyNumVehicleReport());
+            ParkingStationDailyNumVehicleReport report = mongoTemplate.findOne(new Query(
+                    Criteria.where(KParkingStationDailyNumVehicleReport.parkingStationId).is(parkingStationId)
+                            .and(KParkingStationDailyNumVehicleReport.reportTimeId).is(reportTimeId)
+            ), ParkingStationDailyNumVehicleReport.class);
+            if (isNull(report)) report = new ParkingStationDailyNumVehicleReport();
             report.setReportTimeId(reportTimeId);
             report.setReportTimeCode(reportTimeCode);
             report.setParkingStationId(parkingStationId);

@@ -6,6 +6,8 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import vn.parkngo.cloud.backend.constants.NS;
@@ -18,6 +20,8 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardReposito
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static java.util.Objects.isNull;
 
 @Component
 @Slf4j
@@ -42,29 +46,28 @@ public class EndUserConsumer {
                 return;
             }
 
-            QEndUserAccount qEndUser = QEndUserAccount.endUserAccount;
-            EndUserAccount endUserAccount = simpleEndUserAccountRepository
-                    .findOne(qEndUser.phoneNumber.eq(customerPhoneNumber))
-                    .orElseThrow(() -> new NotFoundException(NS.builder().endUsers().phoneNumbers(customerPhoneNumber)));
+            EndUserAccount endUserAccount = mongoTemplate.findOne(new Query(
+                    Criteria.where(KEndUserAccount.phoneNumber).is(customerPhoneNumber)
+            ), EndUserAccount.class);
+            if (isNull(endUserAccount)) throw new NotFoundException(NS.builder().endUsers().phoneNumbers(customerPhoneNumber));
             // TODO: default map by phone number, in future may be there are many ways
             String reason = NS.builder().phoneNumbers(customerPhoneNumber).build();
 
-            QEndUserHasParkingCard qHas = QEndUserHasParkingCard.endUserHasParkingCard;
             String endUserAccountId = endUserAccount.getId();
-            EndUserHasParkingCard existed = simpleEndUserHasParkingCardRepository
-                    .findOne(qHas.parkingCardId.eq(parkingCardId).and(qHas.endUserAccountId.eq(endUserAccountId)))
-                    .orElse(null);
+            EndUserHasParkingCard has = mongoTemplate.findOne(new Query(
+                    Criteria.where(KEndUserHasParkingCard.parkingCardId).is(parkingCardId).and(KEndUserHasParkingCard.endUserAccountId).is(endUserAccountId)
+            ), EndUserHasParkingCard.class);
 
-            if (existed != null) {
+            if (has != null) {
                 log.info("createWhenParkingCardEvent end-users {} has {} parking-cards {} existed",
-                        existed.getEndUserAccountId(),
-                        existed.getId(),
-                        existed.getParkingCardId()
+                        has.getEndUserAccountId(),
+                        has.getId(),
+                        has.getParkingCardId()
                 );
                 return;
             }
 
-            EndUserHasParkingCard has = new EndUserHasParkingCard();
+            has = new EndUserHasParkingCard();
             has.setEndUserAccountId(endUserAccountId);
             has.setParkingCardId(parkingCardId);
             has.setDescribe(reason);
@@ -83,10 +86,10 @@ public class EndUserConsumer {
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.DELETE_END_USER_HAS_PARKING_CARD_BY_PARKING_CARD_ID, autoDelete = "false"))
     public void deleteHasParkingCardByParkingCardId(String parkingCardId) {
-        List<EndUserHasParkingCard> toBeDeleted = new LinkedList<>();
-        QEndUserHasParkingCard q = QEndUserHasParkingCard.endUserHasParkingCard;
-        simpleEndUserHasParkingCardRepository.findAll(q.parkingCardId.eq(parkingCardId)).forEach(toBeDeleted::add);
-        log.info("deleteWhenParkingCardNotFound {} {}", parkingCardId, toBeDeleted.stream().map(x -> x.getId()).collect(Collectors.toList()));
-        simpleEndUserHasParkingCardRepository.deleteAll(toBeDeleted);
+        List<EndUserHasParkingCard> hasList = mongoTemplate.find(new Query(
+                Criteria.where(KEndUserHasParkingCard.parkingCardId).is(parkingCardId)
+        ), EndUserHasParkingCard.class);
+        log.info("deleteWhenParkingCardNotFound {} {}", parkingCardId, hasList.stream().map(x -> x.getId()).collect(Collectors.toList()));
+        simpleEndUserHasParkingCardRepository.deleteAll(hasList);
     }
 }

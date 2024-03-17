@@ -30,8 +30,8 @@ import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingStation;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.QParkingStation;
 import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
@@ -48,6 +48,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api/headquarters")
@@ -427,9 +429,10 @@ public class HeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
-        ParkingStation parkingStation = simpleParkingStationRepository
-                .findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         ParkingStationCurrentNumVehicles currentNumVehicles = new ParkingStationCurrentNumVehicles();
         BeanUtils.copyProperties(parkingStation, currentNumVehicles);
         return ResponseEntity.ok(BaseResponse.success(currentNumVehicles));
@@ -441,9 +444,10 @@ public class HeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
-        ParkingStation parkingStation = simpleParkingStationRepository
-                .findOne(QParkingStation.parkingStation.id.eq(parkingStationId).and(QParkingStation.parkingStation.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         ParkingStationCurrentNumParkingCards currentNumParkingCards = new ParkingStationCurrentNumParkingCards();
         BeanUtils.copyProperties(parkingStation, currentNumParkingCards);
         return ResponseEntity.ok(BaseResponse.success(currentNumParkingCards));

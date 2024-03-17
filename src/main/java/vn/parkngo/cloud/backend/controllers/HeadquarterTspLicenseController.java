@@ -5,6 +5,8 @@ import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -12,7 +14,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.TspLicenseActivatedException;
-import vn.parkngo.cloud.backend.models.QTspLicense;
+import vn.parkngo.cloud.backend.models.KTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
 import vn.parkngo.cloud.backend.models.UpdateTspLicense;
 import vn.parkngo.cloud.backend.payloads.*;
@@ -26,6 +28,8 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api/headquarters")
@@ -94,9 +98,10 @@ public class HeadquarterTspLicenseController {
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
-        QTspLicense q = QTspLicense.tspLicense;
-        TspLicense tspLicense = simpleTspLicenseRepository.findOne(q.headquarter_id.eq(headquarterId).and(q.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId)));
+        TspLicense tspLicense = mongoTemplate.findOne(new Query(
+                Criteria.where(KTspLicense.headquarter_id).is(headquarterId).and(KTspLicense.id).is(tspLicenseId)
+        ), TspLicense.class);
+        if (isNull(tspLicense)) throw new NotFoundException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId));
         if (tspLicense.getToken() != null && !tspLicense.getToken().isEmpty()) {
             throw new TspLicenseActivatedException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId).build());
         }
@@ -128,8 +133,10 @@ public class HeadquarterTspLicenseController {
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
-        TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.headquarter_id.eq(headquarterId).and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId)));
+        TspLicense tspLicense = mongoTemplate.findOne(new Query(
+                Criteria.where(KTspLicense.headquarter_id).is(headquarterId).and(KTspLicense.id).is(tspLicenseId)
+        ), TspLicense.class);
+        if (isNull(tspLicense)) throw new NotFoundException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId));
 
         LocalDate startedAt = LocalDate.now();
         LocalDate expiredAt = startedAt.plusMonths(tspLicense.getDuration_months());
@@ -158,10 +165,11 @@ public class HeadquarterTspLicenseController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("tspLicenseId") String tspLicenseId
     ) throws SafeException {
-        TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.headquarter_id.eq(headquarterId).and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId)));
+        TspLicense tspLicense = mongoTemplate.findOne(new Query(
+                Criteria.where(KTspLicense.headquarter_id).is(headquarterId).and(KTspLicense.id).is(tspLicenseId)
+        ), TspLicense.class);
+        if (isNull(tspLicense)) throw new NotFoundException(NS.builder().headquarters(headquarterId).tspLicenses(tspLicenseId));
         String token = tspLicense.getToken();
-
         return ResponseEntity.ok(BaseResponse.success(token));
     }
 }

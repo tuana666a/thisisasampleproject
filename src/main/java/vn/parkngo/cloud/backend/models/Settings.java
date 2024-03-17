@@ -7,7 +7,8 @@ import lombok.ToString;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code_generator.GenerateFieldName;
+import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
 
 import java.util.List;
 
@@ -16,6 +17,7 @@ import java.util.List;
 @Setter
 @ToString(exclude = {"id"})
 @GenerateUpdateTemplate
+@GenerateFieldName
 public class Settings {
     public String baseUrl;
     public String vipQrBaseUrl;

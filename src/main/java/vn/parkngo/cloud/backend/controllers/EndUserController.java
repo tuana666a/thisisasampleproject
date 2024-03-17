@@ -24,7 +24,6 @@ import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountPreferenceRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserFirebaseMessagingTokenRepository;
-import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.C;
@@ -34,8 +33,6 @@ import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.List;
 
 @RestController
@@ -465,16 +462,11 @@ public class EndUserController {
     @PostMapping("/current/firebase-messaging-token/delete")
     public ResponseEntity<BaseResponse<Integer>> deleteByToken(@RequestBody TokenRequest body) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        QEndUserFirebaseMessagingToken q = QEndUserFirebaseMessagingToken.endUserFirebaseMessagingToken;
-        Iterator<EndUserFirebaseMessagingToken> i = simpleEndUserFirebaseMessagingTokenRepository.findAll(q.endUserAccountId.eq(accountId)).iterator();
-        List<EndUserFirebaseMessagingToken> toBeDeleted = new LinkedList<>();
-        while (i.hasNext()) {
-            EndUserFirebaseMessagingToken token = i.next();
-            if (token.getToken().equals(body.getToken())) {
-                toBeDeleted.add(token);
-            }
-        }
-        simpleEndUserFirebaseMessagingTokenRepository.deleteAll(toBeDeleted);
-        return ResponseEntity.ok(BaseResponse.success(toBeDeleted.size()));
+        List<EndUserFirebaseMessagingToken> firebaseTokens = mongoTemplate.find(new Query(
+                Criteria.where(KEndUserFirebaseMessagingToken.token).is(body.getToken())
+                        .and(KEndUserFirebaseMessagingToken.endUserAccountId).is(accountId)
+        ), EndUserFirebaseMessagingToken.class);
+        simpleEndUserFirebaseMessagingTokenRepository.deleteAll(firebaseTokens);
+        return ResponseEntity.ok(BaseResponse.success(firebaseTokens.size()));
     }
 }

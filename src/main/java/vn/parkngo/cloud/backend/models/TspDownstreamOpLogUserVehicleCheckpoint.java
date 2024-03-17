@@ -7,12 +7,14 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
-import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code_generator.GenerateFieldName;
+import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
 
 @Document(collection = "tspDownstreamOpLogUserVehicleCheckpoint")
 @Getter
 @Setter
 @GenerateUpdateTemplate
+@GenerateFieldName
 public class TspDownstreamOpLogUserVehicleCheckpoint {
     public static ObjectId MINIMUM_OBJECT_ID = new ObjectId("39472ed80000000000000000"); // 14-06-2000
     @Id

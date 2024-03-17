@@ -4,15 +4,16 @@ import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingStationNotification;
 import vn.parkngo.cloud.backend.models.ParkingStationNotification;
-import vn.parkngo.cloud.backend.models.QParkingStationNotification;
 import vn.parkngo.cloud.backend.models.UpdateParkingStationNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateNotificationRequest;
@@ -28,6 +29,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static java.util.Objects.isNull;
+
 @RestController
 @RequestMapping("/api/headquarters")
 @Validated
@@ -42,7 +45,7 @@ public class HeadquarterParkingStationParkingStationNotificationController {
     private HeadquarterService headquarterService;
 
     @Autowired
-    private MongoTemplate mongoTemplate;    
+    private MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
     @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-station-notifications")
@@ -115,11 +118,12 @@ public class HeadquarterParkingStationParkingStationNotificationController {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         }
 
-        ParkingStationNotification notification = simpleParkingStationNotificationRepository
-                .findOne(QParkingStationNotification.parkingStationNotification.headquarterId.eq(headquarterId)
-                        .and(QParkingStationNotification.parkingStationNotification.parkingStationId.eq(parkingStationId))
-                        .and(QParkingStationNotification.parkingStationNotification.id.eq(notificationId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).notifications(notificationId)));
+        ParkingStationNotification notification = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStationNotification.headquarterId).is(headquarterId)
+                        .and(KParkingStationNotification.parkingStationId).is(parkingStationId)
+                        .and(KParkingStationNotification.id).is(notificationId)
+        ), ParkingStationNotification.class);
+        if (isNull(notification)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).notifications(notificationId));
 
         simpleParkingStationNotificationRepository.deleteById(notification.getId());
 

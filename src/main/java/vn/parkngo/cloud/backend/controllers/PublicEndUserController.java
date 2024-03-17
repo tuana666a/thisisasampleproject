@@ -7,6 +7,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +22,7 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.UsernameTakenException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
 import vn.parkngo.cloud.backend.models.EndUserAccountPreference;
-import vn.parkngo.cloud.backend.models.QEndUserAccount;
+import vn.parkngo.cloud.backend.models.KEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountPreferenceRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
@@ -32,6 +35,8 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
+
+import static java.util.Objects.isNull;
 
 @RestController()
 @RequestMapping("/api/public/end-users")
@@ -48,6 +53,7 @@ public class PublicEndUserController {
 
     @Autowired
     private Cfg cfg;
+    private @Autowired MongoTemplate mongoTemplate;
 
     @PostMapping("/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> login(
@@ -57,12 +63,12 @@ public class PublicEndUserController {
         String password = body.getPassword();
         String hashedPassword = EncodeUtils.sha256().update(password).hex();
 
-        QEndUserAccount q = QEndUserAccount.endUserAccount;
-        EndUserAccount account = simpleEndUserAccountRepository
-                .findOne(q.username.eq(username)
-                        .and(q.password.eq(hashedPassword))
-                        .and(q.isDeleted.isFalse()))
-                .orElseThrow(() -> new LoginFailedException());
+        EndUserAccount account = mongoTemplate.findOne(new Query(
+                Criteria.where(KEndUserAccount.username).is(username)
+                        .and(KEndUserAccount.password).is(hashedPassword)
+                        .and(KEndUserAccount.isDeleted).is(false)
+        ), EndUserAccount.class);
+        if (isNull(account)) throw new LoginFailedException();
 
         EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
@@ -93,12 +99,12 @@ public class PublicEndUserController {
         String password = body.getPassword();
         String hashedPassword = EncodeUtils.sha256().update(password).hex();
 
-        QEndUserAccount q = QEndUserAccount.endUserAccount;
-        EndUserAccount account = simpleEndUserAccountRepository
-                .findOne(q.phoneNumber.eq(phoneNumber)
-                        .and(q.password.eq(hashedPassword))
-                        .and(q.isDeleted.isFalse()))
-                .orElseThrow(() -> new LoginFailedException());
+        EndUserAccount account = mongoTemplate.findOne(new Query(
+                Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)
+                        .and(KEndUserAccount.password).is(hashedPassword)
+                        .and(KEndUserAccount.isDeleted).is(false)
+        ), EndUserAccount.class);
+        if (isNull(account)) throw new LoginFailedException();
 
         EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
@@ -128,12 +134,12 @@ public class PublicEndUserController {
         String password = body.getPassword();
         String hashedPassword = EncodeUtils.sha256().update(password).hex();
 
-        QEndUserAccount q = QEndUserAccount.endUserAccount;
-        EndUserAccount account = simpleEndUserAccountRepository
-                .findOne(q.email.eq(email)
-                        .and(q.password.eq(hashedPassword))
-                        .and(q.isDeleted.isFalse()))
-                .orElseThrow(() -> new LoginFailedException());
+        EndUserAccount account = mongoTemplate.findOne(new Query(
+                Criteria.where(KEndUserAccount.email).is(email)
+                        .and(KEndUserAccount.password).is(hashedPassword)
+                        .and(KEndUserAccount.isDeleted).is(false)
+        ), EndUserAccount.class);
+        if (isNull(account)) throw new LoginFailedException();
 
         EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));

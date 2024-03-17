@@ -1,11 +1,14 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.QTspParkingStationDevice;
+import vn.parkngo.cloud.backend.models.KTspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.TspParkingStationDevice;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateTspParkingStationDeviceRequest;
@@ -14,7 +17,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleTspParkingStationDeviceReposi
 import vn.parkngo.cloud.backend.services.AuthService;
 
 import javax.validation.Valid;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -24,15 +26,16 @@ public class ParkingStationParkingGateTspDeviceController {
     @Autowired
     private SimpleTspParkingStationDeviceRepository simpleTspParkingStationDeviceRepository;
     private @Autowired AuthService authService;
+    private @Autowired MongoTemplate mongoTemplate;
 
     @GetMapping("/{parkingStationId}/parking-gates/{parkingGateId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> findAll(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingGateId") String parkingGateId
     ) throws SafeException {
-        QTspParkingStationDevice q = QTspParkingStationDevice.tspParkingStationDevice;
-        List<TspParkingStationDevice> devices = new LinkedList<>();
-        simpleTspParkingStationDeviceRepository.findAll(q.parking_station_id.eq(parkingStationId).and(q.parking_gate_id.eq(parkingGateId))).forEach(x -> devices.add(x));
+        List<TspParkingStationDevice> devices = mongoTemplate.find(new Query(
+                Criteria.where(KTspParkingStationDevice.parking_station_id).is(parkingStationId).and(KTspParkingStationDevice.parking_gate_id).is(parkingGateId)
+        ), TspParkingStationDevice.class);
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
 

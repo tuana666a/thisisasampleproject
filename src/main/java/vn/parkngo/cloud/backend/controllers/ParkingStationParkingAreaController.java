@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.client.result.UpdateResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
@@ -11,9 +12,9 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingArea;
 import vn.parkngo.cloud.backend.models.ParkingArea;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.QParkingArea;
 import vn.parkngo.cloud.backend.models.UpdateParkingArea;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingAreaRepository;
@@ -226,10 +227,9 @@ public class ParkingStationParkingAreaController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        List<ParkingArea> parkingAreas = new LinkedList<>();
-        for (ParkingArea p : simpleParkingAreaRepository.findAll(QParkingArea.parkingArea.id.in(ids).and(QParkingArea.parkingArea.parkingStationId.eq(parkingStationId)))) {
-            parkingAreas.add(p);
-        }
+        List<ParkingArea> parkingAreas = mongoTemplate.find(new Query(
+                Criteria.where(KParkingArea.id).in(ids).and(KParkingArea.parkingStationId).is(parkingStationId)
+        ), ParkingArea.class);
         simpleParkingAreaRepository.deleteAll(parkingAreas);
         return ResponseEntity.ok(BaseResponse.success());
     }

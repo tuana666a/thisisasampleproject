@@ -20,9 +20,8 @@ import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
+import vn.parkngo.cloud.backend.models.KParkingHistory;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
-import vn.parkngo.cloud.backend.models.QParkingHistory;
-import vn.parkngo.cloud.backend.models.UpdateParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
@@ -31,6 +30,8 @@ import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 
 import java.util.List;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api/end-users")
@@ -69,8 +70,8 @@ public class EndUserParkingHistoryController {
                 .opts(opts)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateParkingHistory.customerPhoneNumber)
-                .addCriteriaPart(UpdateParkingHistory.customerPhoneNumber, Config.EQ, endUserAccount.getPhoneNumber())
+                .addDropKey(KParkingHistory.customerPhoneNumber)
+                .addCriteriaPart(KParkingHistory.customerPhoneNumber, Config.EQ, endUserAccount.getPhoneNumber())
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));
@@ -80,9 +81,8 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getImageInFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
-                .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
+        ParkingHistory parkingHistory = mongoTemplate.findById(parkingHistoryId, ParkingHistory.class);
+        if (isNull(parkingHistory)) throw new NotFoundException(NS.builder().parkingHistories(parkingHistoryId));
 
         ObjectId fileId = parkingHistory.getImageInFileId();
 
@@ -108,9 +108,8 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getImageOutFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
-                .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
+        ParkingHistory parkingHistory = mongoTemplate.findById(parkingHistoryId, ParkingHistory.class);
+        if (isNull(parkingHistory)) throw new NotFoundException(NS.builder().parkingHistories(parkingHistoryId));
 
         ObjectId fileId = parkingHistory.getImageOutFileId();
 
@@ -136,9 +135,8 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getOverviewImageInFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
-                .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
+        ParkingHistory parkingHistory = mongoTemplate.findById(parkingHistoryId, ParkingHistory.class);
+        if (isNull(parkingHistory)) throw new NotFoundException(NS.builder().parkingHistories(parkingHistoryId));
 
         ObjectId fileId = parkingHistory.getOverviewImageInFileId();
 
@@ -164,9 +162,8 @@ public class EndUserParkingHistoryController {
     public ResponseEntity<Resource> getOverviewImageOutFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        ParkingHistory parkingHistory = simpleParkingHistoryRepository
-                .findOne(QParkingHistory.parkingHistory.id.eq(parkingHistoryId))
-                .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
+        ParkingHistory parkingHistory = mongoTemplate.findById(parkingHistoryId, ParkingHistory.class);
+        if (isNull(parkingHistory)) throw new NotFoundException(NS.builder().parkingHistories(parkingHistoryId));
 
         ObjectId fileId = parkingHistory.getOverviewImageOutFileId();
 

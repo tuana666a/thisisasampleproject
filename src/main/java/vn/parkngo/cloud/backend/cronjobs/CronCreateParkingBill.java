@@ -4,6 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.ParkingBillStatus;
@@ -46,69 +48,67 @@ public class CronCreateParkingBill {
 
     @Scheduled(cron = "0 0 0 1 * *") // every first date of the month
     public void run() {
-        QParkingCard qCard = QParkingCard.parkingCard;
-        simpleParkingCardRepository
-                .findAll(qCard.type.eq(ParkingCardType.MONTHLY_TICKET)
-                        .and(qCard.activateStatus.eq(ParkingCardActivateStatus.ACTIVATED)))
-                .forEach(parkingCard -> {
-                    String parkingCardId = parkingCard.getId();
-                    LocalDate now = LocalDate.now();
-                    String billTimeId = now.format(DateTimeFormatter.ofPattern("yyyy-MM"));
-                    boolean isBillExists = simpleParkingBillRepository.exists(QParkingBill.parkingBill.parkingCardId.eq(parkingCardId)
-                            .and(QParkingBill.parkingBill.billTimeId.eq(billTimeId)));
+        List<ParkingCard> parkingCards = mongoTemplate.find(new Query(
+                Criteria.where(KParkingCard.type).is(ParkingCardType.MONTHLY_TICKET).and(KParkingCard.activateStatus).is(ParkingCardActivateStatus.ACTIVATED)
+        ), ParkingCard.class);
 
-                    if (isBillExists) {
-                        log.info("existed parking-bills {} parking-cards {}", billTimeId, parkingCardId);
-                        return;
-                    }
+        for (ParkingCard parkingCard : parkingCards) {
+            String parkingCardId = parkingCard.getId();
+            LocalDate now = LocalDate.now();
+            String billTimeId = now.format(DateTimeFormatter.ofPattern("yyyy-MM"));
+            boolean isBillExists = mongoTemplate.exists(new Query(
+                    Criteria.where(KParkingBill.parkingCardId).is(parkingCardId).and(KParkingBill.billTimeId).is(billTimeId)
+            ), ParkingBill.class);
 
-                    List<String> endUserAccountIds = new LinkedList<>();
-                    simpleEndUserHasParkingBillRepository
-                            .findAll(QEndUserHasParkingCard.endUserHasParkingCard.parkingCardId.eq(parkingCardId))
-                            .forEach(x -> simpleEndUserAccountRepository
-                                    .findById(x.getEndUserAccountId())
-                                    .ifPresent(account -> endUserAccountIds.add(account.getId())));
+            if (isBillExists) {
+                log.info("existed parking-bills {} parking-cards {}", billTimeId, parkingCardId);
+                return;
+            }
 
-                    Integer vehicleType = parkingCard.getParkingVehicleType();
+            List<String> endUserAccountIds = mongoTemplate.find(new Query(
+                    Criteria.where(KEndUserHasParkingCard.endUserAccountId).is(parkingCardId)
+            ), EndUserHasParkingCard.class).stream().map(x -> x.getEndUserAccountId()).collect(Collectors.toList());
 
-                    Double value;
-                    String parkingStationId = parkingCard.getParkingStationId();
-                    String headquarterId = parkingCard.getHeadquarterId();
+            Integer vehicleType = parkingCard.getParkingVehicleType();
 
-                    if (parkingStationId != null) {
-                        ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
-                        value = parkingFeeUtils.getMonthlyParkingStationParkingFee(parkingStation, vehicleType);
-                    } else if (headquarterId != null) {
-                        Headquarter headquarter = mongoTemplate.findById(headquarterId, Headquarter.class);
-                        value = parkingFeeUtils.getMonthlyHeadquarterParkingFee(headquarter, vehicleType);
-                    } else {
-                        // BothParkingStation And HeadquarterOfParkingCard IsNullException
-                        return;
-                    }
+            Double value;
+            String parkingStationId = parkingCard.getParkingStationId();
+            String headquarterId = parkingCard.getHeadquarterId();
 
-                    ParkingBill bill = new ParkingBill();
-                    bill.setBillTimeId(billTimeId);
-                    bill.setParkingCardId(parkingCardId);
-                    bill.setParkingCardCode(parkingCard.getCode());
-                    bill.setParkingStationId(parkingCard.getParkingStationId());
-                    bill.setHeadquarterId(parkingCard.getHeadquarterId());
-                    bill.setParkingVehiclePlateNumber(parkingCard.getParkingVehiclePlateNumber());
-                    bill.setParkingVehicleType(vehicleType);
-                    bill.setValue(value);
-                    bill.setStatus(ParkingBillStatus.UNPAID);
-                    bill.setCreatedAt(System.currentTimeMillis());
+            if (parkingStationId != null) {
+                ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
+                value = parkingFeeUtils.getMonthlyParkingStationParkingFee(parkingStation, vehicleType);
+            } else if (headquarterId != null) {
+                Headquarter headquarter = mongoTemplate.findById(headquarterId, Headquarter.class);
+                value = parkingFeeUtils.getMonthlyHeadquarterParkingFee(headquarter, vehicleType);
+            } else {
+                // BothParkingStation And HeadquarterOfParkingCard IsNullException
+                return;
+            }
 
-                    ParkingBill savedBill = mongoTemplate.insert(bill);
+            ParkingBill bill = new ParkingBill();
+            bill.setBillTimeId(billTimeId);
+            bill.setParkingCardId(parkingCardId);
+            bill.setParkingCardCode(parkingCard.getCode());
+            bill.setParkingStationId(parkingCard.getParkingStationId());
+            bill.setHeadquarterId(parkingCard.getHeadquarterId());
+            bill.setParkingVehiclePlateNumber(parkingCard.getParkingVehiclePlateNumber());
+            bill.setParkingVehicleType(vehicleType);
+            bill.setValue(value);
+            bill.setStatus(ParkingBillStatus.UNPAID);
+            bill.setCreatedAt(System.currentTimeMillis());
 
-                    List<EndUserHasParkingBill> havings = endUserAccountIds.stream().map(x -> {
-                        EndUserHasParkingBill has = new EndUserHasParkingBill();
-                        has.setEndUserAccountId(x);
-                        has.setParkingBillId(savedBill.getId());
-                        return has;
-                    }).collect(Collectors.toList());
+            ParkingBill savedBill = mongoTemplate.insert(bill);
 
-                    havings.forEach(x -> log.info("savedBills {} end-users {} has parking-bills {}", savedBill.getBillTimeId(), x.getEndUserAccountId(), x.getParkingBillId()));
-                    mongoTemplate.insert(havings, EndUserHasParkingBill.class);
-                });
+            List<EndUserHasParkingBill> havings = endUserAccountIds.stream().map(x -> {
+                EndUserHasParkingBill has = new EndUserHasParkingBill();
+                has.setEndUserAccountId(x);
+                has.setParkingBillId(savedBill.getId());
+                return has;
+            }).collect(Collectors.toList());
+
+            havings.forEach(x -> log.info("savedBills {} end-users {} has parking-bills {}", savedBill.getBillTimeId(), x.getEndUserAccountId(), x.getParkingBillId()));
+            mongoTemplate.insert(havings, EndUserHasParkingBill.class);
+        }
     }
 }

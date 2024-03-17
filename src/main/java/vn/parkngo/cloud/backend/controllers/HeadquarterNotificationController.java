@@ -6,6 +6,7 @@ import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
@@ -15,8 +16,8 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KNotification;
 import vn.parkngo.cloud.backend.models.Notification;
-import vn.parkngo.cloud.backend.models.QNotification;
 import vn.parkngo.cloud.backend.models.UpdateNotification;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleNotificationRepository;
@@ -27,6 +28,8 @@ import javax.validation.Valid;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api/headquarters")
@@ -180,9 +183,10 @@ public class HeadquarterNotificationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId
     ) throws SafeException {
-        Notification notification = simpleNotificationRepository
-                .findOne(QNotification.notification.headquarterId.eq(headquarterId).and(QNotification.notification.id.eq(notificationId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId)));
+        Notification notification = mongoTemplate.findOne(new Query(
+                Criteria.where(KNotification.headquarterId).is(headquarterId).and(KNotification.id).is(notificationId)
+        ), Notification.class);
+        if (isNull(notification)) throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         return ResponseEntity.ok(BaseResponse.success(notification));
     }
 
@@ -191,9 +195,10 @@ public class HeadquarterNotificationController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId
     ) throws SafeException {
-        Notification notification = simpleNotificationRepository
-                .findOne(QNotification.notification.id.eq(notificationId).and(QNotification.notification.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId)));
+        Notification notification = mongoTemplate.findOne(new Query(
+                Criteria.where(KNotification.headquarterId).is(headquarterId).and(KNotification.id).is(notificationId)
+        ), Notification.class);
+        if (isNull(notification)) throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         simpleNotificationRepository.delete(notification);
         return ResponseEntity.ok(BaseResponse.success(notification));
     }

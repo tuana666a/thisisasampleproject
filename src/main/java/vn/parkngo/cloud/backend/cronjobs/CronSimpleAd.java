@@ -40,11 +40,13 @@ public class CronSimpleAd {
     private @Autowired SimpleEndUserSimpleAdRepository simpleEndUserSimpleAdRepository;
 
     @Scheduled(cron = "0 * * * * *") // every minute
-    public void notifyEndUsers() {
-        Iterable<SimpleAd> i = simpleSimpleAdRepository.findAll(QSimpleAd.simpleAd.startAt.lt(System.currentTimeMillis())
-                .and(QSimpleAd.simpleAd.alreadyNotifiedEndUser.isFalse())
-                .and(QSimpleAd.simpleAd.notifyEndUser.isTrue()));
-        for (SimpleAd simpleAd : i) {
+    public void notifySimpleAdToEndUser() {
+        List<SimpleAd> simpleAds = mongoTemplate.find(new Query(
+                Criteria.where(KSimpleAd.startAt).lt(System.currentTimeMillis())
+                        .and(KSimpleAd.alreadyNotifiedEndUser).is(false)
+                        .and(KSimpleAd.notifyEndUser).is(true)
+        ), SimpleAd.class);
+        for (SimpleAd simpleAd : simpleAds) {
             simpleAd.setAlreadyNotifiedEndUser(true);
             simpleSimpleAdRepository.save(simpleAd);
             rabbitTemplate.convertAndSend(QueueName.NOTIFY_ONE_SIMPLE_AD, simpleAd);
@@ -54,10 +56,12 @@ public class CronSimpleAd {
 
     @Scheduled(cron = "0 * * * * *") // every minute
     public void createEndUserSimpleAd() {
-        Iterable<SimpleAd> i = simpleSimpleAdRepository.findAll(QSimpleAd.simpleAd.startAt.lt(System.currentTimeMillis())
-                .and(QSimpleAd.simpleAd.endAt.gt(System.currentTimeMillis()))
-                .and(QSimpleAd.simpleAd.alreadyBroadcastToEndUser.isFalse()));
-        for (SimpleAd simpleAd : i) {
+        List<SimpleAd> simpleAds = mongoTemplate.find(new Query(
+                Criteria.where(KSimpleAd.startAt).lt(System.currentTimeMillis())
+                        .and(KSimpleAd.endAt).gt(System.currentTimeMillis())
+                        .and(KSimpleAd.alreadyBroadcastToEndUser).is(false)
+        ), SimpleAd.class);
+        for (SimpleAd simpleAd : simpleAds) {
             try {
                 String simpleAdId = simpleAd.getId();
                 String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse(""); // default all end user of headquarter

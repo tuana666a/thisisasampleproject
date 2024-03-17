@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.QTspDownstreamOpLogUserVehicleCheckpoint;
+import vn.parkngo.cloud.backend.models.KTspDownstreamOpLogUserVehicleCheckpoint;
 import vn.parkngo.cloud.backend.models.TspDownstreamOpLogUserVehicle;
 import vn.parkngo.cloud.backend.models.TspDownstreamOpLogUserVehicleCheckpoint;
 import vn.parkngo.cloud.backend.models.UpdateTspDownstreamOpLogUserVehicle;
@@ -22,6 +22,8 @@ import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.utils.C;
 
 import java.util.List;
+
+import static java.util.Objects.isNull;
 
 @Getter
 @Setter
@@ -68,15 +70,15 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
                 TspDownstreamOpLogUserVehicle.class
         );
         // TODO: optimize as updating checkpoint will be async
-        TspDownstreamOpLogUserVehicleCheckpoint checkpoint = simpleTspDownstreamOpLogUserVehicleCheckpointRepository
-                .findOne(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.parkingStationId.eq(parkingStationId)
-                        .and(QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint.softwareAccountId.eq(accountId)))
-                .orElseGet(() -> {
-                    TspDownstreamOpLogUserVehicleCheckpoint c = new TspDownstreamOpLogUserVehicleCheckpoint();
-                    c.setParkingStationId(parkingStationId);
-                    c.setSoftwareAccountId(accountId);
-                    return c;
-                });
+        TspDownstreamOpLogUserVehicleCheckpoint checkpoint = mongoTemplate.findOne(new Query(
+                Criteria.where(KTspDownstreamOpLogUserVehicleCheckpoint.parkingStationId).is(parkingStationId)
+                        .and(KTspDownstreamOpLogUserVehicleCheckpoint.softwareAccountId).is(accountId)
+        ), TspDownstreamOpLogUserVehicleCheckpoint.class);
+        if (isNull(checkpoint)) {
+            checkpoint = new TspDownstreamOpLogUserVehicleCheckpoint();
+            checkpoint.setParkingStationId(parkingStationId);
+            checkpoint.setSoftwareAccountId(accountId);
+        }
         if (opLogId.compareTo(checkpoint.getOpLogId()) > 0) {
             checkpoint.setOpLogId(opLogId);
             simpleTspDownstreamOpLogUserVehicleCheckpointRepository.save(checkpoint);
@@ -90,10 +92,13 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
-        QTspDownstreamOpLogUserVehicleCheckpoint q = QTspDownstreamOpLogUserVehicleCheckpoint.tspDownstreamOpLogUserVehicleCheckpoint;
-        TspDownstreamOpLogUserVehicleCheckpoint checkpoint = simpleTspDownstreamOpLogUserVehicleCheckpointRepository
-                .findOne(q.softwareAccountId.eq(accountId).and(q.parkingStationId.eq(parkingStationId)))
-                .orElse(new TspDownstreamOpLogUserVehicleCheckpoint());
+        TspDownstreamOpLogUserVehicleCheckpoint checkpoint = mongoTemplate.findOne(new Query(
+                Criteria.where(KTspDownstreamOpLogUserVehicleCheckpoint.parkingStationId).is(parkingStationId)
+                        .and(KTspDownstreamOpLogUserVehicleCheckpoint.softwareAccountId).is(accountId)
+        ), TspDownstreamOpLogUserVehicleCheckpoint.class);
+        if (isNull(checkpoint)) {
+            checkpoint = new TspDownstreamOpLogUserVehicleCheckpoint();
+        }
         return ResponseEntity.ok(BaseResponse.success(checkpoint));
     }
 }

@@ -4,6 +4,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.ParkingBillStatus;
@@ -33,13 +36,20 @@ public class CronNotifyUnpaidParkingBill {
 
     @Autowired
     private RabbitTemplate rabbitTemplate;
+    private @Autowired MongoTemplate mongoTemplate;
 
     @Scheduled(cron = "0 0 8 14 * *") // every 14th of the month at 5:00 p.m
     public void notifyEndUsers() {
-        for (ParkingBill bill : simpleParkingBillRepository.findAll(QParkingBill.parkingBill.status.eq(ParkingBillStatus.UNPAID))) {
+        List<ParkingBill> bills = mongoTemplate.find(new Query(
+                Criteria.where(KParkingBill.status).is(ParkingBillStatus.UNPAID)
+        ), ParkingBill.class);
+        for (ParkingBill bill : bills) {
+            String billId = bill.getId();
             List<EndUserNotification> notifications = new LinkedList<>();
-            QEndUserHasParkingBill q = QEndUserHasParkingBill.endUserHasParkingBill;
-            for (EndUserHasParkingBill has : simpleEndUserHasParkingBillRepository.findAll(q.parkingBillId.eq(bill.getId()))) {
+            List<EndUserHasParkingBill> havings = mongoTemplate.find(new Query(
+                    Criteria.where(KEndUserHasParkingBill.parkingBillId).is(billId)
+            ), EndUserHasParkingBill.class);
+            for (EndUserHasParkingBill has : havings) {
                 EndUserNotification endUserNotification = new EndUserNotification();
                 endUserNotification.setEndUserAccountId(has.getEndUserAccountId());
                 endUserNotification.setTitle("Unpaid Bill"); // TODO get from settings by locale

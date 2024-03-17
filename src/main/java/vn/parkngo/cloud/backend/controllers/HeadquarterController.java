@@ -66,7 +66,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<CreateHeadquarterRequest> bodies
     ) throws SafeException {
-        // TODO: check permission
+        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters());
         List<Headquarter> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
@@ -76,7 +76,7 @@ public class HeadquarterController {
                 headquarter.setAddress(body.getAddress());
 
                 String code = Optional.ofNullable(body.getCode()).orElseGet(() -> UUID.randomUUID().toString());
-                if (simpleHeadquarterRepository.exists(QHeadquarter.headquarter.code.eq(code))) {
+                if (mongoTemplate.exists(new Query(Criteria.where(KHeadquarter.code).is(code)), Headquarter.class)) {
                     throw new ExistedException(NS.builder().headquarters().codes(code));
                 }
                 headquarter.setCode(code);

@@ -5,6 +5,7 @@ import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -21,6 +22,8 @@ import vn.parkngo.cloud.backend.repositories.SimpleVIP_QRRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 
 import java.util.List;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api/parking-stations")
@@ -97,9 +100,10 @@ public class ParkingStationVipQrController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("vipQrId") String vipQrId
     ) throws SafeException {
-        VIP_QR vipQr = simpleVIPQrRepository
-                .findOne(QVIP_QR.vIP_QR.parkingStationId.eq(parkingStationId).and(QVIP_QR.vIP_QR.id.eq(vipQrId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).vipQrs(vipQrId)));
+        VIP_QR vipQr = mongoTemplate.findOne(new Query(
+                Criteria.where(KVIP_QR.parkingStationId).is(parkingStationId).and(KVIP_QR.id).is(vipQrId)
+        ), VIP_QR.class);
+        if (isNull(vipQr)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).vipQrs(vipQrId));
         simpleVIPQrRepository.delete(vipQr);
         return ResponseEntity.ok(BaseResponse.success(vipQr));
     }

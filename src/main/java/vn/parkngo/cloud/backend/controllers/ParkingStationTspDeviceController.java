@@ -10,6 +10,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
@@ -21,7 +22,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.QTspParkingStationDevice;
+import vn.parkngo.cloud.backend.models.KTspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.TspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.UpdateTspParkingStationDevice;
 import vn.parkngo.cloud.backend.payloads.*;
@@ -35,10 +36,11 @@ import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api/parking-stations")
@@ -191,10 +193,10 @@ public class ParkingStationTspDeviceController {
             throw new NoFileUploadException("file");
         }
 
-        QTspParkingStationDevice q = QTspParkingStationDevice.tspParkingStationDevice;
-        TspParkingStationDevice device = simpleTspParkingStationDeviceRepository
-                .findOne(q.id.eq(deviceId).and(q.parking_station_id.eq(parkingStationId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).tspParkingDevices(deviceId)));
+        TspParkingStationDevice device = mongoTemplate.findOne(new Query(
+                Criteria.where(KTspParkingStationDevice.id).is(deviceId).and(KTspParkingStationDevice.parking_station_id).is(parkingStationId)
+        ), TspParkingStationDevice.class);
+        if (isNull(device)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspParkingDevices(deviceId));
 
         String filename = NS.builder().tspParkingDevices(deviceId).build() + "/image";
         Document metadata = new Document();
@@ -210,28 +212,17 @@ public class ParkingStationTspDeviceController {
     }
 
     @DeleteMapping("/{parkingStationId}/tsp/devices/ids")
-    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
+    public ResponseEntity<BaseResponse<?>> deleteByIds(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
         simpleTspParkingStationDeviceRepository.deleteAll(simpleTspParkingStationDeviceRepository.findAllById(ids));
-
-        QTspParkingStationDevice q = QTspParkingStationDevice.tspParkingStationDevice;
-        List<TspParkingStationDevice> toBeDeleted = new LinkedList<>();
-        List<BaseResponse<?>> responses = ids.stream().map(id -> {
-            try {
-                TspParkingStationDevice device = simpleTspParkingStationDeviceRepository
-                        .findOne(q.id.eq(id).and(q.parking_station_id.eq(parkingStationId)))
-                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).tspParkingDevices(id)));
-                toBeDeleted.add(device);
-                return BaseResponse.success();
-            } catch (SafeException e) {
-                return e.toResponse();
-            }
-        }).collect(Collectors.toList());
-
-        simpleTspParkingStationDeviceRepository.deleteAll(toBeDeleted);
-        return ResponseEntity.ok(BaseResponse.success(responses));
+        List<TspParkingStationDevice> devices = mongoTemplate.find(new Query(
+                Criteria.where(KTspParkingStationDevice.parking_station_id).is(parkingStationId)
+                        .and(KTspParkingStationDevice.id).in(ids)
+        ), TspParkingStationDevice.class);
+        simpleTspParkingStationDeviceRepository.deleteAll(devices);
+        return ResponseEntity.ok(BaseResponse.success());
     }
 
 }

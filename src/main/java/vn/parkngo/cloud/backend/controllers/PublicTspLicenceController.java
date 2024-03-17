@@ -9,7 +9,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.TspLicenseActivatedException;
-import vn.parkngo.cloud.backend.models.QTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
 import vn.parkngo.cloud.backend.payloads.ActivateTspLicenseRequest;
 import vn.parkngo.cloud.backend.payloads.ActivateTspLicenseResponse;
@@ -66,8 +65,7 @@ public class PublicTspLicenceController {
     @GetMapping("/tsp-licenses/{tspLicenseId}/token")
     public ResponseEntity<BaseResponse<String>> getToken(
             @PathVariable("tspLicenseId") String tspLicenseId
-    ) throws SafeException, JsonProcessingException {
-        QTspLicense q = QTspLicense.tspLicense;
+    ) throws SafeException {
         TspLicense tspLicense = simpleTspLicenseRepository.findById(tspLicenseId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().tspLicenses(tspLicenseId)));
         String token = tspLicense.getToken();

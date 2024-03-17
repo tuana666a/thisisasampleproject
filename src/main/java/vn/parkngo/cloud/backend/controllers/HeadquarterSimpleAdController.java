@@ -22,7 +22,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.QSimpleAd;
+import vn.parkngo.cloud.backend.models.KSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
 import vn.parkngo.cloud.backend.models.UpdateSimpleAd;
 import vn.parkngo.cloud.backend.payloads.*;
@@ -34,6 +34,8 @@ import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 import javax.validation.Valid;
 import java.util.LinkedList;
 import java.util.List;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api/headquarters")
@@ -129,9 +131,10 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId).and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId)));
+        SimpleAd simpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KSimpleAd.headquarterId).is(headquarterId).and(KSimpleAd.id).is(simpleAdId)
+        ), SimpleAd.class);
+        if (isNull(simpleAd)) throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
         return ResponseEntity.ok(BaseResponse.success(simpleAd));
     }
 
@@ -187,9 +190,10 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId).and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId)));
+        SimpleAd simpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KSimpleAd.headquarterId).is(headquarterId).and(KSimpleAd.id).is(simpleAdId)
+        ), SimpleAd.class);
+        if (isNull(simpleAd)) throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
 
         ObjectId fileId = simpleAd.getPreviewImageFileId();
 
@@ -216,9 +220,10 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId).and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId)));
+        SimpleAd simpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KSimpleAd.headquarterId).is(headquarterId).and(KSimpleAd.id).is(simpleAdId)
+        ), SimpleAd.class);
+        if (isNull(simpleAd)) throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
 
         ObjectId fileId = simpleAd.getIconFileId();
 
@@ -245,9 +250,10 @@ public class HeadquarterSimpleAdController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.id.eq(simpleAdId).and(QSimpleAd.simpleAd.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId)));
+        SimpleAd simpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KSimpleAd.headquarterId).is(headquarterId).and(KSimpleAd.id).is(simpleAdId)
+        ), SimpleAd.class);
+        if (isNull(simpleAd)) throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
         simpleSimpleAdRepository.delete(simpleAd);
         return ResponseEntity.ok(BaseResponse.success(simpleAd));
     }

@@ -17,13 +17,12 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserAccount;
-import vn.parkngo.cloud.backend.models.QEndUserAccount;
+import vn.parkngo.cloud.backend.models.KEndUserAccount;
 import vn.parkngo.cloud.backend.models.UpdateEndUserAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateEndUserLevelRequest;
@@ -33,6 +32,8 @@ import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
 
 import java.util.List;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api/headquarters")
@@ -78,10 +79,10 @@ public class HeadquarterEndUserController {
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findOne(QEndUserAccount.endUserAccount.id.eq(endUserId)
-                        .and(QEndUserAccount.endUserAccount.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId)));
-        ObjectId fileId = endUserAccount.getCitizenIdCardFileId1();
+        EndUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KEndUserAccount.id).is(endUserId)
+                .and(KEndUserAccount.headquarterId).is(headquarterId)), EndUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId));
+        ObjectId fileId = account.getCitizenIdCardFileId1();
 
         if (fileId == null) {
             throw new FileIdIsNullException();
@@ -107,10 +108,10 @@ public class HeadquarterEndUserController {
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findOne(QEndUserAccount.endUserAccount.id.eq(endUserId)
-                        .and(QEndUserAccount.endUserAccount.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId)));
-        ObjectId fileId = endUserAccount.getCitizenIdCardFileId2();
+        EndUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KEndUserAccount.id).is(endUserId)
+                .and(KEndUserAccount.headquarterId).is(headquarterId)), EndUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId));
+        ObjectId fileId = account.getCitizenIdCardFileId2();
 
         if (fileId == null) {
             throw new FileIdIsNullException();
