@@ -22,17 +22,18 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
-import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
+import vn.parkngo.cloud.backend.models.RoleAssociation;
+import vn.parkngo.cloud.backend.models.UpdateHeadquarterUserAccount;
+import vn.parkngo.cloud.backend.models.UpdateRoleAssociation;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserPreferenceRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
-import vn.parkngo.cloud.backend.utils.HeadquarterUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
@@ -60,8 +61,6 @@ public class HeadquarterAccountController {
     @Autowired
     private GridFsTemplate gridFsTemplate;
 
-    @Autowired
-    private SimpleHeadquarterUserPreferenceRepository simpleHeadquarterUserPreferenceRepository;
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
@@ -179,24 +178,42 @@ public class HeadquarterAccountController {
     }
 
     @GetMapping("/headquarter-accounts/current/allow-page-codes")
+    // TODO: shouldn't use this api, use /headquarters/id/accounts/current/allow-page-codes instead
     public ResponseEntity<BaseResponse<String>> getCurrentAllowPageCodes() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        HeadquarterUserPreference preference = simpleHeadquarterUserPreferenceRepository.findOne(
-                QHeadquarterUserPreference.headquarterUserPreference.headquarterUserAccountId.eq(accountId)
-        ).orElseGet(() -> new HeadquarterUserPreference());
-        return ResponseEntity.ok(BaseResponse.success(preference.getAllowPageCodes()));
+        String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
+                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
+                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
+                .find();
+        if (roleAssociations.isEmpty()) {
+            return ResponseEntity.ok(BaseResponse.success(""));
+        }
+        RoleAssociation roleAssociation = roleAssociations.get(0);
+        return ResponseEntity.ok(BaseResponse.success(roleAssociation.getAllowPageCodes())
+                .message("shouldn't use this api, use GET /api/headquarters/{id}/accounts/current/allow-page-codes instead"));
     }
 
     @GetMapping("/headquarter-accounts/current/default-page-code")
     public ResponseEntity<BaseResponse<String>> getCurrentDefaultPageCode() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
-        QHeadquarterUserPreference q = QHeadquarterUserPreference.headquarterUserPreference;
-        HeadquarterUserPreference preference = simpleHeadquarterUserPreferenceRepository
-                .findOne(q.headquarterUserAccountId.eq(account.getId()))
-                .orElseGet(() -> HeadquarterUserPreferenceUtils.createWithAccountId(account.getId()));
-        return ResponseEntity.ok(BaseResponse.success(preference.getDefaultPageCode()));
+        String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
+                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
+                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
+                .find();
+        if (roleAssociations.isEmpty()) {
+            return ResponseEntity.ok(BaseResponse.success(""));
+        }
+        RoleAssociation roleAssociation = roleAssociations.get(0);
+        return ResponseEntity.ok(BaseResponse.success(roleAssociation.getDefaultPageCode())
+                .message("shouldn't use this api, use GET /api/headquarters/{id}/accounts/current/allow-page-codes instead"));
     }
 
     @PutMapping("/headquarter-accounts/current/default-page-code")
@@ -204,14 +221,29 @@ public class HeadquarterAccountController {
             @RequestBody StringValueRequest body
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findById(accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarterUsers(accountId)));
-        mongoTemplate.upsert(
-                new Query(Criteria.where(UpdateHeadquarterUserPreference.headquarterUserAccountId).is(accountId)),
-                UpdateHeadquarterUserPreference.defaultPageCode(body.getValue()),
-                HeadquarterUserPreference.class
-        );
-        return ResponseEntity.ok(BaseResponse.success(body.getValue()));
+        String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        String defaultPageCode = body.getValue();
+        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
+                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
+                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
+                .find();
+        if (roleAssociations.isEmpty()) {
+            RoleAssociation roleAssociation = new RoleAssociation();
+            roleAssociation.setAccountNameSpace(accountNameSpace);
+            roleAssociation.setResourceNameSpace(resourceNameSpace);
+            roleAssociation.setResourceType(NS.create().headquarters().build());
+            roleAssociation.setRoleName("Guest");
+            roleAssociation.setDefaultPageCode(defaultPageCode);
+            mongoTemplate.save(roleAssociation);
+            return ResponseEntity.ok(BaseResponse.success(defaultPageCode));
+        }
+        RoleAssociation roleAssociation = roleAssociations.get(0);
+        roleAssociation.setDefaultPageCode(defaultPageCode);
+        mongoTemplate.save(roleAssociation);
+        return ResponseEntity.ok(BaseResponse.success(defaultPageCode));
     }
 
     @PutMapping("/headquarter-accounts/current/password")
@@ -433,20 +465,35 @@ public class HeadquarterAccountController {
     }
 
     @PutMapping("/headquarters/{headquarterId}/accounts/{accountId}/allow-page-codes")
-    public ResponseEntity<BaseResponse<?>> updateAllowPageCodes(
+    public ResponseEntity<BaseResponse<String>> updateAllowPageCodes(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody StringValueRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
-        simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterId, accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(accountId)));
-        mongoTemplate.upsert(
-                new Query(Criteria.where(UpdateHeadquarterUserPreference.headquarterUserAccountId).is(accountId)),
-                UpdateHeadquarterUserPreference.allowPageCodes(body.getValue()),
-                HeadquarterUserPreference.class
-        );
-        return ResponseEntity.ok(BaseResponse.success());
+        String accountNameSpace = NS.create().headquarterUsers(accountId).build();
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        String allowPageCodes = body.getValue();
+        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
+                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
+                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
+                .find();
+        if (roleAssociations.isEmpty()) {
+            RoleAssociation roleAssociation = new RoleAssociation();
+            roleAssociation.setAccountNameSpace(accountNameSpace);
+            roleAssociation.setResourceNameSpace(resourceNameSpace);
+            roleAssociation.setResourceType(NS.create().headquarters().build());
+            roleAssociation.setRoleName("Guest");
+            roleAssociation.setAllowPageCodes(allowPageCodes);
+            mongoTemplate.save(roleAssociation);
+            return ResponseEntity.ok(BaseResponse.success(allowPageCodes));
+        }
+        RoleAssociation roleAssociation = roleAssociations.get(0);
+        roleAssociation.setAllowPageCodes(allowPageCodes);
+        mongoTemplate.save(roleAssociation);
+        return ResponseEntity.ok(BaseResponse.success(allowPageCodes));
     }
 
     @GetMapping("/headquarters/{headquarterId}/accounts/{accountId}/allow-page-codes")
@@ -455,12 +502,19 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
-        simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterId, accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(accountId)));
-        HeadquarterUserPreference preference = simpleHeadquarterUserPreferenceRepository.findOne(
-                QHeadquarterUserPreference.headquarterUserPreference.headquarterUserAccountId.eq(accountId)
-        ).orElseGet(() -> new HeadquarterUserPreference());
-        return ResponseEntity.ok(BaseResponse.success(preference.getAllowPageCodes()));
+        String accountNameSpace = NS.create().headquarterUsers(accountId).build();
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
+                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
+                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
+                .find();
+        if (roleAssociations.isEmpty()) {
+            return ResponseEntity.ok(BaseResponse.success(""));
+        }
+        RoleAssociation roleAssociation = roleAssociations.get(0);
+        return ResponseEntity.ok(BaseResponse.success(roleAssociation.getAllowPageCodes()));
     }
 
     @PutMapping("/headquarters/{headquarterId}/accounts/{accountId}/default-page-code")
@@ -470,13 +524,29 @@ public class HeadquarterAccountController {
             @RequestBody StringValueRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
-        simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterId, accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(accountId)));
-        mongoTemplate.upsert(new Query(Criteria.where(UpdateHeadquarterUserPreference.headquarterUserAccountId).is(accountId)),
-                UpdateHeadquarterUserPreference.defaultPageCode(body.getValue()),
-                HeadquarterUserPreference.class
-        );
-        return ResponseEntity.ok(BaseResponse.success(body.getValue()));
+        String accountNameSpace = NS.create().headquarterUsers(accountId).build();
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        String defaultPageCode = body.getValue();
+        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
+                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
+                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
+                .find();
+        if (roleAssociations.isEmpty()) {
+            RoleAssociation roleAssociation = new RoleAssociation();
+            roleAssociation.setAccountNameSpace(accountNameSpace);
+            roleAssociation.setResourceNameSpace(resourceNameSpace);
+            roleAssociation.setResourceType(NS.create().headquarters().build());
+            roleAssociation.setRoleName("Guest");
+            roleAssociation.setDefaultPageCode(defaultPageCode);
+            mongoTemplate.save(roleAssociation);
+            return ResponseEntity.ok(BaseResponse.success(defaultPageCode));
+        }
+        RoleAssociation roleAssociation = roleAssociations.get(0);
+        roleAssociation.setDefaultPageCode(defaultPageCode);
+        mongoTemplate.save(roleAssociation);
+        return ResponseEntity.ok(BaseResponse.success(defaultPageCode));
     }
 
     @GetMapping("/headquarters/{headquarterId}/accounts/{accountId}/default-page-code")
@@ -485,13 +555,19 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
-        HeadquarterUserAccount existAccount = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterId, accountId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).accounts(accountId)));
-        QHeadquarterUserPreference q = QHeadquarterUserPreference.headquarterUserPreference;
-        HeadquarterUserPreference preference = simpleHeadquarterUserPreferenceRepository
-                .findOne(q.headquarterUserAccountId.eq(existAccount.getId()))
-                .orElseGet(() -> HeadquarterUserPreferenceUtils.createWithAccountId(existAccount.getId()));
-        return ResponseEntity.ok(BaseResponse.success(preference.getDefaultPageCode()));
+        String accountNameSpace = NS.create().headquarterUsers(accountId).build();
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.create().headquarterUsers(accountId));
+        String resourceNameSpace = NS.create().headquarters(account.getHeadquarterId()).build();
+        List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
+                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, accountNameSpace)
+                .addCriteriaPart(UpdateRoleAssociation.resourceNameSpace, Config.EQ, resourceNameSpace)
+                .find();
+        if (roleAssociations.isEmpty()) {
+            return ResponseEntity.ok(BaseResponse.success(""));
+        }
+        RoleAssociation roleAssociation = roleAssociations.get(0);
+        return ResponseEntity.ok(BaseResponse.success(roleAssociation.getDefaultPageCode()));
     }
 
     @DeleteMapping("/headquarters/{headquarterId}/accounts/{accountId}")

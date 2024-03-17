@@ -7,8 +7,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
 
-import java.util.List;
-
 @Getter
 @Setter
 @Document(collection = "roleAssociation")
@@ -18,12 +16,11 @@ public class RoleAssociation {
     @Id
     private String id;
     private String accountNameSpace;
-    private String headquarterId;
-    private String parkingStationId;
     private String resourceNameSpace;
     private String resourceType;
     private String roleName;
-    private String allowPageCodes; // TODO: soon
+    private String allowPageCodes;
+    private String defaultPageCode;
 
     public RoleAssociation() {
         this.id = genId();
