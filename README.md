@@ -59,7 +59,7 @@ db.createUser(
 
 ## create indexes
 
-see [scripts/resync_db_indexes.js](resync_db_indexes.js)
+see [scripts/resync_db_indexes.js](scripts/resync_db_indexes.js)
 
 ## message queue
 
