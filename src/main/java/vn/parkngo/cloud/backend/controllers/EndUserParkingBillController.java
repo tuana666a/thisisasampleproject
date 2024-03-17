@@ -55,8 +55,7 @@ public class EndUserParkingBillController {
     public ResponseEntity<BaseResponse<String>> payBill(
             @PathVariable("billId") String billId
     ) throws SafeException {
-        Principal token = AuthService.getCurrentPrincipal();
-        String accountId = token.getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         if (!simpleEndUserHasParkingBillRepository.existsByEndUserAccountIdAndParkingBillId(billId, accountId)) {
             throw new ParkingBillNotBelongToEndUserException(billId, accountId);
@@ -86,8 +85,7 @@ public class EndUserParkingBillController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        Principal token = AuthService.getCurrentPrincipal();
-        String accountId = token.getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 

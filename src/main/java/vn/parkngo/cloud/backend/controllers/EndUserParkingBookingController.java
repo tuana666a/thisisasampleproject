@@ -102,8 +102,7 @@ public class EndUserParkingBookingController {
 
     @GetMapping("/current/bookings")
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> findCurrentBookings() throws SafeException {
-        Principal token = AuthService.getCurrentPrincipal();
-        String accountId = token.getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<ParkingBooking> bookings = simpleParkingBookingRepository.findByEndUserAccountId(accountId);
         return ResponseEntity.ok(BaseResponse.success(bookings));
     }

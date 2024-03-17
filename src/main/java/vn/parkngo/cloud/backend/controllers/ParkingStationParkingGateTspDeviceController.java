@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.QTspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.TspParkingStationDevice;
@@ -10,7 +11,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateTspParkingStationDeviceRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleTspParkingStationDeviceRepository;
-import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.services.AuthService;
 
 import javax.validation.Valid;
@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 public class ParkingStationParkingGateTspDeviceController {
     @Autowired
     private SimpleTspParkingStationDeviceRepository simpleTspParkingStationDeviceRepository;
+    private @Autowired AuthService authService;
 
     @GetMapping("/{parkingStationId}/parking-gates/{parkingGateId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> findAll(
@@ -41,7 +42,7 @@ public class ParkingStationParkingGateTspDeviceController {
             @PathVariable("parkingGateId") String parkingGateId,
             @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
-        Principal token = AuthService.getCurrentPrincipal();
+        authService.hasRoleLvGteActionLv("Post", NS.create().parkingStations(parkingStationId));
         List<TspParkingStationDevice> devices = bodies.getData()
                 .stream()
                 .map(x -> {

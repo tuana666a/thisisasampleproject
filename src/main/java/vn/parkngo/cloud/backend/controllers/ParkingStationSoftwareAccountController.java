@@ -43,12 +43,12 @@ public class ParkingStationSoftwareAccountController {
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
     private @Autowired MongoTemplate mongoTemplate;
+    private @Autowired AuthService authService;
 
     @GetMapping("/software-accounts/current")
     public ResponseEntity<BaseResponse<SoftwareAccount>> getCurrent() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        String softwareAccountId = accountId;
-        SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findById(softwareAccountId)
+        SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.create().softwareAccounts(accountId)));
         return ResponseEntity.ok(BaseResponse.success(softwareAccount));
     }
@@ -82,7 +82,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
 
         SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
@@ -95,7 +95,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         Query q = new Query(C.id(softwareAccountId).and(UpdateSoftwareAccount.parkingStationId).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateSoftwareAccount.apiKey(UUID.randomUUID().toString()), SoftwareAccount.class);
         if (updateResult.getMatchedCount() == 0) {
@@ -109,8 +109,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException, JsonProcessingException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
-
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
         SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
         Principal principal = new Principal();
@@ -150,8 +149,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
-
+        authService.hasRoleLvGteActionLv("Delete", NS.create().parkingStations(parkingStationId));
         List<SoftwareAccount> toBeDeleted = new LinkedList<>();
 
         List<BaseResponse<?>> responses = ids.stream().map(id -> {

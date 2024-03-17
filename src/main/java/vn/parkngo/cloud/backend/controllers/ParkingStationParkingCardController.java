@@ -65,12 +65,14 @@ public class ParkingStationParkingCardController {
 
     @Autowired
     private RabbitTemplate rabbitTemplate;
+    private @Autowired AuthService authService;
 
     @PostMapping("/{parkingStationId}/parking-cards")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Post", NS.create().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
 
@@ -130,6 +132,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateParkingCardWithIdRequest> bodies
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         String headquarterId = parkingStation.getHeadquarterId();
@@ -167,7 +170,7 @@ public class ParkingStationParkingCardController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         Opts opts = new Opts();
@@ -271,7 +274,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("Put", NS.create().parkingStations(parkingStationId));
 
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
@@ -335,7 +338,7 @@ public class ParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("Delete", NS.create().parkingStations(parkingStationId));
 
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingCards(parkingCardId)));

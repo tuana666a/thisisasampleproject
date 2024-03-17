@@ -45,6 +45,7 @@ public class ParkingStationParkingSessionController {
 
     @Autowired
     private GridFsTemplate gridFsTemplate;
+    private @Autowired AuthService authService;
 
     @GetMapping("/{parkingStationId}/parking-sessions")
     public ResponseEntity<BaseResponse<List<ParkingSession>>> find(
@@ -55,7 +56,7 @@ public class ParkingStationParkingSessionController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;

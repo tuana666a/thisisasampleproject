@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStationDailyParkingCardUsageReport;
 import vn.parkngo.cloud.backend.models.UpdateParkingStationDailyParkingCardUsageReport;
@@ -32,12 +33,14 @@ public class ParkingStationDailyParkingCardUsageReportController {
 
     @Autowired
     private MongoTemplate mongoTemplate;
+    private @Autowired AuthService authService;
 
     @PostMapping("/{parkingStationId}/daily-parking-card-usage-report")
     public ResponseEntity<BaseResponse<?>> createReport(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateParkingCardUsageReportRequest body
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Post", NS.create().parkingStations(parkingStationId));
         ParkingStationDailyParkingCardUsageReport report = new ParkingStationDailyParkingCardUsageReport();
         report.setParkingStationId(parkingStationId);
         report.setTotalDailyParkingCardsUsage(body.getTotalDailyParkingCardsUsage());
@@ -57,7 +60,7 @@ public class ParkingStationDailyParkingCardUsageReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;

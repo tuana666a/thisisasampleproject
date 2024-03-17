@@ -32,11 +32,11 @@ public class HeadquarterAccountAuthController {
 
     @GetMapping("/headquarter-accounts/{accountId}/role-associations")
     public ResponseEntity<BaseResponse<List<RoleAssociation>>> getRoleAssociations(
-            @PathVariable("accountId") String otherAccountId
+            @PathVariable("accountId") String accountId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.create().headquarterUsers());
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, NS.create().headquarterUsers(otherAccountId).build())
+                .addCriteriaPart(UpdateRoleAssociation.accountNameSpace, Config.EQ, NS.create().headquarterUsers(accountId).build())
                 .find();
         return ResponseEntity.ok(BaseResponse.success(roleAssociations));
     }

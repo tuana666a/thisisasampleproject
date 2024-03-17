@@ -60,39 +60,34 @@ public class EndUserController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
-    @PutMapping("/{otherAccountId}")
+    @PutMapping("/{accountId}")
     public ResponseEntity<BaseResponse<Long>> update(
-            @PathVariable("otherAccountId") String otherAccountId,
+            @PathVariable("accountId") String accountId,
             @Valid @RequestBody UpdateEndUserRequest body
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
-
-        if (!otherAccountId.equals(accountId)) {
-            throw new ForbiddenException("ACCESS_OTHER_ACCOUNT");
-        }
-
+        authService.hasRoleLvGteActionLv("Put", NS.create().endUsers());
         Update update = new Update();
         UpdateEndUserAccount.address(body.getAddress());
         UpdateEndUserAccount.name(body.getName());
         UpdateEndUserAccount.fullName(body.getFullName());
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(otherAccountId), update, EndUserAccount.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId), update, EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(otherAccountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
-    @PutMapping("/{otherAccountId}/headquarter-id")
+    @PutMapping("/{accountId}/headquarter-id")
     public ResponseEntity<BaseResponse<Long>> setHeadquarterId(
-            @PathVariable("otherAccountId") String otherAccountId,
+            @PathVariable("accountId") String accountId,
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
-        // TODO check privilege
+        authService.hasRoleLvGteActionLv("Put", NS.create().endUsers());
         String headquarterId = body.getHeadquarterId();
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(otherAccountId),
+        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(accountId),
                 UpdateEndUserAccount.headquarterId(headquarterId),
                 EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(otherAccountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.create().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
@@ -396,8 +391,7 @@ public class EndUserController {
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> updateParkingVehicles(
             @Valid @RequestBody UpdateEndUserPreferenceParkingVehiclesRequest body
     ) throws SafeException {
-        Principal token = AuthService.getCurrentPrincipal();
-        String accountId = token.getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountId));
@@ -411,8 +405,7 @@ public class EndUserController {
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> createParkingVehicles(
             @Valid @RequestBody CreateParkingVehicleRequest body
     ) throws SafeException {
-        Principal token = AuthService.getCurrentPrincipal();
-        String accountId = token.getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountId));
@@ -431,8 +424,7 @@ public class EndUserController {
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> updateLanguage(
             @Valid @RequestBody UpdateLanguageRequest body
     ) throws SafeException {
-        Principal token = AuthService.getCurrentPrincipal();
-        String accountId = token.getAccountId();
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountId)
                 .orElse(EndUserPreferenceUtils.createWithAccountId(accountId));

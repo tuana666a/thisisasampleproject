@@ -9,6 +9,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.UpdateParkingStation;
@@ -27,6 +28,7 @@ public class StandaloneParkingStationController {
 
     @Autowired
     private MongoTemplate mongoTemplate;
+    private @Autowired AuthService authService;
 
     @GetMapping()
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
@@ -36,7 +38,7 @@ public class StandaloneParkingStationController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("List", NS.create().parkingStations());
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 

@@ -117,8 +117,7 @@ public class HeadquarterController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
-        // TODO: check permissions
+        authService.hasRoleLvGteActionLv("List", NS.create().headquarters());
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<Headquarter> headquarters = new QueryExecutor<>(mongoTemplate, Headquarter.class)
@@ -308,7 +307,6 @@ public class HeadquarterController {
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<HeadquarterLinking> linkings = simpleHeadquarterLinkingRepository.findById1(headquarterId);
         linkings.addAll(simpleHeadquarterLinkingRepository.findById2(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(linkings));
@@ -319,7 +317,6 @@ public class HeadquarterController {
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<Headquarter> headquarters = headquarterService.findLinkingHeadquarters(headquarterId);
         return ResponseEntity.ok(BaseResponse.success(headquarters));
     }

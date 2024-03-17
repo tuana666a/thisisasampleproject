@@ -49,12 +49,15 @@ public class ParkingStationParkingHistoryController {
 
     @Autowired
     private GridFsTemplate gridFsTemplate;
+    private @Autowired AuthService authService;
+
 
     @PostMapping("/{parkingStationId}/parking-histories")
     public ResponseEntity<BaseResponse<?>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateParkingHistoryRequest> bodies
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Post", NS.create().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
         List<ParkingHistory> parkingHistories = new LinkedList<>();
@@ -104,7 +107,7 @@ public class ParkingStationParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -125,6 +128,7 @@ public class ParkingStationParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.create().parkingStations(parkingStationId));
         ParkingHistory parkingHistory = simpleParkingHistoryRepository
                 .findOne(QParkingHistory.parkingHistory.parkingStationId.eq(parkingStationId).and(QParkingHistory.parkingHistory.id.eq(parkingHistoryId)))
                 .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingHistoryId)));

@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.UsernameTakenException;
 import vn.parkngo.cloud.backend.models.SystemAccount;
@@ -28,13 +29,13 @@ import java.util.stream.Collectors;
 public class SystemAccountController {
     @Autowired
     private SimpleSystemAccountRepository simpleSystemAccountRepository;
-
+    private @Autowired AuthService authService;
 
     @PostMapping()
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<SignupWithUserNameAndPasswordRequest> bodies
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasRoleLvGteActionLv("Post", NS.create().systemUsers());
         List<SystemAccount> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
