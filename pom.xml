@@ -149,7 +149,7 @@
             <url>https://s01.oss.sonatype.org/content/repositories/snapshots</url>
         </repository>
         <repository>
-            <id>parkngo-public</id>
+            <id>parkngo-devops-nexus</id>
             <url>https://nexus.parkngo.vn/repository/maven-public/</url>
         </repository>
     </repositories>
