@@ -3,13 +3,13 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
+import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -21,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
 import vn.parkngo.cloud.backend.models.*;
@@ -35,6 +36,7 @@ import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Size;
 import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
@@ -340,7 +342,7 @@ public class HeadquarterAccountController {
     }
 
     @PostMapping("/headquarters/{headquarterId}/accounts")
-    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
+    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyAccounts(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateHeadquarterUserAccountRequest> bodies
     ) throws SafeException {
@@ -576,5 +578,82 @@ public class HeadquarterAccountController {
         simpleHeadquarterUserAccountRepository.deleteById(accountId);
 
         return ResponseEntity.ok(BaseResponse.success(account));
+    }
+
+    @GetMapping("/headquarter-accounts/{accountId}/role-associations")
+    public ResponseEntity<BaseResponse<List<RoleAssociation>>> getAccountRoleAssociations(
+            @PathVariable("accountId") String accountId
+    ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarterUsers());
+        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+        ), RoleAssociation.class);
+        return ResponseEntity.ok(BaseResponse.success(roleAssociations));
+    }
+
+    @GetMapping("/headquarter-accounts/current/role-associations")
+    public ResponseEntity<BaseResponse<List<RoleAssociation>>> getCurrentPermissions() throws SafeException {
+        String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+        ), RoleAssociation.class);
+        return ResponseEntity.ok(BaseResponse.success(roleAssociations));
+    }
+
+    @PostMapping("/headquarters/{headquarterId}/accounts/{accountId}/role")
+    public ResponseEntity<BaseResponse<?>> createRole(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("accountId") String accountId,
+            @Valid @RequestBody CreateRoleAssociationRequest body
+    ) throws SafeException {
+        if (!Cfg.hqAssignableRoleNames.contains(body.getRoleName())) {
+            return ResponseEntity.ok(BaseResponse.failed().message("role is not in allow list"));
+        }
+        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters(headquarterId));
+        RoleAssociation roleAssociation = new RoleAssociation();
+        roleAssociation.setAccountNameSpace(NS.builder().headquarterUsers(accountId).build());
+        roleAssociation.setRoleName(body.getRoleName());
+        roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
+        roleAssociation.setResourceType(NS.builder().headquarters().build());
+        return ResponseEntity.ok(BaseResponse.success(roleAssociation));
+    }
+
+    @PostMapping("/headquarters/{headquarterId}/role-associations")
+    public ResponseEntity<BaseResponse<?>> createManyRoleAssociations(
+            @PathVariable("headquarterId") String headquarterId,
+            @Valid @RequestBody ManyRequest<CreateRoleAssociationRequest> bodies
+    ) throws SafeException {
+        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters(headquarterId));
+        BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, RoleAssociation.class);
+        bodies.getData().forEach(body -> {
+            if (!Cfg.hqAssignableRoleNames.contains(body.getRoleName())) {
+                return;
+            }
+            RoleAssociation roleAssociation = new RoleAssociation();
+            roleAssociation.setAccountNameSpace(body.getAccountNameSpace());
+            roleAssociation.setRoleName(body.getRoleName()); // TODO limit which role name can be
+            roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
+            roleAssociation.setResourceType(NS.builder().headquarters().build());
+            bulkOps.insert(roleAssociation);
+        });
+        bulkOps.execute();
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @DeleteMapping("/headquarters/{headquarterId}/role-associations/ids")
+    public ResponseEntity<BaseResponse<?>> deleteManyByIds(
+            @PathVariable("headquarterId") String headquarterId,
+            @Valid @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
+    ) throws SafeException {
+        throw new NotImplementedException();
+    }
+
+    @DeleteMapping("/headquarters/{headquarterId}/role-associations/{id}")
+    public ResponseEntity<BaseResponse<?>> deleteOne(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("id") String id
+    ) throws SafeException {
+        throw new NotImplementedException();
     }
 }

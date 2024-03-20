@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
@@ -19,8 +18,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
+import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.KSimpleAd;
@@ -31,10 +32,13 @@ import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.UUID;
 
 import static java.util.Objects.isNull;
 
@@ -257,5 +261,55 @@ public class HeadquarterSimpleAdController {
         if (isNull(simpleAd)) throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
         simpleSimpleAdRepository.delete(simpleAd);
         return ResponseEntity.ok(BaseResponse.success(simpleAd));
+    }
+
+    @PostMapping("/{headquarterId}/simple-ads/media")
+    public ResponseEntity<BaseResponse<String>> uploadOne(
+            @PathVariable("headquarterId") String headquarterId,
+            @RequestParam("file") MultipartFile file
+    ) throws NoFileUploadException, IOException {
+        if (file == null) {
+            throw new NoFileUploadException("file");
+        }
+
+        String filename = UUID.randomUUID().toString();
+        Document metadata = new Document();
+        metadata.append("contentType", file.getContentType());
+        metadata.append("originalFileName", file.getOriginalFilename());
+        metadata.append("createdAt", System.currentTimeMillis());
+        ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
+
+        return ResponseEntity.ok(BaseResponse.success(fileId.toString()));
+    }
+
+    @DeleteMapping("/{headquarterId}/simple-ads/medias/{fileId}")
+    public ResponseEntity<BaseResponse<String>> deleteOne(
+            @PathVariable("fileId") String fileId
+    ) throws SafeException {
+        // TODO: check privilege
+        ObjectId fileObjectId = ObjectIdUtils.force(fileId);
+        gridFsTemplate.delete(Q.id(fileObjectId));
+        return ResponseEntity.ok(BaseResponse.success(fileObjectId.toString()));
+    }
+
+    @GetMapping("/{headquarterId}/simple-ads/medias/{fileId}")
+    public ResponseEntity<Resource> getById(
+            @PathVariable("fileId") String fileId
+    ) throws SafeException {
+        // TODO: check privilege
+        ObjectId fileObjectId = ObjectIdUtils.force(fileId);
+
+        GridFSFile file = gridFsTemplate.findOne(Q.id(fileObjectId));
+
+        if (file == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        GridFsResource resource = gridFsTemplate.getResource(file);
+        Document metadata = file.getMetadata();
+        return ResponseEntity.ok()
+                .contentLength(file.getLength())
+                .contentType(MediaType.valueOf(metadata == null ? "text/plain" : metadata.getString("contentType")))
+                .body(resource);
     }
 }

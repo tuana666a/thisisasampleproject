@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/end-users")
-public class EndUserEndUserTicketController {
+public class EndUserTicketController {
     @Autowired
     private MongoTemplate mongoTemplate;
 

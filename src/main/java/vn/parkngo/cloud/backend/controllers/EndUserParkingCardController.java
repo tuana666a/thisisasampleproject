@@ -2,6 +2,8 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
+import com.tuana9a.spring.data.mongodb.Operator;
+import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -20,15 +22,14 @@ import org.springframework.web.multipart.MultipartFile;
 import vn.parkngo.cloud.backend.authorizations.EndUserRules;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
-import vn.parkngo.cloud.backend.models.EndUserAccount;
-import vn.parkngo.cloud.backend.models.ParkingCard;
-import vn.parkngo.cloud.backend.models.UpdateParkingCard;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateAutoPayWithBalanceRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.Q;
 
@@ -326,4 +327,33 @@ public class EndUserParkingCardController {
         return ResponseEntity.ok(BaseResponse.success(parkingCard));
     }
 
+
+    @GetMapping("/current/parking-cards/{parkingCardId}/parking-histories")
+    public ResponseEntity<BaseResponse<List<ParkingHistory>>> find(
+            @PathVariable("parkingCardId") String parkingCardId,
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+    ) throws SafeException {
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+
+        if (!simpleEndUserHasParkingCardRepository.existsByEndUserAccountIdAndParkingCardId(accountId, parkingCardId)) {
+            throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
+        }
+
+        Opts opts = new Opts();
+        opts.regexOptions = regexOptions;
+        List<ParkingHistory> parkingHistories = new QueryExecutor<>(mongoTemplate, ParkingHistory.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .addDropKey(KParkingHistory.parkingCardId)
+                .addCriteriaPart(KParkingHistory.parkingCardId, Operator.EQ, parkingCardId)
+                .find();
+
+        return ResponseEntity.ok(BaseResponse.success(parkingHistories));
+    }
 }
