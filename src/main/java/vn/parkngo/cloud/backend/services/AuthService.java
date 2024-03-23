@@ -10,18 +10,15 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import vn.parkngo.cloud.backend.configs.Cfg;
+import vn.parkngo.cloud.backend.constants.CommonKey;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.ForbiddenException;
 import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.security.Principal;
-import vn.parkngo.cloud.backend.constants.CommonKey;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static java.util.Objects.isNull;
 
@@ -74,6 +71,16 @@ public class AuthService {
         } catch (ClassCastException e) {
             throw new ForbiddenException("CLASS_CAST_EXCEPTION");
         }
+    }
+
+    public static String generateOTP(int length) {
+        String numbers = "0123456789";
+        Random random = new Random();
+        char[] otp = new char[length];
+        for (int i = 0; i < length; i++) {
+            otp[i] = numbers.charAt(random.nextInt(numbers.length()));
+        }
+        return new String(otp);
     }
 
     public static void setCurrentPrincipal(Principal principal) {
