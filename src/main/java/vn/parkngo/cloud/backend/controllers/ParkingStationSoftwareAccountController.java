@@ -2,11 +2,11 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -26,8 +26,8 @@ import vn.parkngo.cloud.backend.repositories.SimpleSoftwareAccountRepository;
 import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -98,8 +98,9 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
-        Query q = new Query(C.id(softwareAccountId).and(KSoftwareAccount.parkingStationId).is(parkingStationId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q,
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                        Criteria.where(KSoftwareAccount.id).is(softwareAccountId).and(KSoftwareAccount.parkingStationId).is(parkingStationId)
+                ),
                 UpdateSoftwareAccount.builder().apiKey(UUID.randomUUID().toString()).build(),
                 SoftwareAccount.class);
         if (updateResult.getMatchedCount() == 0) {
@@ -134,7 +135,7 @@ public class ParkingStationSoftwareAccountController {
         List<SoftwareAccount> softwareAccounts = bodies.getData().stream().map(body -> {
             SoftwareAccount account = new SoftwareAccount();
             account.setUsername(body.getUsername());
-            account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+            account.setPassword(PasswordUtils.hash(body.getPassword()));
             account.setParkingStationId(parkingStation.getId());
             account.setHeadquarterId(parkingStation.getHeadquarterId());
             account.setApiKey(UUID.randomUUID().toString());

@@ -30,7 +30,6 @@ import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -152,7 +151,7 @@ public class HeadquarterController {
                 .levelIfNotNull(body.getLevel())
                 .updatedAt(System.currentTimeMillis())
                 .build();
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KHeadquarter.id).is(headquarterId)), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
@@ -182,7 +181,7 @@ public class HeadquarterController {
 
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
         simpleGridFsService.deleteById(existedHeadquarter.getPhoto1FileId());
-        mongoTemplate.updateFirst(Q.id(headquarterId),
+        mongoTemplate.updateFirst(new Query(Criteria.where(KHeadquarter.id).is(headquarterId)),
                 UpdateHeadquarter.builder().photo1FileId(fileId).build(),
                 Headquarter.class);
 
@@ -233,7 +232,7 @@ public class HeadquarterController {
                 .updatedAt(System.currentTimeMillis())
                 .build();
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KHeadquarter.id).is(headquarterId)), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -254,7 +253,7 @@ public class HeadquarterController {
                 .updatedAt(System.currentTimeMillis())
                 .build();
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KHeadquarter.id).is(headquarterId)), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }

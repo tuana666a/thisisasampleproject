@@ -24,6 +24,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountReposit
 import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -54,7 +55,7 @@ public class PublicHeadquarterController {
 
         String username = body.getUsername();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByUsernameAndPassword(username, hashedPassword)
                 .orElseThrow(() -> new LoginFailedException());

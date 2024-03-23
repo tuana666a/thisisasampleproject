@@ -17,6 +17,7 @@ import vn.parkngo.cloud.backend.payloads.SignupWithUserNameAndPasswordRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleSystemAccountRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -47,7 +48,7 @@ public class SystemAccountController {
 
                 SystemAccount account = new SystemAccount();
                 account.setUsername(username);
-                account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+                account.setPassword(PasswordUtils.hash(body.getPassword()));
 
                 toBeInserted.add(account);
                 return BaseResponse.success(account);

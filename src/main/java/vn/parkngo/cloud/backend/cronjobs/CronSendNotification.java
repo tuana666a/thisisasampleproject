@@ -14,7 +14,6 @@ import vn.parkngo.cloud.backend.models.KNotification;
 import vn.parkngo.cloud.backend.models.Notification;
 import vn.parkngo.cloud.backend.models.UpdateNotification;
 import vn.parkngo.cloud.backend.repositories.SimpleNotificationRepository;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.List;
 
@@ -37,9 +36,12 @@ public class CronSendNotification {
                         .and(KNotification.sent).is(false)),
                 Notification.class);
         for (Notification notification : notifications) {
-            mongoTemplate.updateFirst(Q.id(notification.getId()), UpdateNotification.builder().sent(true).build(), Notification.class);
+            String notificationId = notification.getId();
+            mongoTemplate.updateFirst(new Query(Criteria.where(KNotification.id).is(notificationId)),
+                    UpdateNotification.builder().sent(true).build(),
+                    Notification.class);
             rabbitTemplate.convertAndSend(QueueName.SEND_ONE_NOTIFICATION, notification);
-            log.info("send-notification {}", notification.getId());
+            log.info("send-notification {}", notificationId);
         }
     }
 }

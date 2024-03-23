@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -23,7 +22,6 @@ import vn.parkngo.cloud.backend.models.UpdateNotification;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleNotificationRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.C;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -154,9 +152,9 @@ public class HeadquarterNotificationController {
                 .imageIfNotNull(body.getImage())
                 .targetEndUserIfNotNull(body.getTargetEndUser())
                 .build();
-
-        Query q = new Query(C.id(notificationId).and(KNotification.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, Notification.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KNotification.id).is(notificationId).and(KNotification.headquarterId).is(headquarterId)
+        ), update, Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         }
@@ -169,10 +167,9 @@ public class HeadquarterNotificationController {
             @PathVariable("notificationId") String notificationId,
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
-        Query q = new Query(C.id(notificationId).and(KNotification.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q,
-                UpdateNotification.builder().targetEndUser(body.getTargetEndUser()).build(),
-                Notification.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KNotification.id).is(notificationId).and(KNotification.headquarterId).is(headquarterId)
+        ), UpdateNotification.builder().targetEndUser(body.getTargetEndUser()).build(), Notification.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         }

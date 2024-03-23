@@ -16,7 +16,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleCheckpointRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
-import vn.parkngo.cloud.backend.utils.C;
 
 import java.util.List;
 
@@ -46,10 +45,11 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("opLogId") String opLogId
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
-        Criteria c = C.id.gt(opLogId)
-                .and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)
-                .and(KTspDownstreamOpLogUserVehicle.ack).is(false);
-        List<TspDownstreamOpLogUserVehicle> opLogs = mongoTemplate.find(new Query(c).limit(50), TspDownstreamOpLogUserVehicle.class);
+        List<TspDownstreamOpLogUserVehicle> opLogs = mongoTemplate.find(new Query(
+                Criteria.where(KTspDownstreamOpLogUserVehicle.id).gt(opLogId)
+                        .and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)
+                        .and(KTspDownstreamOpLogUserVehicle.ack).is(false)
+        ).limit(50), TspDownstreamOpLogUserVehicle.class);
 
         return ResponseEntity.ok(BaseResponse.success(opLogs));
     }
@@ -62,7 +62,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
         mongoTemplate.updateFirst(
-                new Query(C.id(opLogId).and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
+                new Query(Criteria.where(KTspDownstreamOpLogUserVehicle.id).is(opLogId).and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
                 UpdateTspDownstreamOpLogUserVehicle.builder().ack(true).build(),
                 TspDownstreamOpLogUserVehicle.class
         );

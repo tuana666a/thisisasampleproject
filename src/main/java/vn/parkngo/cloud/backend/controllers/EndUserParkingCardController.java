@@ -31,7 +31,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -112,7 +111,7 @@ public class EndUserParkingCardController {
 
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId1());
-        mongoTemplate.updateFirst(Q.id(parkingCardId),
+        mongoTemplate.updateFirst(new Query(Criteria.where(KParkingCard.id).is(parkingCardId)),
                 UpdateParkingCard.builder().parkingVehicleRegistrationFileId1(fileId).build(),
                 ParkingCard.class);
 
@@ -149,7 +148,7 @@ public class EndUserParkingCardController {
 
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleRegistrationFileId2());
-        mongoTemplate.updateFirst(Q.id(parkingCardId),
+        mongoTemplate.updateFirst(new Query(Criteria.where(KParkingCard.id).is(parkingCardId)),
                 UpdateParkingCard.builder().parkingVehicleRegistrationFileId2(fileId).build(),
                 ParkingCard.class);
 
@@ -186,7 +185,7 @@ public class EndUserParkingCardController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
 
         simpleGridFsService.deleteById(parkingCard.getParkingVehicleImageFileId());
-        mongoTemplate.updateFirst(Q.id(parkingCardId),
+        mongoTemplate.updateFirst(new Query(Criteria.where(KParkingCard.id).is(parkingCardId)),
                 UpdateParkingCard.builder().parkingVehicleImageFileId(fileId).build(),
                 ParkingCard.class);
         return ResponseEntity.ok(BaseResponse.success());
@@ -206,7 +205,7 @@ public class EndUserParkingCardController {
             throw new EndUserAccountNotHaveParkingCardException(accountId, parkingCardId);
         }
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(parkingCardId),
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingCard.id).is(parkingCardId)),
                 UpdateParkingCard.builder().autoPayWithBalance(body.getAuto()).build(),
                 ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingCards(parkingCardId));

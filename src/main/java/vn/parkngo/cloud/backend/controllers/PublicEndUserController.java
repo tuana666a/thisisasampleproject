@@ -29,6 +29,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 import vn.parkngo.cloud.backend.validations.NotInBlackListUsername;
 
 import javax.validation.Valid;
@@ -61,7 +62,7 @@ public class PublicEndUserController {
     ) throws SafeException, JsonProcessingException, IllegalArgumentException, JWTCreationException {
         String username = body.getUsername();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         EndUserAccount account = mongoTemplate.findOne(new Query(
                 Criteria.where(KEndUserAccount.username).is(username)
@@ -97,7 +98,7 @@ public class PublicEndUserController {
 
         String phoneNumber = body.getPhoneNumber();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         EndUserAccount account = mongoTemplate.findOne(new Query(
                 Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)
@@ -132,7 +133,7 @@ public class PublicEndUserController {
     ) throws SafeException, JsonProcessingException {
         String email = body.getEmail();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         EndUserAccount account = mongoTemplate.findOne(new Query(
                 Criteria.where(KEndUserAccount.email).is(email)
@@ -174,7 +175,7 @@ public class PublicEndUserController {
 
         EndUserAccount account = new EndUserAccount();
         account.setUsername(username);
-        account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+        account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setCreatedAt(System.currentTimeMillis());
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
@@ -192,7 +193,7 @@ public class PublicEndUserController {
 
         EndUserAccount account = new EndUserAccount();
         account.setPhoneNumber(phoneNumber);
-        account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+        account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setCreatedAt(System.currentTimeMillis());
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
@@ -212,7 +213,7 @@ public class PublicEndUserController {
 
         EndUserAccount account = new EndUserAccount();
         account.setEmail(email);
-        account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+        account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setCreatedAt(System.currentTimeMillis());
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
@@ -238,7 +239,7 @@ public class PublicEndUserController {
         account.setAddress(body.getAddress());
         account.setEmail(body.getEmail());
         account.setHeadquarterId(headquarterId);
-        account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+        account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);
@@ -263,7 +264,7 @@ public class PublicEndUserController {
         account.setAddress(body.getAddress());
         account.setEmail(body.getEmail());
         account.setParkingStationId(parkingStationId);
-        account.setPassword(EncodeUtils.sha256().update(body.getPassword()).hex());
+        account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setLevel(EndUserLevel.WAIT_FOR_ACTIVATE);
 
         EndUserAccount savedAccount = simpleEndUserAccountRepository.save(account);

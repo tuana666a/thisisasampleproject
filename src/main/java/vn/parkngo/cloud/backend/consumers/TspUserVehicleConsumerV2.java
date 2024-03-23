@@ -21,7 +21,6 @@ import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
-import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.TspUtils;
 
 import java.util.Objects;
@@ -127,7 +126,7 @@ public class TspUserVehicleConsumerV2 {
                     updateBuilder.usingStatus(ParkingCardUsingStatus.OUT_PARKING_STATION);
                 }
                 Update update = updateBuilder.build();
-                mongoTemplate.updateFirst(Q.id(parkingCardId), update, ParkingCard.class);
+                mongoTemplate.updateFirst(new Query(Criteria.where(KParkingCard.id).is(parkingCardId)), update, ParkingCard.class);
             }
             rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
             log.info("mapToParkingCardV2 map {} uv {} card {}", mapCard.getId(), userVehicle.getId(), parkingCardId);

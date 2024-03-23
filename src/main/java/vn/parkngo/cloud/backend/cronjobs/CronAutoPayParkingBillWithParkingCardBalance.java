@@ -11,10 +11,12 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.ParkingBillStatus;
 import vn.parkngo.cloud.backend.exceptions.ParkingCardWithAutoPayNotFoundException;
-import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.models.KParkingBill;
+import vn.parkngo.cloud.backend.models.KParkingCard;
+import vn.parkngo.cloud.backend.models.ParkingBill;
+import vn.parkngo.cloud.backend.models.ParkingCard;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingBillRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.List;
 
@@ -56,8 +58,12 @@ public class CronAutoPayParkingBillWithParkingCardBalance {
                     log.info("parking-bills {} parking-cards {} balance not enough", parkingBillId, parkingCardId);
                     return;
                 }
-                mongoTemplate.updateFirst(Q.id(parkingCardId), new Update().inc(KParkingCard.balance, -value), ParkingCard.class);
-                mongoTemplate.updateFirst(Q.id(parkingBillId), new Update().set(KParkingBill.status, ParkingBillStatus.PAID), ParkingBill.class);
+                mongoTemplate.updateFirst(new Query(Criteria.where(KParkingCard.id).is(parkingCardId)),
+                        new Update().inc(KParkingCard.balance, -value),
+                        ParkingCard.class);
+                mongoTemplate.updateFirst(new Query(Criteria.where(KParkingBill.id).is(parkingBillId)),
+                        new Update().set(KParkingBill.status, ParkingBillStatus.PAID),
+                        ParkingBill.class);
                 log.info("parking-bills {} parking-cards {} paid", parkingBillId, parkingCardId);
             } catch (ParkingCardWithAutoPayNotFoundException ignored) {
             }

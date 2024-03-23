@@ -17,6 +17,7 @@ import vn.parkngo.cloud.backend.payloads.UserNameAndPasswordLoginRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleSystemAccountRepository;
 import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
 import java.util.Date;
@@ -38,7 +39,7 @@ public class PublicSystemController {
     ) throws JsonProcessingException, LoginFailedException {
         String username = body.getUsername();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         SystemAccount account = simpleSystemAccountRepository.findByUsernameAndPassword(username, hashedPassword).orElseThrow(() -> new LoginFailedException());
 

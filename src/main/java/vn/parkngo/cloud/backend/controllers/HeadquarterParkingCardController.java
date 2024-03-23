@@ -1,11 +1,11 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
@@ -16,13 +16,15 @@ import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.exceptions.ExistedException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.models.KParkingCard;
+import vn.parkngo.cloud.backend.models.KParkingStation;
+import vn.parkngo.cloud.backend.models.ParkingCard;
+import vn.parkngo.cloud.backend.models.UpdateParkingCard;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.C;
 
 import javax.validation.Valid;
 import java.time.Instant;
@@ -145,8 +147,9 @@ public class HeadquarterParkingCardController {
                 .updatedAt(System.currentTimeMillis())
                 .build();
 
-        Query q = new Query(C.id(parkingCardId).and(KParkingCard.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingCard.id).is(parkingCardId).and(KParkingCard.headquarterId).is(headquarterId)
+        ), update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingCards(parkingCardId));
         }
@@ -173,8 +176,9 @@ public class HeadquarterParkingCardController {
                 .updatedAt(System.currentTimeMillis())
                 .build();
 
-        Query q = new Query(C.id(parkingCardId).and(KParkingCard.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingCard.id).is(parkingCardId).and(KParkingCard.headquarterId).is(headquarterId)
+        ), update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingCards(parkingCardId));
         }

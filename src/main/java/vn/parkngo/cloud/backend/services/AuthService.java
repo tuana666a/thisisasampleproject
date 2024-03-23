@@ -16,7 +16,7 @@ import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.security.Principal;
-import vn.parkngo.cloud.backend.utils.Q;
+import vn.parkngo.cloud.backend.constants.CommonKey;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -38,7 +38,7 @@ public class AuthService {
                 .actionLevel(level)
                 .actionName(actionName)
                 .build();
-        return mongoTemplate.upsert(Q.id(actionName), update, ActionLevel.class);
+        return mongoTemplate.upsert(new Query(Criteria.where(CommonKey._id).is(actionName)), update, ActionLevel.class);
     }
 
     public UpdateResult setRoleLevel(String roleName, int level) throws SafeException {
@@ -49,11 +49,11 @@ public class AuthService {
                 .roleLevel(level)
                 .roleName(roleName)
                 .build();
-        return mongoTemplate.upsert(Q.id(roleName), update, RoleLevel.class);
+        return mongoTemplate.upsert(new Query(Criteria.where(CommonKey._id).is(roleName)), update, RoleLevel.class);
     }
 
     public int getActionLevel(String actionName) {
-        ActionLevel actionLevel = mongoTemplate.findOne(Q.id(actionName), ActionLevel.class);
+        ActionLevel actionLevel = mongoTemplate.findOne(new Query(Criteria.where(CommonKey._id).is(actionName)), ActionLevel.class);
         if (isNull(actionLevel)) {
             return Cfg.MAX_LEVEL;
         }
@@ -61,7 +61,7 @@ public class AuthService {
     }
 
     public int getRoleLevel(String roleName) {
-        RoleLevel roleLevel = mongoTemplate.findOne(Q.id(roleName), RoleLevel.class);
+        RoleLevel roleLevel = mongoTemplate.findOne(new Query(Criteria.where(CommonKey._id).is(roleName)), RoleLevel.class);
         if (isNull(roleLevel)) {
             return Cfg.MAX_LEVEL;
         }

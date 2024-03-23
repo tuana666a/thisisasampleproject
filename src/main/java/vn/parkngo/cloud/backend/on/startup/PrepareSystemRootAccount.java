@@ -13,6 +13,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import java.util.Arrays;
 import java.util.List;
@@ -37,7 +38,7 @@ public class PrepareSystemRootAccount implements CommandLineRunner {
         if (accounts.isEmpty()) {
             account = new SystemAccount();
             account.setUsername(username);
-            account.setPassword(EncodeUtils.sha256().update(cfg.INIT_SYSTEM_ROOT_PASSWORD).hex());
+            account.setPassword(PasswordUtils.hash(cfg.INIT_SYSTEM_ROOT_PASSWORD));
             account.setCreatedAt(System.currentTimeMillis());
             isNeedToSave = true;
         }
@@ -47,7 +48,7 @@ public class PrepareSystemRootAccount implements CommandLineRunner {
         if (accounts.size() >= 2) {
             throw new SafeException("found two system user root accounts");
         }
-        String hashedPassword = EncodeUtils.sha256().update(cfg.INIT_SYSTEM_ROOT_PASSWORD).hex();
+        String hashedPassword = PasswordUtils.hash(cfg.INIT_SYSTEM_ROOT_PASSWORD);
         if (!Objects.equals(account.getPassword(), hashedPassword)) {
             account.setPassword(hashedPassword);
             isNeedToSave = true;

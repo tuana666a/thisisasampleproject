@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,10 +19,8 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.*;
-import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.List;
 import java.util.Objects;
@@ -101,7 +98,7 @@ public class EndUserParkingBillController {
                 .stream()
                 .map(EndUserHasParkingBill::getParkingBillId)
                 .collect(Collectors.toList());
-        List<ParkingBill> bills = mongoTemplate.find(Q.id.in(billIds), ParkingBill.class);
+        List<ParkingBill> bills = mongoTemplate.find(new Query(Criteria.where(KParkingBill.id).in(billIds)), ParkingBill.class);
         return ResponseEntity.ok(BaseResponse.success(bills));
     }
 }

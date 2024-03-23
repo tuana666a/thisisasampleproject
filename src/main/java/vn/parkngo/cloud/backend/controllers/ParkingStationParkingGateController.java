@@ -5,6 +5,7 @@ import com.mongodb.client.result.UpdateResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,6 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.payloads.UpdateParkingGateRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingGateRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.C;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -133,8 +133,9 @@ public class ParkingStationParkingGateController {
                     .yIfNotNull(body.getY())
                     .zIfNotNull(body.getZ())
                     .build();
-            Query q = new Query(C.id(parkingGateId).and(KParkingGate.parkingStationId).is(parkingStationId));
-            bulkOps.updateOne(q, update);
+            bulkOps.updateOne(new Query(
+                    Criteria.where(KParkingGate.id).is(parkingGateId).and(KParkingGate.parkingStationId).is(parkingStationId)
+            ), update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
@@ -158,9 +159,9 @@ public class ParkingStationParkingGateController {
                 .yIfNotNull(body.getY())
                 .zIfNotNull(body.getZ())
                 .build();
-
-        Query q = new Query(C.id(parkingGateId).and(KParkingGate.parkingStationId).is(parkingStationId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingGate.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingGate.id).is(parkingGateId).and(KParkingGate.parkingStationId).is(parkingStationId)
+        ), update, ParkingGate.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingGates(parkingGateId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }

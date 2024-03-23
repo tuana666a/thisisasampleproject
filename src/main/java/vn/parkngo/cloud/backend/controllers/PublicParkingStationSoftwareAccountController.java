@@ -21,6 +21,7 @@ import vn.parkngo.cloud.backend.payloads.TspParkingStationSoftwareAccountLoginRe
 import vn.parkngo.cloud.backend.repositories.SimpleSoftwareAccountRepository;
 import vn.parkngo.cloud.backend.security.Principal;
 import vn.parkngo.cloud.backend.utils.EncodeUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
 import java.util.Date;
@@ -41,7 +42,7 @@ public class PublicParkingStationSoftwareAccountController {
     ) throws JsonProcessingException, LoginFailedException {
         String username = body.getUsername();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         SoftwareAccount account = simpleSoftwareAccountRepository.findByUsernameAndPassword(username, hashedPassword)
                 .orElseThrow(() -> new LoginFailedException());
@@ -74,7 +75,7 @@ public class PublicParkingStationSoftwareAccountController {
     ) throws JsonProcessingException, LoginFailedException {
         String username = body.getUsername();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         SoftwareAccount account = simpleSoftwareAccountRepository.findByUsernameAndPassword(username, hashedPassword)
                 .orElseThrow(() -> new LoginFailedException());

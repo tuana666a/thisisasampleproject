@@ -25,7 +25,6 @@ import vn.parkngo.cloud.backend.payloads.SyncTspParkingHistoryRequest;
 import vn.parkngo.cloud.backend.payloads.TspParkingHistory;
 import vn.parkngo.cloud.backend.payloads.TspUserVehicle;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.Q;
 import vn.parkngo.cloud.backend.utils.TspUtils;
 
 import java.util.Optional;
@@ -343,7 +342,9 @@ public class TspParkingHistoryConsumerV2 {
                     .imageInFileIdIfNotNull(message.getImageInFileId())
                     .overviewImageInFileIdIfNotNull(message.getOverviewImageInFileId())
                     .build();
-            UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(mapHistoryIn.getParkingHistoryId()), update, ParkingHistory.class);
+            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                    Criteria.where(KParkingHistory.id).is(mapHistoryIn.getParkingHistoryId())
+            ), update, ParkingHistory.class);
             // TODO: check update result
         }
 
@@ -357,9 +358,9 @@ public class TspParkingHistoryConsumerV2 {
                     .imageOutFileIdIfNotNull(message.getImageOutFileId())
                     .overviewImageOutFileIdIfNotNull(message.getOverviewImageOutFileId())
                     .build();
-            UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(mapHistoryOut.getParkingHistoryId()),
-                    update,
-                    ParkingHistory.class);
+            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                    Criteria.where(KParkingHistory.id).is(mapHistoryOut.getParkingHistoryId())
+            ), update, ParkingHistory.class);
             // TODO: check update result
         }
 
@@ -374,9 +375,9 @@ public class TspParkingHistoryConsumerV2 {
                     .overviewImageInFileIdIfNotNull(message.getOverviewImageInFileId())
                     .overviewImageOutFileIdIfNotNull(message.getOverviewImageOutFileId())
                     .build();
-            UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(mapSession.getParkingSessionId()),
-                    update,
-                    ParkingSession.class);
+            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                    Criteria.where(KParkingSession.id).is(mapSession.getParkingSessionId())
+            ), update, ParkingSession.class);
             // TODO: check update result
         }
         log.info("mapImage {}", message.getTspParkingHistoryId());

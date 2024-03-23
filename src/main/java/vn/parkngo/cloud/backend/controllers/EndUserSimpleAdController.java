@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
@@ -24,14 +23,13 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.KEndUserSimpleAd;
+import vn.parkngo.cloud.backend.models.KSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
-import vn.parkngo.cloud.backend.models.KEndUserSimpleAd;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -70,7 +68,7 @@ public class EndUserSimpleAdController {
                 .stream()
                 .map(EndUserSimpleAd::getSimpleAdId)
                 .collect(Collectors.toList());
-        List<SimpleAd> simpleAds = mongoTemplate.find(Q.id.in(simpleAdObjectIds), SimpleAd.class);
+        List<SimpleAd> simpleAds = mongoTemplate.find(new Query(Criteria.where(KSimpleAd.id).in(simpleAdObjectIds)), SimpleAd.class);
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 

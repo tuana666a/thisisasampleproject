@@ -4,7 +4,6 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
@@ -40,8 +39,6 @@ import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -211,9 +208,9 @@ public class HeadquarterParkingStationController {
                 .closedTimeIfNotNull(body.getClosedTime())
                 .updatedAt(System.currentTimeMillis())
                 .build();
-
-        Query q = new Query(C.id(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         }
@@ -243,7 +240,7 @@ public class HeadquarterParkingStationController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
 
         simpleGridFsService.deleteById(parkingStation.getAvatarFileId());
-        mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.builder().avatarFileId(fileId).build(), ParkingStation.class);
+        mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), UpdateParkingStation.builder().avatarFileId(fileId).build(), ParkingStation.class);
 
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -301,7 +298,7 @@ public class HeadquarterParkingStationController {
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
 
         simpleGridFsService.deleteById(parkingStation.getPhoto1FileId());
-        mongoTemplate.updateFirst(Q.id(parkingStationId), UpdateParkingStation.builder().photo1FileId(fileId).build(), ParkingStation.class);
+        mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), UpdateParkingStation.builder().photo1FileId(fileId).build(), ParkingStation.class);
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -350,9 +347,9 @@ public class HeadquarterParkingStationController {
                 .dailyElectricMotorbikeParkingFeeIfNotNull(body.getDailyElectricMotorbikeParkingFee())
                 .updatedAt(System.currentTimeMillis())
                 .build();
-
-        Query q = new Query(C.id(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
@@ -373,9 +370,9 @@ public class HeadquarterParkingStationController {
                 .monthlyElectricMotorbikeParkingFee(body.getMonthlyElectricMotorbikeParkingFee())
                 .updatedAt(System.currentTimeMillis())
                 .build();
-
-        Query q = new Query(C.id(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
@@ -396,8 +393,9 @@ public class HeadquarterParkingStationController {
                     .nameIfNotNull(body.getName())
                     .updatedAt(System.currentTimeMillis())
                     .build();
-            Query q = new Query(C.id(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId));
-            bulkOps.updateOne(q, update);
+            bulkOps.updateOne(new Query(
+                    Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+            ), update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));

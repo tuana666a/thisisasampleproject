@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
 import com.mongodb.bulk.BulkWriteResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +18,6 @@ import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.Arrays;
 import java.util.List;
@@ -82,7 +80,9 @@ public class CronSimpleAd {
                     bulkOps.upsert(q, UpdateEndUserSimpleAd.builder().updatedAt(System.currentTimeMillis()).build());
                 }
                 BulkWriteResult result = bulkOps.execute();
-                mongoTemplate.updateFirst(Q.id(simpleAdId), UpdateSimpleAd.builder().alreadyBroadcastToEndUser(true).build(), SimpleAd.class);
+                mongoTemplate.updateFirst(new Query(Criteria.where(KSimpleAd.id).is(simpleAdId)),
+                        UpdateSimpleAd.builder().alreadyBroadcastToEndUser(true).build(),
+                        SimpleAd.class);
                 log.info("send simple ads {} to {} end users", simpleAdId, result.getMatchedCount());
             } catch (Exception e) {
                 log.error("", e);

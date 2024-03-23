@@ -1,11 +1,11 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +19,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.IntegerStatusRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserTicketRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.C;
 
 import java.util.List;
 
@@ -62,8 +61,9 @@ public class HeadquarterEndUserTicketController {
             @PathVariable("ticketId") String ticketId,
             @RequestBody IntegerStatusRequest body
     ) throws SafeException {
-        Query q = new Query(C.id(ticketId).and(KEndUserTicket.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserTicket.builder().status(body.getStatus()).build(), EndUserTicket.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KEndUserTicket.id).is(ticketId).and(KEndUserTicket.headquarterId).is(headquarterId)
+        ), UpdateEndUserTicket.builder().status(body.getStatus()).build(), EndUserTicket.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().endUsers().tickets(ticketId));
         return ResponseEntity.ok(BaseResponse.success());
     }

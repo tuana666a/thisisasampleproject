@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import vn.parkngo.cloud.backend.constants.CommonKey;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -29,8 +30,6 @@ import vn.parkngo.cloud.backend.payloads.UpdateEndUserLevelRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.C;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.List;
 
@@ -89,7 +88,7 @@ public class HeadquarterEndUserController {
             throw new FileIdIsNullException();
         }
 
-        GridFSFile file = gridFsTemplate.findOne(Q.id(fileId));
+        GridFSFile file = gridFsTemplate.findOne(new Query(Criteria.where(CommonKey._id).is(fileId)));
 
         if (file == null) {
             return ResponseEntity.notFound().build();
@@ -139,8 +138,9 @@ public class HeadquarterEndUserController {
             @RequestBody UpdateEndUserLevelRequest body
     ) throws SafeException {
         authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
-        Query q = new Query(C.id(endUserId).and(KEndUserAccount.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateEndUserAccount.builder().level(body.getLevel()).build(), EndUserAccount.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KEndUserAccount.id).is(endUserId).and(KEndUserAccount.headquarterId).is(headquarterId)
+        ), UpdateEndUserAccount.builder().level(body.getLevel()).build(), EndUserAccount.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId));
         }

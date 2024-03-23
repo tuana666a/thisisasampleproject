@@ -2,7 +2,6 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
@@ -35,7 +34,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import javax.validation.Valid;
@@ -149,10 +147,11 @@ public class HeadquarterParkingStationSimpleAdController {
                 .targetEndUserIfNotNull(body.getTargetEndUser())
                 .updatedAt(System.currentTimeMillis())
                 .build();
-        Query q = new Query(C.id(simpleAdId)
-                .and(KSimpleAd.parkingStationId).is(parkingStationId)
-                .and(KSimpleAd.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KSimpleAd.id).is(simpleAdId)
+                        .and(KSimpleAd.parkingStationId).is(parkingStationId)
+                        .and(KSimpleAd.headquarterId).is(headquarterId)
+        ), update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).simpleAds(simpleAdId));
         }

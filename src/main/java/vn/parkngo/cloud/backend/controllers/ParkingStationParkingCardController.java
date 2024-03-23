@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
@@ -30,16 +29,12 @@ import vn.parkngo.cloud.backend.exceptions.ExistedException;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.KParkingCard;
-import vn.parkngo.cloud.backend.models.ParkingCard;
-import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.UpdateParkingCard;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.C;
 
 import javax.validation.Valid;
 import java.time.Instant;
@@ -156,8 +151,9 @@ public class ParkingStationParkingCardController {
                     .descriptionIfNotNull(body.getDescription())
                     .updatedAt(System.currentTimeMillis())
                     .build();
-            Query q = new Query(C.id(parkingCardId).and(KParkingCard.parkingStationId).is(parkingStationId));
-            bulkOps.updateOne(q, update);
+            bulkOps.updateOne(new Query(
+                    Criteria.where(KParkingCard.id).is(parkingCardId).and(KParkingCard.parkingStationId).is(parkingStationId)
+            ), update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
@@ -294,9 +290,9 @@ public class ParkingStationParkingCardController {
                 .descriptionIfNotNull(body.getDescription())
                 .updatedAt(System.currentTimeMillis())
                 .build();
-
-        Query q = new Query(C.id(parkingCardId).and(KParkingCard.parkingStationId).is(parkingStationId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingStation.id).is(parkingCardId).and(KParkingCard.parkingStationId).is(parkingStationId)
+        ), update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId));
         rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
         if (parkingStation.getIsTspBackSyncEnabled()) {
@@ -325,9 +321,9 @@ public class ParkingStationParkingCardController {
                 .activateStatus(ParkingCardActivateStatus.ACTIVATED)
                 .updatedAt(System.currentTimeMillis())
                 .build();
-
-        Query q = new Query(C.id(parkingCardId).and(KParkingCard.parkingStationId).is(parkingStationId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingCard.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingCard.id).is(parkingCardId).and(KParkingCard.parkingStationId).is(parkingStationId)
+        ), update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId));
         rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
         if (parkingStation.getIsTspBackSyncEnabled()) {

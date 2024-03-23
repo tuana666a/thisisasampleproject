@@ -6,18 +6,20 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KRoleAssociation;
 import vn.parkngo.cloud.backend.models.RoleAssociation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateRoleAssociationRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.payloads.UpdateLevelRequest;
 import vn.parkngo.cloud.backend.services.AuthService;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.List;
 
@@ -48,7 +50,7 @@ public class AuthController {
     @DeleteMapping("/role-associations/ids")
     public ResponseEntity<BaseResponse<?>> deleteRoleAssociationsByIds(@RequestParam("ids") List<String> ids) throws SafeException {
         authService.hasRoleLvGteActionLv("DeleteByIds", NS.builder().roleAssociations());
-        DeleteResult deleteResult = mongoTemplate.remove(Q.id.in(ids), RoleAssociation.class);
+        DeleteResult deleteResult = mongoTemplate.remove(new Query(Criteria.where(KRoleAssociation.id).in(ids)), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
 
