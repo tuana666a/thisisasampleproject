@@ -44,7 +44,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("opLogId") String opLogId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         List<TspDownstreamOpLogUserVehicle> opLogs = mongoTemplate.find(new Query(
                 Criteria.where(KTspDownstreamOpLogUserVehicle.id).gt(opLogId)
                         .and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)
@@ -60,7 +60,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("opLogId") String opLogId
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
         mongoTemplate.updateFirst(
                 new Query(Criteria.where(KTspDownstreamOpLogUserVehicle.id).is(opLogId).and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
                 UpdateTspDownstreamOpLogUserVehicle.builder().ack(true).build(),
@@ -88,7 +88,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = mongoTemplate.findOne(new Query(
                 Criteria.where(KTspDownstreamOpLogUserVehicleCheckpoint.parkingStationId).is(parkingStationId)
                         .and(KTspDownstreamOpLogUserVehicleCheckpoint.softwareAccountId).is(accountId)

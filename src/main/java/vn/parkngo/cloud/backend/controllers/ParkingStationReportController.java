@@ -40,7 +40,7 @@ public class ParkingStationReportController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateDailyNumVehicleReportRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Post", NS.builder().parkingStations(parkingStationId));
         ParkingStationDailyNumVehicleReport report = new ParkingStationDailyNumVehicleReport();
         report.setParkingStationId(parkingStationId);
         report.setDailyNumVehicles(body.getDailyNumVehicles());
@@ -63,7 +63,7 @@ public class ParkingStationReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -85,7 +85,7 @@ public class ParkingStationReportController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateParkingCardUsageReportRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Post", NS.builder().parkingStations(parkingStationId));
         ParkingStationDailyParkingCardUsageReport report = new ParkingStationDailyParkingCardUsageReport();
         report.setParkingStationId(parkingStationId);
         report.setTotalDailyParkingCardsUsage(body.getTotalDailyParkingCardsUsage());
@@ -105,7 +105,7 @@ public class ParkingStationReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -130,7 +130,7 @@ public class ParkingStationReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -170,7 +170,7 @@ public class ParkingStationReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -195,7 +195,7 @@ public class ParkingStationReportController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;

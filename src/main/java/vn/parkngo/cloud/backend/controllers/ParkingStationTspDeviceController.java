@@ -73,7 +73,7 @@ public class ParkingStationTspDeviceController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -119,7 +119,7 @@ public class ParkingStationTspDeviceController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
 
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, TspParkingStationDevice.class);
         for (UpdateTspParkingStationDeviceRequest body : bodies.getData()) {
@@ -149,7 +149,7 @@ public class ParkingStationTspDeviceController {
             @PathVariable("deviceId") String deviceId,
             @Valid @RequestBody StringStatusRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
         Query q = new Query(Criteria.where(KTspParkingStationDevice.id).is(deviceId).and(KTspParkingStationDevice.parking_station_id).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.builder().status(body.getStatus()).build(), TspParkingStationDevice.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspParkingDevices(deviceId));
@@ -162,7 +162,7 @@ public class ParkingStationTspDeviceController {
             @PathVariable("deviceId") String deviceId,
             @Valid @RequestBody IdRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
         Query q = new Query(Criteria.where(KTspParkingStationDevice.id).is(deviceId).and(KTspParkingStationDevice.parking_station_id).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.builder().parking_area_id(body.getId()).build(), TspParkingStationDevice.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspParkingDevices(deviceId));
@@ -175,7 +175,7 @@ public class ParkingStationTspDeviceController {
             @PathVariable("deviceId") String deviceId,
             @Valid @RequestBody IdRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
         Query q = new Query(Criteria.where(KTspParkingStationDevice.id).is(deviceId).and(KTspParkingStationDevice.parking_station_id).is(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateTspParkingStationDevice.builder().parking_gate_id(body.getId()).build(), TspParkingStationDevice.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspParkingDevices(deviceId));

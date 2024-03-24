@@ -75,7 +75,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
         ParkingStation parkingStation = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
         ), ParkingStation.class);
@@ -141,7 +141,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody CreateParkingCardRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
         ParkingStation parkingStation = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
         ), ParkingStation.class);
@@ -193,7 +193,7 @@ public class HeadquarterParkingStationParkingCardController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
@@ -216,7 +216,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
 
         ParkingStation parkingStation = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
@@ -261,7 +261,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ActivateParkingCardRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
 
         LocalDate startedAt = Instant.ofEpochMilli(body.getStartedAt()).atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate expiredAt = startedAt.plusMonths(body.getRegisteredMonths());
@@ -291,7 +291,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
 
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));
@@ -315,7 +315,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));
@@ -354,7 +354,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));
@@ -393,7 +393,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));
@@ -432,7 +432,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));

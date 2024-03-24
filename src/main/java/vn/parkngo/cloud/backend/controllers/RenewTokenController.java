@@ -13,7 +13,7 @@ import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.EndUserLoginResponse;
-import vn.parkngo.cloud.backend.security.Principal;
+import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.services.AuthService;
 
 import java.util.Date;

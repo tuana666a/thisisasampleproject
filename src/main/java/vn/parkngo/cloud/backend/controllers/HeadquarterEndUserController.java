@@ -59,7 +59,7 @@ public class HeadquarterEndUserController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<EndUserAccount> accounts = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
@@ -78,7 +78,7 @@ public class HeadquarterEndUserController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         EndUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KEndUserAccount.id).is(endUserId)
                 .and(KEndUserAccount.headquarterId).is(headquarterId)), EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId));
@@ -107,7 +107,7 @@ public class HeadquarterEndUserController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         EndUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KEndUserAccount.id).is(endUserId)
                 .and(KEndUserAccount.headquarterId).is(headquarterId)), EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarters(headquarterId).endUsers(endUserId));
@@ -137,7 +137,7 @@ public class HeadquarterEndUserController {
             @PathVariable("endUserId") String endUserId,
             @RequestBody UpdateEndUserLevelRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
         UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
                 Criteria.where(KEndUserAccount.id).is(endUserId).and(KEndUserAccount.headquarterId).is(headquarterId)
         ), UpdateEndUserAccount.builder().level(body.getLevel()).build(), EndUserAccount.class);

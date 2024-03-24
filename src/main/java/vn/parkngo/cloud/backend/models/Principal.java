@@ -1,4 +1,4 @@
-package vn.parkngo.cloud.backend.security;
+package vn.parkngo.cloud.backend.models;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;

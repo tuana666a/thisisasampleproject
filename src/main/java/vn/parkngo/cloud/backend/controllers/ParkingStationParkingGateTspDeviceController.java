@@ -45,7 +45,7 @@ public class ParkingStationParkingGateTspDeviceController {
             @PathVariable("parkingGateId") String parkingGateId,
             @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Post", NS.builder().parkingStations(parkingStationId));
         List<TspParkingStationDevice> devices = bodies.getData()
                 .stream()
                 .map(x -> {

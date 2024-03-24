@@ -1,13 +1,15 @@
-package vn.parkngo.cloud.backend.configs;
+package vn.parkngo.cloud.backend.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.security.AccessDeniedEntryPoint;
 import vn.parkngo.cloud.backend.security.JwtHeaderFilter;
 import vn.parkngo.cloud.backend.security.JwtHeaderFilterV2;

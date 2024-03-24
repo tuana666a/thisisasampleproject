@@ -16,9 +16,10 @@ import vn.parkngo.cloud.backend.exceptions.ForbiddenException;
 import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
-import vn.parkngo.cloud.backend.security.Principal;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static java.util.Objects.isNull;
 
@@ -26,43 +27,40 @@ import static java.util.Objects.isNull;
 @Service
 public class AuthService {
     private @Autowired MongoTemplate mongoTemplate;
+    private @Autowired SettingService settingService;
 
-    public UpdateResult setActionLevel(String actionName, int level) throws SafeException {
+    @Deprecated
+    public void setActionLevel(String actionName, int level) throws SafeException {
         if (level > Cfg.MAX_LEVEL) {
             throw new SafeException("level is greater than max level");
         }
-        Update update = UpdateActionLevel.builder()
-                .actionLevel(level)
-                .actionName(actionName)
-                .build();
-        return mongoTemplate.upsert(new Query(Criteria.where(CommonKey._id).is(actionName)), update, ActionLevel.class);
+        settingService.set("action." + actionName + ".lv", Integer.toString(level));
     }
 
-    public UpdateResult setRoleLevel(String roleName, int level) throws SafeException {
+    @Deprecated
+    public void setRoleLevel(String roleName, int level) throws SafeException {
         if (level > Cfg.MAX_LEVEL) {
             throw new SafeException("level is greater than max level");
         }
-        Update update = UpdateRoleLevel.builder()
-                .roleLevel(level)
-                .roleName(roleName)
-                .build();
-        return mongoTemplate.upsert(new Query(Criteria.where(CommonKey._id).is(roleName)), update, RoleLevel.class);
+        settingService.set("role." + roleName + ".lv", Integer.toString(level));
     }
 
+    @Deprecated
     public int getActionLevel(String actionName) {
-        ActionLevel actionLevel = mongoTemplate.findOne(new Query(Criteria.where(CommonKey._id).is(actionName)), ActionLevel.class);
-        if (isNull(actionLevel)) {
+        String value = settingService.get("action." + actionName + ".lv");
+        if (isNull(value)) {
             return Cfg.MAX_LEVEL;
         }
-        return actionLevel.getActionLevel();
+        return Integer.parseInt(value);
     }
 
+    @Deprecated
     public int getRoleLevel(String roleName) {
-        RoleLevel roleLevel = mongoTemplate.findOne(new Query(Criteria.where(CommonKey._id).is(roleName)), RoleLevel.class);
-        if (isNull(roleLevel)) {
+        String value = settingService.get("role." + roleName + ".lv");
+        if (isNull(value)) {
             return Cfg.MAX_LEVEL;
         }
-        return roleLevel.getRoleLevel();
+        return Integer.parseInt(value);
     }
 
     public static Principal getCurrentPrincipal() throws ForbiddenException {
@@ -102,6 +100,7 @@ public class AuthService {
         throw new NeedPermissionException("need role in " + roleNames);
     }
 
+    @Deprecated
     public void hasRoleLvGteActionLv(String actionName, NS resourceNS) throws NeedPermissionException, ForbiddenException {
         int actionLevel = this.getActionLevel(actionName);
         String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
@@ -117,5 +116,30 @@ public class AuthService {
             }
         }
         throw new NeedPermissionException("need role gte " + actionLevel);
+    }
+
+    public static boolean isAllowActionPatternMatch(String allowActionPattern, String actionName) {
+        Pattern pattern = Pattern.compile(allowActionPattern);
+        Matcher matcher = pattern.matcher(actionName);
+        return matcher.find();
+    }
+
+    public void hasActionName(String actionName, NS resourceNS) throws NeedPermissionException, ForbiddenException {
+        String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
+        String resourceNameSpace = resourceNS.build();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+                .and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)), RoleAssociation.class);
+        for (RoleAssociation roleAssociation : roleAssociations) {
+            String allowActionPattern = roleAssociation.getAllowActionPattern();
+            if (!isNull(allowActionPattern)) {
+                if (isAllowActionPatternMatch(allowActionPattern, actionName)) return;
+            }
+            String allowActionNames = roleAssociation.getAllowActionNames();
+            if (!isNull(allowActionNames)) {
+                Set<String> allowed = new HashSet<>(Arrays.asList(allowActionNames.split(Cfg.ALLOW_ACTION_NAME_DELIMITER)));
+                if (allowed.contains(actionName)) return;
+            }
+        }
+        throw new NeedPermissionException("Need allowAction: " + actionName);
     }
 }

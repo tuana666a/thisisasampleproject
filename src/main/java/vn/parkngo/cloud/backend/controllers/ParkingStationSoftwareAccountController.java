@@ -23,10 +23,9 @@ import vn.parkngo.cloud.backend.payloads.CreateSoftwareAccountRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSoftwareAccountRepository;
-import vn.parkngo.cloud.backend.security.Principal;
+import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import java.util.LinkedList;
@@ -84,7 +83,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
         SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
@@ -97,7 +96,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
         UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
                         Criteria.where(KSoftwareAccount.id).is(softwareAccountId).and(KSoftwareAccount.parkingStationId).is(parkingStationId)
                 ),
@@ -114,7 +113,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
     ) throws SafeException, JsonProcessingException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findByIdAndParkingStationId(softwareAccountId, parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).softwareAccounts(softwareAccountId)));
         Principal principal = new Principal();
@@ -154,7 +153,7 @@ public class ParkingStationSoftwareAccountController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Delete", NS.builder().parkingStations(parkingStationId));
         List<SoftwareAccount> toBeDeleted = new LinkedList<>();
 
         List<BaseResponse<?>> responses = ids.stream().map(id -> {

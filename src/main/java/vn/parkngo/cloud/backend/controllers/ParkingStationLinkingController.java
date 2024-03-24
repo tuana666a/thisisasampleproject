@@ -42,7 +42,7 @@ public class ParkingStationLinkingController {
     public ResponseEntity<BaseResponse<List<ParkingStationLinking>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         List<ParkingStationLinking> linkings = simpleParkingStationLinkingRepository.findById1(parkingStationId);
         linkings.addAll(simpleParkingStationLinkingRepository.findById2(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(linkings));
@@ -52,7 +52,7 @@ public class ParkingStationLinkingController {
     public ResponseEntity<BaseResponse<List<ParkingStation>>> findLinkedParkingStations(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         List<ParkingStation> parkingStations = parkingStationService.findLinkingParkingStations(parkingStationId);
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }

@@ -5,8 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import javax.validation.constraints.NotBlank;
-
 @Getter
 @Setter
 @AllArgsConstructor
@@ -16,5 +14,6 @@ public class CreateRoleAssociationRequest {
     private String accountId;
     private String roleName;
     private String resourceType;
+    private String allowActionNames;
     private String resourceNameSpace;
 }

@@ -60,7 +60,7 @@ public class ParkingStationParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateParkingHistoryRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Post", NS.builder().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         List<ParkingHistory> parkingHistories = new LinkedList<>();
@@ -110,7 +110,7 @@ public class ParkingStationParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
@@ -131,7 +131,7 @@ public class ParkingStationParkingHistoryController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().parkingStations(parkingStationId));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         ParkingHistory parkingHistory = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingHistory.parkingStationId).is(parkingStationId).and(KParkingHistory.id).is(parkingHistoryId)
         ), ParkingHistory.class);

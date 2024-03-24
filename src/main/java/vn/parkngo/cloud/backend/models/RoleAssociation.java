@@ -22,7 +22,10 @@ public class RoleAssociation {
     private String resourceType;
     private String roleName;
     private String allowPageCodes;
+    private String allowActionNames;
+    private String allowActionPattern;
     private String defaultPageCode;
+    private Boolean isCustomized = false;
 
     public RoleAssociation() {
         this.id = genId();

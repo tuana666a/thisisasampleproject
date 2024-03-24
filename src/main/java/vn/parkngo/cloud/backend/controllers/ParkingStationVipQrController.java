@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
@@ -15,12 +14,15 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.VIP_QRUsingStatus;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.models.KVIP_QR;
+import vn.parkngo.cloud.backend.models.ParkingStation;
+import vn.parkngo.cloud.backend.models.VIP_QR;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateVipQrRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleVIP_QRRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
+import vn.parkngo.cloud.backend.services.SettingService;
 
 import java.util.List;
 
@@ -34,6 +36,7 @@ public class ParkingStationVipQrController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;
     private @Autowired SimpleVIP_QRRepository simpleVIPQrRepository;
+    private @Autowired SettingService settingService;
 
     @GetMapping("/{parkingStationId}/vip-qr-s")
     public ResponseEntity<BaseResponse<List<VIP_QR>>> find(
@@ -65,7 +68,7 @@ public class ParkingStationVipQrController {
             @RequestBody CreateVipQrRequest body
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
-        Settings settings = mongoTemplate.findOne(new Query(), Settings.class);
+        String vipQrBaseUrl = settingService.get("vipQrBaseUrl");
         VIP_QR vipQr = new VIP_QR();
         String code = vipQr.getId();
         vipQr.setParkingStationId(parkingStationId);
@@ -86,7 +89,7 @@ public class ParkingStationVipQrController {
 
         vipQr.setUsingStatus(VIP_QRUsingStatus.NOT_USED);
         vipQr.setCode(code);
-        vipQr.setContent(settings.getVipQrBaseUrl() + code);
+        vipQr.setContent(vipQrBaseUrl + code);
         vipQr.setCreatedAt(System.currentTimeMillis());
 
         vipQr.setStartAt(body.getStartAt());

@@ -53,7 +53,7 @@ public class HeadquarterParkingCardController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
         List<ParkingCard> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
@@ -110,7 +110,7 @@ public class HeadquarterParkingCardController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<ParkingCard> parkingCards = new QueryExecutor<>(mongoTemplate, ParkingCard.class)
@@ -130,7 +130,7 @@ public class HeadquarterParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateParkingCardRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
 
         Update update = UpdateParkingCard.builder()
                 .type(body.getType())
@@ -163,7 +163,7 @@ public class HeadquarterParkingCardController {
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody ActivateParkingCardRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
 
         LocalDate startedAt = Instant.ofEpochMilli(body.getStartedAt()).atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate expiredAt = startedAt.plusMonths(body.getRegisteredMonths());
@@ -190,7 +190,7 @@ public class HeadquarterParkingCardController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.builder().headquarters(headquarterId));
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
         ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndHeadquarterId(parkingCardId, headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingCards(parkingCardId)));
         simpleParkingCardRepository.deleteById(parkingCard.getId());

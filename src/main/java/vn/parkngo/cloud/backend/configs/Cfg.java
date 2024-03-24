@@ -38,11 +38,11 @@ public class Cfg {
     @Value("${app.jwt.duration}")
     public int JWT_DURATION_MS;
 
-    @Value("${app.init.system_root_password}")
-    public String INIT_SYSTEM_ROOT_PASSWORD;
+    @Value("${app.init.system_root_system_account_password}")
+    public String INIT_ROOT_SYSTEM_ACCOUNT_PASSWORD;
 
     @Value("${spring.profiles.active}")
     public String ACTIVE_PROFILE;
     public static final int MAX_LEVEL = 100;
-    public static final Set<String> hqAssignableRoleNames = new HashSet<>(Arrays.asList("GUEST", "MEMBER", "ADMIN"));
+    public static final String ALLOW_ACTION_NAME_DELIMITER = ",";
 }

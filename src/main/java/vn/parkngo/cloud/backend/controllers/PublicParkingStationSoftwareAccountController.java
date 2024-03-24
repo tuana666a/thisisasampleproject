@@ -19,8 +19,7 @@ import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginReque
 import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.payloads.TspParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleSoftwareAccountRepository;
-import vn.parkngo.cloud.backend.security.Principal;
-import vn.parkngo.cloud.backend.utils.EncodeUtils;
+import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;

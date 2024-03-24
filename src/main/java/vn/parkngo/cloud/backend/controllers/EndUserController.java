@@ -61,7 +61,7 @@ public class EndUserController {
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody UpdateEndUserRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().endUsers());
+        authService.hasActionName("Put", NS.builder().endUsers());
         Update update = UpdateEndUserAccount.builder()
                 .address(body.getAddress())
                 .name(body.getName())
@@ -78,7 +78,7 @@ public class EndUserController {
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.builder().endUsers());
+        authService.hasActionName("Put", NS.builder().endUsers());
         String headquarterId = body.getHeadquarterId();
         UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KEndUserAccount.id).is(accountId)),
                 UpdateEndUserAccount.builder().headquarterId(headquarterId).build(),

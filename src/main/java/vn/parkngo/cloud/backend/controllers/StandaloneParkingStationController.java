@@ -40,7 +40,7 @@ public class StandaloneParkingStationController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("List", NS.builder().parkingStations());
+        authService.hasActionName("List", NS.builder().parkingStations());
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 

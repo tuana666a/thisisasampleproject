@@ -86,10 +86,9 @@ public class PublicParkingStationController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size);
-        Criteria criteria = queryExecutor.buildCriteria();
+        Criteria criteria = queryExecutor.buildCriteria().and(KParkingStation.geoLocation).near(point).maxDistance(maxDistance);
         Sort sort = queryExecutor.buildSort();
         Pageable pageable = queryExecutor.buildPageable();
-        criteria.and(KParkingStation.geoLocation).near(point).maxDistance(maxDistance);
         List<ParkingStation> parkingStations = mongoTemplate.find(new Query(criteria).with(sort).with(pageable), ParkingStation.class);
         List<ParkingStationGeoResponse> parkingStationGeoResponses = parkingStations
                 .stream()
