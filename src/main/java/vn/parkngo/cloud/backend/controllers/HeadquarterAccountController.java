@@ -599,8 +599,8 @@ public class HeadquarterAccountController {
         return ResponseEntity.ok(BaseResponse.success(roleAssociations));
     }
 
-    @PostMapping("/headquarters/{headquarterId}/accounts/{accountId}/role")
-    public ResponseEntity<BaseResponse<?>> createRole(
+    @PostMapping("/headquarters/{headquarterId}/accounts/{accountId}/role-association")
+    public ResponseEntity<BaseResponse<?>> createRoleAssociation(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody CreateRoleAssociationRequest body
