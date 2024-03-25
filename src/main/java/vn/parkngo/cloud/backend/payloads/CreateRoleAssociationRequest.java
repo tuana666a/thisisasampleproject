@@ -15,5 +15,6 @@ public class CreateRoleAssociationRequest {
     private String roleName;
     private String resourceType;
     private String allowActionNames;
+    private String allowPageCodes;
     private String resourceNameSpace;
 }

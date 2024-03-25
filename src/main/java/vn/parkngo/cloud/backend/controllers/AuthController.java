@@ -61,6 +61,7 @@ public class AuthController {
             roleAssociation.setRoleName(body.getRoleName());
             roleAssociation.setResourceNameSpace(body.getResourceNameSpace());
             roleAssociation.setAllowActionNames(body.getAllowActionNames());
+            roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
             roleAssociation.setResourceType(body.getResourceType());
             bulkOps.insert(roleAssociation);
         });
