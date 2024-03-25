@@ -1,21 +1,20 @@
 package vn.parkngo.cloud.backend.services;
 
-import com.mongodb.client.result.UpdateResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import vn.parkngo.cloud.backend.configs.Cfg;
-import vn.parkngo.cloud.backend.constants.CommonKey;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.ForbiddenException;
 import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.models.KRoleAssociation;
+import vn.parkngo.cloud.backend.models.Principal;
+import vn.parkngo.cloud.backend.models.RoleAssociation;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -127,8 +126,10 @@ public class AuthService {
     public void hasActionName(String actionName, NS resourceNS) throws NeedPermissionException, ForbiddenException {
         String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
         String resourceNameSpace = resourceNS.build();
-        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
-                .and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)), RoleAssociation.class);
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+                        .and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
         for (RoleAssociation roleAssociation : roleAssociations) {
             String allowActionPattern = roleAssociation.getAllowActionPattern();
             if (!isNull(allowActionPattern)) {

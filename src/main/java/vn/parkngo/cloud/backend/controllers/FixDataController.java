@@ -1,0 +1,53 @@
+package vn.parkngo.cloud.backend.controllers;
+
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.exceptions.NotFoundException;
+import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
+import vn.parkngo.cloud.backend.models.KRoleAssociation;
+import vn.parkngo.cloud.backend.models.RoleAssociation;
+import vn.parkngo.cloud.backend.payloads.AllowPageCodesRequest;
+import vn.parkngo.cloud.backend.payloads.BaseResponse;
+
+import static java.util.Objects.isNull;
+
+@RestController
+@RequestMapping("/api/public")
+@Profile("fix-data")
+@Slf4j
+public class FixDataController {
+    private @Autowired MongoTemplate mongoTemplate;
+
+    @PostMapping("/fix-data/role-associations/add-root-permissions-headquarter-users/{accountId}")
+    public ResponseEntity<BaseResponse<RoleAssociation>> addRootPermissionsToHeadquarterUser(
+            @PathVariable("accountId") String accountId,
+            @RequestBody AllowPageCodesRequest body
+    ) throws NotFoundException {
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
+        String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
+        String roleName = "ROOT";
+        RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+                        .and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+        ), RoleAssociation.class);
+        if (isNull(roleAssociation)) roleAssociation = new RoleAssociation();
+        roleAssociation.setAccountNameSpace(accountNameSpace);
+        roleAssociation.setResourceNameSpace(resourceNameSpace);
+        roleAssociation.setResourceType(resourceNameSpace);
+        roleAssociation.setRoleName(roleName);
+        roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
+        roleAssociation.setAllowActionPattern(".*");
+        mongoTemplate.save(roleAssociation);
+        return ResponseEntity.ok(BaseResponse.success(roleAssociation));
+    }
+}
