@@ -53,7 +53,7 @@ public class AuthController {
 
     @PostMapping("/role-associations")
     public ResponseEntity<BaseResponse<?>> createManyRoleAssociations(@RequestBody ManyRequest<CreateRoleAssociationRequest> bodies) throws SafeException {
-        authService.hasActionName("CreateMany", NS.builder().roleAssociations());
+        authService.hasActionName("Post", NS.builder().roleAssociations());
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, RoleAssociation.class);
         bodies.getData().forEach(body -> {
             RoleAssociation roleAssociation = new RoleAssociation();
@@ -71,7 +71,7 @@ public class AuthController {
 
     @DeleteMapping("/role-associations/ids")
     public ResponseEntity<BaseResponse<?>> deleteRoleAssociationsByIds(@RequestParam("ids") List<String> ids) throws SafeException {
-        authService.hasActionName("DeleteByIds", NS.builder().roleAssociations());
+        authService.hasActionName("Delete", NS.builder().roleAssociations());
         DeleteResult deleteResult = mongoTemplate.remove(new Query(Criteria.where(KRoleAssociation.id).in(ids)), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }

@@ -60,7 +60,7 @@ public class PublicHeadquarterController {
                 .orElseThrow(() -> new LoginFailedException());
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.builder().headquarters(account.getHeadquarterId()).accounts(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().headquarterUsers(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())

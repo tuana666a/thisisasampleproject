@@ -23,12 +23,14 @@ public class RoleAssociation {
     private String roleName;
     private String allowPageCodes;
     private String allowActionNames;
+    @Deprecated
     private String allowActionPattern;
     private String defaultPageCode;
     private Boolean isCustomized = false;
 
     public RoleAssociation() {
         this.id = genId();
+        this.allowActionNames = "";
     }
 
     public String genId() {

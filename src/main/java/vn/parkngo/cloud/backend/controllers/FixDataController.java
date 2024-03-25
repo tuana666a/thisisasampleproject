@@ -44,9 +44,9 @@ public class FixDataController {
         roleAssociation.setAccountNameSpace(accountNameSpace);
         roleAssociation.setResourceNameSpace(resourceNameSpace);
         roleAssociation.setResourceType(resourceNameSpace);
+        roleAssociation.setAllowActionNames("List,Get,Put,Post,Delete");
         roleAssociation.setRoleName(roleName);
         roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
-        roleAssociation.setAllowActionPattern(".*");
         mongoTemplate.save(roleAssociation);
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
     }

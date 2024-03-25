@@ -13,13 +13,13 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
+import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.models.SoftwareAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginRequest;
 import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.payloads.TspParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleSoftwareAccountRepository;
-import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
@@ -50,7 +50,7 @@ public class PublicParkingStationSoftwareAccountController {
         simpleSoftwareAccountRepository.save(account);
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.builder().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().softwareAccounts(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
@@ -83,7 +83,7 @@ public class PublicParkingStationSoftwareAccountController {
         simpleSoftwareAccountRepository.save(account);
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.builder().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().softwareAccounts(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())

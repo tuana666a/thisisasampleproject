@@ -117,29 +117,15 @@ public class AuthService {
         throw new NeedPermissionException("need role gte " + actionLevel);
     }
 
-    public static boolean isAllowActionPatternMatch(String allowActionPattern, String actionName) {
-        Pattern pattern = Pattern.compile(allowActionPattern);
-        Matcher matcher = pattern.matcher(actionName);
-        return matcher.find();
-    }
-
     public void hasActionName(String actionName, NS resourceNS) throws NeedPermissionException, ForbiddenException {
         String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
         String resourceNameSpace = resourceNS.build();
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
-                        .and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
         ), RoleAssociation.class);
         for (RoleAssociation roleAssociation : roleAssociations) {
-            String allowActionPattern = roleAssociation.getAllowActionPattern();
-            if (!isNull(allowActionPattern)) {
-                if (isAllowActionPatternMatch(allowActionPattern, actionName)) return;
-            }
-            String allowActionNames = roleAssociation.getAllowActionNames();
-            if (!isNull(allowActionNames)) {
-                Set<String> allowed = new HashSet<>(Arrays.asList(allowActionNames.split(Cfg.ALLOW_ACTION_NAME_DELIMITER)));
-                if (allowed.contains(actionName)) return;
-            }
+            Set<String> allowedActionNames = new HashSet<>(Arrays.asList(roleAssociation.getAllowActionNames().split(Cfg.ALLOW_ACTION_NAME_DELIMITER)));
+            if (allowedActionNames.contains(actionName)) return;
         }
         throw new NeedPermissionException("Need allowAction: " + actionName);
     }
