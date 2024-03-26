@@ -610,6 +610,7 @@ public class HeadquarterAccountController {
         roleAssociation.setAccountNameSpace(NS.builder().headquarterUsers(accountId).build());
         roleAssociation.setRoleName(body.getRoleName());
         roleAssociation.setAllowActionNames(body.getAllowActionNames());
+        roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
         roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
         roleAssociation.setResourceType(NS.builder().headquarters().build());
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
@@ -628,6 +629,7 @@ public class HeadquarterAccountController {
             roleAssociation.setRoleName(body.getRoleName());
             roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
             roleAssociation.setAllowActionNames(body.getAllowActionNames());
+            roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
             roleAssociation.setResourceType(NS.builder().headquarters().build());
             bulkOps.insert(roleAssociation);
         });
