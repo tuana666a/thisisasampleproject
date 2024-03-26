@@ -593,6 +593,20 @@ public class HeadquarterAccountController {
         return ResponseEntity.ok(BaseResponse.success(roleAssociations));
     }
 
+    @GetMapping("/headquarter-accounts/current/headquarters")
+    public ResponseEntity<BaseResponse<List<Headquarter>>> getCurrentHeadquarters() throws SafeException {
+        String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
+        List<String> ids = mongoTemplate.find(new Query(
+                        Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+                                .and(KRoleAssociation.resourceType).is(NS.HEADQUARTER)
+                ), RoleAssociation.class)
+                .stream()
+                .map(x -> x.getResourceNameSpace().split(NS.DELIMITER)[1]) // looks risky
+                .collect(Collectors.toList());
+        List<Headquarter> headquarters = mongoTemplate.find(new Query(Criteria.where(KHeadquarter.id).in(ids)), Headquarter.class);
+        return ResponseEntity.ok(BaseResponse.success(headquarters));
+    }
+
     @PostMapping("/headquarters/{headquarterId}/accounts/{accountId}/role-association")
     public ResponseEntity<BaseResponse<?>> createRoleAssociation(
             @PathVariable("headquarterId") String headquarterId,
