@@ -22,7 +22,6 @@ import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountPreferenceRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
-import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
@@ -120,6 +119,58 @@ public class PublicEndUserController {
         response.setToken(token);
         response.setLanguage(preference.getLanguage());
 
+        return ResponseEntity.ok(BaseResponse.success(response));
+    }
+
+    @PostMapping("/phone-number/otp/login")
+    public ResponseEntity<BaseResponse<String>> phoneNumberWithOtpLogin(
+            @Valid @RequestBody PhoneNumberRequest body
+    ) throws SafeException, JsonProcessingException {
+        String phoneNumber = body.getPhoneNumber();
+        EndUserAccount account = mongoTemplate.findOne(new Query(
+                Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)
+        ), EndUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().endUsers().phoneNumbers(phoneNumber));
+        EndUserLoginRequest loginRequest = new EndUserLoginRequest();
+        loginRequest.setEndUserAccountId(account.getId());
+        loginRequest.setPhoneNumber(account.getPhoneNumber());
+        loginRequest.setOtp(AuthService.generateOTP(4));
+        // TODO: send sms
+        mongoTemplate.save(loginRequest);
+        return ResponseEntity.ok(BaseResponse.success(loginRequest.getId()));
+    }
+
+    @PostMapping("/login-requests/{reqId}/continue")
+    public ResponseEntity<BaseResponse<?>> continueLoginRequest(
+            @PathVariable("reqId") String reqId,
+            @Valid @RequestBody OtpRequest body
+    ) throws SafeException, JsonProcessingException {
+        EndUserLoginRequest loginRequest = mongoTemplate.findById(reqId, EndUserLoginRequest.class);
+        if (isNull(loginRequest)) throw new NotFoundException(reqId);
+        if (loginRequest.getIsCompleted()) throw new SafeException("can't not use twice");
+        String otp = body.getOtp();
+        // TODO: check otp is correct
+//        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
+        String endUserAccountId = loginRequest.getEndUserAccountId();
+        EndUserAccount account = mongoTemplate.findById(endUserAccountId, EndUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().endUsers(endUserAccountId));
+        loginRequest.setIsCompleted(true);
+        mongoTemplate.save(loginRequest);
+        Principal principal = new Principal();
+        principal.setAccountNameSpace(NS.builder().endUsers(account.getId()).build());
+        principal.setAccountId(account.getId());
+
+        String token = JWT.create()
+                .withIssuedAt(new Date())
+                .withSubject(principal.toJson())
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
+        EndUserAccountPreference preference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(account.getId())
+                .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
+        EndUserLoginResponse response = new EndUserLoginResponse();
+        BeanUtils.copyProperties(account, response);
+        response.setToken(token);
+        response.setLanguage(preference.getLanguage());
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
@@ -284,6 +335,7 @@ public class PublicEndUserController {
         resetPasswordRequest.setEndUserAccountId(account.getId());
         resetPasswordRequest.setOtp(AuthService.generateOTP(4));
         mongoTemplate.save(resetPasswordRequest);
+        // TODO: send sms
         return ResponseEntity.ok(BaseResponse.success(resetPasswordRequest.getId()));
     }
 
@@ -291,6 +343,7 @@ public class PublicEndUserController {
     public ResponseEntity<BaseResponse<?>> continueResetPassword(@PathVariable("resetId") String resetId, @Valid @RequestBody ContinueResetPasswordRequest body) throws SafeException {
         EndUserResetPasswordRequest resetPasswordRequest = mongoTemplate.findById(resetId, EndUserResetPasswordRequest.class);
         if (isNull(resetPasswordRequest)) throw new NotFoundException(resetId);
+        if (resetPasswordRequest.getIsCompleted()) throw new SafeException("can't not use twice");
         String otp = resetPasswordRequest.getOtp();
         // TODO: un comment "check otp is correct or not"
 //        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
