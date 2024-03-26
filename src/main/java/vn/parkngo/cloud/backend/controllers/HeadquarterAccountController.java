@@ -391,7 +391,7 @@ public class HeadquarterAccountController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        authService.hasActionName("List", NS.builder().headquarterUsers(headquarterId));
+        authService.hasActionName("List", NS.builder().headquarters(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<?> ids = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
