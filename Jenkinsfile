@@ -86,7 +86,7 @@ pipeline {
     post {
         always {
             script {
-                def body = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"text\":\"${currentBuild.result} ${env.BUILD_URL}\\nimage: $IMAGE_NAME:$BUILD_TAG_SECONDLY\""
+                def body = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"text\":\"${currentBuild.result} ${env.BUILD_URL}\\nimage: $IMAGE_NAME\\ntag: $BUILD_TAG_SECONDLY\""
                 sh "curl -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${body}'"
             }
         }
