@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 
 import com.mongodb.client.gridfs.model.GridFSFile;
+import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
@@ -21,7 +22,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.*;
 import vn.parkngo.cloud.backend.models.*;
@@ -31,7 +31,6 @@ import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
@@ -394,16 +393,11 @@ public class HeadquarterAccountController {
         authService.hasActionName("List", NS.builder().headquarters(headquarterId));
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
-        List<?> ids = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
+        List<HeadquarterUserAccount> accounts = new QueryExecutor<>(mongoTemplate, HeadquarterUserAccount.class)
                 .opts(opts)
-                .addCriteriaPart(KRoleAssociation.resourceNameSpace, Operator.EQ, NS.builder().headquarters(headquarterId).build())
-                .find()
-                .stream()
-                .map(x -> x.getAccountNameSpace())
-                .filter(x -> x.startsWith(NS.builder().headquarters().build()))
-                .map(x -> x.split(NS.DELIMITER)[1] /* arr[1] seems risky, will improve later */) // TODO: should rename it into DELIMITER state that this will be use accross services
-                .collect(Collectors.toList());
-        List<HeadquarterUserAccount> accounts = mongoTemplate.find(new Query(Criteria.where(KHeadquarterUserAccount.id).in(ids)), HeadquarterUserAccount.class);
+                .addDropKey(KHeadquarterUserAccount.headquarterId)
+                .addCriteriaPart(KHeadquarterUserAccount.headquarterId, Operator.EQ, headquarterId)
+                .find();
         return ResponseEntity.ok(BaseResponse.success(accounts));
     }
 
@@ -642,7 +636,11 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        throw new NotImplementedException();
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
+        DeleteResult deleteResult = mongoTemplate.remove(new Query(
+                Criteria.where(KRoleAssociation.id).in(ids).and(KRoleAssociation.resourceNameSpace).is(NS.builder().headquarters(headquarterId).build())
+        ), RoleAssociation.class);
+        return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
 
     @DeleteMapping("/headquarters/{headquarterId}/role-associations/{id}")
@@ -650,6 +648,10 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("id") String id
     ) throws SafeException {
-        throw new NotImplementedException();
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
+        DeleteResult deleteResult = mongoTemplate.remove(new Query(
+                Criteria.where(KRoleAssociation.id).is(id).and(KRoleAssociation.resourceNameSpace).is(NS.builder().headquarters(headquarterId).build())
+        ), RoleAssociation.class);
+        return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
 }

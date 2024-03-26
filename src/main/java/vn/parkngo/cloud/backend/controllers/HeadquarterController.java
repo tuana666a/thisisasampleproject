@@ -133,7 +133,7 @@ public class HeadquarterController {
     public ResponseEntity<BaseResponse<Long>> deleteMany(
             @Valid @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        authService.hasActionName("DeleteMany", NS.builder().headquarters());
+        authService.hasActionName("Delete", NS.builder().headquarters());
         DeleteResult deleteResult = mongoTemplate.remove(new Query(Criteria.where(KHeadquarter.id).in(ids)), Headquarter.class);
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
