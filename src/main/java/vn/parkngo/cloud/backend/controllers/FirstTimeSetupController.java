@@ -67,7 +67,6 @@ public class FirstTimeSetupController {
             association.setAccountNameSpace(accountNameSpace);
             association.setResourceNameSpace(resourceNameSpace);
             association.setAllowActionNames("List,Get,Put,Post,Delete");
-            association.setResourceType(resourceNameSpace);
             association.setRoleName(roleName);
             bulkOps.insert(association);
         }

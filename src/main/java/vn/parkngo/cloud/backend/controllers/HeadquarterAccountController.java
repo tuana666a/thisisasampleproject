@@ -230,7 +230,7 @@ public class HeadquarterAccountController {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(accountNameSpace);
             roleAssociation.setResourceNameSpace(resourceNameSpace);
-            roleAssociation.setResourceType(NS.builder().headquarters().build());
+            roleAssociation.setResourceType(NS.HEADQUARTER);
             roleAssociation.setRoleName("Guest");
             roleAssociation.setDefaultPageCode(defaultPageCode);
             mongoTemplate.save(roleAssociation);
@@ -475,7 +475,7 @@ public class HeadquarterAccountController {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(accountNameSpace);
             roleAssociation.setResourceNameSpace(resourceNameSpace);
-            roleAssociation.setResourceType(NS.builder().headquarters().build());
+            roleAssociation.setResourceType(NS.HEADQUARTER);
             roleAssociation.setRoleName("Guest");
             roleAssociation.setAllowPageCodes(allowPageCodes);
             mongoTemplate.save(roleAssociation);
@@ -526,7 +526,7 @@ public class HeadquarterAccountController {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(accountNameSpace);
             roleAssociation.setResourceNameSpace(resourceNameSpace);
-            roleAssociation.setResourceType(NS.builder().headquarters().build());
+            roleAssociation.setResourceType(NS.HEADQUARTER);
             roleAssociation.setRoleName("Guest");
             roleAssociation.setDefaultPageCode(defaultPageCode);
             mongoTemplate.save(roleAssociation);
@@ -606,7 +606,7 @@ public class HeadquarterAccountController {
         roleAssociation.setAllowActionNames(body.getAllowActionNames());
         roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
         roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
-        roleAssociation.setResourceType(NS.builder().headquarters().build());
+        roleAssociation.setResourceType(NS.HEADQUARTER);
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
     }
 
@@ -624,7 +624,7 @@ public class HeadquarterAccountController {
             roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
             roleAssociation.setAllowActionNames(body.getAllowActionNames());
             roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
-            roleAssociation.setResourceType(NS.builder().headquarters().build());
+            roleAssociation.setResourceType(NS.HEADQUARTER);
             bulkOps.insert(roleAssociation);
         });
         bulkOps.execute();

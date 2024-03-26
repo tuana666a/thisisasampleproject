@@ -20,13 +20,13 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/public")
+@RequestMapping("/api/public/fix-data")
 @Profile("fix-data")
 @Slf4j
 public class FixDataController {
     private @Autowired MongoTemplate mongoTemplate;
 
-    @PostMapping("/fix-data/role-associations/add-root-permissions-headquarter-users/{accountId}")
+    @PostMapping("/role-associations/add-root-permissions-headquarter-users/{accountId}")
     public ResponseEntity<BaseResponse<RoleAssociation>> addRootPermissionsToHeadquarterUser(
             @PathVariable("accountId") String accountId,
             @RequestBody AllowPageCodesRequest body
@@ -43,11 +43,23 @@ public class FixDataController {
         if (isNull(roleAssociation)) roleAssociation = new RoleAssociation();
         roleAssociation.setAccountNameSpace(accountNameSpace);
         roleAssociation.setResourceNameSpace(resourceNameSpace);
-        roleAssociation.setResourceType(resourceNameSpace);
+        roleAssociation.setResourceType(NS.HEADQUARTER);
         roleAssociation.setAllowActionNames("List,Get,Put,Post,Delete");
         roleAssociation.setRoleName(roleName);
         roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
         mongoTemplate.save(roleAssociation);
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
+    }
+
+    @GetMapping("/role-associations/correct-resource-type-headquarter")
+    public ResponseEntity<BaseResponse<?>> fixRoleAssociationResourceTypeHeadquarter() {
+        mongoTemplate.query(RoleAssociation.class).stream().forEach(x -> {
+            String resourceNameSpace = x.getResourceNameSpace();
+            if (resourceNameSpace.matches("headquarters/[a-z]+-[a-z0-9]+")) {
+                x.setResourceType(NS.HEADQUARTER);
+                mongoTemplate.save(x);
+            }
+        });
+        return ResponseEntity.ok(BaseResponse.success());
     }
 }
