@@ -236,9 +236,11 @@ public class HeadquarterAccountController {
             mongoTemplate.save(roleAssociation);
             return ResponseEntity.ok(BaseResponse.success(defaultPageCode));
         }
-        RoleAssociation roleAssociation = roleAssociations.get(0);
-        roleAssociation.setDefaultPageCode(defaultPageCode);
-        mongoTemplate.save(roleAssociation);
+        String roleAssociationId = roleAssociations.get(0).getId();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KRoleAssociation.id).is(roleAssociationId)),
+                UpdateRoleAssociation.builder().defaultPageCode(defaultPageCode).build(),
+                RoleAssociation.class
+        );
         return ResponseEntity.ok(BaseResponse.success(defaultPageCode));
     }
 
@@ -481,9 +483,11 @@ public class HeadquarterAccountController {
             mongoTemplate.save(roleAssociation);
             return ResponseEntity.ok(BaseResponse.success(allowPageCodes));
         }
-        RoleAssociation roleAssociation = roleAssociations.get(0);
-        roleAssociation.setAllowPageCodes(allowPageCodes);
-        mongoTemplate.save(roleAssociation);
+        String roleAssociationId = roleAssociations.get(0).getId();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KRoleAssociation.id).is(roleAssociationId)),
+                UpdateRoleAssociation.builder().allowPageCodes(allowPageCodes).build(),
+                RoleAssociation.class
+        );
         return ResponseEntity.ok(BaseResponse.success(allowPageCodes));
     }
 
@@ -532,9 +536,11 @@ public class HeadquarterAccountController {
             mongoTemplate.save(roleAssociation);
             return ResponseEntity.ok(BaseResponse.success(defaultPageCode));
         }
-        RoleAssociation roleAssociation = roleAssociations.get(0);
-        roleAssociation.setDefaultPageCode(defaultPageCode);
-        mongoTemplate.save(roleAssociation);
+        String roleAssociationId = roleAssociations.get(0).getId();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KRoleAssociation.id).is(roleAssociationId)),
+                UpdateRoleAssociation.builder().defaultPageCode(defaultPageCode).build(),
+                RoleAssociation.class
+        );
         return ResponseEntity.ok(BaseResponse.success(defaultPageCode));
     }
 
@@ -566,9 +572,8 @@ public class HeadquarterAccountController {
         authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterId, accountId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId)));
-
+        // TODO: delete role association also
         simpleHeadquarterUserAccountRepository.deleteById(accountId);
-
         return ResponseEntity.ok(BaseResponse.success(account));
     }
 
@@ -614,12 +619,13 @@ public class HeadquarterAccountController {
             @Valid @RequestBody CreateRoleAssociationRequest body
     ) throws SafeException {
         authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
+        String resourceNameSpace = NS.builder().headquarters(headquarterId).build();
         RoleAssociation roleAssociation = new RoleAssociation();
         roleAssociation.setAccountNameSpace(NS.builder().headquarterUsers(accountId).build());
         roleAssociation.setRoleName(body.getRoleName());
         roleAssociation.setAllowActionNames(body.getAllowActionNames());
         roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
-        roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
+        roleAssociation.setResourceNameSpace(resourceNameSpace);
         roleAssociation.setResourceType(NS.HEADQUARTER);
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
     }
@@ -631,11 +637,12 @@ public class HeadquarterAccountController {
     ) throws SafeException {
         authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, RoleAssociation.class);
+        String resourceNameSpace = NS.builder().headquarters(headquarterId).build();
         bodies.getData().forEach(body -> {
             RoleAssociation roleAssociation = new RoleAssociation();
             roleAssociation.setAccountNameSpace(body.getAccountNameSpace());
             roleAssociation.setRoleName(body.getRoleName());
-            roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
+            roleAssociation.setResourceNameSpace(resourceNameSpace);
             roleAssociation.setAllowActionNames(body.getAllowActionNames());
             roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
             roleAssociation.setResourceType(NS.HEADQUARTER);
@@ -651,8 +658,9 @@ public class HeadquarterAccountController {
             @Valid @Size(min = 1, max = 10) @RequestParam("ids") List<String> ids
     ) throws SafeException {
         authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
+        String resourceNameSpace = NS.builder().headquarters(headquarterId).build();
         DeleteResult deleteResult = mongoTemplate.remove(new Query(
-                Criteria.where(KRoleAssociation.id).in(ids).and(KRoleAssociation.resourceNameSpace).is(NS.builder().headquarters(headquarterId).build())
+                Criteria.where(KRoleAssociation.id).in(ids).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
         ), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
@@ -663,8 +671,9 @@ public class HeadquarterAccountController {
             @PathVariable("id") String id
     ) throws SafeException {
         authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
+        String resourceNameSpace = NS.builder().headquarters(headquarterId).build();
         DeleteResult deleteResult = mongoTemplate.remove(new Query(
-                Criteria.where(KRoleAssociation.id).is(id).and(KRoleAssociation.resourceNameSpace).is(NS.builder().headquarters(headquarterId).build())
+                Criteria.where(KRoleAssociation.id).is(id).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
         ), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
