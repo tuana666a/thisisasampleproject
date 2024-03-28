@@ -31,6 +31,7 @@ public class RoleAssociation {
     public RoleAssociation() {
         this.id = genId();
         this.allowActionNames = "";
+        this.allowPageCodes = "";
     }
 
     public String genId() {
