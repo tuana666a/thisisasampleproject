@@ -76,6 +76,7 @@ public class ParkingStation {
     private Boolean supportElectricMotorbikeCharge = false;
     private Boolean supportElectricCarCharge = false;
     private Boolean isTspBackSyncEnabled = false;
+    private String tspDownStreamOpLogCollectionName;
     private Double rating = 0.0;
     private Integer openTime = 0;
     private Integer closedTime = 0;
@@ -88,7 +89,9 @@ public class ParkingStation {
     private Long currentNumComputers = 0L;
 
     public ParkingStation() {
-        this.id = genId();
+        String id = genId();
+        this.id = id;
+        this.tspDownStreamOpLogCollectionName = "tspDownstreamOpLogUserVehicle_" + id;
     }
 
     public static String genId() {

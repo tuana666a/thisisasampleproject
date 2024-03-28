@@ -10,11 +10,11 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleCheckpointRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 
 import java.util.List;
@@ -26,8 +26,6 @@ import static java.util.Objects.isNull;
 @RestController
 @RequestMapping("/api/parking-stations")
 public class ParkingStationTspDownstreamOpLogUserVehicleController {
-    @Autowired
-    private SimpleTspDownstreamOpLogUserVehicleRepository simpleTspDownstreamOpLogUserVehicleRepository;
 
     @Autowired
     private SimpleTspDownstreamOpLogUserVehicleCheckpointRepository simpleTspDownstreamOpLogUserVehicleCheckpointRepository;
@@ -45,11 +43,13 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
             @PathVariable("opLogId") String opLogId
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
+        ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         List<TspDownstreamOpLogUserVehicle> opLogs = mongoTemplate.find(new Query(
                 Criteria.where(KTspDownstreamOpLogUserVehicle.id).gt(opLogId)
                         .and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)
                         .and(KTspDownstreamOpLogUserVehicle.ack).is(false)
-        ).limit(50), TspDownstreamOpLogUserVehicle.class);
+        ).limit(50), TspDownstreamOpLogUserVehicle.class, parkingStation.getTspDownStreamOpLogCollectionName());
 
         return ResponseEntity.ok(BaseResponse.success(opLogs));
     }
@@ -61,10 +61,13 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
+        ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         mongoTemplate.updateFirst(
                 new Query(Criteria.where(KTspDownstreamOpLogUserVehicle.id).is(opLogId).and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
                 UpdateTspDownstreamOpLogUserVehicle.builder().ack(true).build(),
-                TspDownstreamOpLogUserVehicle.class
+                TspDownstreamOpLogUserVehicle.class,
+                parkingStation.getTspDownStreamOpLogCollectionName()
         );
         // TODO: optimize as updating checkpoint will be async
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = mongoTemplate.findOne(new Query(

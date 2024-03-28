@@ -9,11 +9,10 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.parkngo.cloud.backend.constants.CommonKey;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
-import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
-import vn.parkngo.cloud.backend.models.KRoleAssociation;
-import vn.parkngo.cloud.backend.models.RoleAssociation;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.AllowPageCodesRequest;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 
@@ -59,6 +58,19 @@ public class FixDataController {
                 x.setResourceType(NS.HEADQUARTER);
                 mongoTemplate.save(x);
             }
+        });
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @GetMapping("/parking-stations/tsp-downstream-oplog-collection-name")
+    public ResponseEntity<BaseResponse<?>> fixParkingStationTspDownStreamOpLogCollectionName() {
+        mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
+            String id = x.getId();
+            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+                    UpdateParkingStation.builder()
+                            .tspDownStreamOpLogCollectionName("tspDownstreamOpLogUserVehicle_" + id.split("-")[1])
+                            .build(),
+                    ParkingStation.class);
         });
         return ResponseEntity.ok(BaseResponse.success());
     }

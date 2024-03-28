@@ -12,7 +12,6 @@ import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
 import java.util.LinkedList;
 import java.util.List;
 
-@Document(collection = "tspDownstreamOpLogUserVehicle")
 @Getter
 @Setter
 @GenerateUpdateTemplate

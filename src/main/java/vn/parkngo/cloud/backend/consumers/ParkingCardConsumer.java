@@ -17,8 +17,6 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleRepository;
 import vn.parkngo.cloud.backend.utils.TspUtils;
 
 import java.util.LinkedList;
@@ -30,10 +28,8 @@ import static java.util.Objects.isNull;
 @Slf4j
 @Profile("consumer")
 public class ParkingCardConsumer {
-    private @Autowired SimpleTspDownstreamOpLogUserVehicleRepository simpleTspDownstreamOpLogUserVehicleRepository;
     private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired MongoTemplate mongoTemplate;
-    private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;
     private @Autowired SimpleParkingCardRepository simpleParkingCardRepository;
     private @Autowired TspUtils tspUtils;
 
@@ -43,6 +39,8 @@ public class ParkingCardConsumer {
             ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId)
                     .orElseThrow(() -> new NotFoundException(NS.builder().parkingCards(parkingCardId)));
             String parkingStationId = parkingCard.getParkingStationId();
+            ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
+            if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
             MapTspUserVehicleParkingCard mapCard = mongoTemplate.findOne(new Query(
                     Criteria.where(KMapTspUserVehicleParkingCard.parkingCardId).is(parkingCardId)
                             .and(KMapTspUserVehicleParkingCard.parkingStationId).is(parkingStationId)
@@ -106,7 +104,7 @@ public class ParkingCardConsumer {
             opLog.setParkingStationId(parkingStationId);
             opLog.setCreatedAt(System.currentTimeMillis());
 
-            TspDownstreamOpLogUserVehicle savedOpLog = simpleTspDownstreamOpLogUserVehicleRepository.save(opLog);
+            TspDownstreamOpLogUserVehicle savedOpLog = mongoTemplate.save(opLog, parkingStation.getTspDownStreamOpLogCollectionName());
             log.info("createTspUserVehicleUpdatedOpLog card {} uv {} op-logs {}", parkingCardId, uvId, savedOpLog.getId());
         } catch (SafeException e) {
             log.info("createTspUserVehicleUpdatedOpLog {}", e.toResponse());
@@ -118,6 +116,8 @@ public class ParkingCardConsumer {
         try {
             ParkingCard parkingCard = simpleParkingCardRepository.findById(parkingCardId).orElseThrow(() -> new NotFoundException(NS.builder().parkingCards(parkingCardId)));
             String parkingStationId = parkingCard.getParkingStationId();
+            ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
+            if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
             String uvId = TspUtils.genTspUserVehicleId();
             TspUserVehicle uv = new TspUserVehicle();
             uv.setParkingCardId(parkingCardId);
@@ -173,7 +173,7 @@ public class ParkingCardConsumer {
             opLog.setParkingStationId(parkingStationId);
             opLog.setCreatedAt(System.currentTimeMillis());
 
-            TspDownstreamOpLogUserVehicle savedOpLog = simpleTspDownstreamOpLogUserVehicleRepository.save(opLog);
+            TspDownstreamOpLogUserVehicle savedOpLog = mongoTemplate.save(opLog, parkingStation.getTspDownStreamOpLogCollectionName());
             log.info("createTspUserVehicleCreatedOpLog card {} uv {} op-logs {}", parkingCardId, uvId, savedOpLog.getId());
             mongoTemplate.upsert(new Query(
                             Criteria.where(KMapTspUserVehicleParkingCard.parkingCardId).is(parkingCardId)
