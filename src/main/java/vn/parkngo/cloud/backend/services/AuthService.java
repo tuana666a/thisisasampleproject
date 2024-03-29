@@ -17,8 +17,6 @@ import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.models.RoleAssociation;
 
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static java.util.Objects.isNull;
 
@@ -127,6 +125,6 @@ public class AuthService {
             Set<String> allowedActionNames = new HashSet<>(Arrays.asList(roleAssociation.getAllowActionNames().split(Cfg.ALLOW_ACTION_NAME_DELIMITER)));
             if (allowedActionNames.contains(actionName)) return;
         }
-        throw new NeedPermissionException("Need allowAction: " + actionName);
+        throw new NeedPermissionException("Need action: " + actionName + " resource: " + resourceNameSpace);
     }
 }
