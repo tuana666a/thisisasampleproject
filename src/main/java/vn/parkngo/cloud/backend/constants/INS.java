@@ -36,10 +36,6 @@ public interface INS {
 
     void roleAssociation();
 
-    void actionLevel();
-
-    void roleLevel();
-
     void tspParkingDevice();
 
     void parkingArea();
@@ -51,8 +47,6 @@ public interface INS {
     void simpleAd();
 
     void map();
-
-    void webpage();
 
     void tspLicense();
 
