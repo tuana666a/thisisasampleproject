@@ -125,6 +125,6 @@ public class AuthService {
             Set<String> allowedActionNames = new HashSet<>(Arrays.asList(roleAssociation.getAllowActionNames().split(Cfg.ALLOW_ACTION_NAME_DELIMITER)));
             if (allowedActionNames.contains(actionName)) return;
         }
-        throw new NeedPermissionException("Need action: " + actionName + " resource: " + resourceNameSpace);
+        throw new NeedPermissionException(accountNameSpace, actionName, resourceNameSpace);
     }
 }

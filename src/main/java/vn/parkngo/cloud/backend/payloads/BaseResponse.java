@@ -10,7 +10,7 @@ public class BaseResponse<T> {
     private Boolean success;
     private Integer code;
     private String message;
-    private Object error;
+    private T error;
     private Integer page;
     private Integer size;
     private T data;
@@ -27,7 +27,7 @@ public class BaseResponse<T> {
         return new BaseResponse<T1>().ok().code(0).message("OK");
     }
 
-    public static <T1> BaseResponse<T1> failed(Object data) {
+    public static <T1> BaseResponse<T1> failed(T1 data) {
         return new BaseResponse<T1>().nok(data);
     }
 
@@ -51,7 +51,7 @@ public class BaseResponse<T> {
         return this;
     }
 
-    public BaseResponse<T> nok(Object data) {
+    public BaseResponse<T> nok(T data) {
         this.success = false;
         this.error = data;
         return this;
@@ -62,7 +62,7 @@ public class BaseResponse<T> {
         return this;
     }
 
-    public BaseResponse<T> error(Object data) {
+    public BaseResponse<T> error(T data) {
         this.error = data;
         return this;
     }

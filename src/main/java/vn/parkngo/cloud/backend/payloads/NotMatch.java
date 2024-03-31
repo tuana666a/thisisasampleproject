@@ -7,7 +7,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Getter
 @Setter
-public class NotMatchResponse {
+public class NotMatch {
     private Object input;
     private Object desired;
 }

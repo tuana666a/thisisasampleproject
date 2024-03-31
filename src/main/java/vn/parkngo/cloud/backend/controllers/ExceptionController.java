@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
-import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.InvalidRequestBodyResponse;
@@ -41,7 +40,7 @@ public class ExceptionController {
     }
 
     @ExceptionHandler
-    public ResponseEntity<?> SafeException(SafeException e) {
+    public ResponseEntity<BaseResponse<?>> SafeException(SafeException e) {
         return ResponseEntity.ok(e.toResponse());
     }
 
@@ -73,11 +72,6 @@ public class ExceptionController {
     @ExceptionHandler
     public ResponseEntity<BaseResponse<?>> UnsupportedEncodingException(UnsupportedEncodingException e) {
         return ResponseEntity.badRequest().body(BaseResponse.failed().message(e.getMessage()));
-    }
-
-    @ExceptionHandler
-    public ResponseEntity<BaseResponse<?>> NeedPermissionException(NeedPermissionException e) {
-        return ResponseEntity.ok(BaseResponse.failed().message(e.getMessage()));
     }
 
     @ExceptionHandler

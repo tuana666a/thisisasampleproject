@@ -11,9 +11,4 @@ public class InvalidObjectIdException extends SafeException {
         super("INVALID_OBJECT_ID");
         this.input = input;
     }
-
-    @Override
-    public BaseResponse<?> toResponse() {
-        return super.toResponse().error(this.input);
-    }
 }
