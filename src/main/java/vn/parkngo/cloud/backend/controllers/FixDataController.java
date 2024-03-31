@@ -62,6 +62,31 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
+    @GetMapping("/parking-stations/software-accounts/role-association")
+    public ResponseEntity<BaseResponse<?>> fixParkingStationSoftwareAccountRoleAssociation() {
+        mongoTemplate.query(SoftwareAccount.class).stream().forEach(x -> {
+            String accountNameSpace = x.getRns();
+            String resourceNameSpace = NS.builder().parkingStations(x.getParkingStationId()).build();
+//            mongoTemplate.remove(new Query(
+//                    Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+//            ), RoleAssociation.class);
+            RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
+                    Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+                            .and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+            ), RoleAssociation.class);
+            if (isNull(roleAssociation)) {
+                roleAssociation = new RoleAssociation();
+                roleAssociation.setAccountNameSpace(accountNameSpace);
+                roleAssociation.setResourceNameSpace(resourceNameSpace);
+                roleAssociation.setRoleName("SERVICE");
+                roleAssociation.setAllowActionNames("List,Get,Put,Post"); // TODO: no deletion ?
+                roleAssociation.setResourceType(NS.PARKING_STATION);
+                mongoTemplate.save(roleAssociation);
+            }
+        });
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
     @GetMapping("/parking-stations/tsp-downstream-oplog-collection-name")
     public ResponseEntity<BaseResponse<?>> fixParkingStationTspDownStreamOpLogCollectionName() {
         mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
@@ -123,7 +148,7 @@ public class FixDataController {
         mongoTemplate.query(SoftwareAccount.class).stream().forEach(x -> {
             String id = x.getId();
             mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateSoftwareAccount.builder().rns(NS.builder().endUsers(id).build()).build(),
+                    UpdateSoftwareAccount.builder().rns(NS.builder().softwareAccounts(id).build()).build(),
                     SoftwareAccount.class);
         });
         return ResponseEntity.ok(BaseResponse.success());
