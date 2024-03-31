@@ -16,12 +16,12 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.Headquarter;
 import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
+import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.HeadquarterUserLoginResponse;
 import vn.parkngo.cloud.backend.payloads.UserNameAndPasswordLoginRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountRepository;
-import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 

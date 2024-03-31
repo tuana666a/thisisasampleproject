@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +16,6 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.TspLicenseActivatedException;
 import vn.parkngo.cloud.backend.models.KTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
-import vn.parkngo.cloud.backend.models.UpdateTspLicense;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;

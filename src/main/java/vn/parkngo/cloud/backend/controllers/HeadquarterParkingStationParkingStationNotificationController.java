@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +14,6 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.KParkingStationNotification;
 import vn.parkngo.cloud.backend.models.ParkingStationNotification;
-import vn.parkngo.cloud.backend.models.UpdateParkingStationNotification;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateNotificationRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;

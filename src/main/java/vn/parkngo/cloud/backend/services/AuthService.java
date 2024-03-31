@@ -26,6 +26,28 @@ public class AuthService {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SettingService settingService;
 
+    public static Principal getCurrentPrincipal() throws ForbiddenException {
+        try {
+            return (Principal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        } catch (ClassCastException e) {
+            throw new ForbiddenException("CLASS_CAST_EXCEPTION");
+        }
+    }
+
+    public static void setCurrentPrincipal(Principal principal) {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(principal, null, null)); /* must have 3 params in constructor to set authenticated = true */
+    }
+
+    public static String generateOTP(int length) {
+        String numbers = "0123456789";
+        Random random = new Random();
+        char[] otp = new char[length];
+        for (int i = 0; i < length; i++) {
+            otp[i] = numbers.charAt(random.nextInt(numbers.length()));
+        }
+        return new String(otp);
+    }
+
     @Deprecated
     public void setActionLevel(String actionName, int level) throws SafeException {
         if (level > Cfg.MAX_LEVEL) {
@@ -58,28 +80,6 @@ public class AuthService {
             return Cfg.MAX_LEVEL;
         }
         return Integer.parseInt(value);
-    }
-
-    public static Principal getCurrentPrincipal() throws ForbiddenException {
-        try {
-            return (Principal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        } catch (ClassCastException e) {
-            throw new ForbiddenException("CLASS_CAST_EXCEPTION");
-        }
-    }
-
-    public static String generateOTP(int length) {
-        String numbers = "0123456789";
-        Random random = new Random();
-        char[] otp = new char[length];
-        for (int i = 0; i < length; i++) {
-            otp[i] = numbers.charAt(random.nextInt(numbers.length()));
-        }
-        return new String(otp);
-    }
-
-    public static void setCurrentPrincipal(Principal principal) {
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(principal, null, null)); /* must have 3 params in constructor to set authenticated = true */
     }
 
     public void hasRoleIn(Collection<String> roleNames, NS resourceNS) throws NeedPermissionException, ForbiddenException {

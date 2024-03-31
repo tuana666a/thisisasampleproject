@@ -420,14 +420,15 @@ public class HeadquarterAccountController {
         String roleAssociationId = roleAssociation.getId();
         UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KRoleAssociation.id).is(roleAssociationId)),
                 UpdateRoleAssociation.builder()
-                .allowPageCodesIfNotNull(body.getAllowPageCodes())
-                .allowActionNamesIfNotNull(body.getAllowActionNames())
-                .roleNameIfNotNull(body.getAllowActionNames())
-                .build(),
+                        .allowPageCodesIfNotNull(body.getAllowPageCodes())
+                        .allowActionNamesIfNotNull(body.getAllowActionNames())
+                        .roleNameIfNotNull(body.getAllowActionNames())
+                        .build(),
                 RoleAssociation.class
         );
-        if (updateResult.getMatchedCount() == 1)
-        return ResponseEntity.ok(BaseResponse.success());
+        if (updateResult.getMatchedCount() == 1) {
+            return ResponseEntity.ok(BaseResponse.success());
+        }
         return ResponseEntity.ok(BaseResponse.failed());
     }
 

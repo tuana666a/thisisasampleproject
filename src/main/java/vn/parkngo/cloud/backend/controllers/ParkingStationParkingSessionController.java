@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
-import com.tuana9a.spring.data.mongodb.Config;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
@@ -23,7 +22,6 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.KParkingSession;
 import vn.parkngo.cloud.backend.models.ParkingSession;
-import vn.parkngo.cloud.backend.models.UpdateParkingSession;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSessionRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;

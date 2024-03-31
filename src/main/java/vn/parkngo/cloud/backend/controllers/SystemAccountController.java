@@ -16,7 +16,6 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.payloads.SignupWithUserNameAndPasswordRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleSystemAccountRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
-import vn.parkngo.cloud.backend.utils.EncodeUtils;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;

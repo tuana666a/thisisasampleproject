@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
+import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.models.SystemAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.SystemLoginResponse;
 import vn.parkngo.cloud.backend.payloads.UserNameAndPasswordLoginRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleSystemAccountRepository;
-import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;

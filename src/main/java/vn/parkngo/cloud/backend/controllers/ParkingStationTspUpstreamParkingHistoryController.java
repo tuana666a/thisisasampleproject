@@ -18,7 +18,10 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.TspUpstreamOpLogParkingHistory;
 import vn.parkngo.cloud.backend.models.TspUpstreamOpLogParkingHistoryImage;
-import vn.parkngo.cloud.backend.payloads.*;
+import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.payloads.ManyMessage2;
+import vn.parkngo.cloud.backend.payloads.ManyRequest;
+import vn.parkngo.cloud.backend.payloads.Op;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 
@@ -69,7 +72,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
     public ResponseEntity<BaseResponse<?>> updateImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
-            @RequestParam MultiValueMap<String,MultipartFile> formData
+            @RequestParam MultiValueMap<String, MultipartFile> formData
     ) throws SafeException, IOException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));

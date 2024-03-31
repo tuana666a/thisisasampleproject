@@ -1,9 +1,6 @@
 package vn.parkngo.cloud.backend.consumers;
 
 import com.mongodb.client.result.UpdateResult;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -20,10 +17,7 @@ import vn.parkngo.cloud.backend.constants.ParkingSessionStatus;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.models.*;
-import vn.parkngo.cloud.backend.payloads.ManyMessage2;
-import vn.parkngo.cloud.backend.payloads.SyncTspParkingHistoryRequest;
-import vn.parkngo.cloud.backend.payloads.TspParkingHistory;
-import vn.parkngo.cloud.backend.payloads.TspUserVehicle;
+import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.TspUtils;
 
@@ -40,17 +34,6 @@ public class TspParkingHistoryConsumerV2 {
 
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired TspUtils tspUtils;
-
-    @Builder
-    @Getter
-    @Setter
-    private static class MapArgs {
-        private TspParkingHistory tspParkingHistory;
-        private TspUserVehicle tspUserVehicle;
-        private ParkingSession parkingSession;
-        private ParkingStation parkingStation;
-        private ParkingHistory parkingHistory;
-    }
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.MAP_TSP_PARKING_HISTORY_TO_PARKING_HISTORY_V2, autoDelete = "false"))
     public void mapToParkingHistory(ManyMessage2<SyncTspParkingHistoryRequest> message) {
@@ -117,7 +100,7 @@ public class TspParkingHistoryConsumerV2 {
                             parkingHistory = Optional.ofNullable(mongoTemplate.findById(parkingHistoryId, ParkingHistory.class))
                                     .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
                         }
-                        mapTspParkingHistoryIn(MapArgs.builder()
+                        mapTspParkingHistoryIn(MapTspParkingHistoryArgs.builder()
                                 .tspParkingHistory(history)
                                 .tspUserVehicle(uv)
                                 .parkingSession(parkingSession)
@@ -144,7 +127,7 @@ public class TspParkingHistoryConsumerV2 {
                             parkingHistory = Optional.ofNullable(mongoTemplate.findById(parkingHistoryId, ParkingHistory.class))
                                     .orElseThrow(() -> new NotFoundException(NS.builder().parkingHistories(parkingHistoryId)));
                         }
-                        mapTspParkingHistoryOut(MapArgs.builder()
+                        mapTspParkingHistoryOut(MapTspParkingHistoryArgs.builder()
                                 .tspParkingHistory(history)
                                 .tspUserVehicle(uv)
                                 .parkingSession(parkingSession)
@@ -169,7 +152,7 @@ public class TspParkingHistoryConsumerV2 {
         }
     }
 
-    private void mapTspParkingHistoryIn(MapArgs args) {
+    private void mapTspParkingHistoryIn(MapTspParkingHistoryArgs args) {
         TspParkingHistory tspParkingHistory = args.getTspParkingHistory();
         TspUserVehicle tspUserVehicle = args.getTspUserVehicle();
         ParkingSession parkingSession = args.getParkingSession();
@@ -247,7 +230,7 @@ public class TspParkingHistoryConsumerV2 {
         }
     }
 
-    private void mapTspParkingHistoryOut(MapArgs args) {
+    private void mapTspParkingHistoryOut(MapTspParkingHistoryArgs args) {
         TspParkingHistory tspParkingHistory = args.getTspParkingHistory();
         TspUserVehicle tspUserVehicle = args.getTspUserVehicle();
         ParkingSession parkingSession = args.getParkingSession();

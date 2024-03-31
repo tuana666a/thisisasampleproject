@@ -20,6 +20,7 @@ public class TspDownstreamOpLogUserVehicleCheckpoint {
     private String parkingStationId;
     private String softwareAccountId;
     private String opLogId;
+
     public TspDownstreamOpLogUserVehicleCheckpoint() {
         this.id = genId();
         this.opLogId = TspDownstreamOpLogUserVehicle.genId(MINIMUM_OBJECT_ID);

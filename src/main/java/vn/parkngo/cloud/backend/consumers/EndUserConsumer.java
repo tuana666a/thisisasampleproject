@@ -17,7 +17,6 @@ import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 
-import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 

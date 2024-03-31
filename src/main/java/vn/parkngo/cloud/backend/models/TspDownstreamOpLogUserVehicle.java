@@ -4,7 +4,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.payloads.Op;
 import vn.parkngo.cloud.code_generator.GenerateFieldName;
 import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;

@@ -14,7 +14,6 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.KMapTspUserVehicleParkingCard;
 import vn.parkngo.cloud.backend.models.MapTspUserVehicleParkingCard;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.UpdateMapTspUserVehicleParkingCard;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateMapTspUserVehicleParkingCardRequest;
 
