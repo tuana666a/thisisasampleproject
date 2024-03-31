@@ -8,6 +8,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.data.mongodb.core.mapping.Document;
+import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.code_generator.GenerateFieldName;
 import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
@@ -87,11 +88,13 @@ public class ParkingStation {
     private Long currentNumTspActiveDevices = 0L;
     private Long currentNumCameras = 0L;
     private Long currentNumComputers = 0L;
+    private String rns;
 
     public ParkingStation() {
         String id = genId();
         this.id = id;
         this.tspDownStreamOpLogCollectionName = "tspDownstreamOpLogUserVehicle_" + id;
+        this.rns = NS.builder().parkingStations(id).build();
     }
 
     public static String genId() {

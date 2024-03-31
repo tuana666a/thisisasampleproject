@@ -7,6 +7,7 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.code_generator.GenerateFieldName;
 import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
 
@@ -30,9 +31,12 @@ public class SoftwareAccount {
     private Long lastLoginAt;
     private Long createdAt;
     private Long updatedAt;
+    private String rns;
 
     public SoftwareAccount() {
-        this.id = genId();
+        String id = genId();
+        this.id = id;
+        this.rns = NS.builder().softwareAccounts(id).build();
     }
 
     public static String genId() {

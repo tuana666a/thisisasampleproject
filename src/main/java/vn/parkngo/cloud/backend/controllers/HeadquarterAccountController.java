@@ -397,11 +397,11 @@ public class HeadquarterAccountController {
             @Valid @RequestBody CreateRoleAssociationRequest body
     ) throws SafeException {
         authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
-        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
         HeadquarterUserAccount account = mongoTemplate.findOne(new Query(
                 Criteria.where(KHeadquarterUserAccount.id).is(accountId).and(KHeadquarterUserAccount.headquarterId).is(headquarterId)
         ), HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId));
+        String accountNameSpace = account.getRns();
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
                 Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
@@ -437,11 +437,11 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
-        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
         HeadquarterUserAccount account = mongoTemplate.findOne(new Query(
                 Criteria.where(KHeadquarterUserAccount.id).is(accountId).and(KHeadquarterUserAccount.headquarterId).is(headquarterId)
         ), HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId));
+        String accountNameSpace = account.getRns();
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
                 Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
@@ -499,7 +499,11 @@ public class HeadquarterAccountController {
             @PathVariable("accountId") String accountId
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarterUsers());
-        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
+        HeadquarterUserAccount account = mongoTemplate.findOne(new Query(
+                Criteria.where(KHeadquarterUserAccount.id).is(accountId)
+        ), HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        String accountNameSpace = account.getRns();
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
                 Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
         ), RoleAssociation.class);

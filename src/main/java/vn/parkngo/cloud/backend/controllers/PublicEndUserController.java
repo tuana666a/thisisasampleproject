@@ -70,7 +70,7 @@ public class PublicEndUserController {
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.builder().endUsers(account.getId()).build());
+        principal.setAccountNameSpace(account.getRns());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
@@ -106,7 +106,7 @@ public class PublicEndUserController {
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.builder().endUsers(account.getId()).build());
+        principal.setAccountNameSpace(account.getRns());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
@@ -157,7 +157,7 @@ public class PublicEndUserController {
         loginRequest.setIsCompleted(true);
         mongoTemplate.save(loginRequest);
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.builder().endUsers(account.getId()).build());
+        principal.setAccountNameSpace(account.getRns());
         principal.setAccountId(account.getId());
 
         String token = JWT.create()
@@ -193,7 +193,7 @@ public class PublicEndUserController {
                 .orElse(EndUserPreferenceUtils.createWithAccountId(account.getId()));
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.builder().endUsers(account.getId()).build());
+        principal.setAccountNameSpace(account.getRns());
         principal.setAccountId(account.getId());
 
         String token = JWT.create()

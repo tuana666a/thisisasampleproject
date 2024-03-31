@@ -32,7 +32,7 @@ public class FixDataController {
     ) throws NotFoundException {
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
-        String accountNameSpace = NS.builder().headquarterUsers(accountId).build();
+        String accountNameSpace = account.getRns();
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         String roleName = "ROOT";
         RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
@@ -66,11 +66,65 @@ public class FixDataController {
     public ResponseEntity<BaseResponse<?>> fixParkingStationTspDownStreamOpLogCollectionName() {
         mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
             String id = x.getId();
+            String collectionName = "tspDownstreamOpLogUserVehicle_" + id.split("-")[1];
             mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateParkingStation.builder()
-                            .tspDownStreamOpLogCollectionName("tspDownstreamOpLogUserVehicle_" + id.split("-")[1])
-                            .build(),
+                    UpdateParkingStation.builder().tspDownStreamOpLogCollectionName(collectionName).build(),
                     ParkingStation.class);
+        });
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @GetMapping("/parking-stations/rns")
+    public ResponseEntity<BaseResponse<?>> fixParkingStationResourceNameSpace() {
+        mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
+            String id = x.getId();
+            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+                    UpdateParkingStation.builder().rns(NS.builder().parkingStations(id).build()).build(),
+                    ParkingStation.class);
+        });
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @GetMapping("/headquarters/rns")
+    public ResponseEntity<BaseResponse<?>> fixHeadquarterResourceNameSpace() {
+        mongoTemplate.query(Headquarter.class).stream().forEach(x -> {
+            String id = x.getId();
+            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+                    UpdateHeadquarter.builder().rns(NS.builder().headquarters(id).build()).build(),
+                    Headquarter.class);
+        });
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @GetMapping("/headquarter-users/rns")
+    public ResponseEntity<BaseResponse<?>> fixHeadquarterUserAccountResourceNameSpace() {
+        mongoTemplate.query(HeadquarterUserAccount.class).stream().forEach(x -> {
+            String id = x.getId();
+            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+                    UpdateHeadquarterUserAccount.builder().rns(NS.builder().headquarterUsers(id).build()).build(),
+                    HeadquarterUserAccount.class);
+        });
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @GetMapping("/end-users/rns")
+    public ResponseEntity<BaseResponse<?>> fixEndAccountResourceNameSpace() {
+        mongoTemplate.query(EndUserAccount.class).stream().forEach(x -> {
+            String id = x.getId();
+            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+                    UpdateEndUserAccount.builder().rns(NS.builder().endUsers(id).build()).build(),
+                    EndUserAccount.class);
+        });
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @GetMapping("/software-accounts/rns")
+    public ResponseEntity<BaseResponse<?>> fixSoftwareAccountResourceNameSpace() {
+        mongoTemplate.query(SoftwareAccount.class).stream().forEach(x -> {
+            String id = x.getId();
+            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+                    UpdateSoftwareAccount.builder().rns(NS.builder().endUsers(id).build()).build(),
+                    SoftwareAccount.class);
         });
         return ResponseEntity.ok(BaseResponse.success());
     }

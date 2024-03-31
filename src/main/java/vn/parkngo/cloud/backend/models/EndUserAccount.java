@@ -9,6 +9,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.constants.EndUserLevel;
+import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.code_generator.GenerateFieldName;
 import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
@@ -47,9 +48,12 @@ public class EndUserAccount {
     private Integer level = EndUserLevel.LEVEL0;
     private Long createdAt;
     private Long updatedAt;
+    private String rns;
 
     public EndUserAccount() {
-        this.id = genId();
+        String id = genId();
+        this.id = id;
+        this.rns = NS.builder().endUsers(id).build();
     }
 
     public static String genId() {
