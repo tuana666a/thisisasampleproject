@@ -53,8 +53,7 @@ public class PublicParkingStationSoftwareAccountController {
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(Principal.create()
-                        .toJson())
+                .withSubject(principal.toJson())
                 .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
 

@@ -50,6 +50,14 @@ public class ParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success(softwareAccount));
     }
 
+    @GetMapping("/software-accounts/current/api-key")
+    public ResponseEntity<BaseResponse<String>> getCurrentAccountApiKey() throws SafeException {
+        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findById(accountId)
+                .orElseThrow(() -> new NotFoundException(NS.builder().softwareAccounts(accountId)));
+        return ResponseEntity.ok(BaseResponse.success(softwareAccount.getApiKey()));
+    }
+
     @GetMapping("/{parkingStationId}/software-accounts")
     public ResponseEntity<BaseResponse<List<SoftwareAccount>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
@@ -59,7 +67,6 @@ public class ParkingStationSoftwareAccountController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
