@@ -9,6 +9,9 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import com.mongodb.client.result.UpdateResult;
+
 import vn.parkngo.cloud.backend.constants.CommonKey;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
@@ -92,9 +95,10 @@ public class FixDataController {
         mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
             String id = x.getId();
             String collectionName = "tspDownstreamOpLogUserVehicle_" + id.split("-")[1];
-            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
                     UpdateParkingStation.builder().tspDownStreamOpLogCollectionName(collectionName).build(),
                     ParkingStation.class);
+            log.info("fixParkingStationTspDownStreamOpLogCollectionName {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -103,9 +107,10 @@ public class FixDataController {
     public ResponseEntity<BaseResponse<?>> fixParkingStationResourceNameSpace() {
         mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
             String id = x.getId();
-            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
                     UpdateParkingStation.builder().rns(NS.builder().parkingStations(id).build()).build(),
                     ParkingStation.class);
+            log.info("fixParkingStationResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -114,9 +119,10 @@ public class FixDataController {
     public ResponseEntity<BaseResponse<?>> fixHeadquarterResourceNameSpace() {
         mongoTemplate.query(Headquarter.class).stream().forEach(x -> {
             String id = x.getId();
-            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
                     UpdateHeadquarter.builder().rns(NS.builder().headquarters(id).build()).build(),
                     Headquarter.class);
+            log.info("fixHeadquarterResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -125,9 +131,10 @@ public class FixDataController {
     public ResponseEntity<BaseResponse<?>> fixHeadquarterUserAccountResourceNameSpace() {
         mongoTemplate.query(HeadquarterUserAccount.class).stream().forEach(x -> {
             String id = x.getId();
-            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
                     UpdateHeadquarterUserAccount.builder().rns(NS.builder().headquarterUsers(id).build()).build(),
                     HeadquarterUserAccount.class);
+            log.info("fixHeadquarterUserAccountResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -136,9 +143,10 @@ public class FixDataController {
     public ResponseEntity<BaseResponse<?>> fixEndAccountResourceNameSpace() {
         mongoTemplate.query(EndUserAccount.class).stream().forEach(x -> {
             String id = x.getId();
-            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
                     UpdateEndUserAccount.builder().rns(NS.builder().endUsers(id).build()).build(),
                     EndUserAccount.class);
+            log.info("fixEndAccountResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -147,9 +155,10 @@ public class FixDataController {
     public ResponseEntity<BaseResponse<?>> fixSoftwareAccountResourceNameSpace() {
         mongoTemplate.query(SoftwareAccount.class).stream().forEach(x -> {
             String id = x.getId();
-            mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
+            UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
                     UpdateSoftwareAccount.builder().rns(NS.builder().softwareAccounts(id).build()).build(),
                     SoftwareAccount.class);
+            log.info("fixSoftwareAccountResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
