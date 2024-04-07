@@ -10,7 +10,7 @@ import java.io.IOException;
 
 import static vn.parkngo.cloud.backend.utils.JsonUtils.toJson;
 
-public class AccessDeniedEntryPoint implements AuthenticationEntryPoint {
+public class UnauthorizationEntryPoint implements AuthenticationEntryPoint {
     @Override
     public void commence(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, AuthenticationException e) throws IOException {
         httpServletResponse.setContentType("application/json; charset=utf-8");

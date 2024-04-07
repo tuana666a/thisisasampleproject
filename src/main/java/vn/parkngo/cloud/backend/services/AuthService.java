@@ -5,6 +5,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import vn.parkngo.cloud.backend.configs.Cfg;
@@ -27,15 +28,13 @@ public class AuthService {
     private @Autowired SettingService settingService;
 
     public static Principal getCurrentPrincipal() throws ForbiddenException {
-        try {
-            return (Principal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        } catch (ClassCastException e) {
-            throw new ForbiddenException("CLASS_CAST_EXCEPTION");
-        }
+        return (Principal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
     public static void setCurrentPrincipal(Principal principal) {
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(principal, null, null)); /* must have 3 params in constructor to set authenticated = true */
+        // must have 3 params in constructor to set authenticated = true
+        Authentication authentication = new UsernamePasswordAuthenticationToken(principal, null, null);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 
     public static String generateOTP(int length) {

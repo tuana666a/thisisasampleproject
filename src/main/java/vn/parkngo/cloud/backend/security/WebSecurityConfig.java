@@ -25,7 +25,7 @@ public class WebSecurityConfig {
                 .antMatchers("/swagger-resources/**", "/swagger-ui/**", "/v2/api-docs", "/webjars/**").permitAll()
                 .antMatchers("/api/**").authenticated()
                 .and()
-                .exceptionHandling().authenticationEntryPoint(new AccessDeniedEntryPoint()).and()
+                .exceptionHandling().authenticationEntryPoint(new UnauthorizationEntryPoint()).and()
                 .addFilterAfter(new JwtHeaderFilter(cfg.JWT_SECRET), BasicAuthenticationFilter.class)
                 .addFilterAfter(new JwtHeaderFilterV2(cfg.JWT_SECRET), JwtHeaderFilter.class)
                 .addFilterAfter(new SoftwareAccountHeaderFilter(mongoTemplate), JwtHeaderFilterV2.class);
