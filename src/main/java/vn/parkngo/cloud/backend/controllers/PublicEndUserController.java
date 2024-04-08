@@ -23,6 +23,7 @@ import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountPreferenceRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
+import vn.parkngo.cloud.backend.services.SmsService;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 import vn.parkngo.cloud.backend.validations.NotInBlackListUsername;
@@ -50,6 +51,7 @@ public class PublicEndUserController {
     @Autowired
     private Cfg cfg;
     private @Autowired MongoTemplate mongoTemplate;
+    private @Autowired SmsService smsService;
 
     @PostMapping("/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> login(
@@ -131,11 +133,12 @@ public class PublicEndUserController {
                 Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)
         ), EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().endUsers().phoneNumbers(phoneNumber));
+        String otp = AuthService.generateOTP(4);
         EndUserLoginRequest loginRequest = new EndUserLoginRequest();
         loginRequest.setEndUserAccountId(account.getId());
         loginRequest.setPhoneNumber(account.getPhoneNumber());
-        loginRequest.setOtp(AuthService.generateOTP(4));
-        // TODO: send sms
+        loginRequest.setOtp(otp);
+        smsService.sendSms(phoneNumber, otp);
         mongoTemplate.save(loginRequest);
         return ResponseEntity.ok(BaseResponse.success(loginRequest.getId()));
     }
@@ -151,9 +154,9 @@ public class PublicEndUserController {
         String otp = body.getOtp();
         // TODO: check otp is correct
 //        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
-        String endUserAccountId = loginRequest.getEndUserAccountId();
-        EndUserAccount account = mongoTemplate.findById(endUserAccountId, EndUserAccount.class);
-        if (isNull(account)) throw new NotFoundException(NS.builder().endUsers(endUserAccountId));
+        String accountId = loginRequest.getEndUserAccountId();
+        EndUserAccount account = mongoTemplate.findById(accountId, EndUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().endUsers(accountId));
         loginRequest.setIsCompleted(true);
         mongoTemplate.save(loginRequest);
         Principal principal = new Principal();
@@ -330,12 +333,13 @@ public class PublicEndUserController {
     public ResponseEntity<BaseResponse<String>> forgotPasswordAndResetByPhoneNumber(@NotEmpty @PathVariable("phoneNumber") String phoneNumber) throws SafeException {
         EndUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)), EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().endUsers().phoneNumbers(phoneNumber));
+        String otp = AuthService.generateOTP(4);
         EndUserResetPasswordRequest resetPasswordRequest = new EndUserResetPasswordRequest();
         resetPasswordRequest.setPhoneNumber(phoneNumber);
         resetPasswordRequest.setEndUserAccountId(account.getId());
-        resetPasswordRequest.setOtp(AuthService.generateOTP(4));
+        resetPasswordRequest.setOtp(otp);
         mongoTemplate.save(resetPasswordRequest);
-        // TODO: send sms
+        smsService.sendSms(phoneNumber, otp);
         return ResponseEntity.ok(BaseResponse.success(resetPasswordRequest.getId()));
     }
 
@@ -347,18 +351,18 @@ public class PublicEndUserController {
         String otp = resetPasswordRequest.getOtp();
         // TODO: un comment "check otp is correct or not"
 //        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
-        String endUserAccountId = resetPasswordRequest.getEndUserAccountId();
-        EndUserAccount account = mongoTemplate.findById(endUserAccountId, EndUserAccount.class);
-        if (isNull(account)) throw new NotFoundException(NS.builder().endUsers(endUserAccountId));
+        String accountId = resetPasswordRequest.getEndUserAccountId();
+        EndUserAccount account = mongoTemplate.findById(accountId, EndUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().endUsers(accountId));
         String newHashedPassword = PasswordUtils.hash(body.getNewPassword());
         resetPasswordRequest.setIsCompleted(true);
         resetPasswordRequest.setNewPassword(newHashedPassword);
         mongoTemplate.save(resetPasswordRequest);
         UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
-                Criteria.where(KEndUserAccount.id).is(endUserAccountId)
+                Criteria.where(KEndUserAccount.id).is(accountId)
         ), UpdateEndUserAccount.builder().password(newHashedPassword).build(), EndUserAccount.class);
         long matchedCount = updateResult.getMatchedCount();
-        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(endUserAccountId));
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().endUsers(accountId));
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 }

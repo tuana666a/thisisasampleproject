@@ -3,9 +3,13 @@ package vn.parkngo.cloud.backend.controllers;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Opts;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -14,22 +18,23 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.Headquarter;
-import vn.parkngo.cloud.backend.models.HeadquarterUserAccount;
-import vn.parkngo.cloud.backend.models.Principal;
-import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.payloads.HeadquarterUserLoginResponse;
-import vn.parkngo.cloud.backend.payloads.UserNameAndPasswordLoginRequest;
+import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterUserAccountRepository;
+import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
+import vn.parkngo.cloud.backend.services.SmsService;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.List;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api/public/headquarters")
@@ -46,6 +51,7 @@ public class PublicHeadquarterController {
 
     @Autowired
     private MongoTemplate mongoTemplate;
+    private @Autowired SmsService smsService;
 
     @PostMapping("/login")
     public ResponseEntity<BaseResponse<HeadquarterUserLoginResponse>> login(
@@ -106,5 +112,130 @@ public class PublicHeadquarterController {
         Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId)));
         return ResponseEntity.ok(BaseResponse.success(headquarter));
+    }
+
+    @PostMapping("/phone-number/login")
+    public ResponseEntity<BaseResponse<HeadquarterUserLoginResponse>> phoneNumberLogin(
+            @Valid @RequestBody PhoneNumberAndPasswordLoginRequest body
+    ) throws SafeException, JsonProcessingException {
+        String phoneNumber = body.getPhoneNumber();
+        String password = body.getPassword();
+        String hashedPassword = PasswordUtils.hash(password);
+
+        HeadquarterUserAccount account = mongoTemplate.findOne(new Query(
+                Criteria.where(KHeadquarterUserAccount.phoneNumber).is(phoneNumber)
+                        .and(KHeadquarterUserAccount.password).is(hashedPassword)
+                        .and(KHeadquarterUserAccount.isDeleted).is(false)
+        ), HeadquarterUserAccount.class);
+        if (isNull(account)) throw new LoginFailedException();
+
+        Principal principal = new Principal();
+        principal.setAccountNameSpace(account.getRns());
+        principal.setAccountId(account.getId());
+        String token = JWT.create()
+                .withIssuedAt(new Date())
+                .withSubject(principal.toJson())
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
+
+        HeadquarterUserLoginResponse result = new HeadquarterUserLoginResponse();
+        result.setId(String.valueOf(account.getId()));
+        result.setUsername(account.getUsername());
+        result.setToken(token);
+        result.setHeadquarterId(String.valueOf(account.getHeadquarterId()));
+        result.setName(account.getName());
+        result.setFullName(account.getFullName());
+        result.setEmail(account.getEmail());
+
+        return ResponseEntity.ok(BaseResponse.success(result));
+    }
+
+    @PostMapping("/phone-number/otp/login")
+    public ResponseEntity<BaseResponse<String>> phoneNumberWithOtpLogin(
+            @Valid @RequestBody PhoneNumberRequest body
+    ) throws SafeException, JsonProcessingException {
+        String phoneNumber = body.getPhoneNumber();
+        HeadquarterUserAccount account = mongoTemplate.findOne(new Query(
+                Criteria.where(KHeadquarterUserAccount.phoneNumber).is(phoneNumber)
+        ), HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers().phoneNumbers(phoneNumber));
+        String otp = AuthService.generateOTP(4);
+        HeadquarterUserLoginRequest loginRequest = new HeadquarterUserLoginRequest();
+        loginRequest.setHeadquarterUserAccountId(account.getId());
+        loginRequest.setPhoneNumber(account.getPhoneNumber());
+        loginRequest.setOtp(otp);
+        smsService.sendSms(phoneNumber, otp);
+        mongoTemplate.save(loginRequest);
+        return ResponseEntity.ok(BaseResponse.success(loginRequest.getId()));
+    }
+
+    @PostMapping("/login-requests/{reqId}/continue")
+    public ResponseEntity<BaseResponse<?>> continueLoginRequest(
+            @PathVariable("reqId") String reqId,
+            @Valid @RequestBody OtpRequest body
+    ) throws SafeException, JsonProcessingException {
+        HeadquarterUserLoginRequest loginRequest = mongoTemplate.findById(reqId, HeadquarterUserLoginRequest.class);
+        if (isNull(loginRequest)) throw new NotFoundException(reqId);
+        if (loginRequest.getIsCompleted()) throw new SafeException("can't not use twice");
+        String otp = body.getOtp();
+        // TODO: check otp is correct
+//        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
+        String accountId = loginRequest.getHeadquarterUserAccountId();
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        loginRequest.setIsCompleted(true);
+        mongoTemplate.save(loginRequest);
+        Principal principal = new Principal();
+        principal.setAccountNameSpace(account.getRns());
+        principal.setAccountId(account.getId());
+
+        String token = JWT.create()
+                .withIssuedAt(new Date())
+                .withSubject(principal.toJson())
+                .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
+                .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
+
+        HeadquarterUserLoginResponse response = new HeadquarterUserLoginResponse();
+        BeanUtils.copyProperties(account, response);
+        response.setToken(token);
+        return ResponseEntity.ok(BaseResponse.success(response));
+    }
+
+    @PostMapping("/forgot-password/phone-numbers/{phoneNumber}")
+    // TODO: rate limit
+    public ResponseEntity<BaseResponse<String>> forgotPasswordAndResetByPhoneNumber(@NotEmpty @PathVariable("phoneNumber") String phoneNumber) throws SafeException {
+        HeadquarterUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KHeadquarterUserAccount.phoneNumber).is(phoneNumber)), HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers().phoneNumbers(phoneNumber));
+        String otp = AuthService.generateOTP(4);
+        HeadquarterUserResetPasswordRequest resetPasswordRequest = new HeadquarterUserResetPasswordRequest();
+        resetPasswordRequest.setPhoneNumber(phoneNumber);
+        resetPasswordRequest.setHeadquarterUserAccountId(account.getId());
+        resetPasswordRequest.setOtp(otp);
+        mongoTemplate.save(resetPasswordRequest);
+        smsService.sendSms(phoneNumber, otp);
+        return ResponseEntity.ok(BaseResponse.success(resetPasswordRequest.getId()));
+    }
+
+    @PostMapping("/reset-password/{resetId}/continue")
+    public ResponseEntity<BaseResponse<?>> continueResetPassword(@PathVariable("resetId") String resetId, @Valid @RequestBody ContinueResetPasswordRequest body) throws SafeException {
+        HeadquarterUserResetPasswordRequest resetPasswordRequest = mongoTemplate.findById(resetId, HeadquarterUserResetPasswordRequest.class);
+        if (isNull(resetPasswordRequest)) throw new NotFoundException(resetId);
+        if (resetPasswordRequest.getIsCompleted()) throw new SafeException("can't not use twice");
+        String otp = resetPasswordRequest.getOtp();
+        // TODO: un comment "check otp is correct or not"
+//        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
+        String accountId = resetPasswordRequest.getHeadquarterUserAccountId();
+        HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
+        if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        String newHashedPassword = PasswordUtils.hash(body.getNewPassword());
+        resetPasswordRequest.setIsCompleted(true);
+        resetPasswordRequest.setNewPassword(newHashedPassword);
+        mongoTemplate.save(resetPasswordRequest);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KHeadquarterUserAccount.id).is(accountId)
+        ), UpdateHeadquarterUserAccount.builder().password(newHashedPassword).build(), HeadquarterUserAccount.class);
+        long matchedCount = updateResult.getMatchedCount();
+        if (matchedCount == 0) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
+        return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 }
