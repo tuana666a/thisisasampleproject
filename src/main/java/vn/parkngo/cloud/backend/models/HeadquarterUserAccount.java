@@ -41,9 +41,12 @@ public class HeadquarterUserAccount {
     private String rns;
 
     public HeadquarterUserAccount() {
-        String id = genId();
-        this.id = id;
-        this.rns = NS.builder().headquarterUsers(id).build();
+        this.id = genId();
+    }
+
+    public String updateRns() {
+        this.rns = NS.builder().headquarterUsers(this.id).build();
+        return this.rns;
     }
 
     public static String genId() {

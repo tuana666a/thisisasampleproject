@@ -136,6 +136,7 @@ public class ParkingStationSoftwareAccountController {
 
         List<SoftwareAccount> softwareAccounts = bodies.getData().stream().map(body -> {
             SoftwareAccount account = new SoftwareAccount();
+            account.updateRns();
             account.setUsername(body.getUsername());
             account.setPassword(PasswordUtils.hash(body.getPassword()));
             account.setParkingStationId(parkingStation.getId());

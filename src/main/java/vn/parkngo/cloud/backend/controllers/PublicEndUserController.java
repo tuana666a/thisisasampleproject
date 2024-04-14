@@ -224,6 +224,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
+        account.updateRns();
         account.setUsername(username);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setCreatedAt(System.currentTimeMillis());
@@ -242,6 +243,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
+        account.updateRns();
         account.setPhoneNumber(phoneNumber);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setCreatedAt(System.currentTimeMillis());
@@ -262,6 +264,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
+        account.updateRns();
         account.setEmail(email);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setCreatedAt(System.currentTimeMillis());
@@ -284,6 +287,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
+        account.updateRns();
         account.setPhoneNumber(phoneNumber);
         account.setName(body.getName());
         account.setAddress(body.getAddress());
@@ -309,6 +313,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
+        account.updateRns();
         account.setPhoneNumber(phoneNumber);
         account.setName(body.getName());
         account.setAddress(body.getAddress());

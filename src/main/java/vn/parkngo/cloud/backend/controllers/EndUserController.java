@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
+import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountPreferenceRepos
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserFirebaseMessagingTokenRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
+import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
@@ -54,6 +56,26 @@ public class EndUserController {
 
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
+
+    @GetMapping()
+    public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+    ) throws SafeException {
+        authService.hasActionName("List", NS.builder().endUsers());
+        Opts opts = new Opts();
+        opts.regexOptions = regexOptions;
+        List<EndUserAccount> accounts = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .find();
+        return ResponseEntity.ok(BaseResponse.success(accounts));
+    }
 
     @PutMapping("/{accountId}")
     public ResponseEntity<BaseResponse<Long>> update(

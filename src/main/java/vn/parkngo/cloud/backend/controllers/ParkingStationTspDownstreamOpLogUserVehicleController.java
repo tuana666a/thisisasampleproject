@@ -49,7 +49,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
                 Criteria.where(KTspDownstreamOpLogUserVehicle.id).gt(opLogId)
                         .and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)
                         .and(KTspDownstreamOpLogUserVehicle.ack).is(false)
-        ).limit(50), TspDownstreamOpLogUserVehicle.class, parkingStation.getTspDownStreamOpLogCollectionName());
+        ).limit(50), TspDownstreamOpLogUserVehicle.class, parkingStation.getTspDownStreamOpLogUserVehicleCollectionName());
 
         return ResponseEntity.ok(BaseResponse.success(opLogs));
     }
@@ -67,7 +67,7 @@ public class ParkingStationTspDownstreamOpLogUserVehicleController {
                 new Query(Criteria.where(KTspDownstreamOpLogUserVehicle.id).is(opLogId).and(KTspDownstreamOpLogUserVehicle.parkingStationId).is(parkingStationId)),
                 UpdateTspDownstreamOpLogUserVehicle.builder().ack(true).build(),
                 TspDownstreamOpLogUserVehicle.class,
-                parkingStation.getTspDownStreamOpLogCollectionName()
+                parkingStation.getTspDownStreamOpLogUserVehicleCollectionName()
         );
         // TODO: optimize as updating checkpoint will be async
         TspDownstreamOpLogUserVehicleCheckpoint checkpoint = mongoTemplate.findOne(new Query(

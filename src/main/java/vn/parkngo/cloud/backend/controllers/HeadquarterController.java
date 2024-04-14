@@ -71,7 +71,7 @@ public class HeadquarterController {
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 Headquarter headquarter = new Headquarter();
-
+                headquarter.updateRns();
                 headquarter.setName(body.getName());
                 headquarter.setAddress(body.getAddress());
 

@@ -51,9 +51,12 @@ public class EndUserAccount {
     private String rns;
 
     public EndUserAccount() {
-        String id = genId();
-        this.id = id;
-        this.rns = NS.builder().endUsers(id).build();
+        this.id = genId();
+    }
+
+    public String updateRns() {
+        this.rns = NS.builder().endUsers(this.id).build();
+        return this.rns;
     }
 
     public static String genId() {

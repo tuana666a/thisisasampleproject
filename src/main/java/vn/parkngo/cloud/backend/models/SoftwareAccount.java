@@ -34,9 +34,12 @@ public class SoftwareAccount {
     private String rns;
 
     public SoftwareAccount() {
-        String id = genId();
-        this.id = id;
-        this.rns = NS.builder().softwareAccounts(id).build();
+        this.id = genId();
+    }
+
+    public String updateRns() {
+        this.rns = NS.builder().softwareAccounts(this.id).build();
+        return this.rns;
     }
 
     public static String genId() {

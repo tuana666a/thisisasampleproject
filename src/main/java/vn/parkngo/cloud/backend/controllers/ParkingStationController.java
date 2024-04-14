@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 
 import com.mongodb.bulk.BulkWriteResult;
+import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -79,10 +80,13 @@ public class ParkingStationController {
             @Valid @RequestBody ManyRequest<CreateParkingStationRequest> bodies
     ) throws SafeException {
         authService.hasActionName("Post", NS.builder().parkingStations());
-        List<ParkingStation> toBeInserted = new LinkedList<>();
+        List<ParkingStation> records = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             ParkingStation parkingStation = new ParkingStation();
+            parkingStation.updateRns();
+            parkingStation.updateTspDownStreamOpLogUserVehicleCollectionName();
             parkingStation.setCode(UUID.randomUUID().toString());
+
             parkingStation.setName(body.getName());
 
             parkingStation.setMapUrl(body.getMapUrl());
@@ -93,10 +97,10 @@ public class ParkingStationController {
 
             parkingStation.setCreatedAt(System.currentTimeMillis());
             parkingStation.setUpdatedAt(System.currentTimeMillis());
-            toBeInserted.add(parkingStation);
-            return BaseResponse.success();
+            records.add(parkingStation);
+            return BaseResponse.success(parkingStation);
         }).collect(Collectors.toList());
-        simpleParkingStationRepository.saveAll(toBeInserted);
+        simpleParkingStationRepository.saveAll(records);
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
@@ -423,5 +427,21 @@ public class ParkingStationController {
         }
         BulkWriteResult bulkResult = bulkOps.execute();
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
+    }
+
+    @DeleteMapping
+    public ResponseEntity<BaseResponse<Long>> deleteMany(
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+    ) throws SafeException {
+        authService.hasActionName("Delete", NS.builder().parkingStations());
+        Opts opts = new Opts();
+        opts.regexOptions = regexOptions;
+
+        DeleteResult deleteResult = mongoTemplate.remove(new Query(new QueryExecutor<>(mongoTemplate, ParkingStation.class)
+                .opts(opts)
+                .queries(queries)
+                .buildCriteria()), ParkingStation.class);
+        return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
 }

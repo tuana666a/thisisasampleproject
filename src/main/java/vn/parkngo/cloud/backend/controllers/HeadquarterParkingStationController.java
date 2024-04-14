@@ -79,6 +79,8 @@ public class HeadquarterParkingStationController {
         List<ParkingStation> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             ParkingStation parkingStation = new ParkingStation();
+            parkingStation.updateRns();
+            parkingStation.updateTspDownStreamOpLogUserVehicleCollectionName();
             parkingStation.setCode(UUID.randomUUID().toString());
 
             parkingStation.setName(body.getName());
@@ -126,6 +128,8 @@ public class HeadquarterParkingStationController {
     ) throws SafeException {
         authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
         ParkingStation parkingStation = new ParkingStation();
+        parkingStation.updateRns();
+        parkingStation.updateTspDownStreamOpLogUserVehicleCollectionName();
         parkingStation.setCode(UUID.randomUUID().toString());
 
         parkingStation.setName(body.getName());

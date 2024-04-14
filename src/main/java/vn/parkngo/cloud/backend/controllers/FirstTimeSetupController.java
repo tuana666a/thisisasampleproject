@@ -1,5 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import com.mongodb.bulk.BulkWriteResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
@@ -60,6 +61,7 @@ public class FirstTimeSetupController {
                 NS.builder().headquarterUsers().build(),
                 NS.builder().softwareAccounts().build(),
                 NS.builder().roleAssociations().build(),
+                NS.builder().endUsers().build(),
                 NS.builder().parkingCards().build()
         );
         for (String resourceNameSpace : resourceNameSpaces) {
@@ -70,7 +72,7 @@ public class FirstTimeSetupController {
             association.setRoleName(roleName);
             bulkOps.insert(association);
         }
-        bulkOps.execute();
+        BulkWriteResult bulkResult = bulkOps.execute();
         return ResponseEntity.ok(BaseResponse.success());
     }
 

@@ -70,9 +70,6 @@ public class FixDataController {
         mongoTemplate.query(SoftwareAccount.class).stream().forEach(x -> {
             String accountNameSpace = x.getRns();
             String resourceNameSpace = NS.builder().parkingStations(x.getParkingStationId()).build();
-//            mongoTemplate.remove(new Query(
-//                    Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
-//            ), RoleAssociation.class);
             RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
                     Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
                             .and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
@@ -90,15 +87,14 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/parking-stations/tsp-downstream-oplog-collection-name")
+    @GetMapping("/parking-stations/tsp-downstream-oplog-user-vehicle-collection-name")
     public ResponseEntity<BaseResponse<?>> fixParkingStationTspDownStreamOpLogCollectionName() {
         mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
             String id = x.getId();
-            String collectionName = "tspDownstreamOpLogUserVehicle_" + id.split("-")[1];
+            String collectionName = x.updateTspDownStreamOpLogUserVehicleCollectionName();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateParkingStation.builder().tspDownStreamOpLogCollectionName(collectionName).build(),
+                    UpdateParkingStation.builder().tspDownStreamOpLogUserVehicleCollectionName(collectionName).build(),
                     ParkingStation.class);
-            log.info("fixParkingStationTspDownStreamOpLogCollectionName {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -108,9 +104,8 @@ public class FixDataController {
         mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateParkingStation.builder().rns(NS.builder().parkingStations(id).build()).build(),
+                    UpdateParkingStation.builder().rns(x.updateRns()).build(),
                     ParkingStation.class);
-            log.info("fixParkingStationResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -120,9 +115,8 @@ public class FixDataController {
         mongoTemplate.query(Headquarter.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateHeadquarter.builder().rns(NS.builder().headquarters(id).build()).build(),
+                    UpdateHeadquarter.builder().rns(x.updateRns()).build(),
                     Headquarter.class);
-            log.info("fixHeadquarterResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -132,9 +126,8 @@ public class FixDataController {
         mongoTemplate.query(HeadquarterUserAccount.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateHeadquarterUserAccount.builder().rns(NS.builder().headquarterUsers(id).build()).build(),
+                    UpdateHeadquarterUserAccount.builder().rns(x.updateRns()).build(),
                     HeadquarterUserAccount.class);
-            log.info("fixHeadquarterUserAccountResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -144,9 +137,8 @@ public class FixDataController {
         mongoTemplate.query(EndUserAccount.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateEndUserAccount.builder().rns(NS.builder().endUsers(id).build()).build(),
+                    UpdateEndUserAccount.builder().rns(x.updateRns()).build(),
                     EndUserAccount.class);
-            log.info("fixEndAccountResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -156,9 +148,8 @@ public class FixDataController {
         mongoTemplate.query(SoftwareAccount.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateSoftwareAccount.builder().rns(NS.builder().softwareAccounts(id).build()).build(),
+                    UpdateSoftwareAccount.builder().rns(x.updateRns()).build(),
                     SoftwareAccount.class);
-            log.info("fixSoftwareAccountResourceNameSpace {} {}", id, updateResult.getMatchedCount());
         });
         return ResponseEntity.ok(BaseResponse.success());
     }

@@ -45,9 +45,12 @@ public class Headquarter {
     private String rns;
 
     public Headquarter() {
-        String id = genId();
-        this.id = id;
-        this.rns = NS.builder().headquarters(id).build();
+        this.id = genId();
+    }
+
+    public String updateRns() {
+        this.rns = NS.builder().headquarters(this.id).build();
+        return this.rns;
     }
 
     public static String genId() {

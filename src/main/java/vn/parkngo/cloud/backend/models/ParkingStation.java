@@ -77,7 +77,7 @@ public class ParkingStation {
     private Boolean supportElectricMotorbikeCharge = false;
     private Boolean supportElectricCarCharge = false;
     private Boolean isTspBackSyncEnabled = false;
-    private String tspDownStreamOpLogCollectionName;
+    private String tspDownStreamOpLogUserVehicleCollectionName;
     private Double rating = 0.0;
     private Integer openTime = 0;
     private Integer closedTime = 0;
@@ -91,10 +91,17 @@ public class ParkingStation {
     private String rns;
 
     public ParkingStation() {
-        String id = genId();
-        this.id = id;
-        this.tspDownStreamOpLogCollectionName = "tspDownstreamOpLogUserVehicle_" + id;
+        this.id = genId();
+    }
+
+    public String updateRns() {
         this.rns = NS.builder().parkingStations(id).build();
+        return this.rns;
+    }
+
+    public String updateTspDownStreamOpLogUserVehicleCollectionName() {
+        this.tspDownStreamOpLogUserVehicleCollectionName = "tspDownStreamOpLogUserVehicle_" + this.id.split("-")[1];
+        return this.tspDownStreamOpLogUserVehicleCollectionName;
     }
 
     public static String genId() {

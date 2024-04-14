@@ -81,6 +81,7 @@ public class HeadquarterAccountController {
             throw new UsernameTakenException(username);
         }
         HeadquarterUserAccount account = new HeadquarterUserAccount();
+        account.updateRns();
         account.setUsername(username);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setHeadquarterId(headquarterId);
@@ -266,6 +267,7 @@ public class HeadquarterAccountController {
         }
 
         HeadquarterUserAccount account = new HeadquarterUserAccount();
+        account.updateRns();
         account.setUsername(username);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setHeadquarterId(headquarterId);
@@ -302,6 +304,7 @@ public class HeadquarterAccountController {
                 }
 
                 HeadquarterUserAccount account = new HeadquarterUserAccount();
+                account.updateRns();
                 account.setUsername(username);
                 account.setPassword(PasswordUtils.hash(body.getPassword()));
                 account.setHeadquarterId(headquarterId);

@@ -63,6 +63,7 @@ public class HeadquarterParkingStationAccountController {
                     throw new ExistedException(NS.builder().headquarterUsers().phoneNumbers(phoneNumber));
                 }
                 HeadquarterUserAccount account = new HeadquarterUserAccount();
+                account.updateRns();
                 account.setUsername(body.getUsername());
                 account.setPhoneNumber(body.getPhoneNumber());
                 account.setPassword(PasswordUtils.hash(body.getPassword()));

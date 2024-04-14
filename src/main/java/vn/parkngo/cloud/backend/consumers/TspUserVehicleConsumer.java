@@ -76,7 +76,7 @@ public class TspUserVehicleConsumer {
         opLog.setCreatedAt(System.currentTimeMillis());
         opLog.setCreatedBy("QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION");
 
-        TspDownstreamOpLogUserVehicle savedOpLog = mongoTemplate.save(opLog, parkingStation.getTspDownStreamOpLogCollectionName());
+        TspDownstreamOpLogUserVehicle savedOpLog = mongoTemplate.save(opLog, parkingStation.getTspDownStreamOpLogUserVehicleCollectionName());
         log.info("tsp-user-vehicles {} op-logs {} (create) when end user register parking station", uv.getId(), savedOpLog.getId());
     }
 }

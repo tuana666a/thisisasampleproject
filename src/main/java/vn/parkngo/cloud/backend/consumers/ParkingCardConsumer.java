@@ -104,7 +104,7 @@ public class ParkingCardConsumer {
             opLog.setParkingStationId(parkingStationId);
             opLog.setCreatedAt(System.currentTimeMillis());
 
-            TspDownstreamOpLogUserVehicle savedOpLog = mongoTemplate.save(opLog, parkingStation.getTspDownStreamOpLogCollectionName());
+            TspDownstreamOpLogUserVehicle savedOpLog = mongoTemplate.save(opLog, parkingStation.getTspDownStreamOpLogUserVehicleCollectionName());
             log.info("createTspUserVehicleUpdatedOpLog card {} uv {} op-logs {}", parkingCardId, uvId, savedOpLog.getId());
         } catch (SafeException e) {
             log.info("createTspUserVehicleUpdatedOpLog {}", e.toResponse());
@@ -173,7 +173,7 @@ public class ParkingCardConsumer {
             opLog.setParkingStationId(parkingStationId);
             opLog.setCreatedAt(System.currentTimeMillis());
 
-            TspDownstreamOpLogUserVehicle savedOpLog = mongoTemplate.save(opLog, parkingStation.getTspDownStreamOpLogCollectionName());
+            TspDownstreamOpLogUserVehicle savedOpLog = mongoTemplate.save(opLog, parkingStation.getTspDownStreamOpLogUserVehicleCollectionName());
             log.info("createTspUserVehicleCreatedOpLog card {} uv {} op-logs {}", parkingCardId, uvId, savedOpLog.getId());
             mongoTemplate.upsert(new Query(
                             Criteria.where(KMapTspUserVehicleParkingCard.parkingCardId).is(parkingCardId)
