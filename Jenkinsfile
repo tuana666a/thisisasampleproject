@@ -66,6 +66,7 @@ pipeline {
                         def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.4 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
                         sh "${cmd}"
                     }
+                    sh "./scripts/wait_for_backend.sh https://api-dev.parkngo.vn"
                 }
             }
         }
