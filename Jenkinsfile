@@ -69,6 +69,34 @@ pipeline {
                 }
             }
         }
+        stage("Test:dev") {
+            when {
+                branch "dev"
+            }
+            agent {
+                docker {
+                    image 'node:20-alpine'
+                    // Run the container on the node specified at the
+                    // top-level of the Pipeline, in the same workspace,
+                    // rather than on a new node entirely:
+                    reuseNode true
+                }
+            }
+            environment {
+                workspace = "dev"
+            }
+            steps {
+                dir("tests") {
+                    script {
+                        sh "npm install --omit=dev"
+                        withCredentials([file(credentialsId: 'dev_secret_js', variable: 'secret_js')]) {
+                            sh "cp $secret_js ./secret.dev.js"
+                            sh "npx jest --no-colors endUser/ fixData/ headquarter/ headquarterUser/ parkingStation/ roleAssociation/ softwareAccount/ system/ utils"
+                        }
+                    }
+                }
+            }
+        }
         stage('Deploy:prod') {
             when {
                 branch "main"
