@@ -69,7 +69,10 @@ public class HeadquarterAccountController {
         String username = body.getUsername();
         String headquarterId = body.getHeadquarterId();
         if (isNull(headquarterId)) {
-            throw new SafeException("body.headquarterId is required");
+            throw new FieldRequiredException("body.headquarterId");
+        }
+        if (isNull(username)) {
+            throw new FieldRequiredException("body.username");
         }
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));
@@ -255,7 +258,9 @@ public class HeadquarterAccountController {
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
-
+        if (isNull(username)) {
+            throw new FieldRequiredException("body.username");
+        }
         if (simpleHeadquarterUserAccountRepository.existsByUsername(username)) {
             throw new UsernameTakenException(username);
         }
@@ -289,7 +294,9 @@ public class HeadquarterAccountController {
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 String username = body.getUsername();
-
+                if (isNull(username)) {
+                    throw new FieldRequiredException("body.username");
+                }
                 if (simpleHeadquarterUserAccountRepository.existsByUsername(username)) {
                     throw new UsernameTakenException(username);
                 }
@@ -328,6 +335,10 @@ public class HeadquarterAccountController {
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<HeadquarterUserAccount> accounts = new QueryExecutor<>(mongoTemplate, HeadquarterUserAccount.class)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page)
+                .size(size)
                 .opts(opts)
                 .addDropKey(KHeadquarterUserAccount.headquarterId)
                 .addCriteriaPart(KHeadquarterUserAccount.headquarterId, Operator.EQ, headquarterId)
@@ -340,7 +351,7 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("accountId") String accountId
     ) throws SafeException {
-        authService.hasActionName("Get", NS.builder().headquarterUsers(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         HeadquarterUserAccount account = simpleHeadquarterUserAccountRepository.findByHeadquarterIdAndId(headquarterId, accountId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId)));
 

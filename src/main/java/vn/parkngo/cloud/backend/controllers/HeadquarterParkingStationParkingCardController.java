@@ -76,6 +76,9 @@ public class HeadquarterParkingStationParkingCardController {
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
     ) throws SafeException {
         authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
+        if (!headquarterService.existsById(headquarterId)) {
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
+        }
         ParkingStation parkingStation = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
         ), ParkingStation.class);
@@ -83,14 +86,6 @@ public class HeadquarterParkingStationParkingCardController {
         List<ParkingCard> parkingCards = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
-                if (!headquarterService.existsById(headquarterId)) {
-                    throw new NotFoundException(NS.builder().headquarters(headquarterId));
-                }
-
-                if (!simpleParkingStationRepository.existsByIdAndHeadquarterId(parkingStationId, headquarterId)) {
-                    throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
-                }
-
                 if (simpleParkingCardRepository.existsByCode(body.getCode())) {
                     throw new ExistedException(NS.builder().parkingCards().codes(body.getCode()));
                 }

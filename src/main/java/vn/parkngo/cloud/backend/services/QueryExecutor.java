@@ -80,7 +80,7 @@ public class QueryExecutor<T> {
         List<CriteriaPart> criteriaParts = this.queries
                 .stream()
                 .map(x -> ToolBox.buildCriteriaPart(x, opts))
-                .filter(x -> !this.dropKeys.contains(x.getKey()))
+                .filter(x -> !x.isError && !this.dropKeys.contains(x.getKey()))
                 .collect(Collectors.toList());
         criteriaParts.addAll(laterCriteriaParts);
         Criteria criteria = ToolBox.buildCriteria(criteriaParts, opts);
@@ -91,7 +91,7 @@ public class QueryExecutor<T> {
         List<SortPart> sortParts = this.sorts
                 .stream()
                 .map(ToolBox::buildSortPart)
-                .filter(x -> !this.dropKeys.contains(x.getKey()))
+                .filter(x -> !x.isError && !this.dropKeys.contains(x.getKey()))
                 .collect(Collectors.toList());
         Sort sort = ToolBox.buildSort(sortParts);
         return sort;

@@ -33,6 +33,7 @@ public class HeadquarterUserAccount {
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId avatarFileId;
     private String headquarterId;
+    private String parkingStationId;
     private Boolean isDeleted = false;
     private Boolean isDisabled = false;
     private Long createdAt;
