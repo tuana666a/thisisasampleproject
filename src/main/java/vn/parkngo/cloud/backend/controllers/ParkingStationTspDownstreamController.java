@@ -14,7 +14,6 @@ import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.repositories.SimpleTspDownstreamOpLogUserVehicleCheckpointRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 
 import java.util.List;
@@ -26,9 +25,6 @@ import static java.util.Objects.isNull;
 @RestController
 @RequestMapping("/api")
 public class ParkingStationTspDownstreamController {
-
-    @Autowired
-    private SimpleTspDownstreamOpLogUserVehicleCheckpointRepository simpleTspDownstreamOpLogUserVehicleCheckpointRepository;
 
     @Autowired
     private MongoTemplate mongoTemplate;
@@ -81,7 +77,7 @@ public class ParkingStationTspDownstreamController {
         }
         if (opLogId.compareTo(checkpoint.getOpLogId()) > 0) {
             checkpoint.setOpLogId(opLogId);
-            simpleTspDownstreamOpLogUserVehicleCheckpointRepository.save(checkpoint);
+            mongoTemplate.save(checkpoint);
         }
         return ResponseEntity.ok(BaseResponse.success(opLogId));
     }

@@ -34,6 +34,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Date;
 
 import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 
 @RestController()
 @RequestMapping("/api")
@@ -219,7 +220,7 @@ public class PublicEndUserController {
     ) throws UsernameTakenException {
         String username = body.getUsername();
 
-        if (simpleEndUserAccountRepository.existsByUsername(username)) {
+        if (nonNull(mongoTemplate.findOne(new Query(Criteria.where(KEndUserAccount.username).is(username)), EndUserAccount.class))) {
             throw new UsernameTakenException(username);
         }
 

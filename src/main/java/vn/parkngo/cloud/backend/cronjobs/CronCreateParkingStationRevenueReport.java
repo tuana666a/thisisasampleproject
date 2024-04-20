@@ -12,8 +12,6 @@ import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.ParkingCardType;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.SumParkingStationRevenue;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDailyRevenueRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationMonthlyRevenueRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 
 import java.time.LocalDateTime;
@@ -31,12 +29,6 @@ public class CronCreateParkingStationRevenueReport {
 
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
-
-    @Autowired
-    private SimpleParkingStationDailyRevenueRepository simpleParkingStationDailyRevenueRepository;
-
-    @Autowired
-    private SimpleParkingStationMonthlyRevenueRepository simpleParkingStationMonthlyRevenueRepository;
 
     @Scheduled(cron = "0 0 0 * * *") // every night at 0:00
     public void createDailyReport() {
@@ -83,7 +75,7 @@ public class CronCreateParkingStationRevenueReport {
                 report.setMonthlyParkingCardRevenue(sum.getTotalMonthlyParkingCardRevenue());
                 report.setUnit(parkingStation.getParkingFeeUnit());
                 report.setCreatedAt(System.currentTimeMillis());
-                simpleParkingStationDailyRevenueRepository.save(report);
+                mongoTemplate.save(report);
                 log.info("parking-station {} daily-revenue reportTimeId {} parking-stations {}", parkingStationId, reportTimeId, parkingStationId);
             });
         });
@@ -136,7 +128,7 @@ public class CronCreateParkingStationRevenueReport {
                 report.setMonthlyParkingCardRevenue(sum.getTotalMonthlyParkingCardRevenue());
                 report.setUnit(parkingStation.getParkingFeeUnit());
                 report.setCreatedAt(System.currentTimeMillis());
-                simpleParkingStationMonthlyRevenueRepository.save(report);
+                mongoTemplate.save(report);
                 log.info("parking-station {} monthly-revenue reportTimeId {} parking-stations {}", parkingStationId, reportTimeId, parkingStation.getId());
             });
         });

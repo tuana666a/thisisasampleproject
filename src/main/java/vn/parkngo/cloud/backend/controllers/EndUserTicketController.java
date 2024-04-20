@@ -13,7 +13,6 @@ import vn.parkngo.cloud.backend.models.KEndUserTicket;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateEndUserTicketRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
-import vn.parkngo.cloud.backend.repositories.SimpleEndUserTicketRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 
@@ -26,9 +25,6 @@ import java.util.stream.Collectors;
 public class EndUserTicketController {
     @Autowired
     private MongoTemplate mongoTemplate;
-
-    @Autowired
-    private SimpleEndUserTicketRepository simpleEndUserTicketRepository;
 
     @GetMapping("/end-users/current/end-user-tickets")
     public ResponseEntity<BaseResponse<List<EndUserTicket>>> find(
@@ -79,7 +75,7 @@ public class EndUserTicketController {
             return BaseResponse.success();
         }).collect(Collectors.toList());
 
-        List<EndUserTicket> saved = simpleEndUserTicketRepository.saveAll(toBeInserted);
+        mongoTemplate.insertAll(toBeInserted);
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
@@ -109,7 +105,7 @@ public class EndUserTicketController {
             return BaseResponse.success();
         }).collect(Collectors.toList());
 
-        List<EndUserTicket> saved = simpleEndUserTicketRepository.saveAll(toBeInserted);
+        mongoTemplate.insertAll(toBeInserted);
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
@@ -141,7 +137,7 @@ public class EndUserTicketController {
             return BaseResponse.success();
         }).collect(Collectors.toList());
 
-        List<EndUserTicket> saved = simpleEndUserTicketRepository.saveAll(toBeInserted);
+        mongoTemplate.insertAll(toBeInserted);
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 }

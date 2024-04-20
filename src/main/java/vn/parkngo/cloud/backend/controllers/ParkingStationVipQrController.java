@@ -20,7 +20,6 @@ import vn.parkngo.cloud.backend.models.VIP_QR;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateVipQrRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleVIP_QRRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SettingService;
 
@@ -35,7 +34,6 @@ import static java.util.Objects.isNull;
 public class ParkingStationVipQrController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;
-    private @Autowired SimpleVIP_QRRepository simpleVIPQrRepository;
     private @Autowired SettingService settingService;
 
     @GetMapping("/parking-stations/{parkingStationId}/vip-qr-s")
@@ -108,7 +106,7 @@ public class ParkingStationVipQrController {
                 Criteria.where(KVIP_QR.parkingStationId).is(parkingStationId).and(KVIP_QR.id).is(vipQrId)
         ), VIP_QR.class);
         if (isNull(vipQr)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).vipQrs(vipQrId));
-        simpleVIPQrRepository.delete(vipQr);
+        mongoTemplate.remove(vipQr);
         return ResponseEntity.ok(BaseResponse.success(vipQr));
     }
 }

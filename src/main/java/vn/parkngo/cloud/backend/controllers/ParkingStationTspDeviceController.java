@@ -26,8 +26,6 @@ import vn.parkngo.cloud.backend.models.KTspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.TspParkingStationDevice;
 import vn.parkngo.cloud.backend.models.UpdateTspParkingStationDevice;
 import vn.parkngo.cloud.backend.payloads.*;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleTspParkingStationDeviceRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
@@ -44,14 +42,9 @@ import static java.util.Objects.isNull;
 @RequestMapping("/api")
 @Validated
 public class ParkingStationTspDeviceController {
-    @Autowired
-    private SimpleTspParkingStationDeviceRepository simpleTspParkingStationDeviceRepository;
 
     @Autowired
     private MongoTemplate mongoTemplate;
-
-    @Autowired
-    private SimpleParkingStationRepository simpleParkingStationRepository;
 
     @Autowired
     private GridFsTemplate gridFsTemplate;
@@ -110,7 +103,7 @@ public class ParkingStationTspDeviceController {
                 })
                 .collect(Collectors.toList());
 
-        devices = simpleTspParkingStationDeviceRepository.saveAll(devices);
+        mongoTemplate.insertAll(devices);
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
 
@@ -217,12 +210,10 @@ public class ParkingStationTspDeviceController {
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        simpleTspParkingStationDeviceRepository.deleteAll(simpleTspParkingStationDeviceRepository.findAllById(ids));
-        List<TspParkingStationDevice> devices = mongoTemplate.find(new Query(
+        mongoTemplate.remove(new Query(
                 Criteria.where(KTspParkingStationDevice.parking_station_id).is(parkingStationId)
                         .and(KTspParkingStationDevice.id).in(ids)
         ), TspParkingStationDevice.class);
-        simpleTspParkingStationDeviceRepository.deleteAll(devices);
         return ResponseEntity.ok(BaseResponse.success());
     }
 

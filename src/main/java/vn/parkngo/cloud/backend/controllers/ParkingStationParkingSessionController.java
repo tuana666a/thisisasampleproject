@@ -23,7 +23,6 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.KParkingSession;
 import vn.parkngo.cloud.backend.models.ParkingSession;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingSessionRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
@@ -36,8 +35,6 @@ import static java.util.Objects.isNull;
 @RequestMapping("/api")
 @Validated
 public class ParkingStationParkingSessionController {
-    @Autowired
-    private SimpleParkingSessionRepository simpleParkingSessionRepository;
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
