@@ -12,10 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.KParkingArea;
-import vn.parkngo.cloud.backend.models.ParkingArea;
-import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.UpdateParkingArea;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingAreaRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
@@ -235,4 +232,39 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
+    @GetMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/devices")
+    public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> findDevices(
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingAreaId") String parkingAreaId
+    ) throws SafeException {
+        List<TspParkingStationDevice> devices = mongoTemplate.find(new Query(
+                Criteria.where(KTspParkingStationDevice.parking_station_id).is(parkingStationId).and(KTspParkingStationDevice.parking_area_id).is(parkingAreaId)
+        ), TspParkingStationDevice.class);
+        return ResponseEntity.ok(BaseResponse.success(devices));
+    }
+
+    @PostMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/devices")
+    public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> createManyDevices(
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingAreaId") String parkingAreaId,
+            @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
+    ) throws SafeException {
+        List<TspParkingStationDevice> devices = bodies.getData()
+                .stream()
+                .map(x -> {
+                    TspParkingStationDevice device = new TspParkingStationDevice();
+                    device.setName(x.getName());
+                    device.setIp(x.getIp());
+                    device.setPort(x.getPort());
+                    device.setRtsp_url(x.getRtsp_url());
+                    device.setImage_url(x.getImage_url());
+                    device.setParking_station_id(parkingStationId);
+                    device.setParking_area_id(parkingAreaId);
+                    return device;
+                })
+                .collect(Collectors.toList());
+
+        mongoTemplate.insertAll(devices);
+        return ResponseEntity.ok(BaseResponse.success(devices));
+    }
 }

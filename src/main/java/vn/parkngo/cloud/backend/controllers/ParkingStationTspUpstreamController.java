@@ -15,9 +15,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.TspUpstreamOpLogParkingHistory;
-import vn.parkngo.cloud.backend.models.TspUpstreamOpLogParkingHistoryImage;
+import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.ManyMessage2;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
@@ -32,7 +30,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/parking-stations")
 @Validated
-public class ParkingStationTspUpstreamParkingHistoryController {
+public class ParkingStationTspUpstreamController {
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
@@ -40,16 +38,28 @@ public class ParkingStationTspUpstreamParkingHistoryController {
     private MongoTemplate mongoTemplate;
 
     @Autowired
-    private RabbitTemplate rabbitTemplate;
-
-    @Autowired
     private GridFsTemplate gridFsTemplate;
 
     @Autowired
     private SimpleGridFsService simpleGridFsService;
+    private @Autowired RabbitTemplate rabbitTemplate;
+
+    @PostMapping("/{parkingStationId}/tsp-upstream/abnormal-parking-histories/op-logs")
+    public ResponseEntity<BaseResponse<?>> createManyAbnormalHistories(
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestBody ManyRequest<Op<Object>> bodies
+    ) throws SafeException {
+        TspUpstreamOpLogAbnormalParkingHistory opLog = new TspUpstreamOpLogAbnormalParkingHistory();
+        opLog.setCreatedAt(System.currentTimeMillis());
+        opLog.setParkingStationId(parkingStationId);
+        opLog.setOps(bodies.getData());
+        mongoTemplate.save(opLog);
+        // TODO: send to queue to process later
+        return ResponseEntity.ok(BaseResponse.success());
+    }
 
     @PostMapping("/{parkingStationId}/tsp-upstream/parking-histories/op-logs")
-    public ResponseEntity<BaseResponse<?>> createMany(
+    public ResponseEntity<BaseResponse<?>> createManyParkingHistories(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<Op<Object>> bodies
     ) throws SafeException {
@@ -69,7 +79,7 @@ public class ParkingStationTspUpstreamParkingHistoryController {
     }
 
     @PutMapping("/{parkingStationId}/tsp-upstream/parking-histories/{parkingHistoryId}/images/op-logs")
-    public ResponseEntity<BaseResponse<?>> updateImageInFile(
+    public ResponseEntity<BaseResponse<?>> updateHistoryImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
             @RequestParam MultiValueMap<String, MultipartFile> formData
@@ -123,6 +133,26 @@ public class ParkingStationTspUpstreamParkingHistoryController {
         mongoTemplate.save(imageOpLog);
         // TODO update card image when upload tsp history image
         rabbitTemplate.convertAndSend(QueueName.MAP_TSP_PARKING_HISTORY_IMAGE, imageOpLog);
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @PostMapping("/{parkingStationId}/tsp-upstream/user-vehicles/op-logs")
+    public ResponseEntity<BaseResponse<?>> createManyUserVechiclesV2(
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestBody ManyRequest<Op<Object>> bodies
+    ) throws SafeException {
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
+        TspUpstreamOpLogUserVehicle opLog = new TspUpstreamOpLogUserVehicle();
+        opLog.setCreatedAt(System.currentTimeMillis());
+        opLog.setParkingStationId(parkingStationId);
+        opLog.setOps(bodies.getData());
+        mongoTemplate.save(opLog);
+        ManyMessage2<Object> message = new ManyMessage2<>();
+        message.setParkingStationId(parkingStationId);
+        message.setData(bodies.getData().stream().map(x -> x.getObject()).collect(Collectors.toList()));
+        rabbitTemplate.convertAndSend(QueueName.MAP_TSP_USER_VEHICLE_TO_PARKING_CARD_V2, message);
+        rabbitTemplate.convertAndSend(QueueName.MAP_TSP_USER_VEHICLE_TO_END_USER_ACCOUNT_V2, message);
         return ResponseEntity.ok(BaseResponse.success());
     }
 }

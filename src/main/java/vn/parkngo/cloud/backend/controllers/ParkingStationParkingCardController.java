@@ -25,10 +25,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.constants.ParkingCardUsingStatus;
 import vn.parkngo.cloud.backend.constants.QueueName;
-import vn.parkngo.cloud.backend.exceptions.ExistedException;
-import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
-import vn.parkngo.cloud.backend.exceptions.NotFoundException;
-import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.exceptions.*;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
@@ -43,6 +40,9 @@ import java.time.ZoneId;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 
 @RestController
 @RequestMapping("/api/parking-stations")
@@ -457,5 +457,86 @@ public class ParkingStationParkingCardController {
                 .contentLength(file.getLength())
                 .contentType(MediaType.valueOf(metadata == null ? "image/jpeg" : metadata.getString("contentType")))
                 .body(resource);
+    }
+
+    @PostMapping("/{parkingStationId}/parking-cards/{parkingCardId}/parking-station-access-controls")
+    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createAccessParkingStations(
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId,
+            @Valid @RequestBody ManyRequest<CreateParkingStationAccessControlRequest> bodies
+    ) throws SafeException {
+        if (!simpleParkingStationRepository.existsById(parkingStationId)) {
+            throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
+        }
+
+        ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+        List<ParkingCardAccessControl> accessControls = new LinkedList<>();
+        List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
+            try {
+                String otherParkingStationId = body.getParkingStationId();
+                ParkingStation otherParkingStation = simpleParkingStationRepository.findById(otherParkingStationId)
+                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(otherParkingStationId)));
+
+                if (nonNull(mongoTemplate.findOne(new Query(
+                        Criteria.where(KParkingCardAccessControl.parkingStationId).is(otherParkingStationId).and(KParkingCardAccessControl.parkingCardId).is(parkingCardId)
+                ), ParkingCardAccessControl.class))) throw new ParkingCardAccessControlExistedException(parkingCardId, otherParkingStationId);
+
+                ParkingCardAccessControl accessControl = new ParkingCardAccessControl();
+                accessControl.setParkingCardId(parkingCard.getId());
+                accessControl.setParkingCardCode(parkingCard.getCode());
+                accessControl.setParkingStationId(otherParkingStation.getId());
+                accessControl.setCreatedAt(System.currentTimeMillis());
+
+                accessControls.add(accessControl);
+                return BaseResponse.success();
+            } catch (SafeException e) {
+                return e.toResponse();
+            }
+        }).collect(Collectors.toList());
+
+        mongoTemplate.insertAll(accessControls);
+
+        return ResponseEntity.ok(BaseResponse.success(responses));
+    }
+
+    @PostMapping("/{parkingStationId}/parking-cards/{parkingCardId}/headquarter-access-controls")
+    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createAccessHeadquarters(
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingCardId") String parkingCardId,
+            @Valid @RequestBody ManyRequest<HeadquarterIdRequest> bodies
+    ) throws SafeException {
+        if (!simpleParkingStationRepository.existsById(parkingStationId)) {
+            throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
+        }
+        List<ParkingCardAccessControl> accessControls = new LinkedList<>();
+        List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
+            try {
+                String otherHeadquarterId = body.getHeadquarterId();
+
+                if (nonNull(mongoTemplate.findOne(new Query(
+                        Criteria.where(KParkingCardAccessControl.headquarterId).is(otherHeadquarterId).and(KParkingCardAccessControl.parkingCardId).is(parkingCardId)
+                ), ParkingCardAccessControl.class))) throw new ParkingCardAccessControlExistedException(parkingCardId, null, otherHeadquarterId);
+
+                Headquarter otherHeadquarter = mongoTemplate.findById(otherHeadquarterId, Headquarter.class);
+                if (isNull(otherHeadquarter)) throw new NotFoundException(NS.builder().headquarters(otherHeadquarterId));
+                ParkingCard parkingCard = simpleParkingCardRepository.findByIdAndParkingStationId(parkingCardId, parkingStationId)
+                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingCards(parkingCardId)));
+
+                ParkingCardAccessControl accessControl = new ParkingCardAccessControl();
+                accessControl.setParkingCardId(parkingCard.getId());
+                accessControl.setParkingCardCode(parkingCard.getCode());
+                accessControl.setHeadquarterId(otherHeadquarter.getId());
+                accessControl.setCreatedAt(System.currentTimeMillis());
+                accessControls.add(accessControl);
+                return BaseResponse.success();
+            } catch (SafeException e) {
+                return e.toResponse();
+            }
+        }).collect(Collectors.toList());
+
+        mongoTemplate.insertAll(accessControls);
+
+        return ResponseEntity.ok(BaseResponse.success(responses));
     }
 }

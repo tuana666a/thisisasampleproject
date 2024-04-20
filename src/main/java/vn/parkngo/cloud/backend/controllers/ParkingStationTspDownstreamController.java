@@ -25,7 +25,7 @@ import static java.util.Objects.isNull;
 @Setter
 @RestController
 @RequestMapping("/api/parking-stations")
-public class ParkingStationTspDownstreamOpLogUserVehicleController {
+public class ParkingStationTspDownstreamController {
 
     @Autowired
     private SimpleTspDownstreamOpLogUserVehicleCheckpointRepository simpleTspDownstreamOpLogUserVehicleCheckpointRepository;
