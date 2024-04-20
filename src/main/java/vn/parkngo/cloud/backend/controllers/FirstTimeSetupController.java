@@ -26,7 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/public")
+@RequestMapping("/api")
 @Profile("first-time-setup")
 @Slf4j
 public class FirstTimeSetupController {
@@ -34,7 +34,7 @@ public class FirstTimeSetupController {
     private @Autowired Cfg cfg;
     private @Autowired SettingService settingService;
 
-    @GetMapping("/init-root-system-account")
+    @GetMapping("/public/init-root-system-account")
     public ResponseEntity<BaseResponse<?>> initRootSystemAccount() {
         String username = "root";
         String roleName = "ROOT";
@@ -76,7 +76,7 @@ public class FirstTimeSetupController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/init-settings")
+    @GetMapping("/public/init-settings")
     public ResponseEntity<BaseResponse<?>> initSettings() {
         settingService.set("vipQrBaseUrl", "");
         return ResponseEntity.ok(BaseResponse.success());

@@ -25,7 +25,7 @@ import javax.validation.Valid;
 import java.util.Date;
 
 @RestController
-@RequestMapping("/api/public/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class PublicParkingStationSoftwareAccountController {
     @Autowired
@@ -34,7 +34,7 @@ public class PublicParkingStationSoftwareAccountController {
     @Autowired
     private Cfg cfg;
 
-    @PostMapping("/software-accounts/login")
+    @PostMapping("/public/parking-stations/software-accounts/login")
     public ResponseEntity<BaseResponse<ParkingStationSoftwareAccountLoginResponse>> login(
             @Valid @RequestBody ParkingStationSoftwareAccountLoginRequest body
     ) throws JsonProcessingException, LoginFailedException {
@@ -66,7 +66,7 @@ public class PublicParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success(result));
     }
 
-    @PostMapping("/software-accounts/tsp/login")
+    @PostMapping("/public/parking-stations/software-accounts/tsp/login")
     public ResponseEntity<BaseResponse<TspParkingStationSoftwareAccountLoginResponse>> tspLogin(
             @Valid @RequestBody ParkingStationSoftwareAccountLoginRequest body
     ) throws JsonProcessingException, LoginFailedException {

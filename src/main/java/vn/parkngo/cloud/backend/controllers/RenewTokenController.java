@@ -18,13 +18,13 @@ import vn.parkngo.cloud.backend.services.AuthService;
 
 import java.util.Date;
 
-@RequestMapping("/api/renew-token")
+@RequestMapping("/api")
 @RestController
 public class RenewTokenController {
     @Autowired
     private Cfg cfg;
 
-    @GetMapping()
+    @GetMapping("/renew-token")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> renewToken() throws SafeException, JsonProcessingException, IllegalArgumentException, JWTCreationException {
         Principal principal = AuthService.getCurrentPrincipal();
         Principal refreshedPrincipal = new Principal();

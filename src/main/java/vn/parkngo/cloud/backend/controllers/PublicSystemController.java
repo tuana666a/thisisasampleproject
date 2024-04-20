@@ -22,7 +22,7 @@ import javax.validation.Valid;
 import java.util.Date;
 
 @RestController
-@RequestMapping("/api/public/system")
+@RequestMapping("/api")
 @Validated
 public class PublicSystemController {
     @Autowired
@@ -31,7 +31,7 @@ public class PublicSystemController {
     @Autowired
     private Cfg cfg;
 
-    @PostMapping("/login")
+    @PostMapping("/public/system/login")
     public ResponseEntity<?> login(
             @Valid @RequestBody UserNameAndPasswordLoginRequest body,
             @RequestParam(value = "isTokenOnly", defaultValue = "false") boolean isTokenOnly

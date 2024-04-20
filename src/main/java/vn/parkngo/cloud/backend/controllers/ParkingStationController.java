@@ -39,7 +39,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationController {
     @Autowired
@@ -54,7 +54,7 @@ public class ParkingStationController {
     private @Autowired ParkingStationService parkingStationService;
     private @Autowired AuthService authService;
 
-    @GetMapping()
+    @GetMapping("/parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
@@ -75,7 +75,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
-    @PostMapping()
+    @PostMapping("/parking-stations")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<CreateParkingStationRequest> bodies
     ) throws SafeException {
@@ -104,7 +104,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/{parkingStationId}")
+    @GetMapping("/parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<ParkingStation>> getById(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -114,7 +114,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
-    @GetMapping("/codes/{code}")
+    @GetMapping("/parking-stations/codes/{code}")
     public ResponseEntity<BaseResponse<ParkingStation>> getByCode(
             @PathVariable("code") String code
     ) throws SafeException {
@@ -124,7 +124,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
-    @GetMapping("/{parkingStationId}/current-status")
+    @GetMapping("/parking-stations/{parkingStationId}/current-status")
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatus>> getStatus(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -133,7 +133,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
 
-    @GetMapping("/{parkingStationId}/current-num-parking-cards")
+    @GetMapping("/parking-stations/{parkingStationId}/current-num-parking-cards")
     public ResponseEntity<BaseResponse<ParkingStationCurrentNumParkingCards>> getCurrentNumParkingCards(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -145,7 +145,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(currentNumParkingCards));
     }
 
-    @PutMapping("/{parkingStationId}")
+    @PutMapping("/parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationRequest body
@@ -161,7 +161,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{parkingStationId}/current-num-vehicles")
+    @PutMapping("/parking-stations/{parkingStationId}/current-num-vehicles")
     public ResponseEntity<BaseResponse<?>> updateCurrentNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationCurrentNumVehiclesRequest body
@@ -180,7 +180,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/current-num-devices")
+    @PutMapping("/parking-stations/{parkingStationId}/current-num-devices")
     public ResponseEntity<BaseResponse<?>> updateCurrentNumDevices(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ParkingStationDeviceStatus body
@@ -198,7 +198,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/tsp/current-num-devices")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp/current-num-devices")
     public ResponseEntity<BaseResponse<?>> updateTspCurrentNumDevices(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody TspUpdateCurrentNumDevicesRequest body
@@ -216,7 +216,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/max-num-vehicles")
+    @PutMapping("/parking-stations/{parkingStationId}/max-num-vehicles")
     public ResponseEntity<BaseResponse<?>> updateMaxNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationMaxNumVehiclesRequest body
@@ -235,7 +235,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/tsp/current-num-vehicles")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp/current-num-vehicles")
     public ResponseEntity<BaseResponse<Long>> updateTspCurrentNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody TspUpdateParkingStationCurrentNumVehiclesRequest body
@@ -254,7 +254,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(body.getCurrent_num_vehicles()));
     }
 
-    @PutMapping("/{parkingStationId}/tsp/max-num-vehicles")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp/max-num-vehicles")
     public ResponseEntity<BaseResponse<Long>> updateTspMaxNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody TspUpdateParkingStationMaxNumVehiclesRequest body
@@ -273,7 +273,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(body.getMax_num_vehicles()));
     }
 
-    @PutMapping("/{parkingStationId}/tsp/current-num-parking-cards")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp/current-num-parking-cards")
     public ResponseEntity<BaseResponse<?>> updateTspCurrentNumParkingCards(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody TspUpdateCurrentNumParkingCardsRequest body
@@ -291,7 +291,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/geo-location")
+    @PutMapping("/parking-stations/{parkingStationId}/geo-location")
     public ResponseEntity<BaseResponse<GeoJsonPoint>> updateGeoLocation(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateParkingStationGeoLocationRequest body
@@ -313,7 +313,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(geoLocation));
     }
 
-    @PutMapping("/{parkingStationId}/headquarter-id")
+    @PutMapping("/parking-stations/{parkingStationId}/headquarter-id")
     public ResponseEntity<BaseResponse<String>> updateHeadquarterId(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody HeadquarterIdRequest body
@@ -330,7 +330,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(headquarterId));
     }
 
-    @PutMapping("/{parkingStationId}/daily-parking-fee")
+    @PutMapping("/parking-stations/{parkingStationId}/daily-parking-fee")
     public ResponseEntity<BaseResponse<Long>> updateDailyParkingFee(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
@@ -350,7 +350,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{parkingStationId}/monthly-parking-fee")
+    @PutMapping("/parking-stations/{parkingStationId}/monthly-parking-fee")
     public ResponseEntity<BaseResponse<Long>> updateMonthlyParkingFee(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
@@ -370,7 +370,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{parkingStationId}/enable-tsp-back-sync")
+    @PutMapping("/parking-stations/{parkingStationId}/enable-tsp-back-sync")
     public ResponseEntity<BaseResponse<Long>> enableTspBackSync(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -383,7 +383,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{parkingStationId}/disable-tsp-back-sync")
+    @PutMapping("/parking-stations/{parkingStationId}/disable-tsp-back-sync")
     public ResponseEntity<BaseResponse<Long>> disableTspBackSync(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -396,7 +396,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @DeleteMapping("/{parkingStationId}")
+    @DeleteMapping("/parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<ParkingStation>> deleteById(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -410,7 +410,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
-    @PutMapping()
+    @PutMapping("/parking-stations")
     public ResponseEntity<BaseResponse<Integer>> updateMany(
             @Valid @RequestBody ManyRequest<UpdateParkingStationRequest> bodies
     ) throws SafeException {
@@ -429,7 +429,7 @@ public class ParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
     }
 
-    @DeleteMapping
+    @DeleteMapping("/parking-stations")
     public ResponseEntity<BaseResponse<Long>> deleteMany(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions

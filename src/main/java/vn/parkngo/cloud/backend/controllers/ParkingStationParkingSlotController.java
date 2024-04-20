@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationParkingSlotController {
     @Autowired
@@ -31,7 +31,7 @@ public class ParkingStationParkingSlotController {
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
-    @GetMapping("/{parkingStationId}/parking-slots")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-slots")
     public ResponseEntity<BaseResponse<List<ParkingSlot>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -39,7 +39,7 @@ public class ParkingStationParkingSlotController {
         return ResponseEntity.ok(BaseResponse.success(parkingSlots));
     }
 
-    @PostMapping("/{parkingStationId}/parking-slots")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-slots")
     public ResponseEntity<BaseResponse<List<?>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingSlotRequest> bodies
@@ -71,7 +71,7 @@ public class ParkingStationParkingSlotController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @DeleteMapping("/{parkingStationId}/parking-slots/ids")
+    @DeleteMapping("/parking-stations/{parkingStationId}/parking-slots/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids

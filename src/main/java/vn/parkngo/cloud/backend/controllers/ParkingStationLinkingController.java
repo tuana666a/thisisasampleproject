@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationLinkingController {
     @Autowired
@@ -38,7 +38,7 @@ public class ParkingStationLinkingController {
     private @Autowired AuthService authService;
 
 
-    @GetMapping("/{parkingStationId}/linkings")
+    @GetMapping("/parking-stations/{parkingStationId}/linkings")
     public ResponseEntity<BaseResponse<List<ParkingStationLinking>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -48,7 +48,7 @@ public class ParkingStationLinkingController {
         return ResponseEntity.ok(BaseResponse.success(linkings));
     }
 
-    @GetMapping("/{parkingStationId}/linkings/parking-stations")
+    @GetMapping("/parking-stations/{parkingStationId}/linkings/parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> findLinkedParkingStations(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -57,7 +57,7 @@ public class ParkingStationLinkingController {
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
-    @DeleteMapping("/{parkingStationId}/linkings/{linkingId}")
+    @DeleteMapping("/parking-stations/{parkingStationId}/linkings/{linkingId}")
     public ResponseEntity<BaseResponse<ParkingStationLinking>> deleteOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("linkingId") String linkingId
@@ -70,7 +70,7 @@ public class ParkingStationLinkingController {
         return ResponseEntity.ok(BaseResponse.success(linking));
     }
 
-    @DeleteMapping("/{parkingStationId}/linkings/ids")
+    @DeleteMapping("/parking-stations/{parkingStationId}/linkings/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
@@ -92,7 +92,7 @@ public class ParkingStationLinkingController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @DeleteMapping("/{parkingStationId}/linkings/parking-stations/ids")
+    @DeleteMapping("/parking-stations/{parkingStationId}/linkings/parking-stations/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByOtherParkingStationIds(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
@@ -116,7 +116,7 @@ public class ParkingStationLinkingController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/linkings")
+    @PostMapping("/parking-stations/linkings")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<CreateParkingStationLinkingRequest> bodies
     ) throws SafeException {

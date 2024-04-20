@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/headquarters")
+@RequestMapping("/api")
 @Validated
 public class HeadquarterNotificationController {
     @Autowired
@@ -43,7 +43,7 @@ public class HeadquarterNotificationController {
     @Autowired
     private RabbitTemplate rabbitTemplate;
 
-    @PostMapping("/{headquarterId}/notifications")
+    @PostMapping("/headquarters/{headquarterId}/notifications")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
@@ -66,7 +66,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/{headquarterId}/immediate-notifications")
+    @PostMapping("/headquarters/{headquarterId}/immediate-notifications")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyImmediate(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
@@ -96,7 +96,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/{headquarterId}/notification")
+    @PostMapping("/headquarters/{headquarterId}/notification")
     public ResponseEntity<BaseResponse<Notification>> createOne(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateNotificationRequest body
@@ -114,7 +114,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @GetMapping("/{headquarterId}/notifications")
+    @GetMapping("/headquarters/{headquarterId}/notifications")
     public ResponseEntity<BaseResponse<List<Notification>>> find(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -138,7 +138,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }
 
-    @PutMapping("/{headquarterId}/notifications/{notificationId}")
+    @PutMapping("/headquarters/{headquarterId}/notifications/{notificationId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId,
@@ -161,7 +161,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/notifications/{notificationId}/target-end-user")
+    @PutMapping("/headquarters/{headquarterId}/notifications/{notificationId}/target-end-user")
     public ResponseEntity<BaseResponse<Long>> updateTargetEndUser(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId,
@@ -176,7 +176,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @GetMapping("/{headquarterId}/notifications/{notificationId}")
+    @GetMapping("/headquarters/{headquarterId}/notifications/{notificationId}")
     public ResponseEntity<BaseResponse<Notification>> getById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId
@@ -188,7 +188,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(notification));
     }
 
-    @DeleteMapping("/{headquarterId}/notifications/{notificationId}")
+    @DeleteMapping("/headquarters/{headquarterId}/notifications/{notificationId}")
     public ResponseEntity<BaseResponse<Notification>> deleteOne(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId

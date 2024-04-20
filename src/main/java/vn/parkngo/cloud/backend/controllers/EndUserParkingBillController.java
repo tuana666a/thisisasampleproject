@@ -27,7 +27,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 @Validated
 public class EndUserParkingBillController {
     @Autowired
@@ -48,7 +48,7 @@ public class EndUserParkingBillController {
     @Autowired
     private SimpleEndUserHasParkingBillRepository simpleEndUserHasParkingBillRepository;
 
-    @PostMapping("/current/pay-parking-bills/{billId}")
+    @PostMapping("/end-users/current/pay-parking-bills/{billId}")
     // TODO: async processing, payment gateway
     public ResponseEntity<BaseResponse<String>> payBill(
             @PathVariable("billId") String billId
@@ -75,7 +75,7 @@ public class EndUserParkingBillController {
         return ResponseEntity.ok(BaseResponse.success(billId));
     }
 
-    @GetMapping("/current/parking-bills")
+    @GetMapping("/end-users/current/parking-bills")
     public ResponseEntity<BaseResponse<List<ParkingBill>>> findCurrentBills(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,

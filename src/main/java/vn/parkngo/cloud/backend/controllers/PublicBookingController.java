@@ -22,7 +22,7 @@ import javax.validation.Valid;
 import java.util.Objects;
 
 @RestController
-@RequestMapping("/api/public/booking")
+@RequestMapping("/api")
 @Validated
 public class PublicBookingController {
     @Autowired
@@ -34,7 +34,7 @@ public class PublicBookingController {
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
 
-    @PostMapping("/slots/{parkingSlotId}")
+    @PostMapping("/public/parking-slots/{parkingSlotId}/book")
     // TODO: async processing, rate limit, check exists
     public ResponseEntity<BaseResponse<ParkingBooking>> book(
             @PathVariable("parkingSlotId") String parkingSlotId,

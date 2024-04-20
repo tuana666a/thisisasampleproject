@@ -28,7 +28,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationTspUpstreamController {
     @Autowired
@@ -44,7 +44,7 @@ public class ParkingStationTspUpstreamController {
     private SimpleGridFsService simpleGridFsService;
     private @Autowired RabbitTemplate rabbitTemplate;
 
-    @PostMapping("/{parkingStationId}/tsp-upstream/abnormal-parking-histories/op-logs")
+    @PostMapping("/parking-stations/{parkingStationId}/tsp-upstream/abnormal-parking-histories/op-logs")
     public ResponseEntity<BaseResponse<?>> createManyAbnormalHistories(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<Op<Object>> bodies
@@ -58,7 +58,7 @@ public class ParkingStationTspUpstreamController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PostMapping("/{parkingStationId}/tsp-upstream/parking-histories/op-logs")
+    @PostMapping("/parking-stations/{parkingStationId}/tsp-upstream/parking-histories/op-logs")
     public ResponseEntity<BaseResponse<?>> createManyParkingHistories(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<Op<Object>> bodies
@@ -78,7 +78,7 @@ public class ParkingStationTspUpstreamController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/tsp-upstream/parking-histories/{parkingHistoryId}/images/op-logs")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp-upstream/parking-histories/{parkingHistoryId}/images/op-logs")
     public ResponseEntity<BaseResponse<?>> updateHistoryImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId,
@@ -136,7 +136,7 @@ public class ParkingStationTspUpstreamController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PostMapping("/{parkingStationId}/tsp-upstream/user-vehicles/op-logs")
+    @PostMapping("/parking-stations/{parkingStationId}/tsp-upstream/user-vehicles/op-logs")
     public ResponseEntity<BaseResponse<?>> createManyUserVechiclesV2(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<Op<Object>> bodies

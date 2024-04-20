@@ -33,7 +33,7 @@ import java.util.List;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationParkingSessionController {
     @Autowired
@@ -48,7 +48,7 @@ public class ParkingStationParkingSessionController {
     private GridFsTemplate gridFsTemplate;
     private @Autowired AuthService authService;
 
-    @GetMapping("/{parkingStationId}/parking-sessions")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions")
     public ResponseEntity<BaseResponse<List<ParkingSession>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -73,7 +73,7 @@ public class ParkingStationParkingSessionController {
         return ResponseEntity.ok(BaseResponse.success(parkingSessions));
     }
 
-    @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/image-in/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/image-in/file")
     public ResponseEntity<Resource> getImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
@@ -104,7 +104,7 @@ public class ParkingStationParkingSessionController {
                 .body(resource);
     }
 
-    @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/image-out/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/image-out/file")
     public ResponseEntity<Resource> getImageOutFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
@@ -135,7 +135,7 @@ public class ParkingStationParkingSessionController {
                 .body(resource);
     }
 
-    @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-in/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-in/file")
     public ResponseEntity<Resource> getOverviewImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
@@ -166,7 +166,7 @@ public class ParkingStationParkingSessionController {
                 .body(resource);
     }
 
-    @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-out/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-out/file")
     public ResponseEntity<Resource> getOverviewImageOutFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId

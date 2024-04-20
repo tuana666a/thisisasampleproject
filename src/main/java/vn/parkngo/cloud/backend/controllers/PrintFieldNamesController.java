@@ -14,12 +14,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/public/print-field-names")
+@RequestMapping("/api")
 @Profile("print-schema")
 public class PrintFieldNamesController {
     private @Autowired() SchemaRepository repo;
 
-    @GetMapping(produces = MediaType.TEXT_PLAIN_VALUE)
+    @GetMapping(path = "public/print-field-names", produces = MediaType.TEXT_PLAIN_VALUE)
     public ResponseEntity<String> getAll() {
         Set<String> names = new HashSet<>();
         repo.getEntities().values().stream().forEach(x -> x.getFields().forEach(y -> names.add(y.getName())));

@@ -19,12 +19,12 @@ import vn.parkngo.cloud.backend.services.QueryExecutor;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 public class EndUserNotificationController {
     @Autowired
     private MongoTemplate mongoTemplate;
 
-    @GetMapping("/current/notifications")
+    @GetMapping("/end-users/current/notifications")
     public ResponseEntity<BaseResponse<List<EndUserNotification>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,

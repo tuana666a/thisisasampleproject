@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationParkingGateController {
     @Autowired
@@ -37,7 +37,7 @@ public class ParkingStationParkingGateController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
-    @GetMapping("/{parkingStationId}/parking-gates")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<List<ParkingGate>>> findAll(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -46,7 +46,7 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(parkingGates));
     }
 
-    @GetMapping("/{parkingStationId}/parking-gates/{parkingGateId}")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-gates/{parkingGateId}")
     public ResponseEntity<BaseResponse<ParkingGate>> getById(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingGateId") String parkingGateId
@@ -56,7 +56,7 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(parkingGate));
     }
 
-    @PostMapping("/{parkingStationId}/parking-gates")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<List<ParkingGate>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingGateRequest> bodies
@@ -84,7 +84,7 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @PostMapping("/{parkingStationId}/parking-gate")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-gate")
     public ResponseEntity<BaseResponse<ParkingGate>> createOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody CreateParkingGateRequest body
@@ -109,7 +109,7 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @PutMapping("/{parkingStationId}/parking-gates")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<Integer>> updateMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateParkingGateRequest> bodies
@@ -137,7 +137,7 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
     }
 
-    @PutMapping("/{parkingStationId}/parking-gates/{parkingGateId}")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-gates/{parkingGateId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingGateId") String parkingGateId,
@@ -162,7 +162,7 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @DeleteMapping("/{parkingStationId}/parking-gates/ids")
+    @DeleteMapping("/parking-stations/{parkingStationId}/parking-gates/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
@@ -185,7 +185,7 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/{parkingStationId}/parking-gates/{parkingGateId}/tsp/devices")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-gates/{parkingGateId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> findDevices(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingGateId") String parkingGateId
@@ -196,7 +196,7 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
 
-    @PostMapping("/{parkingStationId}/parking-gates/{parkingGateId}/tsp/devices")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-gates/{parkingGateId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> createManyDevices(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingGateId") String parkingGateId,

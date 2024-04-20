@@ -30,7 +30,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationSoftwareAccountController {
     @Autowired
@@ -42,7 +42,7 @@ public class ParkingStationSoftwareAccountController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
-    @GetMapping("/software-accounts/current")
+    @GetMapping("/parking-stations/software-accounts/current")
     public ResponseEntity<BaseResponse<SoftwareAccount>> getCurrent() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findById(accountId)
@@ -50,7 +50,7 @@ public class ParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success(softwareAccount));
     }
 
-    @GetMapping("/software-accounts/current/api-key")
+    @GetMapping("/parking-stations/software-accounts/current/api-key")
     public ResponseEntity<BaseResponse<String>> getCurrentAccountApiKey() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         SoftwareAccount softwareAccount = simpleSoftwareAccountRepository.findById(accountId)
@@ -58,7 +58,7 @@ public class ParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success(softwareAccount.getApiKey()));
     }
 
-    @GetMapping("/{parkingStationId}/software-accounts")
+    @GetMapping("/parking-stations/{parkingStationId}/software-accounts")
     public ResponseEntity<BaseResponse<List<SoftwareAccount>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -81,7 +81,7 @@ public class ParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success(softwareAccounts));
     }
 
-    @GetMapping("/{parkingStationId}/software-accounts/{accountId}")
+    @GetMapping("/parking-stations/{parkingStationId}/software-accounts/{accountId}")
     public ResponseEntity<BaseResponse<SoftwareAccount>> getById(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
@@ -94,7 +94,7 @@ public class ParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success(softwareAccount));
     }
 
-    @PutMapping("/{parkingStationId}/software-accounts/{accountId}/api-key/refresh")
+    @PutMapping("/parking-stations/{parkingStationId}/software-accounts/{accountId}/api-key/refresh")
     public ResponseEntity<BaseResponse<String>> refreshApiKey(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
@@ -111,7 +111,7 @@ public class ParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/{parkingStationId}/software-accounts/{accountId}/api-key/authentication")
+    @GetMapping("/parking-stations/{parkingStationId}/software-accounts/{accountId}/api-key/authentication")
     public ResponseEntity<BaseResponse<String>> getByApiKeyAuthentication(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("accountId") String softwareAccountId
@@ -126,7 +126,7 @@ public class ParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success(Principal.join(softwareAccountId, softwareAccount.getApiKey())));
     }
 
-    @PostMapping("/{parkingStationId}/software-accounts")
+    @PostMapping("/parking-stations/{parkingStationId}/software-accounts")
     public ResponseEntity<BaseResponse<List<SoftwareAccount>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateSoftwareAccountRequest> bodies
@@ -152,7 +152,7 @@ public class ParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success(softwareAccounts));
     }
 
-    @DeleteMapping("/{parkingStationId}/software-accounts/ids")
+    @DeleteMapping("/parking-stations/{parkingStationId}/software-accounts/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids

@@ -42,7 +42,7 @@ import java.util.UUID;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/headquarters")
+@RequestMapping("/api")
 @Validated
 public class HeadquarterSimpleAdController {
     @Autowired
@@ -54,7 +54,7 @@ public class HeadquarterSimpleAdController {
     @Autowired
     private GridFsTemplate gridFsTemplate;
 
-    @PostMapping("/{headquarterId}/simple-ads")
+    @PostMapping("/headquarters/{headquarterId}/simple-ads")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateSimpleAdRequest> bodies
@@ -83,7 +83,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/{headquarterId}/simple-ad")
+    @PostMapping("/headquarters/{headquarterId}/simple-ad")
     public ResponseEntity<BaseResponse<SimpleAd>> createOne(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateSimpleAdRequest body
@@ -106,7 +106,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @GetMapping("/{headquarterId}/simple-ads")
+    @GetMapping("/headquarters/{headquarterId}/simple-ads")
     public ResponseEntity<BaseResponse<List<SimpleAd>>> find(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -130,7 +130,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 
-    @GetMapping("/{headquarterId}/simple-ads/{simpleAdId}")
+    @GetMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}")
     public ResponseEntity<BaseResponse<SimpleAd>> getById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
@@ -142,7 +142,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(simpleAd));
     }
 
-    @PutMapping("/{headquarterId}/simple-ads/{simpleAdId}")
+    @PutMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}")
     public ResponseEntity<BaseResponse<Long>> update(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId,
@@ -171,7 +171,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/simple-ads/{simpleAdId}/target-end-user")
+    @PutMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}/target-end-user")
     public ResponseEntity<BaseResponse<Long>> updateTargetEndUser(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId,
@@ -191,7 +191,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @GetMapping("/{headquarterId}/simple-ads/{simpleAdId}/preview-image/file")
+    @GetMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}/preview-image/file")
     public ResponseEntity<Resource> getPreviewImage(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
@@ -221,7 +221,7 @@ public class HeadquarterSimpleAdController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/simple-ads/{simpleAdId}/icon/file")
+    @GetMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}/icon/file")
     public ResponseEntity<Resource> getIcon(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
@@ -251,7 +251,7 @@ public class HeadquarterSimpleAdController {
                 .body(resource);
     }
 
-    @DeleteMapping("/{headquarterId}/simple-ads/{simpleAdId}")
+    @DeleteMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}")
     public ResponseEntity<BaseResponse<SimpleAd>> deleteOne(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
@@ -264,7 +264,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(simpleAd));
     }
 
-    @PostMapping("/{headquarterId}/simple-ads/media")
+    @PostMapping("/headquarters/{headquarterId}/simple-ads/media")
     public ResponseEntity<BaseResponse<String>> uploadOne(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam("file") MultipartFile file
@@ -283,7 +283,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(fileId.toString()));
     }
 
-    @DeleteMapping("/{headquarterId}/simple-ads/medias/{fileId}")
+    @DeleteMapping("/headquarters/{headquarterId}/simple-ads/medias/{fileId}")
     public ResponseEntity<BaseResponse<String>> deleteOne(
             @PathVariable("fileId") String fileId
     ) throws SafeException {
@@ -293,7 +293,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(fileObjectId.toString()));
     }
 
-    @GetMapping("/{headquarterId}/simple-ads/medias/{fileId}")
+    @GetMapping("/headquarters/{headquarterId}/simple-ads/medias/{fileId}")
     public ResponseEntity<Resource> getById(
             @PathVariable("fileId") String fileId
     ) throws SafeException {

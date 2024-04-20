@@ -22,13 +22,13 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/public/fix-data")
+@RequestMapping("/api")
 @Profile("fix-data")
 @Slf4j
 public class FixDataController {
     private @Autowired MongoTemplate mongoTemplate;
 
-    @PostMapping("/role-associations/add-root-permissions-headquarter-users/{accountId}")
+    @PostMapping("/public/fix-data/role-associations/add-root-permissions-headquarter-users/{accountId}")
     public ResponseEntity<BaseResponse<RoleAssociation>> addRootPermissionsToHeadquarterUser(
             @PathVariable("accountId") String accountId,
             @RequestBody AllowPageCodesRequest body
@@ -53,7 +53,7 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
     }
 
-    @GetMapping("/role-associations/correct-resource-type-headquarter")
+    @GetMapping("/public/fix-data/role-associations/correct-resource-type-headquarter")
     public ResponseEntity<BaseResponse<?>> fixRoleAssociationResourceTypeHeadquarter() {
         mongoTemplate.query(RoleAssociation.class).stream().forEach(x -> {
             String resourceNameSpace = x.getResourceNameSpace();
@@ -65,7 +65,7 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/parking-stations/software-accounts/role-association")
+    @GetMapping("/public/fix-data/parking-stations/software-accounts/role-association")
     public ResponseEntity<BaseResponse<?>> fixParkingStationSoftwareAccountRoleAssociation() {
         mongoTemplate.query(SoftwareAccount.class).stream().forEach(x -> {
             String accountNameSpace = x.getRns();
@@ -87,7 +87,7 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/parking-stations/tsp-downstream-oplog-user-vehicle-collection-name")
+    @GetMapping("/public/fix-data/parking-stations/tsp-downstream-oplog-user-vehicle-collection-name")
     public ResponseEntity<BaseResponse<?>> fixParkingStationTspDownStreamOpLogCollectionName() {
         mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
             String id = x.getId();
@@ -99,7 +99,7 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/parking-stations/rns")
+    @GetMapping("/public/fix-data/parking-stations/rns")
     public ResponseEntity<BaseResponse<?>> fixParkingStationResourceNameSpace() {
         mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
             String id = x.getId();
@@ -110,7 +110,7 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/headquarters/rns")
+    @GetMapping("/public/fix-data/headquarters/rns")
     public ResponseEntity<BaseResponse<?>> fixHeadquarterResourceNameSpace() {
         mongoTemplate.query(Headquarter.class).stream().forEach(x -> {
             String id = x.getId();
@@ -121,7 +121,7 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/headquarter-users/rns")
+    @GetMapping("/public/fix-data/headquarter-users/rns")
     public ResponseEntity<BaseResponse<?>> fixHeadquarterUserAccountResourceNameSpace() {
         mongoTemplate.query(HeadquarterUserAccount.class).stream().forEach(x -> {
             String id = x.getId();
@@ -132,7 +132,7 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/end-users/rns")
+    @GetMapping("/public/fix-data/end-users/rns")
     public ResponseEntity<BaseResponse<?>> fixEndAccountResourceNameSpace() {
         mongoTemplate.query(EndUserAccount.class).stream().forEach(x -> {
             String id = x.getId();
@@ -143,7 +143,7 @@ public class FixDataController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/software-accounts/rns")
+    @GetMapping("/public/fix-data/software-accounts/rns")
     public ResponseEntity<BaseResponse<?>> fixSoftwareAccountResourceNameSpace() {
         mongoTemplate.query(SoftwareAccount.class).stream().forEach(x -> {
             String id = x.getId();

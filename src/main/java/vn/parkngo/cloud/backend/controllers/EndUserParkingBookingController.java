@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Objects;
 
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 @Validated
 public class EndUserParkingBookingController {
     @Autowired
@@ -42,7 +42,7 @@ public class EndUserParkingBookingController {
     @Autowired
     private SimpleParkingCardRepository simpleParkingCardRepository;
 
-    @PostMapping("/current/bookings/slots/{parkingSlotId}")
+    @PostMapping("/end-users/current/bookings/slots/{parkingSlotId}")
     // TODO: async processing, rate limit, check exists
     public ResponseEntity<BaseResponse<ParkingBooking>> createOne(
             @PathVariable("parkingSlotId") String parkingSlotId,
@@ -99,7 +99,7 @@ public class EndUserParkingBookingController {
         return ResponseEntity.ok(BaseResponse.success(booking));
     }
 
-    @GetMapping("/current/bookings")
+    @GetMapping("/end-users/current/bookings")
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> findCurrentBookings() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<ParkingBooking> bookings = simpleParkingBookingRepository.findByEndUserAccountId(accountId);

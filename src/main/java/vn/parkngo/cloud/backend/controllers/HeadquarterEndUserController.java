@@ -35,7 +35,7 @@ import java.util.List;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/headquarters")
+@RequestMapping("/api")
 @Validated
 public class HeadquarterEndUserController {
 
@@ -49,7 +49,7 @@ public class HeadquarterEndUserController {
     private MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
-    @GetMapping("/{headquarterId}/end-users")
+    @GetMapping("/headquarters/{headquarterId}/end-users")
     public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -72,7 +72,7 @@ public class HeadquarterEndUserController {
         return ResponseEntity.ok(BaseResponse.success(accounts));
     }
 
-    @GetMapping("/{headquarterId}/end-users/{endUserId}/citizen-id-card-1/file")
+    @GetMapping("/headquarters/{headquarterId}/end-users/{endUserId}/citizen-id-card-1/file")
     public ResponseEntity<Resource> getCitizenIdCard1_V2(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
@@ -101,7 +101,7 @@ public class HeadquarterEndUserController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/end-users/{endUserId}/citizen-id-card-2/file")
+    @GetMapping("/headquarters/{headquarterId}/end-users/{endUserId}/citizen-id-card-2/file")
     public ResponseEntity<Resource> getCitizenIdCard2_V2(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId
@@ -130,7 +130,7 @@ public class HeadquarterEndUserController {
                 .body(resource);
     }
 
-    @PutMapping("/{headquarterId}/end-users/{endUserId}/level")
+    @PutMapping("/headquarters/{headquarterId}/end-users/{endUserId}/level")
     public ResponseEntity<BaseResponse<?>> setLevel(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("endUserId") String endUserId,
@@ -146,7 +146,7 @@ public class HeadquarterEndUserController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @GetMapping("/{headquarterId}/end-user-tickets")
+    @GetMapping("/headquarters/{headquarterId}/end-user-tickets")
     public ResponseEntity<BaseResponse<List<EndUserTicket>>> findTickets(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -170,7 +170,7 @@ public class HeadquarterEndUserController {
         return ResponseEntity.ok(BaseResponse.success(data));
     }
 
-    @PutMapping("/{headquarterId}/end-user-tickets/{ticketId}/status")
+    @PutMapping("/headquarters/{headquarterId}/end-user-tickets/{ticketId}/status")
     public ResponseEntity<BaseResponse<?>> updateTicketStatus(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("ticketId") String ticketId,

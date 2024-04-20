@@ -20,7 +20,7 @@ import vn.parkngo.cloud.backend.services.QueryExecutor;
 
 import java.util.List;
 
-@RequestMapping("/api/standalone-parking-stations")
+@RequestMapping("/api")
 @Validated
 public class StandaloneParkingStationController {
     @Autowired
@@ -30,7 +30,7 @@ public class StandaloneParkingStationController {
     private MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
-    @GetMapping()
+    @GetMapping("/standalone-parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,

@@ -34,7 +34,7 @@ import java.util.List;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 public class EndUserParkingHistoryController {
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
@@ -51,7 +51,7 @@ public class EndUserParkingHistoryController {
     @Autowired
     private GridFsTemplate gridFsTemplate;
 
-    @GetMapping("/current/parking-histories")
+    @GetMapping("/end-users/current/parking-histories")
     public ResponseEntity<BaseResponse<List<ParkingHistory>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "createdAt=-1") List<String> sorts,
@@ -77,7 +77,7 @@ public class EndUserParkingHistoryController {
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));
     }
 
-    @GetMapping("/current/parking-histories/{parkingHistoryId}/image-in/file")
+    @GetMapping("/end-users/current/parking-histories/{parkingHistoryId}/image-in/file")
     public ResponseEntity<Resource> getImageInFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
@@ -104,7 +104,7 @@ public class EndUserParkingHistoryController {
                 .body(resource);
     }
 
-    @GetMapping("/current/parking-histories/{parkingHistoryId}/image-out/file")
+    @GetMapping("/end-users/current/parking-histories/{parkingHistoryId}/image-out/file")
     public ResponseEntity<Resource> getImageOutFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
@@ -131,7 +131,7 @@ public class EndUserParkingHistoryController {
                 .body(resource);
     }
 
-    @GetMapping("/current/parking-histories/{parkingHistoryId}/overview-image-in/file")
+    @GetMapping("/end-users/current/parking-histories/{parkingHistoryId}/overview-image-in/file")
     public ResponseEntity<Resource> getOverviewImageInFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {
@@ -158,7 +158,7 @@ public class EndUserParkingHistoryController {
                 .body(resource);
     }
 
-    @GetMapping("/current/parking-histories/{parkingHistoryId}/overview-image-out/file")
+    @GetMapping("/end-users/current/parking-histories/{parkingHistoryId}/overview-image-out/file")
     public ResponseEntity<Resource> getOverviewImageOutFile(
             @PathVariable("parkingHistoryId") String parkingHistoryId
     ) throws SafeException {

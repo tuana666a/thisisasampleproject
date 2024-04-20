@@ -36,7 +36,7 @@ import java.io.IOException;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 @Validated
 public class EndUserController {
     @Autowired
@@ -57,8 +57,8 @@ public class EndUserController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
-    @GetMapping()
-    public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
+    @GetMapping("/end-users")
+    public ResponseEntity<BaseResponse<List<EndUserAccount>>> findEndUsers(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -77,7 +77,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(accounts));
     }
 
-    @PutMapping("/{accountId}")
+    @PutMapping("/end-users/{accountId}")
     public ResponseEntity<BaseResponse<Long>> update(
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody UpdateEndUserRequest body
@@ -94,7 +94,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
-    @PutMapping("/{accountId}/headquarter-id")
+    @PutMapping("/end-users/{accountId}/headquarter-id")
     public ResponseEntity<BaseResponse<Long>> setHeadquarterId(
             @PathVariable("accountId") String accountId,
             @Valid @RequestBody HeadquarterIdRequest body
@@ -109,7 +109,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
-    @GetMapping("/current")
+    @GetMapping("/end-users/current")
     public ResponseEntity<BaseResponse<EndUserAccount>> getCurrentUserByToken() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
@@ -120,7 +120,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(endUserAccount));
     }
 
-    @PutMapping("/current/password")
+    @PutMapping("/end-users/current/password")
     public ResponseEntity<BaseResponse<Long>> changePassword(
             @Valid @RequestBody ChangePasswordRequest body
     ) throws SafeException {
@@ -137,7 +137,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
-    @PutMapping("/current")
+    @PutMapping("/end-users/current")
     public ResponseEntity<BaseResponse<Long>> updateCurrent(
             @Valid @RequestBody UpdateEndUserRequest body
     ) throws SafeException {
@@ -154,7 +154,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
-    @PutMapping("/current/avatar/file")
+    @PutMapping("/end-users/current/avatar/file")
     public ResponseEntity<BaseResponse<Void>> updateAvatarImage_V2(
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
@@ -185,7 +185,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/current/citizen-id-card-1/file")
+    @PutMapping("/end-users/current/citizen-id-card-1/file")
     public ResponseEntity<BaseResponse<Void>> updateCitizenIdCard1_V2(
             @RequestParam("file") MultipartFile file
     ) throws IOException, SafeException {
@@ -216,7 +216,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/current/citizen-id-card-2/file")
+    @PutMapping("/end-users/current/citizen-id-card-2/file")
     public ResponseEntity<BaseResponse<Void>> updateCitizenIdCard2_V2(
             @RequestParam("file") MultipartFile file
     ) throws IOException, SafeException {
@@ -247,7 +247,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/current/avatar/file")
+    @GetMapping("/end-users/current/avatar/file")
     public ResponseEntity<Resource> getAvatarImage_v2() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccount endUserAccount = simpleEndUserAccountRepository
@@ -274,7 +274,7 @@ public class EndUserController {
                 .body(resource);
     }
 
-    @GetMapping("/current/citizen-id-card-1/file")
+    @GetMapping("/end-users/current/citizen-id-card-1/file")
     public ResponseEntity<Resource> getCitizenIdCard1_V2() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
@@ -302,7 +302,7 @@ public class EndUserController {
                 .body(resource);
     }
 
-    @GetMapping("/current/citizen-id-card-2/file")
+    @GetMapping("/end-users/current/citizen-id-card-2/file")
     public ResponseEntity<Resource> getCitizenIdCard2_V2() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
@@ -330,7 +330,7 @@ public class EndUserController {
                 .body(resource);
     }
 
-    @PutMapping("/current/parking-station-id")
+    @PutMapping("/end-users/current/parking-station-id")
     public ResponseEntity<BaseResponse<Long>> setParkingStationId(
             @Valid @RequestBody UpdateEndUserParkingStationIdRequest body
     ) throws SafeException {
@@ -344,7 +344,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
-    @DeleteMapping("/current")
+    @DeleteMapping("/end-users/current")
     public ResponseEntity<BaseResponse<?>> selfDelete() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         // TODO check privilege
@@ -356,7 +356,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/current/headquarter-id")
+    @PutMapping("/end-users/current/headquarter-id")
     public ResponseEntity<BaseResponse<Long>> setCurrentHeadquarterId(
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
@@ -370,7 +370,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(matchedCount));
     }
 
-    @GetMapping("/current/preference")
+    @GetMapping("/end-users/current/preference")
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> current() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccountPreference endUserAccountPreference = simpleEndUserAccountPreferenceRepository.findByEndUserAccountId(accountId)
@@ -379,7 +379,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(endUserAccountPreference));
     }
 
-    @PutMapping("/current/preference/default-parking-card-id")
+    @PutMapping("/end-users/current/preference/default-parking-card-id")
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> updateDefaultParkingCardId(
             @Valid @RequestBody UpdateEndUserPreferenceDefaultParkingCardIdRequest body
     ) throws SafeException {
@@ -392,7 +392,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(endUserAccountPreference));
     }
 
-    @PutMapping("/current/preference/is-quick-login-with-fingerprint")
+    @PutMapping("/end-users/current/preference/is-quick-login-with-fingerprint")
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> updateQuickLoginWithFingerprint(
             @Valid @RequestBody UpdateEnabledRequest body
     ) throws SafeException {
@@ -406,7 +406,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(endUserAccountPreference));
     }
 
-    @PutMapping("/current/preference/parking-vehicles")
+    @PutMapping("/end-users/current/preference/parking-vehicles")
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> updateParkingVehicles(
             @Valid @RequestBody UpdateEndUserPreferenceParkingVehiclesRequest body
     ) throws SafeException {
@@ -420,7 +420,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(endUserAccountPreference));
     }
 
-    @PostMapping("/current/preference/parking-vehicles")
+    @PostMapping("/end-users/current/preference/parking-vehicles")
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> createParkingVehicles(
             @Valid @RequestBody CreateParkingVehicleRequest body
     ) throws SafeException {
@@ -439,7 +439,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(endUserAccountPreference));
     }
 
-    @PutMapping("/current/preference/language")
+    @PutMapping("/end-users/current/preference/language")
     public ResponseEntity<BaseResponse<EndUserAccountPreference>> updateLanguage(
             @Valid @RequestBody UpdateLanguageRequest body
     ) throws SafeException {
@@ -453,7 +453,7 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success(endUserAccountPreference));
     }
 
-    @PostMapping("/current/firebase-messaging-token")
+    @PostMapping("/end-users/current/firebase-messaging-token")
     public ResponseEntity<BaseResponse<?>> createOne(
             @RequestBody TokenRequest body
     ) throws SafeException {
@@ -472,14 +472,14 @@ public class EndUserController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/current/firebase-messaging-tokens")
+    @GetMapping("/end-users/current/firebase-messaging-tokens")
     public ResponseEntity<BaseResponse<List<EndUserFirebaseMessagingToken>>> getTokens() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<EndUserFirebaseMessagingToken> tokens = simpleEndUserFirebaseMessagingTokenRepository.findByEndUserAccountId(accountId);
         return ResponseEntity.ok(BaseResponse.success(tokens));
     }
 
-    @PostMapping("/current/firebase-messaging-token/delete")
+    @PostMapping("/end-users/current/firebase-messaging-token/delete")
     public ResponseEntity<BaseResponse<Integer>> deleteByToken(@RequestBody TokenRequest body) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<EndUserFirebaseMessagingToken> firebaseTokens = mongoTemplate.find(new Query(

@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 public class EndUserTicketController {
     @Autowired
     private MongoTemplate mongoTemplate;
@@ -30,7 +30,7 @@ public class EndUserTicketController {
     @Autowired
     private SimpleEndUserTicketRepository simpleEndUserTicketRepository;
 
-    @GetMapping("/current/end-user-tickets")
+    @GetMapping("/end-users/current/end-user-tickets")
     public ResponseEntity<BaseResponse<List<EndUserTicket>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
@@ -53,7 +53,7 @@ public class EndUserTicketController {
         return ResponseEntity.ok(BaseResponse.success(data));
     }
 
-    @PostMapping("/current/headquarters/{headquarterId}/end-user-tickets")
+    @PostMapping("/end-users/current/headquarters/{headquarterId}/end-user-tickets")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyHeadquarters(
             @PathVariable("headquarterId") String headquarterId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
@@ -83,7 +83,7 @@ public class EndUserTicketController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/current/parking-stations/{parkingStationId}/end-user-tickets")
+    @PostMapping("/end-users/current/parking-stations/{parkingStationId}/end-user-tickets")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyParkingStations(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateEndUserTicketRequest> bodies
@@ -113,7 +113,7 @@ public class EndUserTicketController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/current/headquarters/{headquarterId}/parking-stations/{parkingStationId}/end-user-tickets")
+    @PostMapping("/end-users/current/headquarters/{headquarterId}/parking-stations/{parkingStationId}/end-user-tickets")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyHeadquartersParkingStations(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationParkingAreaController {
     @Autowired
@@ -34,7 +34,7 @@ public class ParkingStationParkingAreaController {
 
     private @Autowired MongoTemplate mongoTemplate;
 
-    @GetMapping("/{parkingStationId}/parking-areas")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-areas")
     public ResponseEntity<BaseResponse<List<ParkingArea>>> findAll(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -43,7 +43,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(parkingAreas));
     }
 
-    @PostMapping("/{parkingStationId}/parking-areas")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-areas")
     public ResponseEntity<BaseResponse<List<ParkingArea>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingAreaRequest> bodies
@@ -73,7 +73,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @PutMapping("/{parkingStationId}/parking-areas")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-areas")
     public ResponseEntity<BaseResponse<List<ParkingArea>>> updateMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateParkingAreaRequest> bodies
@@ -103,7 +103,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-areas/{parkingAreaId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingAreaId") String parkingAreaId,
@@ -126,7 +126,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/current-num-vehicles")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-areas/{parkingAreaId}/current-num-vehicles")
     public ResponseEntity<BaseResponse<?>> updateCurrentNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingAreaId") String parkingAreaId,
@@ -148,7 +148,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/max-num-vehicles")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-areas/{parkingAreaId}/max-num-vehicles")
     public ResponseEntity<BaseResponse<Long>> updateMaxNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingAreaId") String parkingAreaId,
@@ -171,7 +171,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(body.getMaxNumVehicles()));
     }
 
-    @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/current-num-vehicles")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/current-num-vehicles")
     public ResponseEntity<BaseResponse<?>> updateTspCurrentNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingAreaId") String parkingAreaId,
@@ -193,7 +193,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/max-num-vehicles")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/max-num-vehicles")
     public ResponseEntity<BaseResponse<Long>> updateTspMaxNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingAreaId") String parkingAreaId,
@@ -220,7 +220,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @DeleteMapping("/{parkingStationId}/parking-areas/ids")
+    @DeleteMapping("/parking-stations/{parkingStationId}/parking-areas/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
@@ -232,7 +232,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/devices")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> findDevices(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingAreaId") String parkingAreaId
@@ -243,7 +243,7 @@ public class ParkingStationParkingAreaController {
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
 
-    @PostMapping("/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/devices")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-areas/{parkingAreaId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> createManyDevices(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingAreaId") String parkingAreaId,

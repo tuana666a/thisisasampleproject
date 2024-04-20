@@ -37,7 +37,7 @@ import java.util.List;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationParkingHistoryController {
     @Autowired
@@ -53,7 +53,7 @@ public class ParkingStationParkingHistoryController {
     private @Autowired AuthService authService;
 
 
-    @PostMapping("/{parkingStationId}/parking-histories")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-histories")
     public ResponseEntity<BaseResponse<?>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody ManyRequest<CreateParkingHistoryRequest> bodies
@@ -99,7 +99,7 @@ public class ParkingStationParkingHistoryController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/{parkingStationId}/parking-histories")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-histories")
     public ResponseEntity<BaseResponse<List<ParkingHistory>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -124,7 +124,7 @@ public class ParkingStationParkingHistoryController {
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));
     }
 
-    @GetMapping("/{parkingStationId}/parking-histories/{parkingHistoryId}/image-in/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-histories/{parkingHistoryId}/image-in/file")
     public ResponseEntity<Resource> getImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
@@ -155,7 +155,7 @@ public class ParkingStationParkingHistoryController {
                 .body(resource);
     }
 
-    @GetMapping("/{parkingStationId}/parking-histories/{parkingHistoryId}/image-out/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-histories/{parkingHistoryId}/image-out/file")
     public ResponseEntity<Resource> getImageOutFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
@@ -185,7 +185,7 @@ public class ParkingStationParkingHistoryController {
                 .body(resource);
     }
 
-    @GetMapping("/{parkingStationId}/parking-histories/{parkingHistoryId}/overview-image-in/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-histories/{parkingHistoryId}/overview-image-in/file")
     public ResponseEntity<Resource> getOverviewImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId
@@ -215,7 +215,7 @@ public class ParkingStationParkingHistoryController {
                 .body(resource);
     }
 
-    @GetMapping("/{parkingStationId}/parking-histories/{parkingHistoryId}/overview-image-out/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-histories/{parkingHistoryId}/overview-image-out/file")
     public ResponseEntity<Resource> getOverviewImageOutFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingHistoryId") String parkingHistoryId

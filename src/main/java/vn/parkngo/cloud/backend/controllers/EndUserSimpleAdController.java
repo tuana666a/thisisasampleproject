@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 @Validated
 public class EndUserSimpleAdController {
     private @Autowired SimpleEndUserSimpleAdRepository simpleEndUserSimpleAdRepository;
@@ -46,7 +46,7 @@ public class EndUserSimpleAdController {
     private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired GridFsTemplate gridFsTemplate;
 
-    @GetMapping("/current/simple-ads")
+    @GetMapping("/end-users/current/simple-ads")
     public ResponseEntity<BaseResponse<List<SimpleAd>>> getCurrentSimpleAds(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
@@ -72,7 +72,7 @@ public class EndUserSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 
-    @GetMapping("/current/simple-ads/{simpleAdId}/icon/file")
+    @GetMapping("/end-users/current/simple-ads/{simpleAdId}/icon/file")
     public ResponseEntity<Resource> getIcon(
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
@@ -105,7 +105,7 @@ public class EndUserSimpleAdController {
                 .body(resource);
     }
 
-    @GetMapping("/current/simple-ads/{simpleAdId}/preview-image/file")
+    @GetMapping("/end-users/current/simple-ads/{simpleAdId}/preview-image/file")
     public ResponseEntity<Resource> getPreviewImage(
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {

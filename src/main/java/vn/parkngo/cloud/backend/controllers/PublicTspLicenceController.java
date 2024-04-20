@@ -21,7 +21,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 @RestController
-@RequestMapping("/api/public")
+@RequestMapping("/api")
 @Validated
 public class PublicTspLicenceController {
     @Autowired
@@ -30,7 +30,7 @@ public class PublicTspLicenceController {
     @Autowired
     private TspLicenseService tspLicenseService;
 
-    @PutMapping("/tsp-licenses/{tspLicenseId}/activate")
+    @PutMapping("/public/tsp-licenses/{tspLicenseId}/activate")
     public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> activate(
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
@@ -62,7 +62,7 @@ public class PublicTspLicenceController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @GetMapping("/tsp-licenses/{tspLicenseId}/token")
+    @GetMapping("/public/tsp-licenses/{tspLicenseId}/token")
     public ResponseEntity<BaseResponse<String>> getToken(
             @PathVariable("tspLicenseId") String tspLicenseId
     ) throws SafeException {

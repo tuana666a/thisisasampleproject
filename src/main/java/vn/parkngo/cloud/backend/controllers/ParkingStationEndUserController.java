@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationEndUserController {
     @Autowired
@@ -26,7 +26,7 @@ public class ParkingStationEndUserController {
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
 
-    @GetMapping("/{parkingStationId}/registered-end-users")
+    @GetMapping("/parking-stations/{parkingStationId}/registered-end-users")
     public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {

@@ -37,7 +37,7 @@ import java.util.List;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/public/headquarters")
+@RequestMapping("/api")
 @Validated
 public class PublicHeadquarterController {
     @Autowired
@@ -53,7 +53,7 @@ public class PublicHeadquarterController {
     private MongoTemplate mongoTemplate;
     private @Autowired SmsService smsService;
 
-    @PostMapping("/login")
+    @PostMapping("/public/headquarters/login")
     public ResponseEntity<BaseResponse<HeadquarterUserLoginResponse>> login(
             @Valid @RequestBody UserNameAndPasswordLoginRequest body
     ) throws JsonProcessingException, LoginFailedException {
@@ -86,7 +86,7 @@ public class PublicHeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(result));
     }
 
-    @GetMapping()
+    @GetMapping("/public/headquarters")
     public ResponseEntity<BaseResponse<List<Headquarter>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
@@ -105,7 +105,7 @@ public class PublicHeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(headquarters));
     }
 
-    @GetMapping("/{headquarterId}")
+    @GetMapping("/public/headquarters/{headquarterId}")
     public ResponseEntity<BaseResponse<Headquarter>> findById(
             @NotBlank @NotNull @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
@@ -114,7 +114,7 @@ public class PublicHeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(headquarter));
     }
 
-    @PostMapping("/phone-number/login")
+    @PostMapping("/public/headquarters/phone-number/login")
     public ResponseEntity<BaseResponse<HeadquarterUserLoginResponse>> phoneNumberLogin(
             @Valid @RequestBody PhoneNumberAndPasswordLoginRequest body
     ) throws SafeException, JsonProcessingException {
@@ -150,7 +150,7 @@ public class PublicHeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(result));
     }
 
-    @PostMapping("/phone-number/otp/login")
+    @PostMapping("/public/headquarters/phone-number/otp/login")
     public ResponseEntity<BaseResponse<String>> phoneNumberWithOtpLogin(
             @Valid @RequestBody PhoneNumberRequest body
     ) throws SafeException, JsonProcessingException {
@@ -169,7 +169,7 @@ public class PublicHeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(loginRequest.getId()));
     }
 
-    @PostMapping("/login-requests/{reqId}/continue")
+    @PostMapping("/public/headquarters/login-requests/{reqId}/continue")
     public ResponseEntity<BaseResponse<?>> continueLoginRequest(
             @PathVariable("reqId") String reqId,
             @Valid @RequestBody OtpRequest body
@@ -201,7 +201,7 @@ public class PublicHeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @PostMapping("/forgot-password/phone-numbers/{phoneNumber}")
+    @PostMapping("/public/headquarters/forgot-password/phone-numbers/{phoneNumber}")
     // TODO: rate limit
     public ResponseEntity<BaseResponse<String>> forgotPasswordAndResetByPhoneNumber(@NotEmpty @PathVariable("phoneNumber") String phoneNumber) throws SafeException {
         HeadquarterUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KHeadquarterUserAccount.phoneNumber).is(phoneNumber)), HeadquarterUserAccount.class);
@@ -216,7 +216,7 @@ public class PublicHeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(resetPasswordRequest.getId()));
     }
 
-    @PostMapping("/reset-password/{resetId}/continue")
+    @PostMapping("/public/headquarters/reset-password/{resetId}/continue")
     public ResponseEntity<BaseResponse<?>> continueResetPassword(@PathVariable("resetId") String resetId, @Valid @RequestBody ContinueResetPasswordRequest body) throws SafeException {
         HeadquarterUserResetPasswordRequest resetPasswordRequest = mongoTemplate.findById(resetId, HeadquarterUserResetPasswordRequest.class);
         if (isNull(resetPasswordRequest)) throw new NotFoundException(resetId);

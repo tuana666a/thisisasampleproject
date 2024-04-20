@@ -24,7 +24,7 @@ import static java.util.Objects.isNull;
 @Getter
 @Setter
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 public class ParkingStationTspDownstreamController {
 
     @Autowired
@@ -37,7 +37,7 @@ public class ParkingStationTspDownstreamController {
     private RabbitTemplate rabbitTemplate;
     private @Autowired AuthService authService;
 
-    @GetMapping("/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/{opLogId}/nexts")
+    @GetMapping("/parking-stations/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/{opLogId}/nexts")
     public ResponseEntity<BaseResponse<List<TspDownstreamOpLogUserVehicle>>> nexts(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("opLogId") String opLogId
@@ -54,7 +54,7 @@ public class ParkingStationTspDownstreamController {
         return ResponseEntity.ok(BaseResponse.success(opLogs));
     }
 
-    @PutMapping("/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/{opLogId}/ack")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/{opLogId}/ack")
     public ResponseEntity<BaseResponse<String>> ack(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("opLogId") String opLogId
@@ -86,7 +86,7 @@ public class ParkingStationTspDownstreamController {
         return ResponseEntity.ok(BaseResponse.success(opLogId));
     }
 
-    @GetMapping("/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/checkpoint")
+    @GetMapping("/parking-stations/{parkingStationId}/tsp-downstream/user-vehicles/op-logs/checkpoint")
     public ResponseEntity<BaseResponse<TspDownstreamOpLogUserVehicleCheckpoint>> getCheckpoint(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {

@@ -16,14 +16,14 @@ import vn.parkngo.cloud.backend.services.SettingService;
 import javax.validation.constraints.NotNull;
 
 @RestController
-@RequestMapping("/api/system")
+@RequestMapping("/api")
 @Validated
 @Slf4j
 public class SystemSettingsController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SettingService settingService;
 
-    @PutMapping("/settings/vip-qr-base-url")
+    @PutMapping("/system/settings/vip-qr-base-url")
     public ResponseEntity<BaseResponse<?>> updateVipQrBaseUrl(@NotNull @RequestBody UpdateVipQrBaseUrlRequest body) {
         settingService.set("vipQrBaseUrl", body.getVipQrBaseUrl());
         return ResponseEntity.ok(BaseResponse.success());

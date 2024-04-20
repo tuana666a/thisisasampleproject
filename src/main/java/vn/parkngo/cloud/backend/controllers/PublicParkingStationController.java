@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
 
 @RestController()
 @Validated
-@RequestMapping("/api/public/parking-stations")
+@RequestMapping("/api")
 public class PublicParkingStationController {
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
@@ -47,7 +47,7 @@ public class PublicParkingStationController {
     private @Autowired Cfg cfg;
     private @Autowired ParkingStationService parkingStationService;
 
-    @GetMapping()
+    @GetMapping("/public/parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
@@ -66,7 +66,7 @@ public class PublicParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
-    @GetMapping("/nearby")
+    @GetMapping("/public/parking-stations/nearby")
     public ResponseEntity<BaseResponse<List<ParkingStationGeoResponse>>> findNearBy(
             @Valid @DecimalMin("-90.0") @DecimalMax("90.0") @RequestParam("lat") Double lat,
             @Valid @DecimalMin("-180.0") @DecimalMax("180.0") @RequestParam("lng") Double lng,
@@ -103,7 +103,7 @@ public class PublicParkingStationController {
         return ResponseEntity.ok().body(BaseResponse.success(parkingStationGeoResponses));
     }
 
-    @GetMapping("/{parkingStationId}")
+    @GetMapping("/public/parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<ParkingStation>> getById(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -112,7 +112,7 @@ public class PublicParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
-    @GetMapping("/{parkingStationId}/current-status")
+    @GetMapping("/public/parking-stations/{parkingStationId}/current-status")
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatus>> getStatus(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {

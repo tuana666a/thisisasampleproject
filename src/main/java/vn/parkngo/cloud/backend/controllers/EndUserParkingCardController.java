@@ -40,7 +40,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 @Validated
 public class EndUserParkingCardController {
 
@@ -61,7 +61,7 @@ public class EndUserParkingCardController {
     private @Autowired SimpleGridFsService simpleGridFsService;
     private @Autowired MongoTemplate mongoTemplate;
 
-    @GetMapping("/current/parking-cards")
+    @GetMapping("/end-users/current/parking-cards")
     public ResponseEntity<BaseResponse<List<ParkingCard>>> getCurrentParkingCards() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
@@ -80,7 +80,7 @@ public class EndUserParkingCardController {
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }
 
-    @PutMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-registration-1/file")
+    @PutMapping("/end-users/current/parking-cards/{parkingCardId}/parking-vehicle-registration-1/file")
     public ResponseEntity<BaseResponse<Void>> updateVehicleRegistration1_v2(
             @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
@@ -118,7 +118,7 @@ public class EndUserParkingCardController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-registration-2/file")
+    @PutMapping("/end-users/current/parking-cards/{parkingCardId}/parking-vehicle-registration-2/file")
     public ResponseEntity<BaseResponse<Void>> updateVehicleRegistration2_V2(
             @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
@@ -155,7 +155,7 @@ public class EndUserParkingCardController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-image/file")
+    @PutMapping("/end-users/current/parking-cards/{parkingCardId}/parking-vehicle-image/file")
     public ResponseEntity<BaseResponse<Void>> updateParkingVehicleImage_V2(
             @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam("file") MultipartFile file
@@ -191,7 +191,7 @@ public class EndUserParkingCardController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/current/parking-cards/{parkingCardId}/auto-pay-with-balance")
+    @PutMapping("/end-users/current/parking-cards/{parkingCardId}/auto-pay-with-balance")
     public ResponseEntity<BaseResponse<Long>> updateAutoPayWithBalance(
             @PathVariable("parkingCardId") String parkingCardId,
             @Valid @RequestBody UpdateAutoPayWithBalanceRequest body
@@ -212,7 +212,7 @@ public class EndUserParkingCardController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @GetMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-registration-1/file")
+    @GetMapping("/end-users/current/parking-cards/{parkingCardId}/parking-vehicle-registration-1/file")
     public ResponseEntity<Resource> getParkingVehicleRegistration1_V2(
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
@@ -245,7 +245,7 @@ public class EndUserParkingCardController {
                 .body(resource);
     }
 
-    @GetMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-registration-2/file")
+    @GetMapping("/end-users/current/parking-cards/{parkingCardId}/parking-vehicle-registration-2/file")
     public ResponseEntity<Resource> getParkingVehicleRegistration2_V2(
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
@@ -278,7 +278,7 @@ public class EndUserParkingCardController {
                 .body(resource);
     }
 
-    @GetMapping("/current/parking-cards/{parkingCardId}/parking-vehicle-image/file")
+    @GetMapping("/end-users/current/parking-cards/{parkingCardId}/parking-vehicle-image/file")
     public ResponseEntity<Resource> getParkingVehicleImage_V2(
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
@@ -311,7 +311,7 @@ public class EndUserParkingCardController {
                 .body(resource);
     }
 
-    @GetMapping("/current/parking-cards/{parkingCardId}")
+    @GetMapping("/end-users/current/parking-cards/{parkingCardId}")
     public ResponseEntity<BaseResponse<ParkingCard>> getById(
             @PathVariable("parkingCardId") String parkingCardId
     ) throws SafeException {
@@ -327,7 +327,7 @@ public class EndUserParkingCardController {
     }
 
 
-    @GetMapping("/current/parking-cards/{parkingCardId}/parking-histories")
+    @GetMapping("/end-users/current/parking-cards/{parkingCardId}/parking-histories")
     public ResponseEntity<BaseResponse<List<ParkingHistory>>> find(
             @PathVariable("parkingCardId") String parkingCardId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,

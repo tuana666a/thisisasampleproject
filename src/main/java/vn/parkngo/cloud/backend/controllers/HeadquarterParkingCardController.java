@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/headquarters")
+@RequestMapping("/api")
 @Validated
 public class HeadquarterParkingCardController {
     @Autowired
@@ -48,7 +48,7 @@ public class HeadquarterParkingCardController {
     private MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
-    @PostMapping("/{headquarterId}/parking-cards")
+    @PostMapping("/headquarters/{headquarterId}/parking-cards")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
@@ -101,7 +101,7 @@ public class HeadquarterParkingCardController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/{headquarterId}/parking-cards")
+    @GetMapping("/headquarters/{headquarterId}/parking-cards")
     public ResponseEntity<BaseResponse<List<ParkingCard>>> find(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -124,7 +124,7 @@ public class HeadquarterParkingCardController {
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }
 
-    @PutMapping("/{headquarterId}/parking-cards/{parkingCardId}")
+    @PutMapping("/headquarters/{headquarterId}/parking-cards/{parkingCardId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingCardId") String parkingCardId,
@@ -157,7 +157,7 @@ public class HeadquarterParkingCardController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/parking-cards/{parkingCardId}/activate")
+    @PutMapping("/headquarters/{headquarterId}/parking-cards/{parkingCardId}/activate")
     public ResponseEntity<BaseResponse<Long>> activate(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingCardId") String parkingCardId,
@@ -185,7 +185,7 @@ public class HeadquarterParkingCardController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @DeleteMapping("/{headquarterId}/parking-cards/{parkingCardId}")
+    @DeleteMapping("/headquarters/{headquarterId}/parking-cards/{parkingCardId}")
     public ResponseEntity<BaseResponse<ParkingCard>> deleteById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingCardId") String parkingCardId

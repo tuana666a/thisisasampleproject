@@ -36,7 +36,7 @@ import java.util.Date;
 import static java.util.Objects.isNull;
 
 @RestController()
-@RequestMapping("/api/public/end-users")
+@RequestMapping("/api")
 @Validated
 public class PublicEndUserController {
     @Autowired
@@ -53,7 +53,7 @@ public class PublicEndUserController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SmsService smsService;
 
-    @PostMapping("/login")
+    @PostMapping("/public/end-users/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> login(
             @Valid @RequestBody UserNameAndPasswordLoginRequest body
     ) throws SafeException, JsonProcessingException, IllegalArgumentException, JWTCreationException {
@@ -88,7 +88,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @PostMapping("/phone-number/login")
+    @PostMapping("/public/end-users/phone-number/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> phoneNumberLogin(
             @Valid @RequestBody PhoneNumberAndPasswordLoginRequest body
     ) throws SafeException, JsonProcessingException {
@@ -124,7 +124,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @PostMapping("/phone-number/otp/login")
+    @PostMapping("/public/end-users/phone-number/otp/login")
     public ResponseEntity<BaseResponse<String>> phoneNumberWithOtpLogin(
             @Valid @RequestBody PhoneNumberRequest body
     ) throws SafeException, JsonProcessingException {
@@ -143,7 +143,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(loginRequest.getId()));
     }
 
-    @PostMapping("/login-requests/{reqId}/continue")
+    @PostMapping("/public/end-users/login-requests/{reqId}/continue")
     public ResponseEntity<BaseResponse<?>> continueLoginRequest(
             @PathVariable("reqId") String reqId,
             @Valid @RequestBody OtpRequest body
@@ -177,7 +177,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @PostMapping("/email/login")
+    @PostMapping("/public/end-users/email/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> emailLogin(
             @Valid @RequestBody EmailAndPasswordLoginRequest body
     ) throws SafeException, JsonProcessingException {
@@ -213,7 +213,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @PostMapping("/signup")
+    @PostMapping("/public/end-users/signup")
     public ResponseEntity<BaseResponse<EndUserAccount>> signup(
             @Valid @RequestBody @NotInBlackListUsername SignupWithUserNameAndPasswordRequest body
     ) throws UsernameTakenException {
@@ -234,7 +234,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
-    @PostMapping("/phone-number/signup")
+    @PostMapping("/public/end-users/phone-number/signup")
     public ResponseEntity<BaseResponse<EndUserAccount>> phoneNumberSignup(@Valid @RequestBody SignupWithPhoneNumberRequest body) throws Exception {
         String phoneNumber = body.getPhoneNumber();
 
@@ -253,7 +253,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
-    @PostMapping("/email/signup")
+    @PostMapping("/public/end-users/email/signup")
     public ResponseEntity<BaseResponse<EndUserAccount>> emailSignup(
             @Valid @RequestBody SignupWithEmailRequest body
     ) throws SafeException {
@@ -275,7 +275,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
-    @PostMapping("/headquarters/{headquarterId}/phone-number/signup")
+    @PostMapping("/public/end-users/headquarters/{headquarterId}/phone-number/signup")
     public ResponseEntity<BaseResponse<EndUserAccount>> headquarterPhoneNumberSignup(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
@@ -301,7 +301,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
-    @PostMapping("/parking-stations/{parkingStationId}/phone-number/signup")
+    @PostMapping("/public/end-users/parking-stations/{parkingStationId}/phone-number/signup")
     public ResponseEntity<BaseResponse<EndUserAccount>> parkingStationPhoneNumberSignup(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody SignupWithPhoneNumberAndAddressAndNameAndEmailRequest body
@@ -327,13 +327,13 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(savedAccount));
     }
 
-    @GetMapping("/phone-numbers/{phoneNumber}/is-exists")
+    @GetMapping("/public/end-users/phone-numbers/{phoneNumber}/is-exists")
     public ResponseEntity<BaseResponse<Boolean>> isPhoneNumberExists(@NotEmpty @NotNull @PathVariable("phoneNumber") String phoneNumber) {
         Boolean isExists = simpleEndUserAccountRepository.existsByPhoneNumber(phoneNumber);
         return ResponseEntity.ok(BaseResponse.success(isExists));
     }
 
-    @PostMapping("/forgot-password/phone-numbers/{phoneNumber}")
+    @PostMapping("/public/end-users/forgot-password/phone-numbers/{phoneNumber}")
     // TODO: rate limit
     public ResponseEntity<BaseResponse<String>> forgotPasswordAndResetByPhoneNumber(@NotEmpty @PathVariable("phoneNumber") String phoneNumber) throws SafeException {
         EndUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)), EndUserAccount.class);
@@ -348,7 +348,7 @@ public class PublicEndUserController {
         return ResponseEntity.ok(BaseResponse.success(resetPasswordRequest.getId()));
     }
 
-    @PostMapping("/reset-password/{resetId}/continue")
+    @PostMapping("/public/end-users/reset-password/{resetId}/continue")
     public ResponseEntity<BaseResponse<?>> continueResetPassword(@PathVariable("resetId") String resetId, @Valid @RequestBody ContinueResetPasswordRequest body) throws SafeException {
         EndUserResetPasswordRequest resetPasswordRequest = mongoTemplate.findById(resetId, EndUserResetPasswordRequest.class);
         if (isNull(resetPasswordRequest)) throw new NotFoundException(resetId);

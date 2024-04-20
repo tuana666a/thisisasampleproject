@@ -22,13 +22,13 @@ import java.util.Optional;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 @Slf4j
 public class ParkingStationMapTspUserVehicleParkingCardController {
     private @Autowired MongoTemplate mongoTemplate;
 
-    @PostMapping("/{parkingStationId}/map-tsp-user-vehicle-parking-card")
+    @PostMapping("/parking-stations/{parkingStationId}/map-tsp-user-vehicle-parking-card")
     public ResponseEntity<BaseResponse<?>> upsert(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody UpdateMapTspUserVehicleParkingCardRequest body

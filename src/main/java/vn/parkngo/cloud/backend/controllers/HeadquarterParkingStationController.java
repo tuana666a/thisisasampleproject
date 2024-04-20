@@ -49,7 +49,7 @@ import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
 @RestController
-@RequestMapping("/api/headquarters")
+@RequestMapping("/api")
 @Validated
 public class HeadquarterParkingStationController {
     @Autowired
@@ -69,7 +69,7 @@ public class HeadquarterParkingStationController {
     private @Autowired ParkingStationService parkingStationService;
     private @Autowired AuthService authService;
 
-    @PostMapping("/{headquarterId}/parking-stations")
+    @PostMapping("/headquarters/{headquarterId}/parking-stations")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateParkingStationRequest2> bodies
@@ -120,7 +120,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/{headquarterId}/parking-station")
+    @PostMapping("/headquarters/{headquarterId}/parking-station")
     public ResponseEntity<BaseResponse<ParkingStation>> createOne(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateParkingStationRequest2 body
@@ -166,7 +166,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -190,7 +190,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
-    @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -220,7 +220,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}/avatar/file")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/avatar/file")
     public ResponseEntity<BaseResponse<Void>> updateAvatarImage(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -248,7 +248,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/avatar/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/avatar/file")
     public ResponseEntity<Resource> getAvatarImage(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
@@ -278,7 +278,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}/photo-1/file")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/photo-1/file")
     public ResponseEntity<BaseResponse<Void>> updatePhoto1Image(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -305,7 +305,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/photo-1/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/photo-1/file")
     public ResponseEntity<Resource> getPhoto1Image(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
@@ -335,7 +335,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}/daily-parking-fee")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/daily-parking-fee")
     public ResponseEntity<BaseResponse<Long>> updateDailyParkingStationParkingFee(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -358,7 +358,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}/monthly-parking-fee")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/monthly-parking-fee")
     public ResponseEntity<BaseResponse<Long>> updateMonthlyParkingStationParkingFee(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -380,7 +380,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/parking-stations")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations")
     public ResponseEntity<BaseResponse<Integer>> updateMany(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<UpdateParkingStationRequest> bodies
@@ -404,7 +404,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<ParkingStation>> getById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
@@ -415,7 +415,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/current-status")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/current-status")
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatus>> getCurrentStatus(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
@@ -425,7 +425,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(currentStatusResponse));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/current-num-vehicles")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/current-num-vehicles")
     public ResponseEntity<BaseResponse<ParkingStationCurrentNumVehicles>> getCurrentNumVehicles(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
@@ -440,7 +440,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(currentNumVehicles));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/current-num-parking-cards")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/current-num-parking-cards")
     public ResponseEntity<BaseResponse<ParkingStationCurrentNumParkingCards>> getCurrentNumParkingCards(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
@@ -455,7 +455,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(currentNumParkingCards));
     }
 
-    @DeleteMapping("/{headquarterId}/parking-stations/{parkingStationId}")
+    @DeleteMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<ParkingStation>> deleteById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
@@ -467,7 +467,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions")
     public ResponseEntity<BaseResponse<List<ParkingSession>>> findParkingSessions(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -493,7 +493,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingSessions));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/image-in/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/image-in/file")
     public ResponseEntity<Resource> getParkingSessionImageInFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -527,7 +527,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/image-out/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/image-out/file")
     public ResponseEntity<Resource> getParkingSessionImageOutFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -561,7 +561,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-in/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-in/file")
     public ResponseEntity<Resource> getParkingSessionOverviewImageInFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -595,7 +595,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-out/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-out/file")
     public ResponseEntity<Resource> getParkingSessionOverviewImageOutFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -629,7 +629,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards")
+    @PostMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-cards")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyCards(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -690,7 +690,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-card")
+    @PostMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-card")
     public ResponseEntity<BaseResponse<ParkingCard>> createOneCard(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -739,7 +739,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingCard));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-cards")
     public ResponseEntity<BaseResponse<List<ParkingCard>>> findCards(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -765,7 +765,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }
 
-    @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}")
     public ResponseEntity<BaseResponse<Long>> updateCardById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -810,7 +810,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/activate")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/activate")
     public ResponseEntity<BaseResponse<Long>> activateCardById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -841,7 +841,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @DeleteMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}")
+    @DeleteMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}")
     public ResponseEntity<BaseResponse<ParkingCard>> deleteCardById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -861,7 +861,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingCard));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/image-in/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/image-in/file")
     public ResponseEntity<Resource> getImageInFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -896,7 +896,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/image-out/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/image-out/file")
     public ResponseEntity<Resource> getImageOutFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -931,7 +931,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/overview-image-in/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/overview-image-in/file")
     public ResponseEntity<Resource> getOverviewImageInFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -966,7 +966,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/overview-image-out/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-cards/{parkingCardId}/overview-image-out/file")
     public ResponseEntity<Resource> getOverviewImageOutFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1001,7 +1001,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-station-notifications")
+    @PostMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-station-notifications")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyNotifications(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1031,7 +1031,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-station-notifications")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-station-notifications")
     public ResponseEntity<BaseResponse<List<ParkingStationNotification>>> findManyNotifications(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1057,7 +1057,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }
 
-    @DeleteMapping("/{headquarterId}/parking-stations/{parkingStationId}/parking-station-notifications/{notificationId}")
+    @DeleteMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-station-notifications/{notificationId}")
     public ResponseEntity<BaseResponse<ParkingStationNotification>> deleteNotificationById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1075,7 +1075,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(notification));
     }
 
-    @PostMapping("/{headquarterId}/parking-stations/{parkingStationId}/simple-ads")
+    @PostMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/simple-ads")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManySimpleAds(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1112,7 +1112,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/simple-ads")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/simple-ads")
     public ResponseEntity<BaseResponse<List<SimpleAd>>> findSimpleAds(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1137,7 +1137,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 
-    @PutMapping("/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}")
     public ResponseEntity<BaseResponse<Long>> updateAdById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1169,7 +1169,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @DeleteMapping("/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}")
+    @DeleteMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}")
     public ResponseEntity<BaseResponse<SimpleAd>> deleteAdById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1187,7 +1187,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(simpleAd));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}/preview-image/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}/preview-image/file")
     public ResponseEntity<Resource> getAdPreviewImage(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1220,7 +1220,7 @@ public class HeadquarterParkingStationController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}/icon/file")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/simple-ads/{simpleAdId}/icon/file")
     public ResponseEntity<Resource> getAdIcon(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,

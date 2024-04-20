@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationTspLicenseController {
     @Autowired
@@ -48,7 +48,7 @@ public class ParkingStationTspLicenseController {
     @Autowired
     private TspLicenseService tspLicenseService;
 
-    @PostMapping("/{parkingStationId}/tsp-licenses")
+    @PostMapping("/parking-stations/{parkingStationId}/tsp-licenses")
     public ResponseEntity<BaseResponse<List<TspLicense>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateTspLicenseRequest> bodies
@@ -75,7 +75,7 @@ public class ParkingStationTspLicenseController {
         return ResponseEntity.ok(BaseResponse.success(tspLicenses));
     }
 
-    @GetMapping("/{parkingStationId}/tsp-licenses")
+    @GetMapping("/parking-stations/{parkingStationId}/tsp-licenses")
     public ResponseEntity<BaseResponse<List<TspLicense>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -97,7 +97,7 @@ public class ParkingStationTspLicenseController {
         return ResponseEntity.ok(BaseResponse.success(tspLicenses));
     }
 
-    @PutMapping("/{parkingStationId}/tsp-licenses/{tspLicenseId}/activate")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp-licenses/{tspLicenseId}/activate")
     public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> activate(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("tspLicenseId") String tspLicenseId,
@@ -133,7 +133,7 @@ public class ParkingStationTspLicenseController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @PutMapping("/{parkingStationId}/tsp-licenses/{tspLicenseId}/re-activate")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp-licenses/{tspLicenseId}/re-activate")
     public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> reActivate(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("tspLicenseId") String tspLicenseId,
@@ -166,7 +166,7 @@ public class ParkingStationTspLicenseController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @GetMapping("/{parkingStationId}/tsp-licenses/{tspLicenseId}/token")
+    @GetMapping("/parking-stations/{parkingStationId}/tsp-licenses/{tspLicenseId}/token")
     public ResponseEntity<BaseResponse<String>> getToken(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("tspLicenseId") String tspLicenseId

@@ -29,7 +29,7 @@ import java.util.List;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 @Slf4j
 public class ParkingStationVipQrController {
@@ -38,7 +38,7 @@ public class ParkingStationVipQrController {
     private @Autowired SimpleVIP_QRRepository simpleVIPQrRepository;
     private @Autowired SettingService settingService;
 
-    @GetMapping("/{parkingStationId}/vip-qr-s")
+    @GetMapping("/parking-stations/{parkingStationId}/vip-qr-s")
     public ResponseEntity<BaseResponse<List<VIP_QR>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -62,7 +62,7 @@ public class ParkingStationVipQrController {
         return ResponseEntity.ok(BaseResponse.success(vipQrs));
     }
 
-    @PostMapping("/{parkingStationId}/vip-qr")
+    @PostMapping("/parking-stations/{parkingStationId}/vip-qr")
     public ResponseEntity<BaseResponse<VIP_QR>> createOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateVipQrRequest body
@@ -99,7 +99,7 @@ public class ParkingStationVipQrController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @DeleteMapping("/{parkingStationId}/vip-qr-s/{vipQrId}")
+    @DeleteMapping("/parking-stations/{parkingStationId}/vip-qr-s/{vipQrId}")
     public ResponseEntity<BaseResponse<VIP_QR>> deleteOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("vipQrId") String vipQrId

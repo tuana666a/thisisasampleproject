@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationTspDeviceController {
     @Autowired
@@ -64,7 +64,7 @@ public class ParkingStationTspDeviceController {
     private @Autowired AuthService authService;
 
 
-    @GetMapping("/{parkingStationId}/tsp/devices")
+    @GetMapping("/parking-stations/{parkingStationId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -89,7 +89,7 @@ public class ParkingStationTspDeviceController {
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
 
-    @PostMapping("/{parkingStationId}/tsp/devices")
+    @PostMapping("/parking-stations/{parkingStationId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
@@ -114,7 +114,7 @@ public class ParkingStationTspDeviceController {
         return ResponseEntity.ok(BaseResponse.success(devices));
     }
 
-    @PutMapping("/{parkingStationId}/tsp/devices")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp/devices")
     public ResponseEntity<BaseResponse<Integer>> updateMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateTspParkingStationDeviceRequest> bodies
@@ -143,7 +143,7 @@ public class ParkingStationTspDeviceController {
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
     }
 
-    @PutMapping("/{parkingStationId}/tsp/devices/{deviceId}/status")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp/devices/{deviceId}/status")
     public ResponseEntity<BaseResponse<?>> updateCurrentNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("deviceId") String deviceId,
@@ -156,7 +156,7 @@ public class ParkingStationTspDeviceController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/tsp/devices/{deviceId}/parking-area-id")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp/devices/{deviceId}/parking-area-id")
     public ResponseEntity<BaseResponse<?>> updateParkingAreaId(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("deviceId") String deviceId,
@@ -169,7 +169,7 @@ public class ParkingStationTspDeviceController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/tsp/devices/{deviceId}/parking-gate-id")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp/devices/{deviceId}/parking-gate-id")
     public ResponseEntity<BaseResponse<?>> updateParkingGateId(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("deviceId") String deviceId,
@@ -182,7 +182,7 @@ public class ParkingStationTspDeviceController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PutMapping("/{parkingStationId}/tsp/devices/{deviceId}/image/file")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp/devices/{deviceId}/image/file")
     public ResponseEntity<BaseResponse<?>> updateMaxNumVehicles(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("deviceId") String deviceId,
@@ -212,7 +212,7 @@ public class ParkingStationTspDeviceController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @DeleteMapping("/{parkingStationId}/tsp/devices/ids")
+    @DeleteMapping("/parking-stations/{parkingStationId}/tsp/devices/ids")
     public ResponseEntity<BaseResponse<?>> deleteByIds(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids

@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 @Validated
 public class EndUserParkingStationController {
     @Autowired
@@ -45,7 +45,7 @@ public class EndUserParkingStationController {
     private RabbitTemplate rabbitTemplate;
     private @Autowired MongoTemplate mongoTemplate;
 
-    @PostMapping("/current/registered-parking-stations")
+    @PostMapping("/end-users/current/registered-parking-stations")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> registerMany(
             @Valid @RequestBody ManyRequest<EndUserRegisterParkingStationRequest> bodies
     ) throws SafeException {
@@ -85,7 +85,7 @@ public class EndUserParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/current/registered-parking-stations")
+    @GetMapping("/end-users/current/registered-parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> getRegistered() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         List<ParkingStation> parkingStations = simpleEndUserRegisterParkingStationRepository.findByEndUserAccountId(accountId)
@@ -97,7 +97,7 @@ public class EndUserParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
-    @DeleteMapping("/current/registered-parking-stations/{parkingStationId}")
+    @DeleteMapping("/end-users/current/registered-parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<?>> deleteRegistered(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -106,7 +106,7 @@ public class EndUserParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PostMapping("/current/parking-stations/{parkingStationId}/parking-cards")
+    @PostMapping("/end-users/current/parking-stations/{parkingStationId}/parking-cards")
     // TODO: rate limit
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
@@ -170,7 +170,7 @@ public class EndUserParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @PostMapping("/current/parking-stations/{parkingStationId}/parking-card")
+    @PostMapping("/end-users/current/parking-stations/{parkingStationId}/parking-card")
     // TODO: rate limit
     public ResponseEntity<BaseResponse<ParkingCard>> create(
             @PathVariable("parkingStationId") String parkingStationId,

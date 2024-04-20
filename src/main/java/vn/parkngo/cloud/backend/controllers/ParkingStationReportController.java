@@ -21,7 +21,7 @@ import vn.parkngo.cloud.backend.services.QueryExecutor;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationReportController {
 
@@ -35,7 +35,7 @@ public class ParkingStationReportController {
     private MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
 
-    @PostMapping("/{parkingStationId}/daily-num-vehicle-report")
+    @PostMapping("/parking-stations/{parkingStationId}/daily-num-vehicle-report")
     public ResponseEntity<BaseResponse<?>> createDailyNumVehicleReport(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateDailyNumVehicleReportRequest body
@@ -54,7 +54,7 @@ public class ParkingStationReportController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/{parkingStationId}/daily-num-vehicle-reports")
+    @GetMapping("/parking-stations/{parkingStationId}/daily-num-vehicle-reports")
     public ResponseEntity<BaseResponse<List<ParkingStationDailyNumVehicleReport>>> findDailyNumVehicleReports(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -80,7 +80,7 @@ public class ParkingStationReportController {
         return ResponseEntity.ok(BaseResponse.success(reports));
     }
 
-    @PostMapping("/{parkingStationId}/daily-parking-card-usage-report")
+    @PostMapping("/parking-stations/{parkingStationId}/daily-parking-card-usage-report")
     public ResponseEntity<BaseResponse<?>> createDailyCardUserReport(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateParkingCardUsageReportRequest body
@@ -96,7 +96,7 @@ public class ParkingStationReportController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/{parkingStationId}/daily-parking-card-usage-reports")
+    @GetMapping("/parking-stations/{parkingStationId}/daily-parking-card-usage-reports")
     public ResponseEntity<BaseResponse<List<ParkingStationDailyParkingCardUsageReport>>> findDailyCardUsageReports(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -121,7 +121,7 @@ public class ParkingStationReportController {
         return ResponseEntity.ok(BaseResponse.success(reports));
     }
 
-    @GetMapping("/{parkingStationId}/daily-revenues")
+    @GetMapping("/parking-stations/{parkingStationId}/daily-revenues")
     public ResponseEntity<BaseResponse<List<ParkingStationDailyRevenue>>> findDailyRevenues(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -146,7 +146,7 @@ public class ParkingStationReportController {
         return ResponseEntity.ok(BaseResponse.success(reports));
     }
 
-    @PostMapping("/{parkingStationId}/monthly-parking-card-usage-report")
+    @PostMapping("/parking-stations/{parkingStationId}/monthly-parking-card-usage-report")
     public ResponseEntity<BaseResponse<?>> createMonthlyCardUsageReport(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateParkingCardUsageReportRequest body
@@ -161,7 +161,7 @@ public class ParkingStationReportController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/{parkingStationId}/monthly-parking-card-usage-reports")
+    @GetMapping("/parking-stations/{parkingStationId}/monthly-parking-card-usage-reports")
     public ResponseEntity<BaseResponse<List<ParkingStationMonthlyParkingCardUsageReport>>> findMonthlyCardUsageReport(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -186,7 +186,7 @@ public class ParkingStationReportController {
         return ResponseEntity.ok(BaseResponse.success(reports));
     }
 
-    @GetMapping("/{parkingStationId}/monthly-revenues")
+    @GetMapping("/parking-stations/{parkingStationId}/monthly-revenues")
     public ResponseEntity<BaseResponse<List<ParkingStationMonthlyRevenue>>> findMonthlyRevenues(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,

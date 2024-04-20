@@ -20,20 +20,20 @@ import vn.parkngo.cloud.backend.repositories.SimpleVIP_QRRepository;
 
 @RestController
 @Validated
-@RequestMapping("/api/public/vip-qr-s")
+@RequestMapping("/api")
 public class PublicVipQrController {
     private @Autowired SimpleVIP_QRRepository simpleVIPQrRepository;
     private @Autowired SimpleParkingStationRepository simpleParkingStationRepository;
     private @Autowired RabbitTemplate rabbitTemplate;
 
-    @GetMapping("/{id}")
+    @GetMapping("/public/vip-qr-s/{id}")
     public ResponseEntity<BaseResponse<VIP_QR>> getById(@PathVariable("id") String id) throws SafeException {
         VIP_QR vipQr = simpleVIPQrRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException(NS.builder().vipQrs(id)));
         return ResponseEntity.ok(BaseResponse.success(vipQr));
     }
 
-    @GetMapping("/{id}/confirm")
+    @GetMapping("/public/vip-qr-s/{id}/confirm")
     public ResponseEntity<BaseResponse<?>> confirmById(@PathVariable("id") String id) throws SafeException {
         VIP_QR vipQr = simpleVIPQrRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException(NS.builder().vipQrs(id)));

@@ -24,14 +24,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/system/accounts")
+@RequestMapping("/api")
 @Validated
 public class SystemAccountController {
     @Autowired
     private SimpleSystemAccountRepository simpleSystemAccountRepository;
     private @Autowired AuthService authService;
 
-    @PostMapping()
+    @PostMapping("/system/accounts")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<SignupWithUserNameAndPasswordRequest> bodies
     ) throws SafeException {
