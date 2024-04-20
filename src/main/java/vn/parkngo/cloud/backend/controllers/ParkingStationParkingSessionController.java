@@ -78,6 +78,7 @@ public class ParkingStationParkingSessionController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         ParkingSession parkingSession = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingSession.parkingStationId).is(parkingStationId).and(KParkingSession.id).is(parkingSessionId)
         ), ParkingSession.class);
@@ -108,6 +109,7 @@ public class ParkingStationParkingSessionController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         ParkingSession parkingSession = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingSession.parkingStationId).is(parkingStationId).and(KParkingSession.id).is(parkingSessionId)
         ), ParkingSession.class);
@@ -138,6 +140,7 @@ public class ParkingStationParkingSessionController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         ParkingSession parkingSession = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingSession.parkingStationId).is(parkingStationId).and(KParkingSession.id).is(parkingSessionId)
         ), ParkingSession.class);
@@ -168,6 +171,7 @@ public class ParkingStationParkingSessionController {
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         ParkingSession parkingSession = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingSession.parkingStationId).is(parkingStationId).and(KParkingSession.id).is(parkingSessionId)
         ), ParkingSession.class);
