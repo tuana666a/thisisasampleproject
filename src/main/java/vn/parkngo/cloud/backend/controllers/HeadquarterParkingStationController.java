@@ -1,8 +1,10 @@
 package vn.parkngo.cloud.backend.controllers;
 
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.gridfs.model.GridFSFile;
+import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
@@ -29,11 +31,9 @@ import vn.parkngo.cloud.backend.exceptions.*;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.services.AuthService;
-import vn.parkngo.cloud.backend.services.ParkingStationService;
-import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.services.SimpleGridFsService;
+import vn.parkngo.cloud.backend.services.*;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -68,6 +68,7 @@ public class HeadquarterParkingStationController {
     private SimpleGridFsService simpleGridFsService;
     private @Autowired ParkingStationService parkingStationService;
     private @Autowired AuthService authService;
+    private @Autowired SettingService settingService;
 
     @PostMapping("/headquarters/{headquarterId}/parking-stations")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
@@ -505,7 +506,7 @@ public class HeadquarterParkingStationController {
                         .and(KParkingSession.parkingStationId).is(parkingStationId)
                         .and(KParkingSession.id).is(parkingSessionId)
         ), ParkingSession.class);
-        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId));
+        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingHistories(parkingSessionId));
 
         ObjectId fileId = parkingSession.getImageInFileId();
 
@@ -539,7 +540,7 @@ public class HeadquarterParkingStationController {
                         .and(KParkingSession.parkingStationId).is(parkingStationId)
                         .and(KParkingSession.id).is(parkingSessionId)
         ), ParkingSession.class);
-        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId));
+        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingHistories(parkingSessionId));
 
         ObjectId fileId = parkingSession.getImageOutFileId();
 
@@ -573,7 +574,7 @@ public class HeadquarterParkingStationController {
                         .and(KParkingSession.parkingStationId).is(parkingStationId)
                         .and(KParkingSession.id).is(parkingSessionId)
         ), ParkingSession.class);
-        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId));
+        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingHistories(parkingSessionId));
 
         ObjectId fileId = parkingSession.getOverviewImageInFileId();
 
@@ -607,7 +608,7 @@ public class HeadquarterParkingStationController {
                         .and(KParkingSession.parkingStationId).is(parkingStationId)
                         .and(KParkingSession.id).is(parkingSessionId)
         ), ParkingSession.class);
-        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId));
+        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingHistories(parkingSessionId));
 
         ObjectId fileId = parkingSession.getOverviewImageOutFileId();
 
@@ -1457,5 +1458,225 @@ public class HeadquarterParkingStationController {
                 .addCriteriaPart(KParkingStationMonthlyRevenue.parkingStationId, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(reports));
+    }
+
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/vip-qr-s")
+    public ResponseEntity<BaseResponse<List<VIP_QR>>> findVipQrs(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+    ) throws SafeException {
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
+
+        Opts opts = new Opts();
+        opts.regexOptions = regexOptions;
+
+        List<VIP_QR> vipQrs = new QueryExecutor<>(mongoTemplate, VIP_QR.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .addDropKey(KVIP_QR.parkingStationId, KVIP_QR.headquarterId)
+                .addCriteriaPart(KVIP_QR.parkingStationId, Operator.EQ, parkingStationId)
+                .addCriteriaPart(KVIP_QR.headquarterId, Operator.EQ, headquarterId)
+                .find();
+        return ResponseEntity.ok(BaseResponse.success(vipQrs));
+    }
+
+    @PostMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/vip-qr")
+    public ResponseEntity<BaseResponse<VIP_QR>> createOneVipQr(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestBody CreateVipQrRequest body
+    ) throws SafeException {
+        authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
+        String vipQrBaseUrl = settingService.get("vipQrBaseUrl");
+        VIP_QR vipQr = new VIP_QR();
+        String code = vipQr.getId();
+        vipQr.setParkingStationId(parkingStationId);
+        vipQr.setHeadquarterId(parkingStation.getHeadquarterId());
+
+        vipQr.setGuestAddress(body.getGuestAddress());
+        vipQr.setGuestCompanyAddress(body.getGuestCompanyAddress());
+        vipQr.setGuestCompanyName(body.getGuestCompanyName());
+        vipQr.setGuestFullName(body.getGuestFullName());
+        vipQr.setGuestName(body.getGuestName());
+        vipQr.setGuestEmail(body.getGuestEmail());
+        vipQr.setGuestPhoneNumber(body.getGuestPhoneNumber());
+
+        vipQr.setParkingVehiclePlateNumber(body.getParkingVehiclePlateNumber());
+        vipQr.setParkingVehicleType(body.getParkingVehicleType());
+        vipQr.setParkingVehicleBrand(body.getParkingVehicleBrand());
+        vipQr.setParkingVehicleColor(body.getParkingVehicleColor());
+
+        vipQr.setUsingStatus(VIP_QRUsingStatus.NOT_USED);
+        vipQr.setCode(code);
+        vipQr.setContent(vipQrBaseUrl + code);
+        vipQr.setCreatedAt(System.currentTimeMillis());
+
+        vipQr.setStartAt(body.getStartAt());
+        vipQr.setEndAt(body.getEndAt());
+        vipQr.setIsDoubleCheck(body.getIsDoubleCheck());
+        VIP_QR saved = mongoTemplate.save(vipQr);
+        return ResponseEntity.ok(BaseResponse.success(saved));
+    }
+
+    @DeleteMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/vip-qr-s/{vipQrId}")
+    public ResponseEntity<BaseResponse<VIP_QR>> deleteOneVipQr(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("vipQrId") String vipQrId
+    ) throws SafeException {
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
+        VIP_QR vipQr = mongoTemplate.findOne(new Query(
+                Criteria.where(KVIP_QR.parkingStationId).is(parkingStationId)
+                        .and(KVIP_QR.headquarterId).is(headquarterId)
+                        .and(KVIP_QR.id).is(vipQrId)
+        ), VIP_QR.class);
+        if (isNull(vipQr)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).vipQrs(vipQrId));
+        mongoTemplate.remove(vipQr);
+        return ResponseEntity.ok(BaseResponse.success(vipQr));
+    }
+
+    @GetMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts")
+    public ResponseEntity<BaseResponse<List<SoftwareAccount>>> findSoftwareAccounts(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
+            @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
+            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+    ) throws SafeException {
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
+        Opts opts = new Opts();
+        opts.regexOptions = regexOptions;
+        List<SoftwareAccount> softwareAccounts = new QueryExecutor<>(mongoTemplate, SoftwareAccount.class)
+                .opts(opts)
+                .queries(queries)
+                .sorts(sorts)
+                .page(page).size(size)
+                .addDropKey(KSoftwareAccount.parkingStationId)
+                .addCriteriaPart(KSoftwareAccount.parkingStationId, Operator.EQ, parkingStationId)
+                .find();
+        return ResponseEntity.ok(BaseResponse.success(softwareAccounts));
+    }
+
+    @GetMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts/{accountId}")
+    public ResponseEntity<BaseResponse<SoftwareAccount>> getSoftwareAccountById(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("accountId") String softwareAccountId
+    ) throws SafeException {
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
+        SoftwareAccount softwareAccount = mongoTemplate.findOne(new Query(
+                Criteria.where(KSoftwareAccount.id).is(softwareAccountId)
+                        .and(KSoftwareAccount.parkingStationId).is(parkingStationId)
+                        .and(KSoftwareAccount.headquarterId).is(headquarterId)
+        ), SoftwareAccount.class);
+        if (isNull(softwareAccount)) throw new NotFoundException(NS.builder()
+                .headquarters(headquarterId)
+                .parkingStations(parkingStationId)
+                .softwareAccounts(softwareAccountId));
+        return ResponseEntity.ok(BaseResponse.success(softwareAccount));
+    }
+
+    @PutMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts/{accountId}/api-key/refresh")
+    public ResponseEntity<BaseResponse<String>> refreshSofwareAccountApiKey(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("accountId") String softwareAccountId
+    ) throws SafeException {
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KSoftwareAccount.id).is(softwareAccountId)
+                        .and(KSoftwareAccount.parkingStationId).is(parkingStationId)
+                        .and(KSoftwareAccount.headquarterId).is(headquarterId)
+        ), UpdateSoftwareAccount.builder().apiKey(UUID.randomUUID().toString()).build(), SoftwareAccount.class);
+        if (updateResult.getMatchedCount() == 0) {
+            throw new NotFoundException(NS.builder()
+                    .headquarters(headquarterId)
+                    .parkingStations(parkingStationId)
+                    .softwareAccounts(softwareAccountId));
+        }
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
+    @GetMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts/{accountId}/api-key/authentication")
+    public ResponseEntity<BaseResponse<String>> getSoftwareAccountApiKeyAuthentication(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("accountId") String softwareAccountId
+    ) throws SafeException, JsonProcessingException {
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
+        SoftwareAccount softwareAccount = mongoTemplate.findOne(new Query(
+                Criteria.where(KSoftwareAccount.id).is(softwareAccountId)
+                        .and(KSoftwareAccount.parkingStationId).is(parkingStationId)
+                        .and(KSoftwareAccount.headquarterId).is(headquarterId)
+        ), SoftwareAccount.class);
+        if (isNull(softwareAccount)) throw new NotFoundException(NS.builder()
+                .headquarters(headquarterId)
+                .parkingStations(parkingStationId)
+                .softwareAccounts(softwareAccountId));
+        Principal principal = new Principal();
+        principal.setAccountId(softwareAccountId);
+        principal.setAccountNameSpace(NS.builder().parkingStations(parkingStationId).softwareAccounts(softwareAccountId).build());
+        principal.setApiKey(softwareAccount.getApiKey());
+        return ResponseEntity.ok(BaseResponse.success(Principal.join(softwareAccountId, softwareAccount.getApiKey())));
+    }
+
+    @PostMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts")
+    public ResponseEntity<BaseResponse<List<SoftwareAccount>>> createManySoftwareAccounts(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestBody ManyRequest<CreateSoftwareAccountRequest> bodies
+    ) throws SafeException {
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
+        List<SoftwareAccount> softwareAccounts = bodies.getData().stream().map(body -> {
+            SoftwareAccount account = new SoftwareAccount();
+            account.updateRns();
+            account.setUsername(body.getUsername());
+            account.setPassword(PasswordUtils.hash(body.getPassword()));
+            account.setParkingStationId(parkingStation.getId());
+            account.setHeadquarterId(parkingStation.getHeadquarterId());
+            account.setApiKey(UUID.randomUUID().toString());
+            account.setCreatedAt(System.currentTimeMillis());
+            account.setUpdatedAt(System.currentTimeMillis());
+            return account;
+        }).collect(Collectors.toList());
+        mongoTemplate.insertAll(softwareAccounts);
+        return ResponseEntity.ok(BaseResponse.success(softwareAccounts));
+    }
+
+    @DeleteMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts/ids")
+    public ResponseEntity<BaseResponse<Long>> deleteManySoftwareAccountsByIds(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @RequestParam("ids") List<String> ids
+    ) throws SafeException {
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
+        List<SoftwareAccount> toBeDeleted = new LinkedList<>();
+        DeleteResult deleteResult = mongoTemplate.remove(new Query(
+                Criteria.where(KSoftwareAccount.id).in(ids)
+                        .and(KSoftwareAccount.parkingStationId).is(parkingStationId)
+                        .and(KSoftwareAccount.headquarterId).is(headquarterId)
+        ), SoftwareAccount.class);
+        return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
 }
