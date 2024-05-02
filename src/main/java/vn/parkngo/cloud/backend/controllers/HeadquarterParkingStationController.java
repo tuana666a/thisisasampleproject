@@ -1550,7 +1550,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(vipQr));
     }
 
-    @GetMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/software-accounts")
     public ResponseEntity<BaseResponse<List<SoftwareAccount>>> findSoftwareAccounts(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1574,7 +1574,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(softwareAccounts));
     }
 
-    @GetMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts/{accountId}")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/software-accounts/{accountId}")
     public ResponseEntity<BaseResponse<SoftwareAccount>> getSoftwareAccountById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1593,7 +1593,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(softwareAccount));
     }
 
-    @PutMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts/{accountId}/api-key/refresh")
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/software-accounts/{accountId}/api-key/refresh")
     public ResponseEntity<BaseResponse<String>> refreshSofwareAccountApiKey(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1614,7 +1614,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts/{accountId}/api-key/authentication")
+    @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/software-accounts/{accountId}/api-key/authentication")
     public ResponseEntity<BaseResponse<String>> getSoftwareAccountApiKeyAuthentication(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1637,7 +1637,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(Principal.join(softwareAccountId, softwareAccount.getApiKey())));
     }
 
-    @PostMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts")
+    @PostMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/software-accounts")
     public ResponseEntity<BaseResponse<List<SoftwareAccount>>> createManySoftwareAccounts(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
@@ -1664,7 +1664,7 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(softwareAccounts));
     }
 
-    @DeleteMapping("/headquarters/{headquarterId}parking-stations/{parkingStationId}/software-accounts/ids")
+    @DeleteMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/software-accounts/ids")
     public ResponseEntity<BaseResponse<Long>> deleteManySoftwareAccountsByIds(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
