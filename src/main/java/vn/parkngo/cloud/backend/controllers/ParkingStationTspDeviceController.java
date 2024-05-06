@@ -56,7 +56,6 @@ public class ParkingStationTspDeviceController {
     private SimpleGridFsService simpleGridFsService;
     private @Autowired AuthService authService;
 
-
     @GetMapping("/parking-stations/{parkingStationId}/tsp/devices")
     public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
@@ -137,7 +136,7 @@ public class ParkingStationTspDeviceController {
     }
 
     @PutMapping("/parking-stations/{parkingStationId}/tsp/devices/{deviceId}/status")
-    public ResponseEntity<BaseResponse<?>> updateCurrentNumVehicles(
+    public ResponseEntity<BaseResponse<?>> updateStatus(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("deviceId") String deviceId,
             @Valid @RequestBody StringStatusRequest body
@@ -176,7 +175,7 @@ public class ParkingStationTspDeviceController {
     }
 
     @PutMapping("/parking-stations/{parkingStationId}/tsp/devices/{deviceId}/image/file")
-    public ResponseEntity<BaseResponse<?>> updateMaxNumVehicles(
+    public ResponseEntity<BaseResponse<?>> updateImageFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("deviceId") String deviceId,
             @RequestParam("file") MultipartFile file
