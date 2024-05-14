@@ -68,8 +68,8 @@ public class HeadquarterSimpleAdController {
             ad.setHeadquarterId(headquarterId);
             ad.setLink(body.getLink());
             ad.setLinks(body.getLinks());
-            ad.setPreviewImageFileId(ObjectIdUtils.force(body.getPreviewImageFileId()));
-            ad.setIconFileId(ObjectIdUtils.force(body.getIconFileId()));
+            ad.setPreviewImageFileId(ObjectIdUtils.optional(body.getPreviewImageFileId()));
+            ad.setIconFileId(ObjectIdUtils.optional(body.getIconFileId()));
             ad.setCreatedAt(System.currentTimeMillis());
             ad.setUpdatedAt(System.currentTimeMillis());
             ad.setStartAt(body.getStartAt());
@@ -94,8 +94,8 @@ public class HeadquarterSimpleAdController {
         ad.setHeadquarterId(headquarterId);
         ad.setLink(body.getLink());
         ad.setLinks(body.getLinks());
-        ad.setPreviewImageFileId(ObjectIdUtils.force(body.getPreviewImageFileId()));
-        ad.setIconFileId(ObjectIdUtils.force(body.getIconFileId()));
+        ad.setPreviewImageFileId(ObjectIdUtils.optional(body.getPreviewImageFileId()));
+        ad.setIconFileId(ObjectIdUtils.optional(body.getIconFileId()));
         ad.setCreatedAt(System.currentTimeMillis());
         ad.setUpdatedAt(System.currentTimeMillis());
         ad.setStartAt(body.getStartAt());
@@ -153,8 +153,8 @@ public class HeadquarterSimpleAdController {
                 .contentIfNotNull(body.getContent())
                 .linkIfNotNull(body.getLink())
                 .linksIfNotNull(body.getLinks())
-                .previewImageFileIdIfNotNull(ObjectIdUtils.force(body.getPreviewImageFileId()))
-                .iconFileIdIfNotNull(ObjectIdUtils.force(body.getIconFileId()))
+                .previewImageFileIdIfNotNull(ObjectIdUtils.optional(body.getPreviewImageFileId()))
+                .iconFileIdIfNotNull(ObjectIdUtils.optional(body.getIconFileId()))
                 .startAtIfNotNull(body.getStartAt())
                 .endAtIfNotNull(body.getEndAt())
                 .placementIfNotNull(body.getPlacement())
