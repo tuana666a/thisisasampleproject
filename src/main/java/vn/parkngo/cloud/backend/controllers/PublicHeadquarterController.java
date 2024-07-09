@@ -33,6 +33,7 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import static java.util.Objects.isNull;
 
@@ -177,9 +178,7 @@ public class PublicHeadquarterController {
         HeadquarterUserLoginRequest loginRequest = mongoTemplate.findById(reqId, HeadquarterUserLoginRequest.class);
         if (isNull(loginRequest)) throw new NotFoundException(reqId);
         if (loginRequest.getIsCompleted()) throw new SafeException("can't not use twice");
-        String otp = body.getOtp();
-        // TODO: check otp is correct
-//        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
+        if (!Objects.equals(body.getOtp(), loginRequest.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
         String accountId = loginRequest.getHeadquarterUserAccountId();
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
@@ -221,9 +220,7 @@ public class PublicHeadquarterController {
         HeadquarterUserResetPasswordRequest resetPasswordRequest = mongoTemplate.findById(resetId, HeadquarterUserResetPasswordRequest.class);
         if (isNull(resetPasswordRequest)) throw new NotFoundException(resetId);
         if (resetPasswordRequest.getIsCompleted()) throw new SafeException("can't not use twice");
-        String otp = resetPasswordRequest.getOtp();
-        // TODO: un comment "check otp is correct or not"
-//        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
+        if (!Objects.equals(body.getOtp(), resetPasswordRequest.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
         String accountId = resetPasswordRequest.getHeadquarterUserAccountId();
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));

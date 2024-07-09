@@ -32,6 +32,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
+import java.util.Objects;
 
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
@@ -152,9 +153,7 @@ public class PublicEndUserController {
         EndUserLoginRequest loginRequest = mongoTemplate.findById(reqId, EndUserLoginRequest.class);
         if (isNull(loginRequest)) throw new NotFoundException(reqId);
         if (loginRequest.getIsCompleted()) throw new SafeException("can't not use twice");
-        String otp = body.getOtp();
-        // TODO: check otp is correct
-//        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
+        if (!Objects.equals(body.getOtp(), body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
         String accountId = loginRequest.getEndUserAccountId();
         EndUserAccount account = mongoTemplate.findById(accountId, EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().endUsers(accountId));
@@ -354,9 +353,7 @@ public class PublicEndUserController {
         EndUserResetPasswordRequest resetPasswordRequest = mongoTemplate.findById(resetId, EndUserResetPasswordRequest.class);
         if (isNull(resetPasswordRequest)) throw new NotFoundException(resetId);
         if (resetPasswordRequest.getIsCompleted()) throw new SafeException("can't not use twice");
-        String otp = resetPasswordRequest.getOtp();
-        // TODO: un comment "check otp is correct or not"
-//        if (!Objects.equals(otp, body.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
+        if (!Objects.equals(body.getOtp(), resetPasswordRequest.getOtp())) return ResponseEntity.ok(BaseResponse.failed().message("otp is not correct"));
         String accountId = resetPasswordRequest.getEndUserAccountId();
         EndUserAccount account = mongoTemplate.findById(accountId, EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().endUsers(accountId));

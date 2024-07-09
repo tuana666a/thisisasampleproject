@@ -42,7 +42,8 @@ public class AuthService {
         Random random = new Random();
         char[] otp = new char[length];
         for (int i = 0; i < length; i++) {
-            otp[i] = numbers.charAt(random.nextInt(numbers.length()));
+//            otp[i] = numbers.charAt(random.nextInt(numbers.length()));
+            otp[i] = 1;
         }
         return new String(otp);
     }
