@@ -77,9 +77,9 @@ public class HeadquarterParkingStationAccountController {
                 accounts.add(account);
                 RoleAssociation roleAssociation = new RoleAssociation();
                 roleAssociation.setAccountNameSpace(account.getRns());
-                roleAssociation.setResourceNameSpace(NS.builder().parkingStations(parkingStationId).build());
-                roleAssociation.setAllowActionNames("List,Get,Put,Post"); // TODO: configurable from settings for example
-                roleAssociation.setResourceType(NS.PARKING_STATION);
+                roleAssociation.setResourceType(NS.HEADQUARTER);
+                roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
+                roleAssociation.setAllowActionNames("List,Get,Put,Post"); // TODO: limit permission
                 roleAssociation.setRoleName("Guard");
                 roleAssociations.add(roleAssociation);
                 return BaseResponse.success(account);
