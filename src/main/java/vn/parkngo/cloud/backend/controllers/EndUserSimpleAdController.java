@@ -1,7 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -22,21 +22,22 @@ import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.EndUserSimpleAd;
-import vn.parkngo.cloud.backend.models.QEndUserSimpleAd;
+import vn.parkngo.cloud.backend.models.KEndUserSimpleAd;
+import vn.parkngo.cloud.backend.models.KSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
-import vn.parkngo.cloud.backend.models.UpdateEndUserSimpleAd;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static java.util.Objects.isNull;
+
 @RestController
-@RequestMapping("/api/end-users")
+@RequestMapping("/api")
 @Validated
 public class EndUserSimpleAdController {
     private @Autowired SimpleEndUserSimpleAdRepository simpleEndUserSimpleAdRepository;
@@ -45,10 +46,7 @@ public class EndUserSimpleAdController {
     private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired GridFsTemplate gridFsTemplate;
 
-    public EndUserSimpleAdController() {
-    }
-
-    @GetMapping("/current/simple-ads")
+    @GetMapping("/end-users/current/simple-ads")
     public ResponseEntity<BaseResponse<List<SimpleAd>>> getCurrentSimpleAds(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
@@ -64,26 +62,28 @@ public class EndUserSimpleAdController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateEndUserSimpleAd.endUserAccountId)
-                .addCriteriaPart(UpdateEndUserSimpleAd.endUserAccountId, Config.EQ, accountId)
+                .addDropKey(KEndUserSimpleAd.endUserAccountId)
+                .addCriteriaPart(KEndUserSimpleAd.endUserAccountId, Operator.EQ, accountId)
                 .find()
                 .stream()
                 .map(EndUserSimpleAd::getSimpleAdId)
                 .collect(Collectors.toList());
-        List<SimpleAd> simpleAds = mongoTemplate.find(Q.id.in(simpleAdObjectIds), SimpleAd.class);
+        List<SimpleAd> simpleAds = mongoTemplate.find(new Query(Criteria.where(KSimpleAd.id).in(simpleAdObjectIds)), SimpleAd.class);
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 
-    @GetMapping("/current/simple-ads/{simpleAdId}/icon/file")
+    @GetMapping("/end-users/current/simple-ads/{simpleAdId}/icon/file")
     public ResponseEntity<Resource> getIcon(
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        simpleEndUserSimpleAdRepository.findOne(QEndUserSimpleAd.endUserSimpleAd.simpleAdId.eq(simpleAdId).and(QEndUserSimpleAd.endUserSimpleAd.endUserAccountId.eq(accountId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId).simpleAds(simpleAdId)));
+        EndUserSimpleAd endUserSimpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KEndUserSimpleAd.simpleAdId).is(simpleAdId).and(KEndUserSimpleAd.endUserAccountId).is(accountId)
+        ), EndUserSimpleAd.class);
+        if (isNull(endUserSimpleAd)) throw new NotFoundException(NS.builder().endUsers(accountId).simpleAds(simpleAdId));
         SimpleAd simpleAd = simpleSimpleAdRepository
                 .findById(simpleAdId)
-                .orElseThrow(() -> new NotFoundException(NS.create().simpleAds(simpleAdId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getIconFileId();
 
@@ -105,16 +105,18 @@ public class EndUserSimpleAdController {
                 .body(resource);
     }
 
-    @GetMapping("/current/simple-ads/{simpleAdId}/preview-image/file")
+    @GetMapping("/end-users/current/simple-ads/{simpleAdId}/preview-image/file")
     public ResponseEntity<Resource> getPreviewImage(
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        simpleEndUserSimpleAdRepository.findOne(QEndUserSimpleAd.endUserSimpleAd.simpleAdId.eq(simpleAdId).and(QEndUserSimpleAd.endUserSimpleAd.endUserAccountId.eq(accountId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().endUsers(accountId).simpleAds(simpleAdId)));
+        EndUserSimpleAd endUserSimpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KEndUserSimpleAd.simpleAdId).is(simpleAdId).and(KEndUserSimpleAd.endUserAccountId).is(accountId)
+        ), EndUserSimpleAd.class);
+        if (isNull(endUserSimpleAd)) throw new NotFoundException(NS.builder().endUsers(accountId).simpleAds(simpleAdId));
         SimpleAd simpleAd = simpleSimpleAdRepository
                 .findById(simpleAdId)
-                .orElseThrow(() -> new NotFoundException(NS.create().simpleAds(simpleAdId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().simpleAds(simpleAdId)));
 
         ObjectId fileId = simpleAd.getPreviewImageFileId();
 

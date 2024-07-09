@@ -16,6 +16,7 @@ import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingStation;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.ParkingStationCurrentStatus;
@@ -35,7 +36,7 @@ import java.util.stream.Collectors;
 
 @RestController()
 @Validated
-@RequestMapping("/api/public/parking-stations")
+@RequestMapping("/api")
 public class PublicParkingStationController {
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
@@ -46,7 +47,7 @@ public class PublicParkingStationController {
     private @Autowired Cfg cfg;
     private @Autowired ParkingStationService parkingStationService;
 
-    @GetMapping()
+    @GetMapping("/public/parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
@@ -65,7 +66,7 @@ public class PublicParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
-    @GetMapping("/nearby")
+    @GetMapping("/public/parking-stations/nearby")
     public ResponseEntity<BaseResponse<List<ParkingStationGeoResponse>>> findNearBy(
             @Valid @DecimalMin("-90.0") @DecimalMax("90.0") @RequestParam("lat") Double lat,
             @Valid @DecimalMin("-180.0") @DecimalMax("180.0") @RequestParam("lng") Double lng,
@@ -85,10 +86,9 @@ public class PublicParkingStationController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size);
-        Criteria criteria = queryExecutor.buildCriteria();
+        Criteria criteria = queryExecutor.buildCriteria().and(KParkingStation.geoLocation).near(point).maxDistance(maxDistance);
         Sort sort = queryExecutor.buildSort();
         Pageable pageable = queryExecutor.buildPageable();
-        criteria.and("geoLocation").near(point).maxDistance(maxDistance);
         List<ParkingStation> parkingStations = mongoTemplate.find(new Query(criteria).with(sort).with(pageable), ParkingStation.class);
         List<ParkingStationGeoResponse> parkingStationGeoResponses = parkingStations
                 .stream()
@@ -103,16 +103,16 @@ public class PublicParkingStationController {
         return ResponseEntity.ok().body(BaseResponse.success(parkingStationGeoResponses));
     }
 
-    @GetMapping("/{parkingStationId}")
+    @GetMapping("/public/parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<ParkingStation>> getById(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
-    @GetMapping("/{parkingStationId}/current-status")
+    @GetMapping("/public/parking-stations/{parkingStationId}/current-status")
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatus>> getStatus(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {

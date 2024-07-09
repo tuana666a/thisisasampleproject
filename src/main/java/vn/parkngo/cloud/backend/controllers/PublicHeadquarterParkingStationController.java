@@ -21,7 +21,7 @@ import vn.parkngo.cloud.backend.services.ParkingStationService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/public/headquarters")
+@RequestMapping("/api")
 @Validated
 public class PublicHeadquarterParkingStationController {
     @Autowired
@@ -32,12 +32,12 @@ public class PublicHeadquarterParkingStationController {
 
     private @Autowired ParkingStationService parkingStationService;
 
-    @GetMapping("/{headquarterId}/parking-stations")
+    @GetMapping("/public/headquarters/{headquarterId}/parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
         if (!headquarterService.existsById(headquarterId)) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
 
         List<ParkingStation> parkingStations = simpleParkingStationRepository.findByHeadquarterId(headquarterId);
@@ -45,17 +45,17 @@ public class PublicHeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}")
+    @GetMapping("/public/headquarters/{headquarterId}/parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<ParkingStation>> findById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
-    @GetMapping("/{headquarterId}/parking-stations/{parkingStationId}/current-status")
+    @GetMapping("/public/headquarters/{headquarterId}/parking-stations/{parkingStationId}/current-status")
     public ResponseEntity<BaseResponse<ParkingStationCurrentStatus>> getCurrentStatus(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId

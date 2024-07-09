@@ -4,12 +4,14 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code_generator.GenerateFieldName;
+import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
 
 @Document(collection = "endUserHasParkingCard")
 @Getter
 @Setter
 @GenerateUpdateTemplate
+@GenerateFieldName
 public class EndUserHasParkingCard {
     private String id;
     private String endUserAccountId;

@@ -15,7 +15,7 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 
 @RestController
-@RequestMapping("/api/public/parking-cards")
+@RequestMapping("/api")
 @Validated
 public class PublicParkingCardCanAccessParkingStationController {
     @Autowired
@@ -30,7 +30,7 @@ public class PublicParkingCardCanAccessParkingStationController {
     @Autowired
     private SimpleHeadquarterRepository simpleHeadquarterRepository;
 
-    @GetMapping("/codes/{parkingCardCode}/can-access-parking-stations/codes/{parkingStationCode}")
+    @GetMapping("/public/parking-cards/codes/{parkingCardCode}/can-access-parking-stations/codes/{parkingStationCode}")
     public ResponseEntity<BaseResponse<?>> canAccess1(
             @PathVariable("parkingCardCode") String parkingCardCode,
             @PathVariable("parkingStationCode") String parkingStationCode
@@ -39,7 +39,7 @@ public class PublicParkingCardCanAccessParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(isAccessible));
     }
 
-    @GetMapping("/{parkingCardId}/can-access-parking-stations/{parkingStationId}")
+    @GetMapping("/public/parking-cards/{parkingCardId}/can-access-parking-stations/{parkingStationId}")
     public ResponseEntity<BaseResponse<?>> canAccess2(
             @PathVariable("parkingCardId") String parkingCardId,
             @PathVariable("parkingStationId") String parkingStationId

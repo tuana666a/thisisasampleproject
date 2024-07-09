@@ -1,23 +1,23 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
 import lombok.extern.slf4j.Slf4j;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.*;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.ParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.constants.ParkingCardType;
+import vn.parkngo.cloud.backend.models.KParkingStation;
 import vn.parkngo.cloud.backend.models.ParkingCard;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.CountParkingCard;
 import vn.parkngo.cloud.backend.payloads.CountParkingCardActivateStatus;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.Q;
 
 @Component
 @Slf4j
@@ -49,9 +49,11 @@ public class CronUpdateParkingStationParkingCardCount {
         results.getMappedResults().forEach(count -> {
             String parkingStationId = count.getParkingStationId();
             Update update = new Update();
-            update.set(UpdateParkingStation.currentNumMonthlyParkingCards, count.getCountMonthlyParkingCard());
-            update.set(UpdateParkingStation.currentNumDailyParkingCards, count.getCountDailyParkingCard());
-            mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStation.class);
+            update.set(KParkingStation.currentNumMonthlyParkingCards, count.getCountMonthlyParkingCard());
+            update.set(KParkingStation.currentNumDailyParkingCards, count.getCountDailyParkingCard());
+            mongoTemplate.upsert(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)),
+                    update,
+                    ParkingStation.class);
             log.info("parking-station {} current-num-parking-card daily {} monthly {}", parkingStationId, count.getCountDailyParkingCard(), count.getCountMonthlyParkingCard());
         });
     }
@@ -93,11 +95,11 @@ public class CronUpdateParkingStationParkingCardCount {
         results.getMappedResults().forEach(count -> {
             String parkingStationId = count.getParkingStationId();
             Update update = new Update();
-            update.set(UpdateParkingStation.currentNumActivatedParkingCards, count.getCountActivated());
-            update.set(UpdateParkingStation.currentNumActivatedParkingCards, count.getCountActivated());
-            update.set(UpdateParkingStation.currentNumActivatedDailyParkingCards, count.getCountActivatedDailyParkingCard());
-            update.set(UpdateParkingStation.currentNumActivatedMonthlyParkingCards, count.getCountActivatedMonthlyParkingCard());
-            mongoTemplate.upsert(Q.id(parkingStationId), update, ParkingStation.class);
+            update.set(KParkingStation.currentNumActivatedParkingCards, count.getCountActivated());
+            update.set(KParkingStation.currentNumActivatedParkingCards, count.getCountActivated());
+            update.set(KParkingStation.currentNumActivatedDailyParkingCards, count.getCountActivatedDailyParkingCard());
+            update.set(KParkingStation.currentNumActivatedMonthlyParkingCards, count.getCountActivatedMonthlyParkingCard());
+            mongoTemplate.upsert(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
             log.info("parking-station {} current-num-activated-parking-card daily {} monthly {}", parkingStationId, count.getCountActivatedDailyParkingCard(), count.getCountActivatedMonthlyParkingCard());
         });
     }

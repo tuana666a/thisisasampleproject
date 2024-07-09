@@ -8,13 +8,16 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.data.mongodb.core.mapping.Document;
+import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
-import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code_generator.GenerateFieldName;
+import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
 
 @Document(collection = "parkingStation")
 @Getter
 @Setter
 @GenerateUpdateTemplate
+@GenerateFieldName
 public class ParkingStation {
     @Id
     private String id;
@@ -74,6 +77,7 @@ public class ParkingStation {
     private Boolean supportElectricMotorbikeCharge = false;
     private Boolean supportElectricCarCharge = false;
     private Boolean isTspBackSyncEnabled = false;
+    private String tspDownStreamOpLogUserVehicleCollectionName;
     private Double rating = 0.0;
     private Integer openTime = 0;
     private Integer closedTime = 0;
@@ -84,9 +88,20 @@ public class ParkingStation {
     private Long currentNumTspActiveDevices = 0L;
     private Long currentNumCameras = 0L;
     private Long currentNumComputers = 0L;
+    private String rns;
 
     public ParkingStation() {
         this.id = genId();
+    }
+
+    public String updateRns() {
+        this.rns = NS.builder().parkingStations(id).build();
+        return this.rns;
+    }
+
+    public String updateTspDownStreamOpLogUserVehicleCollectionName() {
+        this.tspDownStreamOpLogUserVehicleCollectionName = "tspDownStreamOpLogUserVehicle_" + this.id.split("-")[1];
+        return this.tspDownStreamOpLogUserVehicleCollectionName;
     }
 
     public static String genId() {

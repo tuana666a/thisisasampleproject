@@ -7,12 +7,14 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
-import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code_generator.GenerateFieldName;
+import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
 
 @Document(collection = "tspUpstreamOpLogParkingHistoryImage")
 @Getter
 @Setter
 @GenerateUpdateTemplate
+@GenerateFieldName
 public class TspUpstreamOpLogParkingHistoryImage {
     @Id
     private String id; // TODO: mongodb clustered index: faster write, range query, better for historical data.

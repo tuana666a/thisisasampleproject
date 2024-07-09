@@ -5,12 +5,14 @@ import lombok.Setter;
 import nonapi.io.github.classgraph.json.Id;
 import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code_generator.GenerateFieldName;
+import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
 
 @Document(collection = "parkingBookingHistory")
 @Getter
 @Setter
 @GenerateUpdateTemplate
+@GenerateFieldName
 public class ParkingBookingHistory {
     @Id
     private String id;

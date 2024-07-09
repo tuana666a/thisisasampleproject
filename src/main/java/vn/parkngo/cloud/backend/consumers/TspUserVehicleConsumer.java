@@ -16,7 +16,9 @@ import vn.parkngo.cloud.backend.payloads.EndUserRegisterParkingStationMessage;
 import vn.parkngo.cloud.backend.payloads.Op;
 import vn.parkngo.cloud.backend.payloads.TspUser;
 import vn.parkngo.cloud.backend.payloads.TspUserVehicle;
-import vn.parkngo.cloud.backend.repositories.*;
+import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -37,7 +39,6 @@ public class TspUserVehicleConsumer {
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
     private @Autowired MongoTemplate mongoTemplate;
-    private @Autowired SimpleTspDownstreamOpLogUserVehicleRepository simpleTspDownstreamOpLogUserVehicleRepository;
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION))
     public void createCreatedOpLogWhenEndUserRegisterParkingStation(EndUserRegisterParkingStationMessage message) {
@@ -75,7 +76,7 @@ public class TspUserVehicleConsumer {
         opLog.setCreatedAt(System.currentTimeMillis());
         opLog.setCreatedBy("QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION");
 
-        TspDownstreamOpLogUserVehicle savedOpLog = simpleTspDownstreamOpLogUserVehicleRepository.save(opLog);
+        TspDownstreamOpLogUserVehicle savedOpLog = mongoTemplate.save(opLog, parkingStation.getTspDownStreamOpLogUserVehicleCollectionName());
         log.info("tsp-user-vehicles {} op-logs {} (create) when end user register parking station", uv.getId(), savedOpLog.getId());
     }
 }

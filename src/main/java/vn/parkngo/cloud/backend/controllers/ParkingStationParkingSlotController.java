@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationParkingSlotController {
     @Autowired
@@ -31,7 +31,7 @@ public class ParkingStationParkingSlotController {
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
-    @GetMapping("/{parkingStationId}/parking-slots")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-slots")
     public ResponseEntity<BaseResponse<List<ParkingSlot>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -39,13 +39,13 @@ public class ParkingStationParkingSlotController {
         return ResponseEntity.ok(BaseResponse.success(parkingSlots));
     }
 
-    @PostMapping("/{parkingStationId}/parking-slots")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-slots")
     public ResponseEntity<BaseResponse<List<?>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingSlotRequest> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         List<ParkingSlot> parkingSlots = bodies.getData().stream().map(body -> {
             // TODO: check exists parking slot
@@ -71,7 +71,7 @@ public class ParkingStationParkingSlotController {
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @DeleteMapping("/{parkingStationId}/parking-slots/ids")
+    @DeleteMapping("/parking-stations/{parkingStationId}/parking-slots/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
@@ -81,7 +81,7 @@ public class ParkingStationParkingSlotController {
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
                 ParkingSlot slot = simpleParkingSlotRepository.findByIdAndParkingStationId(id, parkingStationId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingSlots(id)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingSlots(id)));
                 toBeDeleted.add(slot);
                 return BaseResponse.success();
             } catch (SafeException e) {

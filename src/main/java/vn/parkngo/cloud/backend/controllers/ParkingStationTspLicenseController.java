@@ -1,10 +1,12 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -12,10 +14,9 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.exceptions.TspLicenseActivatedException;
+import vn.parkngo.cloud.backend.models.KTspLicense;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.QTspLicense;
 import vn.parkngo.cloud.backend.models.TspLicense;
-import vn.parkngo.cloud.backend.models.UpdateTspLicense;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
@@ -29,8 +30,10 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static java.util.Objects.isNull;
+
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationTspLicenseController {
     @Autowired
@@ -45,13 +48,13 @@ public class ParkingStationTspLicenseController {
     @Autowired
     private TspLicenseService tspLicenseService;
 
-    @PostMapping("/{parkingStationId}/tsp-licenses")
+    @PostMapping("/parking-stations/{parkingStationId}/tsp-licenses")
     public ResponseEntity<BaseResponse<List<TspLicense>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateTspLicenseRequest> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
         List<TspLicense> tspLicenses = bodies.getData().stream().map(body -> {
             TspLicense l = new TspLicense();
             l.setId(UUID.randomUUID().toString());
@@ -72,7 +75,7 @@ public class ParkingStationTspLicenseController {
         return ResponseEntity.ok(BaseResponse.success(tspLicenses));
     }
 
-    @GetMapping("/{parkingStationId}/tsp-licenses")
+    @GetMapping("/parking-stations/{parkingStationId}/tsp-licenses")
     public ResponseEntity<BaseResponse<List<TspLicense>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -88,22 +91,24 @@ public class ParkingStationTspLicenseController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateTspLicense.parking_station_id)
-                .addCriteriaPart(UpdateTspLicense.parking_station_id, Config.EQ, parkingStationId)
+                .addDropKey(KTspLicense.parking_station_id)
+                .addCriteriaPart(KTspLicense.parking_station_id, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(tspLicenses));
     }
 
-    @PutMapping("/{parkingStationId}/tsp-licenses/{tspLicenseId}/activate")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp-licenses/{tspLicenseId}/activate")
     public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> activate(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
-        TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.parking_station_id.eq(parkingStationId).and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).tspLicenses(tspLicenseId)));
+        TspLicense tspLicense = mongoTemplate.findOne(new Query(
+                Criteria.where(KTspLicense.parking_station_id).is(parkingStationId).and(KTspLicense.id).is(tspLicenseId)
+        ), TspLicense.class);
+        if (isNull(tspLicense)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspLicenses(tspLicenseId));
         if (tspLicense.getToken() != null && !tspLicense.getToken().isEmpty()) {
-            throw new TspLicenseActivatedException(NS.create().parkingStations(parkingStationId).tspLicenses(tspLicenseId).build());
+            throw new TspLicenseActivatedException(NS.builder().parkingStations(parkingStationId).tspLicenses(tspLicenseId).build());
         }
 
         LocalDate startedAt = LocalDate.now();
@@ -128,15 +133,16 @@ public class ParkingStationTspLicenseController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @PutMapping("/{parkingStationId}/tsp-licenses/{tspLicenseId}/re-activate")
+    @PutMapping("/parking-stations/{parkingStationId}/tsp-licenses/{tspLicenseId}/re-activate")
     public ResponseEntity<BaseResponse<ActivateTspLicenseResponse>> reActivate(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("tspLicenseId") String tspLicenseId,
             @Valid @RequestBody ActivateTspLicenseRequest body
     ) throws SafeException, JsonProcessingException {
-        TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.parking_station_id.eq(parkingStationId)
-                        .and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).tspLicenses(tspLicenseId)));
+        TspLicense tspLicense = mongoTemplate.findOne(new Query(
+                Criteria.where(KTspLicense.parking_station_id).is(parkingStationId).and(KTspLicense.id).is(tspLicenseId)
+        ), TspLicense.class);
+        if (isNull(tspLicense)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspLicenses(tspLicenseId));
 
         LocalDate startedAt = LocalDate.now();
         LocalDate expiredAt = startedAt.plusMonths(tspLicense.getDuration_months());
@@ -160,15 +166,16 @@ public class ParkingStationTspLicenseController {
         return ResponseEntity.ok(BaseResponse.success(response));
     }
 
-    @GetMapping("/{parkingStationId}/tsp-licenses/{tspLicenseId}/token")
+    @GetMapping("/parking-stations/{parkingStationId}/tsp-licenses/{tspLicenseId}/token")
     public ResponseEntity<BaseResponse<String>> getToken(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("tspLicenseId") String tspLicenseId
     ) throws SafeException {
-        TspLicense tspLicense = simpleTspLicenseRepository.findOne(QTspLicense.tspLicense.parking_station_id.eq(parkingStationId).and(QTspLicense.tspLicense.id.eq(tspLicenseId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).tspLicenses(tspLicenseId)));
+        TspLicense tspLicense = mongoTemplate.findOne(new Query(
+                Criteria.where(KTspLicense.parking_station_id).is(parkingStationId).and(KTspLicense.id).is(tspLicenseId)
+        ), TspLicense.class);
+        if (isNull(tspLicense)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).tspLicenses(tspLicenseId));
         String token = tspLicense.getToken();
-
         return ResponseEntity.ok(BaseResponse.success(token));
     }
 }

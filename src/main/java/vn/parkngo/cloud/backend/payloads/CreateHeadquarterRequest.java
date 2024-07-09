@@ -12,7 +12,7 @@ import javax.validation.constraints.Size;
 @NoArgsConstructor
 public class CreateHeadquarterRequest {
     @NotBlank
-    @Size(max = 20)
+    @Size(max = 120)
     private String name;
 
     @NotBlank

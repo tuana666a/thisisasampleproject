@@ -5,6 +5,7 @@ import com.mongodb.client.result.UpdateResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
@@ -13,16 +14,11 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.ParkingGate;
-import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.UpdateParkingGate;
-import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.payloads.CreateParkingGateRequest;
-import vn.parkngo.cloud.backend.payloads.ManyRequest;
-import vn.parkngo.cloud.backend.payloads.UpdateParkingGateRequest;
+import vn.parkngo.cloud.backend.models.*;
+import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingGateRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
-import vn.parkngo.cloud.backend.utils.C;
+import vn.parkngo.cloud.backend.services.AuthService;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -30,7 +26,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationParkingGateController {
     @Autowired
@@ -39,8 +35,9 @@ public class ParkingStationParkingGateController {
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
     private @Autowired MongoTemplate mongoTemplate;
+    private @Autowired AuthService authService;
 
-    @GetMapping("/{parkingStationId}/parking-gates")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<List<ParkingGate>>> findAll(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
@@ -49,23 +46,23 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(parkingGates));
     }
 
-    @GetMapping("/{parkingStationId}/parking-gates/{parkingGateId}")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-gates/{parkingGateId}")
     public ResponseEntity<BaseResponse<ParkingGate>> getById(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingGateId") String parkingGateId
     ) throws SafeException {
         ParkingGate parkingGate = simpleParkingGateRepository.findByIdAndParkingStationId(parkingGateId, parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingGates(parkingGateId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingGates(parkingGateId)));
         return ResponseEntity.ok(BaseResponse.success(parkingGate));
     }
 
-    @PostMapping("/{parkingStationId}/parking-gates")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<List<ParkingGate>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateParkingGateRequest> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         List<ParkingGate> parkingGates = bodies.getData().stream().map(body -> {
             ParkingGate gate = new ParkingGate();
@@ -87,13 +84,13 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @PostMapping("/{parkingStationId}/parking-gate")
+    @PostMapping("/parking-stations/{parkingStationId}/parking-gate")
     public ResponseEntity<BaseResponse<ParkingGate>> createOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody CreateParkingGateRequest body
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         ParkingGate gate = new ParkingGate();
 
@@ -112,57 +109,60 @@ public class ParkingStationParkingGateController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @PutMapping("/{parkingStationId}/parking-gates")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<Integer>> updateMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<UpdateParkingGateRequest> bodies
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, ParkingGate.class);
         for (UpdateParkingGateRequest body : bodies.getData()) {
             String parkingGateId = body.getId();
-            Update update = new Update();
-            UpdateParkingGate.nameIfNotNull(update, body.getName());
-            UpdateParkingGate.parkingAreaIdIfNotNull(update, body.getParkingAreaId());
-            UpdateParkingGate.latIfNotNull(update, body.getLat());
-            UpdateParkingGate.lngIfNotNull(update, body.getLng());
-            UpdateParkingGate.xIfNotNull(update, body.getX());
-            UpdateParkingGate.yIfNotNull(update, body.getY());
-            UpdateParkingGate.zIfNotNull(update, body.getZ());
-            Query q = new Query(C.id(parkingGateId).and(UpdateParkingGate.parkingStationId).is(parkingStationId));
-            bulkOps.updateOne(q, update);
+            Update update = UpdateParkingGate.builder()
+                    .nameIfNotNull(body.getName())
+                    .parkingAreaIdIfNotNull(body.getParkingAreaId())
+                    .latIfNotNull(body.getLat())
+                    .lngIfNotNull(body.getLng())
+                    .xIfNotNull(body.getX())
+                    .yIfNotNull(body.getY())
+                    .zIfNotNull(body.getZ())
+                    .build();
+            bulkOps.updateOne(new Query(
+                    Criteria.where(KParkingGate.id).is(parkingGateId).and(KParkingGate.parkingStationId).is(parkingStationId)
+            ), update);
         }
         BulkWriteResult bulkResult = bulkOps.execute();
         return ResponseEntity.ok(BaseResponse.success(bulkResult.getMatchedCount()));
     }
 
-    @PutMapping("/{parkingStationId}/parking-gates/{parkingGateId}")
+    @PutMapping("/parking-stations/{parkingStationId}/parking-gates/{parkingGateId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingGateId") String parkingGateId,
             @Valid @RequestBody UpdateParkingGateRequest body
     ) throws SafeException {
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
-        Update update = new Update();
-        UpdateParkingGate.nameIfNotNull(update, body.getName());
-        UpdateParkingGate.parkingAreaIdIfNotNull(update, body.getParkingAreaId());
-        UpdateParkingGate.latIfNotNull(update, body.getLat());
-        UpdateParkingGate.lngIfNotNull(update, body.getLng());
-        UpdateParkingGate.xIfNotNull(update, body.getX());
-        UpdateParkingGate.yIfNotNull(update, body.getY());
-        UpdateParkingGate.zIfNotNull(update, body.getZ());
-
-        Query q = new Query(C.id(parkingGateId).and(UpdateParkingGate.parkingStationId).is(parkingStationId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, ParkingGate.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().parkingStations(parkingStationId).parkingGates(parkingGateId));
+        Update update = UpdateParkingGate.builder()
+                .nameIfNotNull(body.getName())
+                .parkingAreaIdIfNotNull(body.getParkingAreaId())
+                .latIfNotNull(body.getLat())
+                .lngIfNotNull(body.getLng())
+                .xIfNotNull(body.getX())
+                .yIfNotNull(body.getY())
+                .zIfNotNull(body.getZ())
+                .build();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingGate.id).is(parkingGateId).and(KParkingGate.parkingStationId).is(parkingStationId)
+        ), update, ParkingGate.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingGates(parkingGateId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @DeleteMapping("/{parkingStationId}/parking-gates/ids")
+    @DeleteMapping("/parking-stations/{parkingStationId}/parking-gates/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("ids") List<String> ids
@@ -173,7 +173,7 @@ public class ParkingStationParkingGateController {
         List<BaseResponse<?>> responses = ids.stream().map(id -> {
             try {
                 ParkingGate gate = simpleParkingGateRepository.findByIdAndParkingStationId(id, parkingStationId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingGates(id)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingGates(id)));
                 toBeDeleted.add(gate);
                 return BaseResponse.success();
             } catch (SafeException e) {
@@ -183,5 +183,42 @@ public class ParkingStationParkingGateController {
 
         simpleParkingGateRepository.deleteAll(toBeDeleted);
         return ResponseEntity.ok(BaseResponse.success(responses));
+    }
+
+    @GetMapping("/parking-stations/{parkingStationId}/parking-gates/{parkingGateId}/tsp/devices")
+    public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> findDevices(
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingGateId") String parkingGateId
+    ) throws SafeException {
+        List<TspParkingStationDevice> devices = mongoTemplate.find(new Query(
+                Criteria.where(KTspParkingStationDevice.parking_station_id).is(parkingStationId).and(KTspParkingStationDevice.parking_gate_id).is(parkingGateId)
+        ), TspParkingStationDevice.class);
+        return ResponseEntity.ok(BaseResponse.success(devices));
+    }
+
+    @PostMapping("/parking-stations/{parkingStationId}/parking-gates/{parkingGateId}/tsp/devices")
+    public ResponseEntity<BaseResponse<List<TspParkingStationDevice>>> createManyDevices(
+            @PathVariable("parkingStationId") String parkingStationId,
+            @PathVariable("parkingGateId") String parkingGateId,
+            @Valid @RequestBody ManyRequest<CreateTspParkingStationDeviceRequest> bodies
+    ) throws SafeException {
+        authService.hasActionName("Post", NS.builder().parkingStations(parkingStationId));
+        List<TspParkingStationDevice> devices = bodies.getData()
+                .stream()
+                .map(x -> {
+                    TspParkingStationDevice device = new TspParkingStationDevice();
+                    device.setName(x.getName());
+                    device.setIp(x.getIp());
+                    device.setPort(x.getPort());
+                    device.setRtsp_url(x.getRtsp_url());
+                    device.setImage_url(x.getImage_url());
+                    device.setParking_station_id(parkingStationId);
+                    device.setParking_gate_id(parkingGateId);
+                    return device;
+                })
+                .collect(Collectors.toList());
+
+        mongoTemplate.insertAll(devices);
+        return ResponseEntity.ok(BaseResponse.success(devices));
     }
 }

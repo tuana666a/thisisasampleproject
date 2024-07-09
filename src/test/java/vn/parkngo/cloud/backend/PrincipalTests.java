@@ -5,13 +5,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.BadAuthException;
-import vn.parkngo.cloud.backend.security.Principal;
+import vn.parkngo.cloud.backend.models.Principal;
 
 public class PrincipalTests {
     @Test
     public void test() throws BadAuthException, JsonProcessingException {
         Principal origin = new Principal();
-        origin.setAccountNameSpace(NS.create().endUsers().build());
+        origin.setAccountNameSpace(NS.builder().endUsers().build());
         origin.setAccountId("12341234");
         Principal parsed = Principal.parse(origin.toJson());
         Assertions.assertEquals(parsed.getAccountNameSpaceType(), origin.getAccountNameSpaceType());

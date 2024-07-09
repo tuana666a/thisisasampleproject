@@ -1,7 +1,7 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
 import com.mongodb.bulk.BulkWriteResult;
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -18,7 +18,6 @@ import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import java.util.Arrays;
 import java.util.List;
@@ -40,11 +39,13 @@ public class CronSimpleAd {
     private @Autowired SimpleEndUserSimpleAdRepository simpleEndUserSimpleAdRepository;
 
     @Scheduled(cron = "0 * * * * *") // every minute
-    public void notifyEndUsers() {
-        Iterable<SimpleAd> i = simpleSimpleAdRepository.findAll(QSimpleAd.simpleAd.startAt.lt(System.currentTimeMillis())
-                .and(QSimpleAd.simpleAd.alreadyNotifiedEndUser.isFalse())
-                .and(QSimpleAd.simpleAd.notifyEndUser.isTrue()));
-        for (SimpleAd simpleAd : i) {
+    public void notifySimpleAdToEndUser() {
+        List<SimpleAd> simpleAds = mongoTemplate.find(new Query(
+                Criteria.where(KSimpleAd.startAt).lt(System.currentTimeMillis())
+                        .and(KSimpleAd.alreadyNotifiedEndUser).is(false)
+                        .and(KSimpleAd.notifyEndUser).is(true)
+        ), SimpleAd.class);
+        for (SimpleAd simpleAd : simpleAds) {
             simpleAd.setAlreadyNotifiedEndUser(true);
             simpleSimpleAdRepository.save(simpleAd);
             rabbitTemplate.convertAndSend(QueueName.NOTIFY_ONE_SIMPLE_AD, simpleAd);
@@ -54,10 +55,12 @@ public class CronSimpleAd {
 
     @Scheduled(cron = "0 * * * * *") // every minute
     public void createEndUserSimpleAd() {
-        Iterable<SimpleAd> i = simpleSimpleAdRepository.findAll(QSimpleAd.simpleAd.startAt.lt(System.currentTimeMillis())
-                .and(QSimpleAd.simpleAd.endAt.gt(System.currentTimeMillis()))
-                .and(QSimpleAd.simpleAd.alreadyBroadcastToEndUser.isFalse()));
-        for (SimpleAd simpleAd : i) {
+        List<SimpleAd> simpleAds = mongoTemplate.find(new Query(
+                Criteria.where(KSimpleAd.startAt).lt(System.currentTimeMillis())
+                        .and(KSimpleAd.endAt).gt(System.currentTimeMillis())
+                        .and(KSimpleAd.alreadyBroadcastToEndUser).is(false)
+        ), SimpleAd.class);
+        for (SimpleAd simpleAd : simpleAds) {
             try {
                 String simpleAdId = simpleAd.getId();
                 String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse(""); // default all end user of headquarter
@@ -67,17 +70,19 @@ public class CronSimpleAd {
                 List<EndUserAccount> endUsers = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
                         .opts(opts)
                         .queries(Arrays.asList(targetEndUser.split(",")))
-                        .addDropKey(UpdateParkingCard.headquarterId)
-                        .addCriteriaPart(UpdateParkingCard.headquarterId, Config.EQ, headquarterId)
+                        .addDropKey(KParkingCard.headquarterId)
+                        .addCriteriaPart(KParkingCard.headquarterId, Operator.EQ, headquarterId)
                         .find();
 
                 BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, EndUserSimpleAd.class);
                 for (EndUserAccount endUser : endUsers) {
-                    Query q = new Query(Criteria.where(UpdateEndUserSimpleAd.endUserAccountId).is(endUser.getId()).and(UpdateEndUserSimpleAd.simpleAdId).is(simpleAdId));
-                    bulkOps.upsert(q, UpdateEndUserSimpleAd.updatedAt(System.currentTimeMillis()));
+                    Query q = new Query(Criteria.where(KEndUserSimpleAd.endUserAccountId).is(endUser.getId()).and(KEndUserSimpleAd.simpleAdId).is(simpleAdId));
+                    bulkOps.upsert(q, UpdateEndUserSimpleAd.builder().updatedAt(System.currentTimeMillis()).build());
                 }
                 BulkWriteResult result = bulkOps.execute();
-                mongoTemplate.updateFirst(Q.id(simpleAdId), UpdateSimpleAd.alreadyBroadcastToEndUser(true), SimpleAd.class);
+                mongoTemplate.updateFirst(new Query(Criteria.where(KSimpleAd.id).is(simpleAdId)),
+                        UpdateSimpleAd.builder().alreadyBroadcastToEndUser(true).build(),
+                        SimpleAd.class);
                 log.info("send simple ads {} to {} end users", simpleAdId, result.getMatchedCount());
             } catch (Exception e) {
                 log.error("", e);

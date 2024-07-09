@@ -1,15 +1,16 @@
 package vn.parkngo.cloud.backend.security;
 
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.web.filter.OncePerRequestFilter;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KSoftwareAccount;
+import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.models.SoftwareAccount;
-import vn.parkngo.cloud.backend.models.UpdateSoftwareAccount;
 import vn.parkngo.cloud.backend.services.AuthService;
-import vn.parkngo.cloud.backend.utils.C;
 
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
@@ -53,12 +54,12 @@ public class SoftwareAccountHeaderFilter extends OncePerRequestFilter {
             }
             String accountId = idAndKey[0];
             String apiKey = idAndKey[1];
-            SoftwareAccount account = mongoTemplate.findOne(new Query(C.id(accountId).and(UpdateSoftwareAccount.apiKey).is(apiKey)), SoftwareAccount.class);
-            if (isNull(account)) throw new NotFoundException(NS.create().softwareAccounts(accountId));
+            SoftwareAccount account = mongoTemplate.findOne(new Query(Criteria.where(KSoftwareAccount.id).is(accountId).and(KSoftwareAccount.apiKey).is(apiKey)), SoftwareAccount.class);
+            if (isNull(account)) throw new NotFoundException(NS.builder().softwareAccounts(accountId));
             Principal principal = new Principal();
             principal.setAccountId(accountId);
             principal.setApiKey(apiKey);
-            principal.setAccountNameSpace(NS.create().softwareAccounts(accountId).build());
+            principal.setAccountNameSpace(NS.builder().softwareAccounts(accountId).build());
             AuthService.setCurrentPrincipal(principal);
         } catch (SafeException ignored) {
         } catch (Exception e) {

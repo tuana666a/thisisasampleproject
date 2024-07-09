@@ -19,6 +19,7 @@ public class PermissionAssociation {
     private String createdBy;
     private String headquarterId;
     private String parkingStationId;
+
     public PermissionAssociation() {
         this.id = genId();
     }

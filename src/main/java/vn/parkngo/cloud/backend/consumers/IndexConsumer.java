@@ -41,7 +41,7 @@ public class IndexConsumer {
 
     @PostConstruct
     private void imAlive() {
-        log.info("loaded: consumer");
+        log.info("Loaded: consumer");
     }
 
     @RabbitListener(queuesToDeclare = {@Queue(name = QueueName.ENSURE_INDEX, autoDelete = "false")})
@@ -69,7 +69,7 @@ public class IndexConsumer {
     public void createParkingHistoryWhenVIP_QRConfirmed(VIP_QR vipQr) {
         try {
             String parkingStationId = vipQr.getParkingStationId();
-            ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.create().parkingStations(vipQr.getParkingStationId())));
+            ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(vipQr.getParkingStationId())));
             ParkingHistory parkingHistory = new ParkingHistory();
 
             parkingHistory.setParkingStationName(parkingStation.getName());

@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
+import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
@@ -30,7 +31,6 @@ import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
-import vn.parkngo.cloud.backend.utils.Q;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -38,7 +38,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/headquarters")
+@RequestMapping("/api")
 @Validated
 public class HeadquarterController {
     @Autowired
@@ -62,22 +62,22 @@ public class HeadquarterController {
     private @Autowired AuthService authService;
     private @Autowired SimpleGridFsService simpleGridFsService;
 
-    @PostMapping()
+    @PostMapping("/headquarters")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @Valid @RequestBody ManyRequest<CreateHeadquarterRequest> bodies
     ) throws SafeException {
-        // TODO: check permission
-        List<Headquarter> toBeInserted = new LinkedList<>();
+        authService.hasActionName("Post", NS.builder().headquarters());
+        List<Headquarter> headquarters = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 Headquarter headquarter = new Headquarter();
-
+                headquarter.updateRns();
                 headquarter.setName(body.getName());
                 headquarter.setAddress(body.getAddress());
 
                 String code = Optional.ofNullable(body.getCode()).orElseGet(() -> UUID.randomUUID().toString());
-                if (simpleHeadquarterRepository.exists(QHeadquarter.headquarter.code.eq(code))) {
-                    throw new ExistedException(NS.create().headquarters().codes(code));
+                if (mongoTemplate.exists(new Query(Criteria.where(KHeadquarter.code).is(code)), Headquarter.class)) {
+                    throw new ExistedException(NS.builder().headquarters().codes(code));
                 }
                 headquarter.setCode(code);
                 headquarter.setLevel(0L);
@@ -99,17 +99,17 @@ public class HeadquarterController {
                 headquarter.setMonthlyElectricCarParkingFee(0.0);
                 headquarter.setMonthlyElectricMotorbikeParkingFee(0.0);
 
-                toBeInserted.add(headquarter);
-                return BaseResponse.success();
+                headquarters.add(headquarter);
+                return BaseResponse.success(headquarter.getId());
             } catch (ExistedException e) {
                 return e.toResponse();
             }
         }).collect(Collectors.toList());
-        simpleHeadquarterRepository.saveAll(toBeInserted);
+        simpleHeadquarterRepository.saveAll(headquarters);
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping()
+    @GetMapping("/headquarters")
     public ResponseEntity<BaseResponse<List<Headquarter>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
@@ -117,8 +117,7 @@ public class HeadquarterController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
-        // TODO: check permissions
+        authService.hasActionName("List", NS.builder().headquarters());
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
         List<Headquarter> headquarters = new QueryExecutor<>(mongoTemplate, Headquarter.class)
@@ -130,41 +129,51 @@ public class HeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(headquarters));
     }
 
-    @GetMapping("/{headquarterId}")
+    @DeleteMapping("/headquarters/ids")
+    public ResponseEntity<BaseResponse<Long>> deleteMany(
+            @Valid @RequestParam("ids") List<String> ids
+    ) throws SafeException {
+        authService.hasActionName("Delete", NS.builder().headquarters());
+        DeleteResult deleteResult = mongoTemplate.remove(new Query(Criteria.where(KHeadquarter.id).in(ids)), Headquarter.class);
+        return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
+    }
+
+    @GetMapping("/headquarters/{headquarterId}")
     public ResponseEntity<BaseResponse<Headquarter>> getById(
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId)));
         return ResponseEntity.ok(BaseResponse.success(headquarter));
     }
 
-    @PutMapping("/{headquarterId}")
+    @PutMapping("/headquarters/{headquarterId}")
     public ResponseEntity<BaseResponse<Long>> update(
             @Valid @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody UpdateHeadquarterRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
-        Update update = new Update();
-        UpdateHeadquarter.nameIfNotNull(update, body.getName());
-        UpdateHeadquarter.addressIfNotNull(update, body.getAddress());
-        UpdateHeadquarter.totalStationsIfNotNull(update, body.getTotalStations());
-        UpdateHeadquarter.levelIfNotNull(update, body.getLevel());
-        UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
+        Update update = UpdateHeadquarter.builder()
+                .nameIfNotNull(body.getName())
+                .addressIfNotNull(body.getAddress())
+                .totalStationsIfNotNull(body.getTotalStations())
+                .levelIfNotNull(body.getLevel())
+                .updatedAt(System.currentTimeMillis())
+                .build();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KHeadquarter.id).is(headquarterId)), update, Headquarter.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
         }
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/photo-1/file")
+    @PutMapping("/headquarters/{headquarterId}/photo-1/file")
     public ResponseEntity<BaseResponse<EndUserAccountResponse>> updatePhoto1Image(
             @Valid @PathVariable("headquarterId") String headquarterId,
             @RequestParam("file") MultipartFile file
     ) throws SafeException, IOException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
 
         if (file == null) {
             throw new NoFileUploadException("file");
@@ -172,9 +181,9 @@ public class HeadquarterController {
 
         Headquarter existedHeadquarter = simpleHeadquarterRepository
                 .findById(headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId)));
 
-        String fileName = NS.create().headquarters(headquarterId).build() + "/photo-1";
+        String fileName = NS.builder().headquarters(headquarterId).build() + "/photo-1";
         Document metadata = new Document();
         metadata.append("contentType", file.getContentType());
         metadata.append("originalFileName", file.getOriginalFilename());
@@ -182,20 +191,20 @@ public class HeadquarterController {
 
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
         simpleGridFsService.deleteById(existedHeadquarter.getPhoto1FileId());
-        mongoTemplate.updateFirst(Q.id(headquarterId),
-                UpdateHeadquarter.photo1FileId(fileId),
+        mongoTemplate.updateFirst(new Query(Criteria.where(KHeadquarter.id).is(headquarterId)),
+                UpdateHeadquarter.builder().photo1FileId(fileId).build(),
                 Headquarter.class);
 
         return ResponseEntity.ok(BaseResponse.success());
     }
 
-    @GetMapping("/{headquarterId}/photo-1/file")
+    @GetMapping("/headquarters/{headquarterId}/photo-1/file")
     public ResponseEntity<Resource> getPhoto1Image(
             @Valid @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         Headquarter existedHeadquarter = simpleHeadquarterRepository.findById(headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId)));
 
         ObjectId fileId = existedHeadquarter.getPhoto1FileId();
 
@@ -217,64 +226,66 @@ public class HeadquarterController {
                 .body(resource);
     }
 
-    @PutMapping("/{headquarterId}/daily-parking-fee")
+    @PutMapping("/headquarters/{headquarterId}/daily-parking-fee")
     public ResponseEntity<BaseResponse<Long>> updateDailyHeadquarterParkingFee(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody UpdateDailyParkingFeeRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
 
-        Update update = new Update();
-        UpdateHeadquarter.dailyParkingFee(update, body.getDailyParkingFee());
-        UpdateHeadquarter.dailyPetrolCarParkingFee(update, body.getDailyPetrolCarParkingFee());
-        UpdateHeadquarter.dailyPetrolMotorbikeParkingFee(update, body.getDailyPetrolMotorbikeParkingFee());
-        UpdateHeadquarter.dailyElectricCarParkingFee(update, body.getDailyElectricCarParkingFee());
-        UpdateHeadquarter.dailyElectricMotorbikeParkingFee(update, body.getDailyElectricMotorbikeParkingFee());
-        UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateHeadquarter.builder()
+                .dailyParkingFee(body.getDailyParkingFee())
+                .dailyPetrolCarParkingFee(body.getDailyPetrolCarParkingFee())
+                .dailyPetrolMotorbikeParkingFee(body.getDailyPetrolMotorbikeParkingFee())
+                .dailyElectricCarParkingFee(body.getDailyElectricCarParkingFee())
+                .dailyElectricMotorbikeParkingFee(body.getDailyElectricMotorbikeParkingFee())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KHeadquarter.id).is(headquarterId)), update, Headquarter.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/monthly-parking-fee")
+    @PutMapping("/headquarters/{headquarterId}/monthly-parking-fee")
     public ResponseEntity<BaseResponse<Long>> updateMonthlyHeadquarterParkingFee(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody UpdateMonthlyParkingFeeRequest body
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Put", NS.create().headquarters(headquarterId));
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
 
-        Update update = new Update();
-        UpdateHeadquarter.monthlyParkingFee(update, body.getMonthlyParkingFee());
-        UpdateHeadquarter.monthlyPetrolCarParkingFee(update, body.getMonthlyPetrolCarParkingFee());
-        UpdateHeadquarter.monthlyPetrolMotorbikeParkingFee(update, body.getMonthlyPetrolMotorbikeParkingFee());
-        UpdateHeadquarter.monthlyElectricCarParkingFee(update, body.getMonthlyElectricCarParkingFee());
-        UpdateHeadquarter.monthlyElectricMotorbikeParkingFee(update, body.getMonthlyElectricMotorbikeParkingFee());
-        UpdateHeadquarter.updatedAt(update, System.currentTimeMillis());
+        Update update = UpdateHeadquarter.builder()
+                .monthlyParkingFee(body.getMonthlyParkingFee())
+                .monthlyPetrolCarParkingFee(body.getMonthlyPetrolCarParkingFee())
+                .monthlyPetrolMotorbikeParkingFee(body.getMonthlyPetrolMotorbikeParkingFee())
+                .monthlyElectricCarParkingFee(body.getMonthlyElectricCarParkingFee())
+                .monthlyElectricMotorbikeParkingFee(body.getMonthlyElectricMotorbikeParkingFee())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
-        UpdateResult updateResult = mongoTemplate.updateFirst(Q.id(headquarterId), update, Headquarter.class);
-        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.create().headquarters(headquarterId));
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KHeadquarter.id).is(headquarterId)), update, Headquarter.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @DeleteMapping("/{headquarterId}")
+    @DeleteMapping("/headquarters/{headquarterId}")
     public ResponseEntity<BaseResponse<Headquarter>> deleteById(
             @Valid @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(headquarterId));
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
 
         Headquarter headquarter = simpleHeadquarterRepository.findById(headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId)));
 
         simpleHeadquarterRepository.deleteById(headquarterId);
         return ResponseEntity.ok(BaseResponse.success(headquarter));
     }
 
-    @PostMapping("/linkings")
+    @PostMapping("/headquarters/linkings")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyLinkings(
             @Valid @RequestBody ManyRequest<CreateHeadquarterLinkingRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.create().headquarters());
+        authService.hasActionName("Post", NS.builder().headquarters());
         List<HeadquarterLinking> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
@@ -282,11 +293,11 @@ public class HeadquarterController {
                 String id2 = body.getId2();
 
                 // TODO: maybe no need to check just add the linking, when trying to query the hq, will throw error then
-                Headquarter root = simpleHeadquarterRepository.findById(id1).orElseThrow(() -> new NotFoundException(NS.create().headquarters(id1)));
-                Headquarter child = simpleHeadquarterRepository.findById(id2).orElseThrow(() -> new NotFoundException(NS.create().headquarters(id2)));
+                Headquarter root = simpleHeadquarterRepository.findById(id1).orElseThrow(() -> new NotFoundException(NS.builder().headquarters(id1)));
+                Headquarter child = simpleHeadquarterRepository.findById(id2).orElseThrow(() -> new NotFoundException(NS.builder().headquarters(id2)));
 
                 if (headquarterService.isLinking(id1, id2)) {
-                    throw new ExistedException(NS.create().headquarters(id1).links().headquarters(id2));
+                    throw new ExistedException(NS.builder().headquarters(id1).links().headquarters(id2));
                 }
 
                 HeadquarterLinking linking = new HeadquarterLinking();
@@ -303,56 +314,54 @@ public class HeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/{headquarterId}/linkings")
+    @GetMapping("/headquarters/{headquarterId}/linkings")
     public ResponseEntity<BaseResponse<List<HeadquarterLinking>>> findLinkings(
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         List<HeadquarterLinking> linkings = simpleHeadquarterLinkingRepository.findById1(headquarterId);
         linkings.addAll(simpleHeadquarterLinkingRepository.findById2(headquarterId));
         return ResponseEntity.ok(BaseResponse.success(linkings));
     }
 
-    @GetMapping("/{headquarterId}/linkings/headquarters")
+    @GetMapping("/headquarters/{headquarterId}/linkings/headquarters")
     public ResponseEntity<BaseResponse<List<Headquarter>>> findLinkingHeadquarters(
             @PathVariable("headquarterId") String headquarterId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(headquarterId));
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         List<Headquarter> headquarters = headquarterService.findLinkingHeadquarters(headquarterId);
         return ResponseEntity.ok(BaseResponse.success(headquarters));
     }
 
-    @DeleteMapping("/{headquarterId}/linkings/{linkingId}")
+    @DeleteMapping("/headquarters/{headquarterId}/linkings/{linkingId}")
     public ResponseEntity<BaseResponse<HeadquarterLinking>> deleteOneLinking(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("linkingId") String linkingId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(headquarterId));
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
         HeadquarterLinking linking = simpleHeadquarterLinkingRepository.findByIdAndId1(linkingId, headquarterId)
                 .orElseGet(() -> simpleHeadquarterLinkingRepository.findByIdAndId2(linkingId, headquarterId).orElse(null));
         if (linking == null) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).links(linkingId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).links(linkingId));
         }
         simpleHeadquarterLinkingRepository.deleteById(linkingId);
 
         return ResponseEntity.ok(BaseResponse.success(linking));
     }
 
-    @DeleteMapping("/{headquarterId}/linkings/ids")
+    @DeleteMapping("/headquarters/{headquarterId}/linkings/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByIds(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(headquarterId));
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
         List<HeadquarterLinking> linkingsToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(linkingId -> {
             try {
                 HeadquarterLinking linking = simpleHeadquarterLinkingRepository.findByIdAndId1(linkingId, headquarterId)
                         .orElseGet(() -> simpleHeadquarterLinkingRepository.findByIdAndId2(linkingId, headquarterId).orElse(null));
                 if (linking == null) {
-                    throw new NotFoundException(NS.create().headquarters(headquarterId).links(linkingId));
+                    throw new NotFoundException(NS.builder().headquarters(headquarterId).links(linkingId));
                 }
                 linkingsToDelete.add(linking);
                 return BaseResponse.success();
@@ -365,19 +374,19 @@ public class HeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @DeleteMapping("/{headquarterId}/linkings/headquarters/ids")
+    @DeleteMapping("/headquarters/{headquarterId}/linkings/headquarters/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByOtherHeadquarterIds(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(headquarterId));
+        authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
         List<HeadquarterLinking> linkingsToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(otherHeadquarterId -> {
             try {
                 HeadquarterLinking linking = simpleHeadquarterLinkingRepository.findById1AndId2(headquarterId, otherHeadquarterId)
                         .orElseGet(() -> simpleHeadquarterLinkingRepository.findById1AndId2(otherHeadquarterId, headquarterId).orElse(null));
                 if (linking == null) {
-                    throw new NotFoundException(NS.create().headquarters(headquarterId).links().headquarters(otherHeadquarterId));
+                    throw new NotFoundException(NS.builder().headquarters(headquarterId).links().headquarters(otherHeadquarterId));
                 }
                 linkingsToDelete.add(linking);
                 return BaseResponse.success();
@@ -390,11 +399,11 @@ public class HeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/manages")
+    @PostMapping("/headquarters/manages")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyManages(
             @Valid @RequestBody ManyRequest<CreateHeadquarterManageHeadquarterRequest> bodies
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Post", NS.create().headquarters());
+        authService.hasActionName("Post", NS.builder().headquarters());
         List<HeadquarterManageHeadquarter> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
@@ -406,15 +415,15 @@ public class HeadquarterController {
                 }
 
                 if (!headquarterService.existsById(rootId)) {
-                    throw new NotFoundException(NS.create().headquarters(rootId));
+                    throw new NotFoundException(NS.builder().headquarters(rootId));
                 }
 
                 if (!headquarterService.existsById(childId)) {
-                    throw new NotFoundException(NS.create().headquarters(childId));
+                    throw new NotFoundException(NS.builder().headquarters(childId));
                 }
 
                 if (simpleHeadquarterManageHeadquarterRepository.existsByRootIdAndChildId(rootId, childId)) {
-                    throw new ExistedException(NS.create().headquarters(rootId).manages().headquarters(childId));
+                    throw new ExistedException(NS.builder().headquarters(rootId).manages().headquarters(childId));
                 }
 
                 HeadquarterManageHeadquarter manage = new HeadquarterManageHeadquarter();
@@ -432,20 +441,20 @@ public class HeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/{rootId}/manages")
+    @GetMapping("/headquarters/{rootId}/manages")
     public ResponseEntity<BaseResponse<List<HeadquarterManageHeadquarter>>> findManages(
             @PathVariable("rootId") String rootId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(rootId));
+        authService.hasActionName("Get", NS.builder().headquarters(rootId));
         List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByRootId(rootId);
         return ResponseEntity.ok(BaseResponse.success(manages));
     }
 
-    @GetMapping("/{rootId}/manages/headquarters")
+    @GetMapping("/headquarters/{rootId}/manages/headquarters")
     public ResponseEntity<BaseResponse<List<Headquarter>>> findChildHeadquarters(
             @PathVariable("rootId") String rootId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(rootId));
+        authService.hasActionName("Get", NS.builder().headquarters(rootId));
         List<Headquarter> headquarters = simpleHeadquarterManageHeadquarterRepository.findByRootId(rootId)
                 .stream()
                 .map(x -> simpleHeadquarterRepository.findById(x.getChildId()).orElse(null))
@@ -453,30 +462,30 @@ public class HeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(headquarters));
     }
 
-    @DeleteMapping("/{rootId}/manages/{manageId}")
+    @DeleteMapping("/headquarters/{rootId}/manages/{manageId}")
     public ResponseEntity<BaseResponse<HeadquarterManageHeadquarter>> deleteOneManage(
             @PathVariable("rootId") String rootId,
             @PathVariable("manageId") String manageId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(rootId));
+        authService.hasActionName("Delete", NS.builder().headquarters(rootId));
         HeadquarterManageHeadquarter manage = simpleHeadquarterManageHeadquarterRepository.findByIdAndRootId(manageId, rootId)
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(rootId).manages(manageId)));
+                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(rootId).manages(manageId)));
 
         simpleHeadquarterManageHeadquarterRepository.deleteById(manageId);
         return ResponseEntity.ok(BaseResponse.success(manage));
     }
 
-    @DeleteMapping("/{rootId}/manages/ids")
+    @DeleteMapping("/headquarters/{rootId}/manages/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteManageByIds(
             @PathVariable("rootId") String rootId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(rootId));
+        authService.hasActionName("Delete", NS.builder().headquarters(rootId));
         List<HeadquarterManageHeadquarter> managesToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(manageId -> {
             try {
                 HeadquarterManageHeadquarter manage = simpleHeadquarterManageHeadquarterRepository.findByIdAndRootId(manageId, rootId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().headquarters().manages(manageId)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().headquarters().manages(manageId)));
                 managesToDelete.add(manage);
                 return BaseResponse.success();
             } catch (SafeException e) {
@@ -488,17 +497,17 @@ public class HeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @DeleteMapping("/{rootId}/manages/headquarters/ids")
+    @DeleteMapping("/headquarters/{rootId}/manages/headquarters/ids")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> deleteByChildIds(
             @PathVariable("rootId") String rootId,
             @RequestParam("ids") List<String> ids
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Delete", NS.create().headquarters(rootId));
+        authService.hasActionName("Delete", NS.builder().headquarters(rootId));
         List<HeadquarterManageHeadquarter> managesToDelete = new LinkedList<>();
         List<BaseResponse<?>> responses = ids.stream().map(childId -> {
             try {
                 HeadquarterManageHeadquarter manage = simpleHeadquarterManageHeadquarterRepository.findByRootIdAndChildId(rootId, childId)
-                        .orElseThrow(() -> new NotFoundException(NS.create().headquarters(rootId).manages().headquarters(childId)));
+                        .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(rootId).manages().headquarters(childId)));
                 managesToDelete.add(manage);
                 return BaseResponse.success();
             } catch (SafeException e) {
@@ -509,20 +518,20 @@ public class HeadquarterController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/{childId}/managed-bys")
+    @GetMapping("/headquarters/{childId}/managed-bys")
     public ResponseEntity<BaseResponse<List<HeadquarterManageHeadquarter>>> findManageBys(
             @PathVariable("childId") String childId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(childId));
+        authService.hasActionName("Get", NS.builder().headquarters(childId));
         List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByChildId(childId);
         return ResponseEntity.ok(BaseResponse.success(manages));
     }
 
-    @GetMapping("/{childId}/managed-bys/headquarters")
+    @GetMapping("/headquarters/{childId}/managed-bys/headquarters")
     public ResponseEntity<BaseResponse<List<Headquarter>>> findManageByHeadquarters(
             @PathVariable("childId") String childId
     ) throws SafeException {
-        authService.hasRoleLvGteActionLv("Get", NS.create().headquarters(childId));
+        authService.hasActionName("Get", NS.builder().headquarters(childId));
         List<HeadquarterManageHeadquarter> manages = simpleHeadquarterManageHeadquarterRepository.findByChildId(childId);
         List<Headquarter> headquarters = manages.stream().map(x -> simpleHeadquarterRepository.findById(x.getRootId()).orElse(null)).collect(Collectors.toList());
         return ResponseEntity.ok(BaseResponse.success(headquarters));

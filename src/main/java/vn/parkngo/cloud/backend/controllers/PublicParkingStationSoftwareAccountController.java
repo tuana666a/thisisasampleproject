@@ -11,22 +11,21 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vn.parkngo.cloud.backend.configs.Cfg;
-import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
+import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.models.SoftwareAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginRequest;
 import vn.parkngo.cloud.backend.payloads.ParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.payloads.TspParkingStationSoftwareAccountLoginResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleSoftwareAccountRepository;
-import vn.parkngo.cloud.backend.security.Principal;
-import vn.parkngo.cloud.backend.utils.EncodeUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
 import java.util.Date;
 
 @RestController
-@RequestMapping("/api/public/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class PublicParkingStationSoftwareAccountController {
     @Autowired
@@ -35,13 +34,13 @@ public class PublicParkingStationSoftwareAccountController {
     @Autowired
     private Cfg cfg;
 
-    @PostMapping("/software-accounts/login")
+    @PostMapping("/public/parking-stations/software-accounts/login")
     public ResponseEntity<BaseResponse<ParkingStationSoftwareAccountLoginResponse>> login(
             @Valid @RequestBody ParkingStationSoftwareAccountLoginRequest body
     ) throws JsonProcessingException, LoginFailedException {
         String username = body.getUsername();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         SoftwareAccount account = simpleSoftwareAccountRepository.findByUsernameAndPassword(username, hashedPassword)
                 .orElseThrow(() -> new LoginFailedException());
@@ -50,12 +49,11 @@ public class PublicParkingStationSoftwareAccountController {
         simpleSoftwareAccountRepository.save(account);
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
+        principal.setAccountNameSpace(account.getRns());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())
-                .withSubject(Principal.create()
-                        .toJson())
+                .withSubject(principal.toJson())
                 .withExpiresAt(new Date((new Date()).getTime() + cfg.JWT_DURATION_MS))
                 .sign(Algorithm.HMAC512(cfg.JWT_SECRET));
 
@@ -68,13 +66,13 @@ public class PublicParkingStationSoftwareAccountController {
         return ResponseEntity.ok(BaseResponse.success(result));
     }
 
-    @PostMapping("/software-accounts/tsp/login")
+    @PostMapping("/public/parking-stations/software-accounts/tsp/login")
     public ResponseEntity<BaseResponse<TspParkingStationSoftwareAccountLoginResponse>> tspLogin(
             @Valid @RequestBody ParkingStationSoftwareAccountLoginRequest body
     ) throws JsonProcessingException, LoginFailedException {
         String username = body.getUsername();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         SoftwareAccount account = simpleSoftwareAccountRepository.findByUsernameAndPassword(username, hashedPassword)
                 .orElseThrow(() -> new LoginFailedException());
@@ -83,7 +81,7 @@ public class PublicParkingStationSoftwareAccountController {
         simpleSoftwareAccountRepository.save(account);
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().parkingStations(account.getParkingStationId()).softwareAccounts(account.getId()).build());
+        principal.setAccountNameSpace(account.getRns());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())

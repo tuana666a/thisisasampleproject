@@ -5,7 +5,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 
 @Getter
 public class NotFoundException extends SafeException {
-    private String id;
+    private final String id;
 
     public NotFoundException(String id) {
         super("NOT_FOUND: " + id);

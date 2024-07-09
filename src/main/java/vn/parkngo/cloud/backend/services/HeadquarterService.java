@@ -1,10 +1,13 @@
 package vn.parkngo.cloud.backend.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import vn.parkngo.cloud.backend.models.Headquarter;
 import vn.parkngo.cloud.backend.models.HeadquarterLinking;
-import vn.parkngo.cloud.backend.models.QHeadquarterLinking;
+import vn.parkngo.cloud.backend.models.KHeadquarterLinking;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterLinkingRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterManageHeadquarterRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleHeadquarterRepository;
@@ -24,11 +27,17 @@ public class HeadquarterService {
 
     @Autowired
     private SimpleHeadquarterLinkingRepository simpleHeadquarterLinkingRepository;
+    private @Autowired MongoTemplate mongoTemplate;
 
     public List<Headquarter> findLinkingHeadquarters(String headquarterId) {
-        QHeadquarterLinking q = QHeadquarterLinking.headquarterLinking;
         Set<String> ids = new HashSet<>();
-        for (HeadquarterLinking linking : simpleHeadquarterLinkingRepository.findAll(q.id1.eq(headquarterId).or(q.id2.eq(headquarterId)))) {
+        List<HeadquarterLinking> linkings = mongoTemplate.find(new Query(
+                new Criteria().orOperator(
+                        Criteria.where(KHeadquarterLinking.id1).is(headquarterId),
+                        Criteria.where(KHeadquarterLinking.id2).is(headquarterId)
+                )
+        ), HeadquarterLinking.class);
+        for (HeadquarterLinking linking : linkings) {
             ids.add(linking.getId());
         }
         List<Headquarter> headquarters = new LinkedList<>();

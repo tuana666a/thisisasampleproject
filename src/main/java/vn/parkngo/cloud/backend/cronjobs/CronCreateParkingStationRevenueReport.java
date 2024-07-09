@@ -1,19 +1,17 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
-import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.*;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.ParkingCardType;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.SumParkingStationRevenue;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDailyRevenueRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationMonthlyRevenueRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 
 import java.time.LocalDateTime;
@@ -31,12 +29,6 @@ public class CronCreateParkingStationRevenueReport {
 
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
-
-    @Autowired
-    private SimpleParkingStationDailyRevenueRepository simpleParkingStationDailyRevenueRepository;
-
-    @Autowired
-    private SimpleParkingStationMonthlyRevenueRepository simpleParkingStationMonthlyRevenueRepository;
 
     @Scheduled(cron = "0 0 0 * * *") // every night at 0:00
     public void createDailyReport() {
@@ -65,10 +57,10 @@ public class CronCreateParkingStationRevenueReport {
         results.getMappedResults().forEach(sum -> {
             String parkingStationId = sum.getParkingStationId();
             simpleParkingStationRepository.findById(parkingStationId).ifPresent(parkingStation -> {
-                BooleanExpression query = QParkingStationDailyRevenue.parkingStationDailyRevenue.parkingStationId.eq(parkingStation.getId())
-                        .and(QParkingStationDailyRevenue.parkingStationDailyRevenue.reportTimeId.eq(reportTimeId));
-                if (simpleParkingStationDailyRevenueRepository.exists(query)) {
-                    log.info("existed {} parking-stations {}", reportTimeId, parkingStation.getId());
+                Query query = new Query(Criteria.where(KParkingStationDailyRevenue.parkingStationId).is(parkingStationId)
+                        .and(KParkingStationDailyRevenue.reportTimeId).is(reportTimeId));
+                if (mongoTemplate.exists(query, ParkingStationDailyRevenue.class)) {
+                    log.info("existed {} parking-stations {}", reportTimeId, parkingStationId);
                     return;
                 }
                 ParkingStationDailyRevenue report = new ParkingStationDailyRevenue();
@@ -83,8 +75,8 @@ public class CronCreateParkingStationRevenueReport {
                 report.setMonthlyParkingCardRevenue(sum.getTotalMonthlyParkingCardRevenue());
                 report.setUnit(parkingStation.getParkingFeeUnit());
                 report.setCreatedAt(System.currentTimeMillis());
-                simpleParkingStationDailyRevenueRepository.save(report);
-                log.info("parking-station {} daily-revenue reportTimeId {} parking-stations {}", parkingStationId, reportTimeId, parkingStation.getId());
+                mongoTemplate.save(report);
+                log.info("parking-station {} daily-revenue reportTimeId {} parking-stations {}", parkingStationId, reportTimeId, parkingStationId);
             });
         });
     }
@@ -116,9 +108,11 @@ public class CronCreateParkingStationRevenueReport {
         results.getMappedResults().forEach(sum -> {
             String parkingStationId = sum.getParkingStationId();
             simpleParkingStationRepository.findById(parkingStationId).ifPresent(parkingStation -> {
-                BooleanExpression matchParkingStation = QParkingStationMonthlyRevenue.parkingStationMonthlyRevenue.parkingStationId.eq(parkingStation.getId());
-                BooleanExpression matchReportTimeId = QParkingStationMonthlyRevenue.parkingStationMonthlyRevenue.reportTimeId.eq(reportTimeId);
-                if (simpleParkingStationMonthlyRevenueRepository.exists(matchParkingStation.and(matchReportTimeId))) {
+                Query query = new Query(
+                        Criteria.where(KParkingStationMonthlyRevenue.parkingStationId).is(parkingStationId)
+                                .and(KParkingStationMonthlyRevenue.reportTimeId).is(reportTimeId)
+                );
+                if (mongoTemplate.exists(query, KParkingStationMonthlyRevenue.class)) {
                     log.info("existed monthly-revenue reportTimeId {} parking-stations {}", reportTimeId, parkingStation.getId());
                     return;
                 }
@@ -134,7 +128,7 @@ public class CronCreateParkingStationRevenueReport {
                 report.setMonthlyParkingCardRevenue(sum.getTotalMonthlyParkingCardRevenue());
                 report.setUnit(parkingStation.getParkingFeeUnit());
                 report.setCreatedAt(System.currentTimeMillis());
-                simpleParkingStationMonthlyRevenueRepository.save(report);
+                mongoTemplate.save(report);
                 log.info("parking-station {} monthly-revenue reportTimeId {} parking-stations {}", parkingStationId, reportTimeId, parkingStation.getId());
             });
         });

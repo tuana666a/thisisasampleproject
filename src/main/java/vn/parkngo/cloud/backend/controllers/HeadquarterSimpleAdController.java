@@ -2,7 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -18,25 +18,31 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import vn.parkngo.cloud.backend.constants.CommonKey;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
+import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.QSimpleAd;
+import vn.parkngo.cloud.backend.models.KSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
 import vn.parkngo.cloud.backend.models.UpdateSimpleAd;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.C;
 import vn.parkngo.cloud.backend.utils.ObjectIdUtils;
 
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.UUID;
+
+import static java.util.Objects.isNull;
 
 @RestController
-@RequestMapping("/api/headquarters")
+@RequestMapping("/api")
 @Validated
 public class HeadquarterSimpleAdController {
     @Autowired
@@ -48,7 +54,7 @@ public class HeadquarterSimpleAdController {
     @Autowired
     private GridFsTemplate gridFsTemplate;
 
-    @PostMapping("/{headquarterId}/simple-ads")
+    @PostMapping("/headquarters/{headquarterId}/simple-ads")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateSimpleAdRequest> bodies
@@ -62,8 +68,8 @@ public class HeadquarterSimpleAdController {
             ad.setHeadquarterId(headquarterId);
             ad.setLink(body.getLink());
             ad.setLinks(body.getLinks());
-            ad.setPreviewImageFileId(ObjectIdUtils.force(body.getPreviewImageFileId()));
-            ad.setIconFileId(ObjectIdUtils.force(body.getIconFileId()));
+            ad.setPreviewImageFileId(ObjectIdUtils.optional(body.getPreviewImageFileId()));
+            ad.setIconFileId(ObjectIdUtils.optional(body.getIconFileId()));
             ad.setCreatedAt(System.currentTimeMillis());
             ad.setUpdatedAt(System.currentTimeMillis());
             ad.setStartAt(body.getStartAt());
@@ -77,7 +83,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/{headquarterId}/simple-ad")
+    @PostMapping("/headquarters/{headquarterId}/simple-ad")
     public ResponseEntity<BaseResponse<SimpleAd>> createOne(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateSimpleAdRequest body
@@ -88,8 +94,8 @@ public class HeadquarterSimpleAdController {
         ad.setHeadquarterId(headquarterId);
         ad.setLink(body.getLink());
         ad.setLinks(body.getLinks());
-        ad.setPreviewImageFileId(ObjectIdUtils.force(body.getPreviewImageFileId()));
-        ad.setIconFileId(ObjectIdUtils.force(body.getIconFileId()));
+        ad.setPreviewImageFileId(ObjectIdUtils.optional(body.getPreviewImageFileId()));
+        ad.setIconFileId(ObjectIdUtils.optional(body.getIconFileId()));
         ad.setCreatedAt(System.currentTimeMillis());
         ad.setUpdatedAt(System.currentTimeMillis());
         ad.setStartAt(body.getStartAt());
@@ -100,7 +106,7 @@ public class HeadquarterSimpleAdController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @GetMapping("/{headquarterId}/simple-ads")
+    @GetMapping("/headquarters/{headquarterId}/simple-ads")
     public ResponseEntity<BaseResponse<List<SimpleAd>>> find(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -118,78 +124,82 @@ public class HeadquarterSimpleAdController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateSimpleAd.headquarterId)
-                .addCriteriaPart(UpdateSimpleAd.headquarterId, Config.EQ, headquarterId)
+                .addDropKey(KSimpleAd.headquarterId)
+                .addCriteriaPart(KSimpleAd.headquarterId, Operator.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(simpleAds));
     }
 
-    @GetMapping("/{headquarterId}/simple-ads/{simpleAdId}")
+    @GetMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}")
     public ResponseEntity<BaseResponse<SimpleAd>> getById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId).and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
+        SimpleAd simpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KSimpleAd.headquarterId).is(headquarterId).and(KSimpleAd.id).is(simpleAdId)
+        ), SimpleAd.class);
+        if (isNull(simpleAd)) throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
         return ResponseEntity.ok(BaseResponse.success(simpleAd));
     }
 
-    @PutMapping("/{headquarterId}/simple-ads/{simpleAdId}")
+    @PutMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}")
     public ResponseEntity<BaseResponse<Long>> update(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId,
             @Valid @RequestBody UpdateSimpleAdRequest body
     ) throws SafeException {
-        Update update = new Update();
-        UpdateSimpleAd.titleIfNotNull(update, body.getTitle());
-        UpdateSimpleAd.contentIfNotNull(update, body.getContent());
-        UpdateSimpleAd.linkIfNotNull(update, body.getLink());
-        UpdateSimpleAd.linksIfNotNull(update, body.getLinks());
-        UpdateSimpleAd.previewImageFileIdIfNotNull(update, ObjectIdUtils.force(body.getPreviewImageFileId()));
-        UpdateSimpleAd.iconFileIdIfNotNull(update, ObjectIdUtils.force(body.getIconFileId()));
-        UpdateSimpleAd.startAtIfNotNull(update, body.getStartAt());
-        UpdateSimpleAd.endAtIfNotNull(update, body.getEndAt());
-        UpdateSimpleAd.placementIfNotNull(update, body.getPlacement());
-        UpdateSimpleAd.targetEndUserIfNotNull(update, body.getTargetEndUser());
-
-        UpdateSimpleAd.updatedAt(update, System.currentTimeMillis());
-        Query q = new Query(C.id(simpleAdId).and(UpdateSimpleAd.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
+        Update update = UpdateSimpleAd.builder()
+                .titleIfNotNull(body.getTitle())
+                .contentIfNotNull(body.getContent())
+                .linkIfNotNull(body.getLink())
+                .linksIfNotNull(body.getLinks())
+                .previewImageFileIdIfNotNull(ObjectIdUtils.optional(body.getPreviewImageFileId()))
+                .iconFileIdIfNotNull(ObjectIdUtils.optional(body.getIconFileId()))
+                .startAtIfNotNull(body.getStartAt())
+                .endAtIfNotNull(body.getEndAt())
+                .placementIfNotNull(body.getPlacement())
+                .targetEndUserIfNotNull(body.getTargetEndUser())
+                .updatedAt(System.currentTimeMillis())
+                .build();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KSimpleAd.id).is(simpleAdId).and(KSimpleAd.headquarterId).is(headquarterId)
+        ), update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
         }
 
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/simple-ads/{simpleAdId}/target-end-user")
+    @PutMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}/target-end-user")
     public ResponseEntity<BaseResponse<Long>> updateTargetEndUser(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId,
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
+        Update update = UpdateSimpleAd.builder()
+                .targetEndUser(body.getTargetEndUser())
+                .updatedAt(System.currentTimeMillis())
+                .build();
 
-        Update update = new Update();
-        UpdateSimpleAd.targetEndUser(update, body.getTargetEndUser());
-        UpdateSimpleAd.updatedAt(update, System.currentTimeMillis());
-
-        Query q = new Query(C.id(simpleAdId).and(UpdateSimpleAd.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, SimpleAd.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KSimpleAd.id).is(simpleAdId).and(KSimpleAd.headquarterId).is(headquarterId)
+        ), update, SimpleAd.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
         }
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @GetMapping("/{headquarterId}/simple-ads/{simpleAdId}/preview-image/file")
+    @GetMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}/preview-image/file")
     public ResponseEntity<Resource> getPreviewImage(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId).and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
+        SimpleAd simpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KSimpleAd.headquarterId).is(headquarterId).and(KSimpleAd.id).is(simpleAdId)
+        ), SimpleAd.class);
+        if (isNull(simpleAd)) throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
 
         ObjectId fileId = simpleAd.getPreviewImageFileId();
 
@@ -211,14 +221,15 @@ public class HeadquarterSimpleAdController {
                 .body(resource);
     }
 
-    @GetMapping("/{headquarterId}/simple-ads/{simpleAdId}/icon/file")
+    @GetMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}/icon/file")
     public ResponseEntity<Resource> getIcon(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.headquarterId.eq(headquarterId).and(QSimpleAd.simpleAd.id.eq(simpleAdId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
+        SimpleAd simpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KSimpleAd.headquarterId).is(headquarterId).and(KSimpleAd.id).is(simpleAdId)
+        ), SimpleAd.class);
+        if (isNull(simpleAd)) throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
 
         ObjectId fileId = simpleAd.getIconFileId();
 
@@ -240,15 +251,66 @@ public class HeadquarterSimpleAdController {
                 .body(resource);
     }
 
-    @DeleteMapping("/{headquarterId}/simple-ads/{simpleAdId}")
+    @DeleteMapping("/headquarters/{headquarterId}/simple-ads/{simpleAdId}")
     public ResponseEntity<BaseResponse<SimpleAd>> deleteOne(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("simpleAdId") String simpleAdId
     ) throws SafeException {
-        SimpleAd simpleAd = simpleSimpleAdRepository
-                .findOne(QSimpleAd.simpleAd.id.eq(simpleAdId).and(QSimpleAd.simpleAd.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).simpleAds(simpleAdId)));
+        SimpleAd simpleAd = mongoTemplate.findOne(new Query(
+                Criteria.where(KSimpleAd.headquarterId).is(headquarterId).and(KSimpleAd.id).is(simpleAdId)
+        ), SimpleAd.class);
+        if (isNull(simpleAd)) throw new NotFoundException(NS.builder().headquarters(headquarterId).simpleAds(simpleAdId));
         simpleSimpleAdRepository.delete(simpleAd);
         return ResponseEntity.ok(BaseResponse.success(simpleAd));
+    }
+
+    @PostMapping("/headquarters/{headquarterId}/simple-ads/media")
+    public ResponseEntity<BaseResponse<String>> uploadOne(
+            @PathVariable("headquarterId") String headquarterId,
+            @RequestParam("file") MultipartFile file
+    ) throws NoFileUploadException, IOException {
+        if (file == null) {
+            throw new NoFileUploadException("file");
+        }
+
+        String filename = UUID.randomUUID().toString();
+        Document metadata = new Document();
+        metadata.append("contentType", file.getContentType());
+        metadata.append("originalFileName", file.getOriginalFilename());
+        metadata.append("createdAt", System.currentTimeMillis());
+        ObjectId fileId = gridFsTemplate.store(file.getInputStream(), filename, metadata);
+
+        return ResponseEntity.ok(BaseResponse.success(fileId.toString()));
+    }
+
+    @DeleteMapping("/headquarters/{headquarterId}/simple-ads/medias/{fileId}")
+    public ResponseEntity<BaseResponse<String>> deleteOne(
+            @PathVariable("fileId") String fileId
+    ) throws SafeException {
+        // TODO: check privilege
+        ObjectId fileObjectId = ObjectIdUtils.force(fileId);
+        gridFsTemplate.delete(new Query(Criteria.where(CommonKey._id).is(fileObjectId)));
+        return ResponseEntity.ok(BaseResponse.success(fileObjectId.toString()));
+    }
+
+    @GetMapping("/headquarters/{headquarterId}/simple-ads/medias/{fileId}")
+    public ResponseEntity<Resource> getById(
+            @PathVariable("fileId") String fileId
+    ) throws SafeException {
+        // TODO: check privilege
+        ObjectId fileObjectId = ObjectIdUtils.force(fileId);
+
+        GridFSFile file = gridFsTemplate.findOne(new Query(Criteria.where(CommonKey._id).is(fileObjectId)));
+
+        if (file == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        GridFsResource resource = gridFsTemplate.getResource(file);
+        Document metadata = file.getMetadata();
+        return ResponseEntity.ok()
+                .contentLength(file.getLength())
+                .contentType(MediaType.valueOf(metadata == null ? "text/plain" : metadata.getString("contentType")))
+                .body(resource);
     }
 }

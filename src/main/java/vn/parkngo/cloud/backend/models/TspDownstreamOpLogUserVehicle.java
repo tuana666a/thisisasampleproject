@@ -4,17 +4,17 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.payloads.Op;
-import vn.parkngo.cloud.codegenerator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code_generator.GenerateFieldName;
+import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
 
 import java.util.LinkedList;
 import java.util.List;
 
-@Document(collection = "tspDownstreamOpLogUserVehicle")
 @Getter
 @Setter
 @GenerateUpdateTemplate
+@GenerateFieldName
 public class TspDownstreamOpLogUserVehicle {
     @Id
     private String id; // TODO: mongodb clustered index: faster write, range query, better for historical data.

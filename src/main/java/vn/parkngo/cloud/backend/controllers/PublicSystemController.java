@@ -10,19 +10,19 @@ import org.springframework.web.bind.annotation.*;
 import vn.parkngo.cloud.backend.configs.Cfg;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.LoginFailedException;
+import vn.parkngo.cloud.backend.models.Principal;
 import vn.parkngo.cloud.backend.models.SystemAccount;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.SystemLoginResponse;
 import vn.parkngo.cloud.backend.payloads.UserNameAndPasswordLoginRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleSystemAccountRepository;
-import vn.parkngo.cloud.backend.security.Principal;
-import vn.parkngo.cloud.backend.utils.EncodeUtils;
+import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
 import javax.validation.Valid;
 import java.util.Date;
 
 @RestController
-@RequestMapping("/api/public/system")
+@RequestMapping("/api")
 @Validated
 public class PublicSystemController {
     @Autowired
@@ -31,19 +31,19 @@ public class PublicSystemController {
     @Autowired
     private Cfg cfg;
 
-    @PostMapping("/login")
+    @PostMapping("/public/system/login")
     public ResponseEntity<?> login(
             @Valid @RequestBody UserNameAndPasswordLoginRequest body,
             @RequestParam(value = "isTokenOnly", defaultValue = "false") boolean isTokenOnly
     ) throws JsonProcessingException, LoginFailedException {
         String username = body.getUsername();
         String password = body.getPassword();
-        String hashedPassword = EncodeUtils.sha256().update(password).hex();
+        String hashedPassword = PasswordUtils.hash(password);
 
         SystemAccount account = simpleSystemAccountRepository.findByUsernameAndPassword(username, hashedPassword).orElseThrow(() -> new LoginFailedException());
 
         Principal principal = new Principal();
-        principal.setAccountNameSpace(NS.create().systemUsers(account.getId()).build());
+        principal.setAccountNameSpace(NS.builder().systemUsers(account.getId()).build());
         principal.setAccountId(account.getId());
         String token = JWT.create()
                 .withIssuedAt(new Date())

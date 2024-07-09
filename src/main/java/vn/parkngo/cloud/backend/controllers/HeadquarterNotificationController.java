@@ -1,11 +1,12 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.ResponseEntity;
@@ -15,21 +16,22 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KNotification;
 import vn.parkngo.cloud.backend.models.Notification;
-import vn.parkngo.cloud.backend.models.QNotification;
 import vn.parkngo.cloud.backend.models.UpdateNotification;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleNotificationRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
-import vn.parkngo.cloud.backend.utils.C;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static java.util.Objects.isNull;
+
 @RestController
-@RequestMapping("/api/headquarters")
+@RequestMapping("/api")
 @Validated
 public class HeadquarterNotificationController {
     @Autowired
@@ -41,7 +43,7 @@ public class HeadquarterNotificationController {
     @Autowired
     private RabbitTemplate rabbitTemplate;
 
-    @PostMapping("/{headquarterId}/notifications")
+    @PostMapping("/headquarters/{headquarterId}/notifications")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
@@ -64,7 +66,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/{headquarterId}/immediate-notifications")
+    @PostMapping("/headquarters/{headquarterId}/immediate-notifications")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyImmediate(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
@@ -94,7 +96,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @PostMapping("/{headquarterId}/notification")
+    @PostMapping("/headquarters/{headquarterId}/notification")
     public ResponseEntity<BaseResponse<Notification>> createOne(
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody CreateNotificationRequest body
@@ -112,7 +114,7 @@ public class HeadquarterNotificationController {
         return ResponseEntity.ok(BaseResponse.success(saved));
     }
 
-    @GetMapping("/{headquarterId}/notifications")
+    @GetMapping("/headquarters/{headquarterId}/notifications")
     public ResponseEntity<BaseResponse<List<Notification>>> find(
             @PathVariable("headquarterId") String headquarterId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -130,67 +132,71 @@ public class HeadquarterNotificationController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateNotification.headquarterId)
-                .addCriteriaPart(UpdateNotification.headquarterId, Config.EQ, headquarterId)
+                .addDropKey(KNotification.headquarterId)
+                .addCriteriaPart(KNotification.headquarterId, Operator.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }
 
-    @PutMapping("/{headquarterId}/notifications/{notificationId}")
+    @PutMapping("/headquarters/{headquarterId}/notifications/{notificationId}")
     public ResponseEntity<BaseResponse<Long>> updateOne(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId,
             @Valid @RequestBody UpdateNotificationRequest body
     ) throws SafeException {
-        Update update = new Update();
-        UpdateNotification.titleIfNotNull(update, body.getTitle());
-        UpdateNotification.bodyIfNotNull(update, body.getBody());
-        UpdateNotification.dataIfNotNull(update, body.getData());
-        UpdateNotification.notifyAtIfNotNull(update, body.getNotifyAt());
-        UpdateNotification.imageIfNotNull(update, body.getImage());
-        UpdateNotification.targetEndUserIfNotNull(update, body.getTargetEndUser());
-
-        Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, update, Notification.class);
+        Update update = UpdateNotification.builder()
+                .titleIfNotNull(body.getTitle())
+                .bodyIfNotNull(body.getBody())
+                .dataIfNotNull(body.getData())
+                .notifyAtIfNotNull(body.getNotifyAt())
+                .imageIfNotNull(body.getImage())
+                .targetEndUserIfNotNull(body.getTargetEndUser())
+                .build();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KNotification.id).is(notificationId).and(KNotification.headquarterId).is(headquarterId)
+        ), update, Notification.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         }
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @PutMapping("/{headquarterId}/notifications/{notificationId}/target-end-user")
+    @PutMapping("/headquarters/{headquarterId}/notifications/{notificationId}/target-end-user")
     public ResponseEntity<BaseResponse<Long>> updateTargetEndUser(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId,
             @Valid @RequestBody TargetEndUserRequest body
     ) throws SafeException {
-        Query q = new Query(C.id(notificationId).and(UpdateNotification.headquarterId).is(headquarterId));
-        UpdateResult updateResult = mongoTemplate.updateFirst(q, UpdateNotification.targetEndUser(body.getTargetEndUser()), Notification.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KNotification.id).is(notificationId).and(KNotification.headquarterId).is(headquarterId)
+        ), UpdateNotification.builder().targetEndUser(body.getTargetEndUser()).build(), Notification.class);
         if (updateResult.getMatchedCount() == 0) {
-            throw new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId));
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         }
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
-    @GetMapping("/{headquarterId}/notifications/{notificationId}")
+    @GetMapping("/headquarters/{headquarterId}/notifications/{notificationId}")
     public ResponseEntity<BaseResponse<Notification>> getById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId
     ) throws SafeException {
-        Notification notification = simpleNotificationRepository
-                .findOne(QNotification.notification.headquarterId.eq(headquarterId).and(QNotification.notification.id.eq(notificationId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId)));
+        Notification notification = mongoTemplate.findOne(new Query(
+                Criteria.where(KNotification.headquarterId).is(headquarterId).and(KNotification.id).is(notificationId)
+        ), Notification.class);
+        if (isNull(notification)) throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         return ResponseEntity.ok(BaseResponse.success(notification));
     }
 
-    @DeleteMapping("/{headquarterId}/notifications/{notificationId}")
+    @DeleteMapping("/headquarters/{headquarterId}/notifications/{notificationId}")
     public ResponseEntity<BaseResponse<Notification>> deleteOne(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("notificationId") String notificationId
     ) throws SafeException {
-        Notification notification = simpleNotificationRepository
-                .findOne(QNotification.notification.id.eq(notificationId).and(QNotification.notification.headquarterId.eq(headquarterId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().headquarters(headquarterId).notifications(notificationId)));
+        Notification notification = mongoTemplate.findOne(new Query(
+                Criteria.where(KNotification.headquarterId).is(headquarterId).and(KNotification.id).is(notificationId)
+        ), Notification.class);
+        if (isNull(notification)) throw new NotFoundException(NS.builder().headquarters(headquarterId).notifications(notificationId));
         simpleNotificationRepository.delete(notification);
         return ResponseEntity.ok(BaseResponse.success(notification));
     }

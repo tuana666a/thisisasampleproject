@@ -1,6 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -9,9 +9,10 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingStation;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.UpdateParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
@@ -19,7 +20,7 @@ import vn.parkngo.cloud.backend.services.QueryExecutor;
 
 import java.util.List;
 
-@RequestMapping("/api/standalone-parking-stations")
+@RequestMapping("/api")
 @Validated
 public class StandaloneParkingStationController {
     @Autowired
@@ -27,8 +28,9 @@ public class StandaloneParkingStationController {
 
     @Autowired
     private MongoTemplate mongoTemplate;
+    private @Autowired AuthService authService;
 
-    @GetMapping()
+    @GetMapping("/standalone-parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> find(
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
@@ -36,7 +38,7 @@ public class StandaloneParkingStationController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasActionName("List", NS.builder().parkingStations());
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
 
@@ -45,8 +47,8 @@ public class StandaloneParkingStationController {
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateParkingStation.headquarterId)
-                .addCriteriaPart(UpdateParkingStation.headquarterId, Config.EQ, null)
+                .addDropKey(KParkingStation.headquarterId)
+                .addCriteriaPart(KParkingStation.headquarterId, Operator.EQ, null)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }

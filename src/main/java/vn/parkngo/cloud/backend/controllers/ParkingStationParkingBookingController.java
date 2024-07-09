@@ -15,13 +15,13 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingBookingRepository;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationParkingBookingController {
     @Autowired
     private SimpleParkingBookingRepository simpleParkingBookingRepository;
 
-    @GetMapping("/{parkingStationId}/parking-bookings")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-bookings")
     public ResponseEntity<BaseResponse<List<ParkingBooking>>> find(
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {

@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.payloads;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import org.bson.types.ObjectId;
 
 @ToString
 @Setter

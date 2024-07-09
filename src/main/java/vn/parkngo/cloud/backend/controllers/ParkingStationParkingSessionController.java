@@ -1,7 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
-import com.tuana9a.spring.data.mongodb.Config;
+import com.tuana9a.spring.data.mongodb.Operator;
 import com.tuana9a.spring.data.mongodb.Opts;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -20,23 +20,21 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
+import vn.parkngo.cloud.backend.models.KParkingSession;
 import vn.parkngo.cloud.backend.models.ParkingSession;
-import vn.parkngo.cloud.backend.models.QParkingSession;
-import vn.parkngo.cloud.backend.models.UpdateParkingSession;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingSessionRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 
 import java.util.List;
 
+import static java.util.Objects.isNull;
+
 @RestController
-@RequestMapping("/api/parking-stations")
+@RequestMapping("/api")
 @Validated
 public class ParkingStationParkingSessionController {
-    @Autowired
-    private SimpleParkingSessionRepository simpleParkingSessionRepository;
     @Autowired
     private SimpleParkingStationRepository simpleParkingStationRepository;
 
@@ -45,8 +43,9 @@ public class ParkingStationParkingSessionController {
 
     @Autowired
     private GridFsTemplate gridFsTemplate;
+    private @Autowired AuthService authService;
 
-    @GetMapping("/{parkingStationId}/parking-sessions")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions")
     public ResponseEntity<BaseResponse<List<ParkingSession>>> find(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
@@ -55,31 +54,32 @@ public class ParkingStationParkingSessionController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
     ) throws SafeException {
-        String accountId = AuthService.getCurrentPrincipal().getAccountId();
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
         Opts opts = new Opts();
         opts.regexOptions = regexOptions;
-
 
         List<ParkingSession> parkingSessions = new QueryExecutor<>(mongoTemplate, ParkingSession.class)
                 .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addDropKey(UpdateParkingSession.parkingStationId)
-                .addCriteriaPart(UpdateParkingSession.parkingStationId, Config.EQ, parkingStationId)
+                .addDropKey(KParkingSession.parkingStationId)
+                .addCriteriaPart(KParkingSession.parkingStationId, Operator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingSessions));
     }
 
-    @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/image-in/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/image-in/file")
     public ResponseEntity<Resource> getImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
-        ParkingSession parkingSession = simpleParkingSessionRepository
-                .findOne(QParkingSession.parkingSession.parkingStationId.eq(parkingStationId).and(QParkingSession.parkingSession.id.eq(parkingSessionId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
+        ParkingSession parkingSession = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingSession.parkingStationId).is(parkingStationId).and(KParkingSession.id).is(parkingSessionId)
+        ), ParkingSession.class);
+        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId));
 
         ObjectId fileId = parkingSession.getImageInFileId();
 
@@ -101,14 +101,16 @@ public class ParkingStationParkingSessionController {
                 .body(resource);
     }
 
-    @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/image-out/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/image-out/file")
     public ResponseEntity<Resource> getImageOutFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
-        ParkingSession parkingSession = simpleParkingSessionRepository
-                .findOne(QParkingSession.parkingSession.parkingStationId.eq(parkingStationId).and(QParkingSession.parkingSession.id.eq(parkingSessionId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
+        ParkingSession parkingSession = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingSession.parkingStationId).is(parkingStationId).and(KParkingSession.id).is(parkingSessionId)
+        ), ParkingSession.class);
+        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId));
 
         ObjectId fileId = parkingSession.getImageOutFileId();
 
@@ -130,14 +132,16 @@ public class ParkingStationParkingSessionController {
                 .body(resource);
     }
 
-    @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-in/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-in/file")
     public ResponseEntity<Resource> getOverviewImageInFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
-        ParkingSession parkingSession = simpleParkingSessionRepository
-                .findOne(QParkingSession.parkingSession.parkingStationId.eq(parkingStationId).and(QParkingSession.parkingSession.id.eq(parkingSessionId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
+        ParkingSession parkingSession = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingSession.parkingStationId).is(parkingStationId).and(KParkingSession.id).is(parkingSessionId)
+        ), ParkingSession.class);
+        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId));
 
         ObjectId fileId = parkingSession.getOverviewImageInFileId();
 
@@ -159,14 +163,16 @@ public class ParkingStationParkingSessionController {
                 .body(resource);
     }
 
-    @GetMapping("/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-out/file")
+    @GetMapping("/parking-stations/{parkingStationId}/parking-sessions/{parkingSessionId}/overview-image-out/file")
     public ResponseEntity<Resource> getOverviewImageOutFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingSessionId") String parkingSessionId
     ) throws SafeException {
-        ParkingSession parkingSession = simpleParkingSessionRepository
-                .findOne(QParkingSession.parkingSession.parkingStationId.eq(parkingStationId).and(QParkingSession.parkingSession.id.eq(parkingSessionId)))
-                .orElseThrow(() -> new NotFoundException(NS.create().parkingStations(parkingStationId).parkingHistories(parkingSessionId)));
+        authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
+        ParkingSession parkingSession = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingSession.parkingStationId).is(parkingStationId).and(KParkingSession.id).is(parkingSessionId)
+        ), ParkingSession.class);
+        if (isNull(parkingSession)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).parkingHistories(parkingSessionId));
 
         ObjectId fileId = parkingSession.getOverviewImageOutFileId();
 
