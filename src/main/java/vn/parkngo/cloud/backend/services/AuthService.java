@@ -40,10 +40,11 @@ public class AuthService {
     public static String generateOTP(int length) {
         String numbers = "0123456789";
         Random random = new Random();
-        char[] otp = new char[length];
+        StringBuilder otp = new StringBuilder();
         for (int i = 0; i < length; i++) {
-//            otp[i] = numbers.charAt(random.nextInt(numbers.length()));
-            otp[i] = 1;
+            char num = numbers.charAt(random.nextInt(numbers.length()));
+            num = '1';
+            otp.append(num);
         }
         return new String(otp);
     }
