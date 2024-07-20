@@ -26,6 +26,7 @@ import static java.util.Objects.isNull;
 public class AuthService {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SettingService settingService;
+    private @Autowired IOtpGenerator otpGenerator;
 
     public static Principal getCurrentPrincipal() throws ForbiddenException {
         return (Principal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -37,16 +38,8 @@ public class AuthService {
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 
-    public static String generateOTP(int length) {
-        String numbers = "0123456789";
-        Random random = new Random();
-        StringBuilder otp = new StringBuilder();
-        for (int i = 0; i < length; i++) {
-            char num = numbers.charAt(random.nextInt(numbers.length()));
-            num = '1';
-            otp.append(num);
-        }
-        return new String(otp);
+    public String generateOTP(int length) {
+        return otpGenerator.gen(length);
     }
 
     @Deprecated

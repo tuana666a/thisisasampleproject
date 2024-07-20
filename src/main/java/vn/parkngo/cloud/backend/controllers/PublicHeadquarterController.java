@@ -53,6 +53,7 @@ public class PublicHeadquarterController {
     @Autowired
     private MongoTemplate mongoTemplate;
     private @Autowired SmsService smsService;
+    private @Autowired AuthService authService;
 
     @PostMapping("/public/headquarters/login")
     public ResponseEntity<BaseResponse<HeadquarterUserLoginResponse>> login(
@@ -160,7 +161,7 @@ public class PublicHeadquarterController {
                 Criteria.where(KHeadquarterUserAccount.phoneNumber).is(phoneNumber)
         ), HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers().phoneNumbers(phoneNumber));
-        String otp = AuthService.generateOTP(4);
+        String otp = authService.generateOTP(4);
         HeadquarterUserLoginRequest loginRequest = new HeadquarterUserLoginRequest();
         loginRequest.setHeadquarterUserAccountId(account.getId());
         loginRequest.setPhoneNumber(account.getPhoneNumber());
@@ -205,7 +206,7 @@ public class PublicHeadquarterController {
     public ResponseEntity<BaseResponse<String>> forgotPasswordAndResetByPhoneNumber(@NotEmpty @PathVariable("phoneNumber") String phoneNumber) throws SafeException {
         HeadquarterUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KHeadquarterUserAccount.phoneNumber).is(phoneNumber)), HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers().phoneNumbers(phoneNumber));
-        String otp = AuthService.generateOTP(4);
+        String otp = authService.generateOTP(4);
         HeadquarterUserResetPasswordRequest resetPasswordRequest = new HeadquarterUserResetPasswordRequest();
         resetPasswordRequest.setPhoneNumber(phoneNumber);
         resetPasswordRequest.setHeadquarterUserAccountId(account.getId());

@@ -23,6 +23,16 @@ describe("forgot password", () => {
         }
       });
       response = r.data;
+      expect(response.success).toBeFalsy();
+      r = await axios.post(`/api/public/headquarters/reset-password/${resetId}/continue`, JSON.stringify({
+        otp: "1111",
+        newPassword: account.password,
+      }), {
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+      response = r.data;
       expect(response.success).toBeTruthy();
     } catch (err) {
       console.error(err);

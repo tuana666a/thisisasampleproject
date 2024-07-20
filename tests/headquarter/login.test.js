@@ -60,6 +60,19 @@ describe("headquarter user login", () => {
       });
       response = r.data;
       expect(response).toMatchObject({
+        success: false,
+        message: "otp is not correct",
+        timestamp: expect.any(Number),
+      });
+      r = await axios.post(`/api/public/headquarters/login-requests/${reqId}/continue`, JSON.stringify({
+        otp: "1111",
+      }), {
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+      response = r.data;
+      expect(response).toMatchObject({
         success: true,
         code: 0,
         message: "OK",

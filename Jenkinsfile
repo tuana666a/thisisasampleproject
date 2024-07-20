@@ -83,15 +83,12 @@ pipeline {
                     reuseNode true
                 }
             }
-            environment {
-                workspace = "dev"
-            }
             steps {
                 dir("tests") {
                     script {
                         sh "npm install --omit=dev"
                         withCredentials([file(credentialsId: 'dev_secret_js', variable: 'secret_js')]) {
-                            sh "cp $secret_js ./secret.dev.js"
+                            sh "cp $secret_js ./secret.js"
                             sh "npx jest --no-colors endUser/ fixData/ headquarter/ headquarterUser/ parkingStation/ roleAssociation/ softwareAccount/ system/ utils"
                         }
                     }

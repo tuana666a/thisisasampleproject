@@ -54,6 +54,7 @@ public class PublicEndUserController {
     private Cfg cfg;
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SmsService smsService;
+    private @Autowired AuthService authService;
 
     @PostMapping("/public/end-users/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> login(
@@ -135,7 +136,7 @@ public class PublicEndUserController {
                 Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)
         ), EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().endUsers().phoneNumbers(phoneNumber));
-        String otp = AuthService.generateOTP(4);
+        String otp = authService.generateOTP(4);
         EndUserLoginRequest loginRequest = new EndUserLoginRequest();
         loginRequest.setEndUserAccountId(account.getId());
         loginRequest.setPhoneNumber(account.getPhoneNumber());
@@ -338,7 +339,7 @@ public class PublicEndUserController {
     public ResponseEntity<BaseResponse<String>> forgotPasswordAndResetByPhoneNumber(@NotEmpty @PathVariable("phoneNumber") String phoneNumber) throws SafeException {
         EndUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)), EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().endUsers().phoneNumbers(phoneNumber));
-        String otp = AuthService.generateOTP(4);
+        String otp = authService.generateOTP(4);
         EndUserResetPasswordRequest resetPasswordRequest = new EndUserResetPasswordRequest();
         resetPasswordRequest.setPhoneNumber(phoneNumber);
         resetPasswordRequest.setEndUserAccountId(account.getId());
