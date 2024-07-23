@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 public class Cfg {
     public static final LocalDateTime STARTUP_AT = LocalDateTime.now();
     public static final int MAX_LEVEL = 100;
-    public static final String ALLOW_ACTION_NAME_DELIMITER = ",";
     @Value("${server.address}")
     public String SERVER_ADDRESS;
     @Value("${server.port}")

@@ -417,33 +417,15 @@ public class HeadquarterAccountController {
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId));
         String accountNameSpace = account.getRns();
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
-        RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
-        ), RoleAssociation.class);
-        if (isNull(roleAssociation)) {
-            roleAssociation = new RoleAssociation();
-            roleAssociation.setAccountNameSpace(accountNameSpace);
-            roleAssociation.setResourceNameSpace(resourceNameSpace);
-            roleAssociation.setResourceType(NS.HEADQUARTER);
-            roleAssociation.setRoleName(body.getRoleName());
-            roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
-            roleAssociation.setAllowActionNames(body.getAllowActionNames());
-            mongoTemplate.save(roleAssociation);
-            return ResponseEntity.ok(BaseResponse.success(roleAssociation));
-        }
-        String roleAssociationId = roleAssociation.getId();
-        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KRoleAssociation.id).is(roleAssociationId)),
+        // TODO: limit role that can be assign
+        UpdateResult updateResult = mongoTemplate.upsert(new Query(Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)),
                 UpdateRoleAssociation.builder()
-                        .allowPageCodesIfNotNull(body.getAllowPageCodes())
-                        .allowActionNamesIfNotNull(body.getAllowActionNames())
-                        .roleNameIfNotNull(body.getAllowActionNames())
+                        .resourceType(NS.HEADQUARTER)
+                        .roleNames(body.getRoleNames())
                         .build(),
                 RoleAssociation.class
         );
-        if (updateResult.getMatchedCount() == 1) {
-            return ResponseEntity.ok(BaseResponse.success());
-        }
-        return ResponseEntity.ok(BaseResponse.failed());
+        return ResponseEntity.ok(updateResult.getMatchedCount() == 1 ? BaseResponse.success() : BaseResponse.failed());
     }
 
     @GetMapping("/headquarters/{headquarterId}/accounts/{accountId}/role-association")
@@ -459,15 +441,9 @@ public class HeadquarterAccountController {
         String accountNameSpace = account.getRns();
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
-        if (isNull(roleAssociation)) {
-            roleAssociation = new RoleAssociation();
-            roleAssociation.setAccountNameSpace(accountNameSpace);
-            roleAssociation.setRoleName("Guest");
-            roleAssociation.setResourceNameSpace(resourceNameSpace);
-            mongoTemplate.save(roleAssociation);
-        }
+        if (isNull(roleAssociation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId).roleAssociations());
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
     }
 
@@ -484,15 +460,9 @@ public class HeadquarterAccountController {
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId));
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
         RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
-        if (isNull(roleAssociation)) {
-            roleAssociation = new RoleAssociation();
-            roleAssociation.setAccountNameSpace(accountNameSpace);
-            roleAssociation.setRoleName("Guest");
-            roleAssociation.setResourceNameSpace(resourceNameSpace);
-            mongoTemplate.save(roleAssociation);
-        }
+        if (isNull(roleAssociation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).accounts(accountId).roleAssociations());
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
     }
 
@@ -520,7 +490,7 @@ public class HeadquarterAccountController {
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String accountNameSpace = account.getRns();
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace)
         ), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(roleAssociations));
     }
@@ -529,7 +499,7 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<List<RoleAssociation>>> getCurrentPermissions() throws SafeException {
         String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace)
         ), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(roleAssociations));
     }
@@ -538,11 +508,10 @@ public class HeadquarterAccountController {
     public ResponseEntity<BaseResponse<List<Headquarter>>> getCurrentHeadquarters() throws SafeException {
         String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
         List<String> ids = mongoTemplate.find(new Query(
-                        Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
-                                .and(KRoleAssociation.resourceType).is(NS.HEADQUARTER)
+                        Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resourceType).is(NS.HEADQUARTER)
                 ), RoleAssociation.class)
                 .stream()
-                .map(x -> x.getResourceNameSpace().split(NS.DELIMITER)[1]) // looks risky
+                .map(x -> x.getResource().split(NS.DELIMITER)[1]) // looks risky
                 .collect(Collectors.toList());
         List<Headquarter> headquarters = mongoTemplate.find(new Query(Criteria.where(KHeadquarter.id).in(ids)), Headquarter.class);
         return ResponseEntity.ok(BaseResponse.success(headquarters));
@@ -556,13 +525,12 @@ public class HeadquarterAccountController {
         authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, RoleAssociation.class);
         String resourceNameSpace = NS.builder().headquarters(headquarterId).build();
+        // TODO: limit roles that can be assigned
         bodies.getData().forEach(body -> {
             RoleAssociation roleAssociation = new RoleAssociation();
-            roleAssociation.setAccountNameSpace(body.getAccountNameSpace());
-            roleAssociation.setRoleName(body.getRoleName());
-            roleAssociation.setResourceNameSpace(resourceNameSpace);
-            roleAssociation.setAllowActionNames(body.getAllowActionNames());
-            roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
+            roleAssociation.setPrincipal(body.getPrincipal());
+            roleAssociation.setRoleNames(body.getRoleNames());
+            roleAssociation.setResource(resourceNameSpace);
             roleAssociation.setResourceType(NS.HEADQUARTER);
             bulkOps.insert(roleAssociation);
         });
@@ -578,7 +546,7 @@ public class HeadquarterAccountController {
         authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
         String resourceNameSpace = NS.builder().headquarters(headquarterId).build();
         DeleteResult deleteResult = mongoTemplate.remove(new Query(
-                Criteria.where(KRoleAssociation.id).in(ids).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.id).in(ids).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
@@ -591,7 +559,7 @@ public class HeadquarterAccountController {
         authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
         String resourceNameSpace = NS.builder().headquarters(headquarterId).build();
         DeleteResult deleteResult = mongoTemplate.remove(new Query(
-                Criteria.where(KRoleAssociation.id).is(id).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.id).is(id).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }

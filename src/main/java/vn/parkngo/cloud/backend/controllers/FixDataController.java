@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 
+import com.mongodb.client.result.UpdateResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
@@ -9,14 +10,10 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import com.mongodb.client.result.UpdateResult;
-
 import vn.parkngo.cloud.backend.constants.CommonKey;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.models.*;
-import vn.parkngo.cloud.backend.payloads.AllowPageCodesRequest;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 
 import static java.util.Objects.isNull;
@@ -30,25 +27,20 @@ public class FixDataController {
 
     @PostMapping("/public/fix-data/role-associations/add-root-permissions-headquarter-users/{accountId}")
     public ResponseEntity<BaseResponse<RoleAssociation>> addRootPermissionsToHeadquarterUser(
-            @PathVariable("accountId") String accountId,
-            @RequestBody AllowPageCodesRequest body
+            @PathVariable("accountId") String accountId
     ) throws NotFoundException {
         HeadquarterUserAccount account = mongoTemplate.findById(accountId, HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarterUsers(accountId));
         String accountNameSpace = account.getRns();
         String resourceNameSpace = NS.builder().headquarters(account.getHeadquarterId()).build();
-        String roleName = "ROOT";
         RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
-                        .and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
         if (isNull(roleAssociation)) roleAssociation = new RoleAssociation();
-        roleAssociation.setAccountNameSpace(accountNameSpace);
-        roleAssociation.setResourceNameSpace(resourceNameSpace);
+        roleAssociation.setPrincipal(accountNameSpace);
+        roleAssociation.setResource(resourceNameSpace);
         roleAssociation.setResourceType(NS.HEADQUARTER);
-        roleAssociation.setAllowActionNames("List,Get,Put,Post,Delete");
-        roleAssociation.setRoleName(roleName);
-        roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
+        roleAssociation.setRoleNames("ROOT");
         mongoTemplate.save(roleAssociation);
         return ResponseEntity.ok(BaseResponse.success(roleAssociation));
     }
@@ -56,7 +48,7 @@ public class FixDataController {
     @GetMapping("/public/fix-data/role-associations/correct-resource-type-headquarter")
     public ResponseEntity<BaseResponse<?>> fixRoleAssociationResourceTypeHeadquarter() {
         mongoTemplate.query(RoleAssociation.class).stream().forEach(x -> {
-            String resourceNameSpace = x.getResourceNameSpace();
+            String resourceNameSpace = x.getResource();
             if (resourceNameSpace.matches("headquarters/[a-z]+-[a-z0-9]+")) {
                 x.setResourceType(NS.HEADQUARTER);
                 mongoTemplate.save(x);
@@ -71,15 +63,13 @@ public class FixDataController {
             String accountNameSpace = x.getRns();
             String resourceNameSpace = NS.builder().parkingStations(x.getParkingStationId()).build();
             RoleAssociation roleAssociation = mongoTemplate.findOne(new Query(
-                    Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace)
-                            .and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                    Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
             ), RoleAssociation.class);
             if (isNull(roleAssociation)) {
                 roleAssociation = new RoleAssociation();
-                roleAssociation.setAccountNameSpace(accountNameSpace);
-                roleAssociation.setResourceNameSpace(resourceNameSpace);
-                roleAssociation.setRoleName("SERVICE");
-                roleAssociation.setAllowActionNames("List,Get,Put,Post"); // TODO: no deletion ?
+                roleAssociation.setPrincipal(accountNameSpace);
+                roleAssociation.setResource(resourceNameSpace);
+                roleAssociation.setRoleNames("Editor");
                 roleAssociation.setResourceType(NS.PARKING_STATION);
                 mongoTemplate.save(roleAssociation);
             }

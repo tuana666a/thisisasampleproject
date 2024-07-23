@@ -76,11 +76,10 @@ public class HeadquarterParkingStationAccountController {
                 account.setFullName(body.getFullName());
                 accounts.add(account);
                 RoleAssociation roleAssociation = new RoleAssociation();
-                roleAssociation.setAccountNameSpace(account.getRns());
+                roleAssociation.setPrincipal(account.getRns());
                 roleAssociation.setResourceType(NS.HEADQUARTER);
-                roleAssociation.setResourceNameSpace(NS.builder().headquarters(headquarterId).build());
-                roleAssociation.setAllowActionNames("List,Get,Put,Post"); // TODO: limit permission
-                roleAssociation.setRoleName("Guard");
+                roleAssociation.setResource(NS.builder().headquarters(headquarterId).build());
+                roleAssociation.setRoleNames("Editor");
                 roleAssociations.add(roleAssociation);
                 return BaseResponse.success(account);
             } catch (SafeException e) {
@@ -144,7 +143,7 @@ public class HeadquarterParkingStationAccountController {
                         .and(KHeadquarterUserAccount.parkingStationId).is(parkingStationId)
         ), HeadquarterUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).accounts(accountId));
-        DeleteResult deleteRoleAssociationResult = mongoTemplate.remove(new Query(Criteria.where(KRoleAssociation.accountNameSpace).is(account.getRns())), RoleAssociation.class);
+        DeleteResult deleteRoleAssociationResult = mongoTemplate.remove(new Query(Criteria.where(KRoleAssociation.principal).is(account.getRns())), RoleAssociation.class);
         // TODO: do something with delete result
         DeleteResult deleteAccountResult = mongoTemplate.remove(account);
         // TODO: do something with delete result

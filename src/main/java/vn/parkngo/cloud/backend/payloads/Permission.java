@@ -8,13 +8,13 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class Permission {
-    private String accountNameSpace;
+    private String principal;
     private String actionName;
-    private String resourceNameSpace;
+    private String resource;
 
-    public Permission(String accountNameSpace, String actionName, String resourceNameSpace) {
-        this.accountNameSpace = accountNameSpace;
+    public Permission(String principal, String actionName, String resource) {
+        this.principal = principal;
         this.actionName = actionName;
-        this.resourceNameSpace = resourceNameSpace;
+        this.resource = resource;
     }
 }

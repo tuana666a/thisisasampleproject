@@ -13,9 +13,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.ForbiddenException;
 import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.KRoleAssociation;
-import vn.parkngo.cloud.backend.models.Principal;
-import vn.parkngo.cloud.backend.models.RoleAssociation;
+import vn.parkngo.cloud.backend.models.*;
 
 import java.util.*;
 
@@ -81,7 +79,7 @@ public class AuthService {
         String resourceNameSpace = resourceNS.build();
         Set<String> roleSet = new HashSet<>(roleNames);
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
         for (RoleAssociation roleAssociation : roleAssociations) {
             if (roleSet.contains(roleAssociation.getRoleName())) {
@@ -97,7 +95,7 @@ public class AuthService {
         String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
         String resourceNameSpace = resourceNS.build();
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
         for (RoleAssociation roleAssociation : roleAssociations) {
             String roleName = roleAssociation.getRoleName();
@@ -113,12 +111,18 @@ public class AuthService {
         String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
         String resourceNameSpace = resourceNS.build();
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
+        Set<String> roleNames = new HashSet<>();
         for (RoleAssociation roleAssociation : roleAssociations) {
-            Set<String> allowedActionNames = new HashSet<>(Arrays.asList(roleAssociation.getAllowActionNames().split(Cfg.ALLOW_ACTION_NAME_DELIMITER)));
-            if (allowedActionNames.contains(actionName)) return;
+            roleNames.addAll(Arrays.asList(roleAssociation.getRoleNames().split(",")));
         }
+        List<RoleDefinition> roleDefinitions = mongoTemplate.find(new Query(Criteria.where(KRoleDefinition.id).in(roleNames)), RoleDefinition.class);
+        Set<String> allowedActionNames = new HashSet<>();
+        for (RoleDefinition roleDefinition : roleDefinitions) {
+            allowedActionNames.addAll(Arrays.asList(roleDefinition.getAllowActionNames().split(",")));
+        }
+        if (allowedActionNames.contains(actionName)) return;
         throw new NeedPermissionException(accountNameSpace, actionName, resourceNameSpace);
     }
 }

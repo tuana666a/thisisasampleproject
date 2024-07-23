@@ -57,11 +57,9 @@ public class AuthController {
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, RoleAssociation.class);
         bodies.getData().forEach(body -> {
             RoleAssociation roleAssociation = new RoleAssociation();
-            roleAssociation.setAccountNameSpace(body.getAccountNameSpace());
-            roleAssociation.setRoleName(body.getRoleName());
-            roleAssociation.setResourceNameSpace(body.getResourceNameSpace());
-            roleAssociation.setAllowActionNames(body.getAllowActionNames());
-            roleAssociation.setAllowPageCodes(body.getAllowPageCodes());
+            roleAssociation.setPrincipal(body.getPrincipal());
+            roleAssociation.setRoleNames(body.getRoleNames());
+            roleAssociation.setResource(body.getResource());
             roleAssociation.setResourceType(body.getResourceType());
             bulkOps.insert(roleAssociation);
         });

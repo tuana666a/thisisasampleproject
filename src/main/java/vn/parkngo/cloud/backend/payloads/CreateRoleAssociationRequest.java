@@ -10,11 +10,22 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreateRoleAssociationRequest {
+    @Deprecated
+    // use principal instead
     private String accountNameSpace;
+    private String principal;
     private String accountId;
+    @Deprecated
+    // use roleNames instead
     private String roleName;
+    private String roleNames;
     private String resourceType;
+    @Deprecated
     private String allowActionNames;
+    @Deprecated
     private String allowPageCodes;
+    @Deprecated
+    // use resource instead
     private String resourceNameSpace;
+    private String resource;
 }
