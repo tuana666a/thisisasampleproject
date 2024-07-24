@@ -31,6 +31,7 @@ import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
+import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -71,7 +72,7 @@ public class HeadquarterController {
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
                 Headquarter headquarter = new Headquarter();
-                headquarter.updateRns();
+                headquarter.setRns(ResourceNamespaceUtils.generateHeadquarterNS(headquarter.getId()));
                 headquarter.setName(body.getName());
                 headquarter.setAddress(body.getAddress());
 

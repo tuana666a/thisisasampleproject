@@ -22,6 +22,7 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
+import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -63,7 +64,7 @@ public class HeadquarterParkingStationAccountController {
                     throw new ExistedException(NS.builder().headquarterUsers().phoneNumbers(phoneNumber));
                 }
                 HeadquarterUserAccount account = new HeadquarterUserAccount();
-                account.updateRns();
+                account.setRns(ResourceNamespaceUtils.generateHeadquarterUserAccountNS(account.getId()));
                 account.setUsername(body.getUsername());
                 account.setPhoneNumber(body.getPhoneNumber());
                 account.setPassword(PasswordUtils.hash(body.getPassword()));

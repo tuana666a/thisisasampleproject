@@ -31,6 +31,7 @@ import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.ParkingStationService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.GeoJsonUtils;
+import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
 import javax.validation.Valid;
 import java.util.LinkedList;
@@ -83,7 +84,7 @@ public class ParkingStationController {
         List<ParkingStation> records = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             ParkingStation parkingStation = new ParkingStation();
-            parkingStation.updateRns();
+            parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
             parkingStation.updateTspDownStreamOpLogUserVehicleCollectionName();
             parkingStation.setCode(UUID.randomUUID().toString());
 

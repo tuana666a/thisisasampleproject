@@ -8,7 +8,6 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
 import vn.parkngo.cloud.code_generator.GenerateFieldName;
 import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
@@ -92,11 +91,6 @@ public class ParkingStation {
 
     public ParkingStation() {
         this.id = genId();
-    }
-
-    public String updateRns() {
-        this.rns = NS.builder().parkingStations(id).build();
-        return this.rns;
     }
 
     public String updateTspDownStreamOpLogUserVehicleCollectionName() {

@@ -32,6 +32,7 @@ import vn.parkngo.cloud.backend.services.HeadquarterService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
+import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
@@ -81,7 +82,7 @@ public class HeadquarterAccountController {
             throw new UsernameTakenException(username);
         }
         HeadquarterUserAccount account = new HeadquarterUserAccount();
-        account.updateRns();
+        account.setRns(ResourceNamespaceUtils.generateHeadquarterUserAccountNS(account.getId()));
         account.setUsername(username);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setHeadquarterId(headquarterId);
@@ -267,7 +268,7 @@ public class HeadquarterAccountController {
         }
 
         HeadquarterUserAccount account = new HeadquarterUserAccount();
-        account.updateRns();
+        account.setRns(ResourceNamespaceUtils.generateHeadquarterUserAccountNS(account.getId()));
         account.setUsername(username);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setHeadquarterId(headquarterId);
@@ -304,7 +305,7 @@ public class HeadquarterAccountController {
                 }
 
                 HeadquarterUserAccount account = new HeadquarterUserAccount();
-                account.updateRns();
+                account.setRns(ResourceNamespaceUtils.generateHeadquarterUserAccountNS(account.getId()));
                 account.setUsername(username);
                 account.setPassword(PasswordUtils.hash(body.getPassword()));
                 account.setHeadquarterId(headquarterId);

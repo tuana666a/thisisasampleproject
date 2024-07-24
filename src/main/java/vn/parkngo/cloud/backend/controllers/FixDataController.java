@@ -15,6 +15,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
+import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
 import static java.util.Objects.isNull;
 
@@ -94,7 +95,7 @@ public class FixDataController {
         mongoTemplate.query(ParkingStation.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateParkingStation.builder().rns(x.updateRns()).build(),
+                    UpdateParkingStation.builder().rns(ResourceNamespaceUtils.generateParkingStationNS(x.getId())).build(),
                     ParkingStation.class);
         });
         return ResponseEntity.ok(BaseResponse.success());
@@ -105,7 +106,7 @@ public class FixDataController {
         mongoTemplate.query(Headquarter.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateHeadquarter.builder().rns(x.updateRns()).build(),
+                    UpdateHeadquarter.builder().rns(ResourceNamespaceUtils.generateHeadquarterNS(x.getId())).build(),
                     Headquarter.class);
         });
         return ResponseEntity.ok(BaseResponse.success());
@@ -116,7 +117,7 @@ public class FixDataController {
         mongoTemplate.query(HeadquarterUserAccount.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateHeadquarterUserAccount.builder().rns(x.updateRns()).build(),
+                    UpdateHeadquarterUserAccount.builder().rns(ResourceNamespaceUtils.generateHeadquarterUserAccountNS(x.getId())).build(),
                     HeadquarterUserAccount.class);
         });
         return ResponseEntity.ok(BaseResponse.success());
@@ -127,7 +128,7 @@ public class FixDataController {
         mongoTemplate.query(EndUserAccount.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateEndUserAccount.builder().rns(x.updateRns()).build(),
+                    UpdateEndUserAccount.builder().rns(ResourceNamespaceUtils.generateEndUserAccountNS(x.getId())).build(),
                     EndUserAccount.class);
         });
         return ResponseEntity.ok(BaseResponse.success());
@@ -138,7 +139,7 @@ public class FixDataController {
         mongoTemplate.query(SoftwareAccount.class).stream().forEach(x -> {
             String id = x.getId();
             UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(CommonKey._id).is(id)),
-                    UpdateSoftwareAccount.builder().rns(x.updateRns()).build(),
+                    UpdateSoftwareAccount.builder().rns(ResourceNamespaceUtils.generateSoftwareAccountNS(x.getId())).build(),
                     SoftwareAccount.class);
         });
         return ResponseEntity.ok(BaseResponse.success());
