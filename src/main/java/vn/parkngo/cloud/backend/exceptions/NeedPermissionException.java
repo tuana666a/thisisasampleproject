@@ -5,19 +5,19 @@ import vn.parkngo.cloud.backend.payloads.Permission;
 
 @Getter
 public class NeedPermissionException extends SafeException {
-    private String accountNameSpace;
+    private String principal;
     private String actionName;
-    private String resourceNameSpace;
+    private String resource;
 
     public NeedPermissionException(String message) {
         super("Need permission: " + message);
     }
 
-    public NeedPermissionException(String accountNameSpace, String actionName, String resourceNameSpace) {
+    public NeedPermissionException(String principal, String actionName, String resource) {
         super("Need permission: " + actionName);
-        this.accountNameSpace = accountNameSpace;
+        this.principal = principal;
         this.actionName = actionName;
-        this.resourceNameSpace = resourceNameSpace;
-        this.data = new Permission(accountNameSpace, actionName, resourceNameSpace);
+        this.resource = resource;
+        this.data = new Permission(principal, actionName, resource);
     }
 }

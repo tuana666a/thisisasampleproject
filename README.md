@@ -133,16 +133,6 @@ use parkngocloud
 db.mapTspUserVehicle_EndUserAccount.find().forEach(x => db.mapTspUserVehicleEndUserAccount.insertOne(x));
 ```
 
-## migrate: move allow page codes to headquarter user preference
-
-```js
-use parkngocloud
-
-db.permission.find({resourceType: "webpage"})
-db.permission.find({resourceType: "webpage"}).forEach(x => db.headquarterUserPreference.update({headquarterUserAccountId: ObjectId(x.accountId)}, {$set: {allowPageCodes: x.resource}}, {upsert: true}))
-db.permission.deleteMany({resourceType: "webpage"})
-```
-
 ## migrate: rework id
 
 create `.env` file.
@@ -153,7 +143,7 @@ MONGODB_DATABASE_NAME=parkngocloud
 MONGODB_DATABASE_NAME_NEW=parkngocloudv2
 ```
 
-migrate files (no changes to files)
+1. Migrate files from database to database (no changes to files)
 
 ```bash
 mongodump -d "$MONGODB_DATABASE_NAME" -c "fs.chunks" --authenticationDatabase=admin "$MONGODB_CONNECTION_STRING"
@@ -163,9 +153,8 @@ mongorestore -d "$MONGODB_DATABASE_NAME_NEW" -c "fs.chunks" --authenticationData
 mongorestore -d "$MONGODB_DATABASE_NAME_NEW" -c "fs.files" --authenticationDatabase=admin "$MONGODB_CONNECTION_STRING" "dump/$MONGODB_DATABASE_NAME/fs.files.bson"
 ```
 
-migrate data model
+2. Start migrating bussiness data
 
 ```bash
 node rework_id.js
 ```
-

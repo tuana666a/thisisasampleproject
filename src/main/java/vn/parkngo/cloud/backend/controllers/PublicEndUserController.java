@@ -26,6 +26,7 @@ import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.SmsService;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
+import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 import vn.parkngo.cloud.backend.validations.NotInBlackListUsername;
 
 import javax.validation.Valid;
@@ -54,6 +55,7 @@ public class PublicEndUserController {
     private Cfg cfg;
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SmsService smsService;
+    private @Autowired AuthService authService;
 
     @PostMapping("/public/end-users/login")
     public ResponseEntity<BaseResponse<EndUserLoginResponse>> login(
@@ -135,7 +137,7 @@ public class PublicEndUserController {
                 Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)
         ), EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().endUsers().phoneNumbers(phoneNumber));
-        String otp = AuthService.generateOTP(4);
+        String otp = authService.generateOTP(4);
         EndUserLoginRequest loginRequest = new EndUserLoginRequest();
         loginRequest.setEndUserAccountId(account.getId());
         loginRequest.setPhoneNumber(account.getPhoneNumber());
@@ -224,7 +226,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
-        account.updateRns();
+        account.setRns(ResourceNamespaceUtils.generateEndUserAccountNS(account.getId()));
         account.setUsername(username);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setCreatedAt(System.currentTimeMillis());
@@ -243,7 +245,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
-        account.updateRns();
+        account.setRns(ResourceNamespaceUtils.generateEndUserAccountNS(account.getId()));
         account.setPhoneNumber(phoneNumber);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setCreatedAt(System.currentTimeMillis());
@@ -264,7 +266,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
-        account.updateRns();
+        account.setRns(ResourceNamespaceUtils.generateEndUserAccountNS(account.getId()));
         account.setEmail(email);
         account.setPassword(PasswordUtils.hash(body.getPassword()));
         account.setCreatedAt(System.currentTimeMillis());
@@ -287,7 +289,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
-        account.updateRns();
+        account.setRns(ResourceNamespaceUtils.generateEndUserAccountNS(account.getId()));
         account.setPhoneNumber(phoneNumber);
         account.setName(body.getName());
         account.setAddress(body.getAddress());
@@ -313,7 +315,7 @@ public class PublicEndUserController {
         }
 
         EndUserAccount account = new EndUserAccount();
-        account.updateRns();
+        account.setRns(ResourceNamespaceUtils.generateEndUserAccountNS(account.getId()));
         account.setPhoneNumber(phoneNumber);
         account.setName(body.getName());
         account.setAddress(body.getAddress());
@@ -338,7 +340,7 @@ public class PublicEndUserController {
     public ResponseEntity<BaseResponse<String>> forgotPasswordAndResetByPhoneNumber(@NotEmpty @PathVariable("phoneNumber") String phoneNumber) throws SafeException {
         EndUserAccount account = mongoTemplate.findOne(new Query(Criteria.where(KEndUserAccount.phoneNumber).is(phoneNumber)), EndUserAccount.class);
         if (isNull(account)) throw new NotFoundException(NS.builder().endUsers().phoneNumbers(phoneNumber));
-        String otp = AuthService.generateOTP(4);
+        String otp = authService.generateOTP(4);
         EndUserResetPasswordRequest resetPasswordRequest = new EndUserResetPasswordRequest();
         resetPasswordRequest.setPhoneNumber(phoneNumber);
         resetPasswordRequest.setEndUserAccountId(account.getId());

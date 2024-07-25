@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 public class Cfg {
     public static final LocalDateTime STARTUP_AT = LocalDateTime.now();
     public static final int MAX_LEVEL = 100;
-    public static final String ALLOW_ACTION_NAME_DELIMITER = ",";
     @Value("${server.address}")
     public String SERVER_ADDRESS;
     @Value("${server.port}")
@@ -28,8 +27,6 @@ public class Cfg {
     public String JWT_SECRET;
     @Value("${app.jwt.duration}")
     public int JWT_DURATION_MS;
-    @Value("${app.init.system_root_system_account_password}")
-    public String INIT_ROOT_SYSTEM_ACCOUNT_PASSWORD;
     @Value("${spring.profiles.active}")
     public String ACTIVE_PROFILE;
 }

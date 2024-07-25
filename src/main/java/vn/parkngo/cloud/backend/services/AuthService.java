@@ -13,9 +13,7 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.ForbiddenException;
 import vn.parkngo.cloud.backend.exceptions.NeedPermissionException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
-import vn.parkngo.cloud.backend.models.KRoleAssociation;
-import vn.parkngo.cloud.backend.models.Principal;
-import vn.parkngo.cloud.backend.models.RoleAssociation;
+import vn.parkngo.cloud.backend.models.*;
 
 import java.util.*;
 
@@ -26,6 +24,7 @@ import static java.util.Objects.isNull;
 public class AuthService {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SettingService settingService;
+    private @Autowired IOtpGenerator otpGenerator;
 
     public static Principal getCurrentPrincipal() throws ForbiddenException {
         return (Principal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -37,16 +36,8 @@ public class AuthService {
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 
-    public static String generateOTP(int length) {
-        String numbers = "0123456789";
-        Random random = new Random();
-        StringBuilder otp = new StringBuilder();
-        for (int i = 0; i < length; i++) {
-            char num = numbers.charAt(random.nextInt(numbers.length()));
-            num = '1';
-            otp.append(num);
-        }
-        return new String(otp);
+    public String generateOTP(int length) {
+        return otpGenerator.gen(length);
     }
 
     @Deprecated
@@ -88,7 +79,7 @@ public class AuthService {
         String resourceNameSpace = resourceNS.build();
         Set<String> roleSet = new HashSet<>(roleNames);
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
         for (RoleAssociation roleAssociation : roleAssociations) {
             if (roleSet.contains(roleAssociation.getRoleName())) {
@@ -104,7 +95,7 @@ public class AuthService {
         String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
         String resourceNameSpace = resourceNS.build();
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
         for (RoleAssociation roleAssociation : roleAssociations) {
             String roleName = roleAssociation.getRoleName();
@@ -120,12 +111,18 @@ public class AuthService {
         String accountNameSpace = getCurrentPrincipal().getAccountNameSpace();
         String resourceNameSpace = resourceNS.build();
         List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(
-                Criteria.where(KRoleAssociation.accountNameSpace).is(accountNameSpace).and(KRoleAssociation.resourceNameSpace).is(resourceNameSpace)
+                Criteria.where(KRoleAssociation.principal).is(accountNameSpace).and(KRoleAssociation.resource).is(resourceNameSpace)
         ), RoleAssociation.class);
+        Set<String> roleNames = new HashSet<>();
         for (RoleAssociation roleAssociation : roleAssociations) {
-            Set<String> allowedActionNames = new HashSet<>(Arrays.asList(roleAssociation.getAllowActionNames().split(Cfg.ALLOW_ACTION_NAME_DELIMITER)));
-            if (allowedActionNames.contains(actionName)) return;
+            roleNames.addAll(Arrays.asList(roleAssociation.getRoleNames().split(",")));
         }
+        List<RoleDefinition> roleDefinitions = mongoTemplate.find(new Query(Criteria.where(KRoleDefinition.id).in(roleNames)), RoleDefinition.class);
+        Set<String> allowedActionNames = new HashSet<>();
+        for (RoleDefinition roleDefinition : roleDefinitions) {
+            allowedActionNames.addAll(Arrays.asList(roleDefinition.getAllowActionNames().split(",")));
+        }
+        if (allowedActionNames.contains(actionName)) return;
         throw new NeedPermissionException(accountNameSpace, actionName, resourceNameSpace);
     }
 }

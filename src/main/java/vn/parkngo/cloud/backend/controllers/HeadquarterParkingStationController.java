@@ -37,6 +37,7 @@ import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.*;
 import vn.parkngo.cloud.backend.utils.GeoJsonUtils;
+import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -78,8 +79,8 @@ public class HeadquarterParkingStationController {
         List<ParkingStation> toBeInserted = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             ParkingStation parkingStation = new ParkingStation();
-            parkingStation.updateRns();
-            parkingStation.updateTspDownStreamOpLogUserVehicleCollectionName();
+            parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
+            parkingStation.setTspDownStreamOpLogUserVehicleCollectionName(ResourceNamespaceUtils.generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(parkingStation.getId()));
             parkingStation.setCode(UUID.randomUUID().toString());
 
             parkingStation.setName(body.getName());
@@ -127,8 +128,8 @@ public class HeadquarterParkingStationController {
     ) throws SafeException {
         authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
         ParkingStation parkingStation = new ParkingStation();
-        parkingStation.updateRns();
-        parkingStation.updateTspDownStreamOpLogUserVehicleCollectionName();
+        parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
+        parkingStation.setTspDownStreamOpLogUserVehicleCollectionName(ResourceNamespaceUtils.generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(parkingStation.getId()));
         parkingStation.setCode(UUID.randomUUID().toString());
 
         parkingStation.setName(body.getName());

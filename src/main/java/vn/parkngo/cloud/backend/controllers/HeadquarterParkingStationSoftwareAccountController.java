@@ -22,6 +22,7 @@ import vn.parkngo.cloud.backend.payloads.ManyRequest;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
+import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -137,7 +138,7 @@ public class HeadquarterParkingStationSoftwareAccountController {
         if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         List<SoftwareAccount> softwareAccounts = bodies.getData().stream().map(body -> {
             SoftwareAccount account = new SoftwareAccount();
-            account.updateRns();
+            account.setRns(ResourceNamespaceUtils.generateSoftwareAccountNS(account.getId()));
             account.setUsername(body.getUsername());
             account.setPassword(PasswordUtils.hash(body.getPassword()));
             account.setParkingStationId(parkingStation.getId());
