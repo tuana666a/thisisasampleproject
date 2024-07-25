@@ -93,11 +93,6 @@ public class ParkingStation {
         this.id = genId();
     }
 
-    public String updateTspDownStreamOpLogUserVehicleCollectionName() {
-        this.tspDownStreamOpLogUserVehicleCollectionName = "tspDownStreamOpLogUserVehicle_" + this.id.split("-")[1];
-        return this.tspDownStreamOpLogUserVehicleCollectionName;
-    }
-
     public static String genId() {
         return "station-" + new ObjectId();
     }

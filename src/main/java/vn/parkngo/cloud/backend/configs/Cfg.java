@@ -27,8 +27,6 @@ public class Cfg {
     public String JWT_SECRET;
     @Value("${app.jwt.duration}")
     public int JWT_DURATION_MS;
-    @Value("${app.init.system_root_system_account_password}")
-    public String INIT_ROOT_SYSTEM_ACCOUNT_PASSWORD;
     @Value("${spring.profiles.active}")
     public String ACTIVE_PROFILE;
 }

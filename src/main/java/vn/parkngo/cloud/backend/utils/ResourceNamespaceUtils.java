@@ -22,4 +22,8 @@ public class ResourceNamespaceUtils {
     public static String generateSoftwareAccountNS(String accountId) {
         return NS.builder().softwareAccounts(accountId).build();
     }
+
+    public static String generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(String parkingStationId) {
+        return "tspDownStreamOpLogUserVehicle_" + parkingStationId.split("-")[1];
+    }
 }

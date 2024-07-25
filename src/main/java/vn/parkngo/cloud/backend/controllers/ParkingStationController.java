@@ -85,7 +85,7 @@ public class ParkingStationController {
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             ParkingStation parkingStation = new ParkingStation();
             parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
-            parkingStation.updateTspDownStreamOpLogUserVehicleCollectionName();
+            parkingStation.setTspDownStreamOpLogUserVehicleCollectionName(ResourceNamespaceUtils.generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(parkingStation.getId()));
             parkingStation.setCode(UUID.randomUUID().toString());
 
             parkingStation.setName(body.getName());

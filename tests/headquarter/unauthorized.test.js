@@ -32,9 +32,9 @@ describe("unauthorized crud headquarters", () => {
         success: false,
         message: "Need permission: List",
         error: {
-          accountNameSpace,
+          principal: accountNameSpace,
           actionName: "List",
-          resourceNameSpace: "headquarters"
+          resource: "headquarters"
         }
       });
     } catch (err) {
@@ -88,9 +88,9 @@ describe("unauthorized crud headquarters", () => {
         success: false,
         message: "Need permission: Post",
         error: {
-          accountNameSpace,
+          principal: accountNameSpace,
           actionName: "Post",
-          resourceNameSpace: "headquarters"
+          resource: "headquarters"
         }
       });
     } catch (err) {
