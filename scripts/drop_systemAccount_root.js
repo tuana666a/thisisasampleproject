@@ -9,8 +9,10 @@ async function main() {
   const accounts = await db.collection("systemAccount").find({ username: "root" }).toArray();
   for (const account of accounts) {
     const rns = account.rns || "system-users/" + account._id;
-    await db.collection("roleAssociation").deleteMany({ $or: [{ principal: rns }, { accountNamespace: rns }] });
-    await db.collection("systemAccount").deleteOne({ _id: account._id });
+    let deleteRoleAssocResult = await db.collection("roleAssociation").deleteMany({ $or: [{ principal: rns }, { accountNamespace: rns }] });
+    console.log(rns, deleteRoleAssocResult);
+    let deleteAccountResult = await db.collection("systemAccount").deleteOne({ _id: account._id });
+    console.log(rns, deleteAccountResult);
   }
   process.exit(0);
 }
