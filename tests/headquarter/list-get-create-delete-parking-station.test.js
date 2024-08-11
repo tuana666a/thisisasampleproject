@@ -1,27 +1,13 @@
 const { axios, secret } = require("../setup");
-const { systemAccounts } = secret;
+const { headquarterUserAccounts } = secret;
 
-describe("init accounts", () => {
-  test("system root account", async () => {
+describe("list get create delete parking station", () => {
+  test("list parking stations", async () => {
     try {
-      const account = systemAccounts[0];
+      const account = headquarterUserAccounts[0];
       let res = {};
       let response = {};
-
-      res = await axios.get("/api/public/init-root-system-account", {
-        headers: {
-          "Content-Type": "application/json"
-        }
-      });
-      response = res.data;
-      expect(response).toEqual({
-        code: 0,
-        message: "OK",
-        timestamp: expect.any(Number),
-        success: true,
-      });
-
-      res = await axios.post("/api/public/system/login", JSON.stringify({
+      res = await axios.post("/api/public/headquarters/login", JSON.stringify({
         username: account.username,
         password: account.password,
       }), {
@@ -40,7 +26,7 @@ describe("init accounts", () => {
       const jwt = response.data.token;
       expect(jwt).toBeTruthy();
 
-      res = await axios.get("/api/parking-stations", {
+      res = await axios.get("/api/headquarter-accounts/current/headquarters", {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `JWT ${jwt}`
@@ -54,8 +40,13 @@ describe("init accounts", () => {
         success: true,
         data: expect.any(Array)
       });
+      for (const hq of response.data) {
+        const id = hq.id;
+        expect(hq.rns).toBe(`headquarters/${id}`);
+      }
+      const headquarters = response.data;
 
-      res = await axios.get("/api/headquarters", {
+      res = await axios.get(`/api/headquarters/${headquarters[0].id}/parking-stations`, {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `JWT ${jwt}`
@@ -69,8 +60,13 @@ describe("init accounts", () => {
         success: true,
         data: expect.any(Array)
       });
+      for (const ps of response.data) {
+        const id = ps.id;
+        expect(ps.rns).toBe(`parking-stations/${id}`);
+      }
+      const parkingStations = response.data;
 
-      res = await axios.get("/api/end-users", {
+      res = await axios.get(`/api/headquarters/${headquarters[0].id}/parking-stations?q=id@=${parkingStations[0].id}`, {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `JWT ${jwt}`
@@ -84,21 +80,7 @@ describe("init accounts", () => {
         success: true,
         data: expect.any(Array)
       });
-
-      res = await axios.get("/api/headquarter-accounts", {
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `JWT ${jwt}`
-        }
-      });
-      response = res.data;
-      expect(response).toEqual({
-        code: 0,
-        message: "OK",
-        timestamp: expect.any(Number),
-        success: true,
-        data: expect.any(Array)
-      });
+      expect(response.data[0]).toMatchObject(parkingStations[0]);
     } catch (err) {
       console.error(err);
       throw err;

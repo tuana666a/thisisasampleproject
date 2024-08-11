@@ -81,6 +81,7 @@ public class HeadquarterParkingStationController {
             ParkingStation parkingStation = new ParkingStation();
             parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
             parkingStation.setTspDownStreamOpLogUserVehicleCollectionName(ResourceNamespaceUtils.generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(parkingStation.getId()));
+            parkingStation.setTspUpstreamSystemLogCollectionName(ResourceNamespaceUtils.generateParkingStationTspUpstreamSystemLogCollectionName(parkingStation.getId()));
             parkingStation.setCode(UUID.randomUUID().toString());
 
             parkingStation.setName(body.getName());
@@ -130,6 +131,7 @@ public class HeadquarterParkingStationController {
         ParkingStation parkingStation = new ParkingStation();
         parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
         parkingStation.setTspDownStreamOpLogUserVehicleCollectionName(ResourceNamespaceUtils.generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(parkingStation.getId()));
+        parkingStation.setTspUpstreamSystemLogCollectionName(ResourceNamespaceUtils.generateParkingStationTspUpstreamSystemLogCollectionName(parkingStation.getId()));
         parkingStation.setCode(UUID.randomUUID().toString());
 
         parkingStation.setName(body.getName());
@@ -356,6 +358,21 @@ public class HeadquarterParkingStationController {
         ), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
 
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
+    }
+
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-fee-message")
+    public ResponseEntity<BaseResponse<Long>> updateParkingFeeMessage(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @Valid @RequestBody StringValueRequest body
+    ) throws SafeException {
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
+        Update update = UpdateParkingStation.builder().parkingFeeMessage(body.getValue()).build();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), update, ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 

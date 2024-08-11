@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ path: `.env.${process.env.PROFILE || process.env.profile || process.env.workspace}` });
 
 const mongodb = require("mongodb");
 
@@ -29,7 +29,7 @@ async function main() {
     { _id: "assoc-" + new mongodb.ObjectId(), principal: account.rns, roleNames: "ROOT", resource: "role-associations" },
   ]
   await db.collection("roleAssociation").insertMany(roleAssociations);
-  console.log("insert role associations: " + roleAssociations)
+  console.log("insert role associations: " + JSON.stringify(roleAssociations));
   process.exit(0);
 }
 

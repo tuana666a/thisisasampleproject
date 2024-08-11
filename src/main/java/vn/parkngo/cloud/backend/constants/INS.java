@@ -75,4 +75,6 @@ public interface INS {
     void parkingSession();
 
     void vipQr();
+
+    void systemLog();
 }

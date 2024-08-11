@@ -86,6 +86,7 @@ public class ParkingStationController {
             ParkingStation parkingStation = new ParkingStation();
             parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
             parkingStation.setTspDownStreamOpLogUserVehicleCollectionName(ResourceNamespaceUtils.generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(parkingStation.getId()));
+            parkingStation.setTspUpstreamSystemLogCollectionName(ResourceNamespaceUtils.generateParkingStationTspUpstreamSystemLogCollectionName(parkingStation.getId()));
             parkingStation.setCode(UUID.randomUUID().toString());
 
             parkingStation.setName(body.getName());
@@ -177,7 +178,8 @@ public class ParkingStationController {
                 .currentNumBikesIfNotNull(body.getCurrentNumBikes())
                 .build();
 
-        mongoTemplate.upsert(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -195,7 +197,8 @@ public class ParkingStationController {
                 .currentNumComputersIfNotNull(body.getCurrentNumComputers())
                 .build();
 
-        mongoTemplate.upsert(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -213,7 +216,8 @@ public class ParkingStationController {
                 .currentNumComputersIfNotNull(body.getCurrent_num_computers())
                 .build();
 
-        mongoTemplate.upsert(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -251,7 +255,8 @@ public class ParkingStationController {
                 .currentNumBikesIfNotNull(body.getCurrent_num_bikes())
                 .build();
 
-        mongoTemplate.upsert(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(body.getCurrent_num_vehicles()));
     }
 
@@ -288,7 +293,8 @@ public class ParkingStationController {
                 .currentNumActivatedDailyParkingCardsIfNotNull(body.getCurrent_num_activated_daily_parking_cards())
                 .currentNumActivatedMonthlyParkingCardsIfNotNull(body.getCurrent_num_activated_monthly_parking_cards())
                 .build();
-        mongoTemplate.upsert(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success());
     }
 
@@ -320,15 +326,23 @@ public class ParkingStationController {
             @Valid @RequestBody HeadquarterIdRequest body
     ) throws SafeException {
         authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
-
         String headquarterId = body.getHeadquarterId();
-
-        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)),
-                UpdateParkingStation.builder().headquarterId(headquarterId).build(),
-                ParkingStation.class);
+        Update update = UpdateParkingStation.builder().headquarterId(headquarterId).build();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
         if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
-
         return ResponseEntity.ok(BaseResponse.success(headquarterId));
+    }
+
+    @PutMapping("/parking-stations/{parkingStationId}/parking-fee-message")
+    public ResponseEntity<BaseResponse<?>> updateParkingFeeMessage(
+            @PathVariable("parkingStationId") String parkingStationId,
+            @Valid @RequestBody StringValueRequest body
+    ) throws SafeException {
+        authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
+        Update update = UpdateParkingStation.builder().parkingFeeMessage(body.getValue()).build();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
+        return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
     @PutMapping("/parking-stations/{parkingStationId}/daily-parking-fee")

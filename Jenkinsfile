@@ -87,9 +87,9 @@ pipeline {
                 dir("tests") {
                     script {
                         sh "npm install --omit=dev"
-                        withCredentials([file(credentialsId: 'dev_secret_js', variable: 'secret_js')]) {
-                            sh "cp $secret_js ./secret.js"
-                            sh "npx jest --no-colors endUser/ headquarter/ headquarterUser/ parkingStation/ roleAssociation/ softwareAccount/ system/ utils"
+                        withCredentials([file(credentialsId: 'secret_dev_js', variable: 'secret_js')]) {
+                            sh "cp $secret_js ./secret.dev.js"
+                            sh "PROFILE=dev npx jest ."
                         }
                     }
                 }
@@ -113,7 +113,8 @@ pipeline {
         always {
             script {
                 def body = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"${currentBuild.result} ${env.BUILD_URL}\\nimage: $IMAGE_NAME\\ntag: $BUILD_TAG_SECONDLY\"}"
-                sh "curl -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${body}'"
+                // https://stackoverflow.com/questions/42873285/curl-retry-mechanism
+                sh "curl --connect-timeout 30 --max-time 30 --retry 10 --retry-delay 6 -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${body}'"
             }
         }
     }
