@@ -113,7 +113,8 @@ pipeline {
         always {
             script {
                 def body = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"${currentBuild.result} ${env.BUILD_URL}\\nimage: $IMAGE_NAME\\ntag: $BUILD_TAG_SECONDLY\"}"
-                sh "curl -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${body}'"
+                // https://stackoverflow.com/questions/42873285/curl-retry-mechanism
+                sh "curl --connect-timeout 30 --max-time 30 --retry 10 --retry-delay 6 -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${body}'"
             }
         }
     }
