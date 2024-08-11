@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ path: `.env.${process.env.PROFILE || process.env.profile || process.env.workspace}` });
 
 const assert = require("assert")
 
