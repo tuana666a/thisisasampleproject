@@ -86,6 +86,7 @@ public class ParkingStationController {
             ParkingStation parkingStation = new ParkingStation();
             parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
             parkingStation.setTspDownStreamOpLogUserVehicleCollectionName(ResourceNamespaceUtils.generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(parkingStation.getId()));
+            parkingStation.setTspUpstreamSystemLogCollectionName(ResourceNamespaceUtils.generateParkingStationTspUpstreamSystemLogCollectionName(parkingStation.getId()));
             parkingStation.setCode(UUID.randomUUID().toString());
 
             parkingStation.setName(body.getName());

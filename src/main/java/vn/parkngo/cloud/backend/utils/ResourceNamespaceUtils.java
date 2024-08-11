@@ -26,4 +26,8 @@ public class ResourceNamespaceUtils {
     public static String generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(String parkingStationId) {
         return "tspDownStreamOpLogUserVehicle_" + parkingStationId.split("-")[1];
     }
+
+    public static String generateParkingStationTspUpstreamSystemLogCollectionName(String parkingStationId) {
+        return "tspUpstreamSystemLog_" + parkingStationId.split("-")[1];
+    }
 }
