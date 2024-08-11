@@ -87,9 +87,9 @@ pipeline {
                 dir("tests") {
                     script {
                         sh "npm install --omit=dev"
-                        withCredentials([file(credentialsId: 'dev_secret_js', variable: 'secret_js')]) {
-                            sh "cp $secret_js ./secret.js"
-                            sh "npx jest ."
+                        withCredentials([file(credentialsId: 'secret_dev_js', variable: 'secret_js')]) {
+                            sh "cp $secret_js ./secret.dev.js"
+                            sh "PROFILE=dev npx jest ."
                         }
                     }
                 }

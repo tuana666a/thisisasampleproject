@@ -62,6 +62,7 @@ public class ParkingStation {
     private String headquarterId;
     private String softwareAccountId;
     private String parkingFeeUnit;
+    private String parkingFeeMessage;
     private Double dailyParkingFee = 0.0;
     private Double dailyPetrolMotorbikeParkingFee = 0.0;
     private Double dailyElectricMotorbikeParkingFee = 0.0;

@@ -160,7 +160,7 @@ dist
 .pnp.*
 
 ### @tuana9a ###
-*.env
+.env.*
 *tmp*
 *secret*
 .idea/
