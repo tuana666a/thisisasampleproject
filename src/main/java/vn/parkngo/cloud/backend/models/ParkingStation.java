@@ -90,6 +90,7 @@ public class ParkingStation {
     private Long currentNumCameras = 0L;
     private Long currentNumComputers = 0L;
     private String rns;
+    private Long lastPingAt;
 
     public ParkingStation() {
         this.id = genId();

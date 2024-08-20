@@ -459,4 +459,17 @@ public class ParkingStationController {
                 .buildCriteria()), ParkingStation.class);
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
+
+    @PostMapping("/parking-stations/{parkingStationId}/ping")
+    public ResponseEntity<BaseResponse<Long>> ping(
+            @PathVariable("parkingStationId") String parkingStationId
+    ) throws SafeException {
+        authService.hasActionName("Put", NS.builder().parkingStations(parkingStationId));
+        long lastPingAt = System.currentTimeMillis();
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)),
+                UpdateParkingStation.builder().lastPingAt(lastPingAt).build(),
+                ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
+        return ResponseEntity.ok(BaseResponse.success(lastPingAt));
+    }
 }
