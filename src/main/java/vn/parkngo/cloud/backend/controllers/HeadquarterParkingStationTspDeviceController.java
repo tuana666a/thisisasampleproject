@@ -2,8 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,24 +50,21 @@ public class HeadquarterParkingStationTspDeviceController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
         ParkingStation parkingStation = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
         ), ParkingStation.class);
         if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
+
 
         List<TspParkingStationDevice> devices = new QueryExecutor<>(mongoTemplate, TspParkingStationDevice.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KTspParkingStationDevice.parking_station_id)
-                .addCriteriaPart(KTspParkingStationDevice.parking_station_id, Operator.EQ, parkingStationId)
+                .addQuery(KTspParkingStationDevice.parking_station_id, SupportedOperator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(devices));
     }

@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.DeleteResult;
-import com.tuana9a.spring.data.mongodb.Opts;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.BulkOperations;
@@ -36,14 +35,10 @@ public class AuthController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("List", NS.builder().roleAssociations());
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
         List<RoleAssociation> roleAssociations = new QueryExecutor<>(mongoTemplate, RoleAssociation.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)

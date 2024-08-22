@@ -1,5 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import com.mongodb.client.gridfs.model.GridFSFile;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,9 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import com.mongodb.client.gridfs.model.GridFSFile;
-
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
@@ -28,9 +26,9 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingStationSystemLogRequest;
 import vn.parkngo.cloud.backend.services.AuthService;
 
-import static java.util.Objects.isNull;
-
 import java.io.IOException;
+
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping("/api")
@@ -84,7 +82,7 @@ public class ParkingStationSystemLogController {
         systemLog.setTimestamp(timestamp);
         systemLog.setFileId(fileId);
         systemLog.setCreatedAt(System.currentTimeMillis());
-        
+
         mongoTemplate.save(systemLog, parkingStation.getTspUpstreamSystemLogCollectionName());
         return ResponseEntity.ok(BaseResponse.success(systemLog));
     }
@@ -110,10 +108,10 @@ public class ParkingStationSystemLogController {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
         if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
-        
+
         TspUpstreamSystemLog systemLog = mongoTemplate.findById(systemLogId, TspUpstreamSystemLog.class, parkingStation.getTspUpstreamSystemLogCollectionName());
         if (isNull(systemLog)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).systemLogs(systemLogId));
-        
+
         ObjectId fileId = systemLog.getFileId();
         if (fileId == null) throw new FileIdIsNullException();
 

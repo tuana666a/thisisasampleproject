@@ -4,7 +4,6 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -93,13 +92,10 @@ public class PublicHeadquarterController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
-    ) {
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
+            @RequestParam(value = "size", required = false, defaultValue = "10") Integer size
+    ) throws SafeException {
+
         List<Headquarter> headquarters = new QueryExecutor<>(mongoTemplate, Headquarter.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)

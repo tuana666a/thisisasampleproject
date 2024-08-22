@@ -4,8 +4,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
-import vn.parkngo.cloud.code_generator.GenerateFieldName;
-import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code.generator.GenerateFieldName;
+import vn.parkngo.cloud.code.generator.GenerateUpdateTemplate;
 
 @Getter
 @Setter

@@ -1,8 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -120,20 +119,16 @@ public class HeadquarterNotificationController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
 
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
 
         List<Notification> notifications = new QueryExecutor<>(mongoTemplate, Notification.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KNotification.headquarterId)
-                .addCriteriaPart(KNotification.headquarterId, Operator.EQ, headquarterId)
+                .addQuery(KNotification.headquarterId, SupportedOperator.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(notifications));
     }

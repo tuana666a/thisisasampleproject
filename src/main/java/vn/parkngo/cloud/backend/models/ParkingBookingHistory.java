@@ -5,8 +5,8 @@ import lombok.Setter;
 import nonapi.io.github.classgraph.json.Id;
 import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.parkngo.cloud.code_generator.GenerateFieldName;
-import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code.generator.GenerateFieldName;
+import vn.parkngo.cloud.code.generator.GenerateUpdateTemplate;
 
 @Document(collection = "parkingBookingHistory")
 @Getter

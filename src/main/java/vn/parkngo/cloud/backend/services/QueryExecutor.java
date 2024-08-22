@@ -1,39 +1,59 @@
 package vn.parkngo.cloud.backend.services;
 
-import com.tuana9a.spring.data.mongodb.CriteriaPart;
-import com.tuana9a.spring.data.mongodb.Opts;
-import com.tuana9a.spring.data.mongodb.SortPart;
-import com.tuana9a.spring.data.mongodb.ToolBox;
+import com.mongodb.client.result.DeleteResult;
+import com.tuana9a.spring.mongo.qrisolver.configs.Config;
+import com.tuana9a.spring.mongo.qrisolver.errors.Error;
+import com.tuana9a.spring.mongo.qrisolver.resolvers.CriteriaResolver;
+import com.tuana9a.spring.mongo.qrisolver.resolvers.PageableResolver;
+import com.tuana9a.spring.mongo.qrisolver.resolvers.SortResolver;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import vn.parkngo.cloud.backend.exceptions.SafeException;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class QueryExecutor<T> {
     private final MongoTemplate mongoTemplate;
     private final Class<T> klass;
     private final Set<String> dropKeys;
-    private final Collection<CriteriaPart> laterCriteriaParts;
     private Collection<String> queries;
     private Collection<String> sorts;
     private int page;
     private int size;
-    private Opts opts;
 
     public QueryExecutor(MongoTemplate mongoTemplate, Class<T> klass) {
         this.mongoTemplate = mongoTemplate;
         this.klass = klass;
-        this.opts = new Opts();
         this.queries = new LinkedList<>();
         this.sorts = new LinkedList<>();
         this.page = 0;
         this.size = 0;
         this.dropKeys = new HashSet<>();
-        this.laterCriteriaParts = new LinkedList<>();
+    }
+
+    public static Criteria resolveCriteria(Collection<String> queries) throws SafeException {
+        try {
+            // TODO: support drop keys, add keys
+            return CriteriaResolver.resolve(String.join(Config.DELIMITER, queries));
+        } catch (Error error) {
+            throw new SafeException(error.getMessage());
+        }
+    }
+
+    public static Sort resolveSort(Collection<String> sorts) throws SafeException {
+        try {
+            // TODO: support drop keys
+            return SortResolver.resolve(String.join(Config.DELIMITER, sorts));
+        } catch (Error error) {
+            throw new SafeException(error.getMessage());
+        }
+    }
+
+    public static Pageable resolvePageable(int page, int size) {
+        return PageableResolver.resolve(page, size);
     }
 
     public QueryExecutor<T> queries(Collection<String> queries) {
@@ -51,13 +71,8 @@ public class QueryExecutor<T> {
         return this;
     }
 
-    public QueryExecutor<T> addCriteriaPart(CriteriaPart part) {
-        this.laterCriteriaParts.add(part);
-        return this;
-    }
-
-    public QueryExecutor<T> addCriteriaPart(String key, String op, Object value) {
-        this.laterCriteriaParts.add(new CriteriaPart(key, op, value));
+    public QueryExecutor<T> addQuery(String key, String op, Object value) {
+        this.queries.add(key + op + value);
         return this;
     }
 
@@ -71,41 +86,17 @@ public class QueryExecutor<T> {
         return this;
     }
 
-    public QueryExecutor<T> opts(Opts opts) {
-        this.opts = opts;
-        return this;
-    }
-
-    public Criteria buildCriteria() {
-        List<CriteriaPart> criteriaParts = this.queries
-                .stream()
-                .map(x -> ToolBox.buildCriteriaPart(x, opts))
-                .filter(x -> !x.isError && !this.dropKeys.contains(x.getKey()))
-                .collect(Collectors.toList());
-        criteriaParts.addAll(laterCriteriaParts);
-        Criteria criteria = ToolBox.buildCriteria(criteriaParts, opts);
-        return criteria;
-    }
-
-    public Sort buildSort() {
-        List<SortPart> sortParts = this.sorts
-                .stream()
-                .map(ToolBox::buildSortPart)
-                .filter(x -> !x.isError && !this.dropKeys.contains(x.getKey()))
-                .collect(Collectors.toList());
-        Sort sort = ToolBox.buildSort(sortParts);
-        return sort;
-    }
-
-    public Pageable buildPageable() {
-        Pageable pageable = ToolBox.buildPageable(this.page, this.size);
-        return pageable;
-    }
-
-    public List<T> find() {
-        Criteria criteria = this.buildCriteria();
-        Sort sort = this.buildSort();
-        Pageable pageable = this.buildPageable();
+    public List<T> find() throws SafeException {
+        Criteria criteria = resolveCriteria(this.queries);
+        Sort sort = resolveSort(this.sorts);
+        Pageable pageable = PageableResolver.resolve(page, size);
         return mongoTemplate.find(new Query(criteria).with(sort).with(pageable), this.klass);
+
+
+    }
+
+    public DeleteResult delete() throws SafeException {
+        Criteria criteria = resolveCriteria(this.queries);
+        return mongoTemplate.remove(new Query(criteria), this.klass);
     }
 }

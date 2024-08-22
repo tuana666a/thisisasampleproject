@@ -3,8 +3,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -165,22 +164,19 @@ public class ParkingStationParkingCardController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
+
 
         List<ParkingCard> parkingCards = new QueryExecutor<>(mongoTemplate, ParkingCard.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KParkingCard.parkingStationId)
-                .addCriteriaPart(KParkingCard.parkingStationId, Operator.EQ, parkingStationId)
+                .addQuery(KParkingCard.parkingStationId, SupportedOperator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }

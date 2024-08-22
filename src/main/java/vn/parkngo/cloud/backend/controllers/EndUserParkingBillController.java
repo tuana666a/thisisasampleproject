@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -80,19 +79,16 @@ public class EndUserParkingBillController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
+
 
         List<Object> billIds = new QueryExecutor<>(mongoTemplate, EndUserHasParkingBill.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
-                .addCriteriaPart(KEndUserHasParkingBill.endUserAccountId, Operator.EQ, accountId)
+                .addQuery(KEndUserHasParkingBill.endUserAccountId, SupportedOperator.EQ, accountId)
                 .addDropKey(KEndUserHasParkingBill.endUserAccountId)
                 .find()
                 .stream()

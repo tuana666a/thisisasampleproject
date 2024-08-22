@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
@@ -60,21 +59,17 @@ public class ParkingStationReportController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
 
         List<ParkingStationDailyNumVehicleReport> reports = new QueryExecutor<>(mongoTemplate, ParkingStationDailyNumVehicleReport.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KParkingStationDailyNumVehicleReport.parkingStationId)
-                .addCriteriaPart(KParkingStationDailyNumVehicleReport.parkingStationId, Operator.EQ, parkingStationId)
+                .addQuery(KParkingStationDailyNumVehicleReport.parkingStationId, SupportedOperator.EQ, parkingStationId)
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(reports));
@@ -102,21 +97,17 @@ public class ParkingStationReportController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
 
         List<ParkingStationDailyParkingCardUsageReport> reports = new QueryExecutor<>(mongoTemplate, ParkingStationDailyParkingCardUsageReport.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KParkingStationDailyParkingCardUsageReport.parkingStationId)
-                .addCriteriaPart(KParkingStationDailyParkingCardUsageReport.parkingStationId, Operator.EQ, parkingStationId)
+                .addQuery(KParkingStationDailyParkingCardUsageReport.parkingStationId, SupportedOperator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(reports));
     }
@@ -127,21 +118,17 @@ public class ParkingStationReportController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
 
         List<ParkingStationDailyRevenue> reports = new QueryExecutor<>(mongoTemplate, ParkingStationDailyRevenue.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KParkingStationDailyRevenue.parkingStationId)
-                .addCriteriaPart(KParkingStationDailyRevenue.parkingStationId, Operator.EQ, parkingStationId)
+                .addQuery(KParkingStationDailyRevenue.parkingStationId, SupportedOperator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(reports));
     }
@@ -167,21 +154,17 @@ public class ParkingStationReportController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
 
         List<ParkingStationMonthlyParkingCardUsageReport> reports = new QueryExecutor<>(mongoTemplate, ParkingStationMonthlyParkingCardUsageReport.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KParkingStationMonthlyParkingCardUsageReport.parkingStationId)
-                .addCriteriaPart(KParkingStationMonthlyParkingCardUsageReport.parkingStationId, Operator.EQ, parkingStationId)
+                .addQuery(KParkingStationMonthlyParkingCardUsageReport.parkingStationId, SupportedOperator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(reports));
     }
@@ -192,21 +175,17 @@ public class ParkingStationReportController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
 
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
 
         List<ParkingStationMonthlyRevenue> reports = new QueryExecutor<>(mongoTemplate, ParkingStationMonthlyRevenue.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KParkingStationMonthlyRevenue.parkingStationId)
-                .addCriteriaPart(KParkingStationMonthlyRevenue.parkingStationId, Operator.EQ, parkingStationId)
+                .addQuery(KParkingStationMonthlyRevenue.parkingStationId, SupportedOperator.EQ, parkingStationId)
 
                 .find();
         return ResponseEntity.ok(BaseResponse.success(reports));

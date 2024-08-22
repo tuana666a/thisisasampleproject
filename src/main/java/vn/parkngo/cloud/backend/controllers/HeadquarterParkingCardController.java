@@ -1,8 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -107,19 +106,16 @@ public class HeadquarterParkingCardController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
+
         List<ParkingCard> parkingCards = new QueryExecutor<>(mongoTemplate, ParkingCard.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KParkingStation.headquarterId)
-                .addCriteriaPart(KParkingStation.headquarterId, Operator.EQ, headquarterId)
+                .addQuery(KParkingStation.headquarterId, SupportedOperator.EQ, headquarterId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(parkingCards));
     }

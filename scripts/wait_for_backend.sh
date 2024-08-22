@@ -12,7 +12,7 @@ attempt=0
 
 while [ $attempt -lt $max_attempts ]; do
     # Increment attempt counter
-    attempt=$(( attempt + 1 ))
+    attempt=$((attempt + 1))
 
     # Send the curl request and capture the response
     response=$(curl -s -o /dev/null -w "%{http_code}" "$url")

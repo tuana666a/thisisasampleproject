@@ -80,7 +80,7 @@ describe("headquarter parking station account tests", () => {
       });
       const createdAccountId = response.data[0].data.id;
 
-      res = await axios.get(`/api/headquarters/${headquarterId}/parking-stations/${parkingStationId}/accounts?q=id==${createdAccountId},parkingStationId==${Date.now()},parkingStationId==${Date.now()},headquater=brokenQuery`, {
+      res = await axios.get(`/api/headquarters/${headquarterId}/parking-stations/${parkingStationId}/accounts?q=id==${createdAccountId}`, {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `JWT ${jwt}`

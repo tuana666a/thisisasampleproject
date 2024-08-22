@@ -9,8 +9,8 @@ import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.parkngo.cloud.backend.utils.ToStringSerializer;
-import vn.parkngo.cloud.code_generator.GenerateFieldName;
-import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code.generator.GenerateFieldName;
+import vn.parkngo.cloud.code.generator.GenerateUpdateTemplate;
 
 @Document(collection = "headquarterUserAccount")
 @Getter

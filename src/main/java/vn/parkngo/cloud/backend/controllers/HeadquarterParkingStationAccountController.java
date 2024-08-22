@@ -1,8 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.result.DeleteResult;
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -99,8 +98,7 @@ public class HeadquarterParkingStationAccountController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("List", NS.builder().headquarters(headquarterId));
         if (!mongoTemplate.exists(new Query(Criteria.where(KHeadquarter.id).is(headquarterId)), Headquarter.class)) {
@@ -109,17 +107,16 @@ public class HeadquarterParkingStationAccountController {
         ParkingStation parkingStation = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
         ), ParkingStation.class);
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
+
         List<HeadquarterUserAccount> accounts = new QueryExecutor<>(mongoTemplate, HeadquarterUserAccount.class)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page)
                 .size(size)
-                .opts(opts)
+
                 .addDropKey(KHeadquarterUserAccount.headquarterId, KHeadquarterUserAccount.parkingStationId)
-                .addCriteriaPart(KHeadquarterUserAccount.headquarterId, Operator.EQ, headquarterId)
-                .addCriteriaPart(KHeadquarterUserAccount.parkingStationId, Operator.EQ, parkingStationId)
+                .addQuery(KHeadquarterUserAccount.headquarterId, SupportedOperator.EQ, headquarterId)
+                .addQuery(KHeadquarterUserAccount.parkingStationId, SupportedOperator.EQ, parkingStationId)
                 .find();
         return ResponseEntity.ok(BaseResponse.success(accounts));
     }

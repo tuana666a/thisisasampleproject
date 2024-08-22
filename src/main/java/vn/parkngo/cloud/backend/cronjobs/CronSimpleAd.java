@@ -1,8 +1,7 @@
 package vn.parkngo.cloud.backend.cronjobs;
 
 import com.mongodb.bulk.BulkWriteResult;
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,13 +64,11 @@ public class CronSimpleAd {
                 String simpleAdId = simpleAd.getId();
                 String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse(""); // default all end user of headquarter
                 String headquarterId = simpleAd.getHeadquarterId();
-                Opts opts = new Opts();
-                opts.regexOptions = "i";
                 List<EndUserAccount> endUsers = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
-                        .opts(opts)
+
                         .queries(Arrays.asList(targetEndUser.split(",")))
                         .addDropKey(KParkingCard.headquarterId)
-                        .addCriteriaPart(KParkingCard.headquarterId, Operator.EQ, headquarterId)
+                        .addQuery(KParkingCard.headquarterId, SupportedOperator.EQ, headquarterId)
                         .find();
 
                 BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, EndUserSimpleAd.class);

@@ -1,6 +1,5 @@
 package vn.parkngo.cloud.backend.controllers;
 
-import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -52,13 +51,10 @@ public class PublicParkingStationController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
-    ) {
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
+            @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+    ) throws SafeException {
+
         List<ParkingStation> parkingStations = new QueryExecutor<>(mongoTemplate, ParkingStation.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
@@ -74,21 +70,13 @@ public class PublicParkingStationController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
-    ) {
+            @Min(0) @Max(40) @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
+    ) throws SafeException {
         /* https://docs.spring.io/spring-data/mongodb/docs/2.2.x/reference/html/#mongodb.repositories.queries.geo-spatial */
         GeoJsonPoint point = GeoJsonUtils.createPoint(lat, lng);
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
-        QueryExecutor<ParkingStation> queryExecutor = new QueryExecutor<>(mongoTemplate, ParkingStation.class)
-                .opts(opts)
-                .queries(queries)
-                .sorts(sorts)
-                .page(page).size(size);
-        Criteria criteria = queryExecutor.buildCriteria().and(KParkingStation.geoLocation).near(point).maxDistance(maxDistance);
-        Sort sort = queryExecutor.buildSort();
-        Pageable pageable = queryExecutor.buildPageable();
+        Criteria criteria = QueryExecutor.resolveCriteria(queries).and(KParkingStation.geoLocation).near(point).maxDistance(maxDistance);
+        Sort sort = QueryExecutor.resolveSort(sorts);
+        Pageable pageable = QueryExecutor.resolvePageable(page, size);
         List<ParkingStation> parkingStations = mongoTemplate.find(new Query(criteria).with(sort).with(pageable), ParkingStation.class);
         List<ParkingStationGeoResponse> parkingStationGeoResponses = parkingStations
                 .stream()

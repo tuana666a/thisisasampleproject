@@ -4,7 +4,6 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
-import com.tuana9a.spring.data.mongodb.Opts;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,15 +59,12 @@ public class ParkingStationController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("List", NS.builder().parkingStations());
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
+
 
         List<ParkingStation> parkingStations = new QueryExecutor<>(mongoTemplate, ParkingStation.class)
-                .opts(opts)
                 .queries(queries)
                 .sorts(sorts)
                 .page(page).size(size)
@@ -446,17 +442,12 @@ public class ParkingStationController {
 
     @DeleteMapping("/parking-stations")
     public ResponseEntity<BaseResponse<Long>> deleteMany(
-            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries
     ) throws SafeException {
         authService.hasActionName("Delete", NS.builder().parkingStations());
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
 
-        DeleteResult deleteResult = mongoTemplate.remove(new Query(new QueryExecutor<>(mongoTemplate, ParkingStation.class)
-                .opts(opts)
-                .queries(queries)
-                .buildCriteria()), ParkingStation.class);
+
+        DeleteResult deleteResult = new QueryExecutor<>(mongoTemplate, ParkingStation.class).queries(queries).delete();
         return ResponseEntity.ok(BaseResponse.success(deleteResult.getDeletedCount()));
     }
 

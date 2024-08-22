@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.catalina.connector.ClientAbortException;
+import org.springframework.data.mongodb.InvalidMongoDbApiUsageException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -109,4 +110,8 @@ public class ExceptionController {
         return ResponseEntity.ok(BaseResponse.failed(e.getRequestPartName()).message("MISSING_SERVLET_REQUEST_PART"));
     }
 
+    @ExceptionHandler
+    public ResponseEntity<BaseResponse<?>> InvalidMongoDbApiUsageException(InvalidMongoDbApiUsageException e) {
+        return ResponseEntity.ok(BaseResponse.failed(e.getMessage()).message("INVALID_MONGODB_QUERY"));
+    }
 }

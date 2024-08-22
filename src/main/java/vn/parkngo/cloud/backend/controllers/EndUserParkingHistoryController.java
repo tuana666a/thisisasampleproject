@@ -1,8 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,22 +55,19 @@ public class EndUserParkingHistoryController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "createdAt=-1") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size,
-            @RequestParam(value = "regexOptions", required = false, defaultValue = "i") String regexOptions
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
 
-        Opts opts = new Opts();
-        opts.regexOptions = regexOptions;
 
         List<ParkingHistory> parkingHistories = new QueryExecutor<>(mongoTemplate, ParkingHistory.class)
-                .opts(opts)
+
                 .sorts(sorts)
                 .page(page).size(size)
                 .addDropKey(KParkingHistory.customerPhoneNumber)
-                .addCriteriaPart(KParkingHistory.customerPhoneNumber, Operator.EQ, endUserAccount.getPhoneNumber())
+                .addQuery(KParkingHistory.customerPhoneNumber, SupportedOperator.EQ, endUserAccount.getPhoneNumber())
                 .find();
 
         return ResponseEntity.ok(BaseResponse.success(parkingHistories));

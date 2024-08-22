@@ -1,7 +1,6 @@
 package vn.parkngo.cloud.backend.consumers;
 
-import com.tuana9a.spring.data.mongodb.Operator;
-import com.tuana9a.spring.data.mongodb.Opts;
+import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -38,13 +37,10 @@ public class SimpleAdConsumer {
         try {
             String targetEndUser = Optional.ofNullable(simpleAd.getTargetEndUser()).orElse("" /*all end user of headquarter*/);
             String headquarterId = simpleAd.getHeadquarterId();
-            Opts opts = new Opts();
-            opts.regexOptions = "i";
             List<EndUserAccount> endUsers = new QueryExecutor<>(mongoTemplate, EndUserAccount.class)
-                    .opts(opts)
                     .addDropKey(KEndUserAccount.headquarterId)
                     .queries(Arrays.asList(targetEndUser.split(",")))
-                    .addCriteriaPart(KEndUserAccount.headquarterId, Operator.EQ, headquarterId)
+                    .addQuery(KEndUserAccount.headquarterId, SupportedOperator.EQ, headquarterId)
                     .find();
             List<EndUserNotification> endUserNotifications = endUsers.stream().map(x -> {
                 EndUserNotification endUserNotification = new EndUserNotification();

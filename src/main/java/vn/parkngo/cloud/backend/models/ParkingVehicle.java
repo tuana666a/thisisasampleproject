@@ -4,8 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.parkngo.cloud.code_generator.GenerateFieldName;
-import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code.generator.GenerateFieldName;
+import vn.parkngo.cloud.code.generator.GenerateUpdateTemplate;
 
 @NoArgsConstructor
 @AllArgsConstructor

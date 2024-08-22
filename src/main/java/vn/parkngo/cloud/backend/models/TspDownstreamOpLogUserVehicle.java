@@ -5,8 +5,8 @@ import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import vn.parkngo.cloud.backend.payloads.Op;
-import vn.parkngo.cloud.code_generator.GenerateFieldName;
-import vn.parkngo.cloud.code_generator.GenerateUpdateTemplate;
+import vn.parkngo.cloud.code.generator.GenerateFieldName;
+import vn.parkngo.cloud.code.generator.GenerateUpdateTemplate;
 
 import java.util.LinkedList;
 import java.util.List;
