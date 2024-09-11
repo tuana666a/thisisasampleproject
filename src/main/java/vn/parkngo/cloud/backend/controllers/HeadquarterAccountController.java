@@ -283,7 +283,7 @@ public class HeadquarterAccountController {
             @PathVariable("headquarterId") String headquarterId,
             @Valid @RequestBody ManyRequest<CreateHeadquarterUserAccountRequest> bodies
     ) throws SafeException {
-        authService.hasActionName("Post", NS.builder().headquarterUsers(headquarterId));
+        authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
 
         if (!headquarterService.existsById(headquarterId)) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId));
