@@ -1,6 +1,7 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -16,7 +17,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
 import vn.parkngo.cloud.backend.services.TspLicenseService;
 
-import javax.validation.Valid;
 import java.time.LocalDate;
 import java.time.ZoneId;
 

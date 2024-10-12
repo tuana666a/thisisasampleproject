@@ -1,5 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -22,7 +23,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingSlotRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 
-import javax.validation.Valid;
 import java.util.List;
 import java.util.Objects;
 

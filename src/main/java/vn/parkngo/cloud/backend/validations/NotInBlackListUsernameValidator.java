@@ -1,9 +1,8 @@
 package vn.parkngo.cloud.backend.validations;
 
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 import vn.parkngo.cloud.backend.utils.UsernameUtils;
-
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
 
 public class NotInBlackListUsernameValidator implements ConstraintValidator<NotInBlackListUsername, String> {
     @Override

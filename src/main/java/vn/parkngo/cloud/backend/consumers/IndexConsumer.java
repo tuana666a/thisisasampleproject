@@ -14,7 +14,6 @@ import org.springframework.data.mongodb.core.index.MongoPersistentEntityIndexRes
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.MongoPersistentEntity;
 import org.springframework.data.mongodb.core.mapping.MongoPersistentProperty;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
@@ -31,9 +30,6 @@ import javax.annotation.PostConstruct;
 @Slf4j
 @Profile("consumer")
 public class IndexConsumer {
-    @Autowired
-    private GridFsTemplate gridFsTemplate;
-
     @Autowired
     private MongoTemplate mongoTemplate;
 

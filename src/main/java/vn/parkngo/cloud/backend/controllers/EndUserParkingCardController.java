@@ -3,9 +3,9 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
+import jakarta.validation.Valid;
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -31,7 +31,6 @@ import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 
-import javax.validation.Valid;
 import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
@@ -55,8 +54,6 @@ public class EndUserParkingCardController {
     @Autowired
     private GridFsTemplate gridFsTemplate;
 
-    @Autowired
-    private RabbitTemplate rabbitTemplate;
     private @Autowired SimpleGridFsService simpleGridFsService;
     private @Autowired MongoTemplate mongoTemplate;
 

@@ -17,7 +17,8 @@ import vn.parkngo.cloud.backend.exceptions.ParkingBillPaidException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.repositories.*;
+import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingBillRepository;
+import vn.parkngo.cloud.backend.repositories.SimpleParkingBillRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 
@@ -29,15 +30,6 @@ import java.util.stream.Collectors;
 @RequestMapping("/api")
 @Validated
 public class EndUserParkingBillController {
-    @Autowired
-    private SimpleParkingBookingRepository simpleParkingBookingRepository;
-
-    @Autowired
-    private SimpleParkingSlotRepository simpleParkingSlotRepository;
-
-    @Autowired
-    private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
-
     @Autowired
     private SimpleParkingBillRepository simpleParkingBillRepository;
 

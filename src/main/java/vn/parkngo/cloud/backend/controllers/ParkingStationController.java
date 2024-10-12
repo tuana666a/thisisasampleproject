@@ -4,6 +4,7 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
+import jakarta.validation.Valid;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +33,6 @@ import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.utils.GeoJsonUtils;
 import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
-import javax.validation.Valid;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;

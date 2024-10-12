@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  mongo:
+    container_name: mongo
+    image: mongo:7.0
+    command:
+      - --config
+      - /etc/mongod.conf
+    volumes:
+      - ./mongodb/data/db:/data/db
+      - ./mongodb/mongod.conf:/etc/mongod.conf
+    restart: "no"
+    env_file: ./mongodb/.env
+    ports:
+      - 27017:27017
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: rabbitmq-3.12
+    env_file: ./rabbitmq/.env
+    ports:
+      - 5672:5672
+      - 15672:15672
+    restart: "no"
+    hostname: rabbitmq
+    volumes:
+      - ./rabbitmq/data/mnesia:/var/lib/rabbitmq/mnesia

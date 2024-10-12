@@ -1,5 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import jakarta.validation.Valid;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -20,7 +21,6 @@ import vn.parkngo.cloud.backend.repositories.SimpleEndUserRegisterParkingStation
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 
-import javax.validation.Valid;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;

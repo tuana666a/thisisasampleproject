@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -17,12 +18,10 @@ import vn.parkngo.cloud.backend.models.KTspLicense;
 import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.TspLicense;
 import vn.parkngo.cloud.backend.payloads.*;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleTspLicenseRepository;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.TspLicenseService;
 
-import javax.validation.Valid;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -41,19 +40,13 @@ public class ParkingStationTspLicenseController {
     @Autowired
     private SimpleTspLicenseRepository simpleTspLicenseRepository;
 
-    @Autowired
-    private SimpleParkingStationRepository simpleParkingStationRepository;
-
-    @Autowired
-    private TspLicenseService tspLicenseService;
-
     @PostMapping("/parking-stations/{parkingStationId}/tsp-licenses")
     public ResponseEntity<BaseResponse<List<TspLicense>>> createMany(
             @PathVariable("parkingStationId") String parkingStationId,
             @Valid @RequestBody ManyRequest<CreateTspLicenseRequest> bodies
     ) throws SafeException {
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         List<TspLicense> tspLicenses = bodies.getData().stream().map(body -> {
             TspLicense l = new TspLicense();
             l.setId(UUID.randomUUID().toString());

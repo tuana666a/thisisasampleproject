@@ -2,6 +2,7 @@ package vn.parkngo.cloud.backend.controllers;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
+import jakarta.validation.Valid;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,6 @@ import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.EndUserPreferenceUtils;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 
-import javax.validation.Valid;
 import java.io.IOException;
 import java.util.List;
 

@@ -5,9 +5,9 @@ import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
+import jakarta.validation.Valid;
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -38,7 +38,6 @@ import vn.parkngo.cloud.backend.services.*;
 import vn.parkngo.cloud.backend.utils.GeoJsonUtils;
 import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
-import javax.validation.Valid;
 import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
@@ -56,9 +55,6 @@ public class HeadquarterParkingStationController {
 
     @Autowired
     private GridFsTemplate gridFsTemplate;
-
-    @Autowired
-    private RabbitTemplate rabbitTemplate;
 
     @Autowired
     private MongoTemplate mongoTemplate;
@@ -178,7 +174,6 @@ public class HeadquarterParkingStationController {
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
-
         List<ParkingStation> parkingStations = new QueryExecutor<>(mongoTemplate, ParkingStation.class)
                 .queries(queries)
                 .sorts(sorts)
@@ -231,8 +226,10 @@ public class HeadquarterParkingStationController {
             throw new NoFileUploadException("file");
         }
 
-        ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.headquarterId).is(headquarterId).and(KParkingStation.id).is(parkingStationId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
 
         String fileName = NS.builder().parkingStations(parkingStationId).build() + "/avatar";
         Document metadata = new Document();
@@ -254,8 +251,10 @@ public class HeadquarterParkingStationController {
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
-        ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.headquarterId).is(headquarterId).and(KParkingStation.id).is(parkingStationId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
 
         ObjectId fileId = parkingStation.getAvatarFileId();
 
@@ -289,8 +288,10 @@ public class HeadquarterParkingStationController {
             throw new NoFileUploadException("file");
         }
 
-        ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.headquarterId).is(headquarterId).and(KParkingStation.id).is(parkingStationId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
 
         String fileName = NS.builder().parkingStations(parkingStationId).build() + "/avatar";
         Document metadata = new Document();
@@ -311,8 +312,10 @@ public class HeadquarterParkingStationController {
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
-        ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.headquarterId).is(headquarterId).and(KParkingStation.id).is(parkingStationId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
 
         ObjectId fileId = parkingStation.getPhoto1FileId();
 
@@ -424,8 +427,10 @@ public class HeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
-        ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.headquarterId).is(headquarterId).and(KParkingStation.id).is(parkingStationId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 
@@ -475,8 +480,10 @@ public class HeadquarterParkingStationController {
             @PathVariable("parkingStationId") String parkingStationId
     ) throws SafeException {
         authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
-        ParkingStation parkingStation = simpleParkingStationRepository.findByIdAndHeadquarterId(parkingStationId, headquarterId)
-                .orElseThrow(() -> new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.headquarterId).is(headquarterId).and(KParkingStation.id).is(parkingStationId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         simpleParkingStationRepository.deleteById(parkingStation.getId());
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
@@ -490,7 +497,6 @@ public class HeadquarterParkingStationController {
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
-
 
         List<ParkingStationNotification> notifications = new QueryExecutor<>(mongoTemplate, ParkingStationNotification.class)
                 .queries(queries)
@@ -536,7 +542,6 @@ public class HeadquarterParkingStationController {
                 Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
         ), ParkingStation.class);
         if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
-
 
         List<VIP_QR> vipQrs = new QueryExecutor<>(mongoTemplate, VIP_QR.class)
                 .queries(queries)

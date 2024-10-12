@@ -1,6 +1,8 @@
 package vn.parkngo.cloud.backend.controllers;
 
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.catalina.connector.ClientAbortException;
 import org.springframework.data.mongodb.InvalidMongoDbApiUsageException;
@@ -16,12 +18,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.InvalidRequestBodyResponse;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.ConstraintViolationException;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,6 +34,11 @@ public class ExceptionController {
     public ResponseEntity<?> Exception(Exception e, HttpServletRequest request) {
         log.error(String.join(" ", request.getMethod(), request.getRequestURI()), e);
         return ResponseEntity.status(500).build();
+    }
+
+    @ExceptionHandler
+    public ResponseEntity<?> NoResourceFoundException(NoResourceFoundException e) {
+        return ResponseEntity.status(404).build();
     }
 
     @ExceptionHandler

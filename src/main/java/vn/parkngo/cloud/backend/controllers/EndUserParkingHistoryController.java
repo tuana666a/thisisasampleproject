@@ -23,7 +23,6 @@ import vn.parkngo.cloud.backend.models.KParkingHistory;
 import vn.parkngo.cloud.backend.models.ParkingHistory;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 import vn.parkngo.cloud.backend.services.SimpleGridFsService;
@@ -37,9 +36,6 @@ import static java.util.Objects.isNull;
 public class EndUserParkingHistoryController {
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
-
-    @Autowired
-    private SimpleParkingHistoryRepository simpleParkingHistoryRepository;
 
     @Autowired
     private MongoTemplate mongoTemplate;

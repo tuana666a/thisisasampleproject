@@ -25,8 +25,6 @@ import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingHistoryRequest;
 import vn.parkngo.cloud.backend.payloads.ManyRequest;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingHistoryRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 
@@ -39,18 +37,9 @@ import static java.util.Objects.isNull;
 @RequestMapping("/api")
 @Validated
 public class ParkingStationParkingHistoryController {
-    @Autowired
-    private SimpleParkingHistoryRepository simpleParkingHistoryRepository;
-    @Autowired
-    private SimpleParkingStationRepository simpleParkingStationRepository;
-
-    @Autowired
-    private MongoTemplate mongoTemplate;
-
-    @Autowired
-    private GridFsTemplate gridFsTemplate;
+    private @Autowired MongoTemplate mongoTemplate;
+    private @Autowired GridFsTemplate gridFsTemplate;
     private @Autowired AuthService authService;
-
 
     @PostMapping("/parking-stations/{parkingStationId}/parking-histories")
     public ResponseEntity<BaseResponse<?>> createMany(
@@ -58,8 +47,8 @@ public class ParkingStationParkingHistoryController {
             @RequestBody ManyRequest<CreateParkingHistoryRequest> bodies
     ) throws SafeException {
         authService.hasActionName("Post", NS.builder().parkingStations(parkingStationId));
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
-                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
+        ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
         List<ParkingHistory> parkingHistories = new LinkedList<>();
 
         for (CreateParkingHistoryRequest body : bodies.getData()) {
@@ -93,7 +82,7 @@ public class ParkingStationParkingHistoryController {
             parkingHistories.add(parkingHistory);
         }
 
-        simpleParkingHistoryRepository.saveAll(parkingHistories);
+        mongoTemplate.insertAll(parkingHistories);
 
         return ResponseEntity.ok(BaseResponse.success());
     }
@@ -107,7 +96,6 @@ public class ParkingStationParkingHistoryController {
             @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
-
 
         List<ParkingHistory> parkingHistories = new QueryExecutor<>(mongoTemplate, ParkingHistory.class)
                 .queries(queries)

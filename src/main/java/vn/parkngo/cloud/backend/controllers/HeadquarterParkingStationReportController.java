@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -29,7 +28,6 @@ import static java.util.Objects.isNull;
 public class HeadquarterParkingStationReportController {
     private @Autowired AuthService authService;
     private @Autowired MongoTemplate mongoTemplate;
-    private @Autowired GridFsTemplate gridFsTemplate;
 
     @PostMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/daily-num-vehicle-report")
     public ResponseEntity<BaseResponse<?>> createDailyNumVehicleReport(

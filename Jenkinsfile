@@ -11,9 +11,16 @@ pipeline {
     }
     stages {
         stage("Package") {
+            when {
+                anyOf {
+                    changeset "src/**/*"
+                    changeset "pom.xml"
+                    changeset "Dockerfile"
+                }
+            }
             agent {
                 docker {
-                    image 'maven:3.9.3-amazoncorretto-8'
+                    image 'maven:3.9-amazoncorretto-17-alpine'
                     args '-v $HOME/.m2:/var/maven/.m2 -e HOME=/var/maven -e MAVEN_CONFIG=/var/maven/.m2'
                     // Run the container on the node specified at the
                     // top-level of the Pipeline, in the same workspace,
@@ -31,6 +38,13 @@ pipeline {
             }
         }
         stage('Build') {
+            when { 
+                anyOf {
+                    changeset "src/**/*"
+                    changeset "pom.xml"
+                    changeset "Dockerfile"
+                }
+            }
             steps {
                 script {
                     // Build the Docker image
@@ -43,6 +57,13 @@ pipeline {
             }
         }
         stage('Push') {
+            when { 
+                anyOf {
+                    changeset "src/**/*"
+                    changeset "pom.xml"
+                    changeset "Dockerfile"
+                }
+            }
             steps {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'registry-login', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
@@ -56,65 +77,90 @@ pipeline {
                 }
             }
         }
-        stage('Deploy:dev') {
-            when {
-                branch "dev"
-            }
-            steps {
-                script {
-                    withCredentials([file(credentialsId: 'parkngo-devops-ssh-key-file', variable: 'sshKey')]) {
-                        def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.4 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
-                        sh "${cmd}"
+        stage('Deploy') {
+            parallel {
+                stage('Deploy(dev)') {
+                    when { 
+                        branch "dev"
+                        anyOf {
+                            changeset "src/**/*"
+                            changeset "pom.xml"
+                            changeset "Dockerfile"
+                        }
                     }
-                    sh "./scripts/wait_for_backend.sh https://api-dev.parkngo.vn"
+                    steps {
+                        script {
+                            withCredentials([file(credentialsId: 'parkngo-devops-ssh-key-file', variable: 'sshKey')]) {
+                                def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.4 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
+                                sh "${cmd}"
+                            }
+                            sh "./scripts/wait_for_backend.sh https://api-dev.parkngo.vn"
+                            def msg = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"OK ${env.BUILD_URL}\\nimage: $IMAGE_NAME:$BUILD_TAG_SECONDLY\"}"
+                            // https://stackoverflow.com/questions/42873285/curl-retry-mechanism
+                            sh "curl --connect-timeout 30 --max-time 30 --retry 10 --retry-delay 6 -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${msg}'"
+                        }
+                    }
                 }
-            }
-        }
-        stage("Test:dev") {
-            when {
-                branch "dev"
-            }
-            agent {
-                docker {
-                    image 'node:20-alpine'
-                    // Run the container on the node specified at the
-                    // top-level of the Pipeline, in the same workspace,
-                    // rather than on a new node entirely:
-                    reuseNode true
-                }
-            }
-            steps {
-                dir("tests") {
-                    script {
-                        sh "npm install --omit=dev"
-                        withCredentials([file(credentialsId: 'secret_dev_js', variable: 'secret_js')]) {
-                            sh "cp $secret_js ./secret.dev.js"
-                            sh "PROFILE=dev npx jest ."
+                stage('Deploy(prod)') {
+                    when {
+                        branch "main"
+                        anyOf {
+                            changeset "src/**/*"
+                            changeset "pom.xml"
+                            changeset "Dockerfile"
+                        }
+                    }
+                    steps {
+                        script {
+                            withCredentials([file(credentialsId: 'parkngo-devops-ssh-key-file', variable: 'sshKey')]) {
+                                def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.3 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
+                                sh "${cmd}"
+                            }
+                            sh "./scripts/wait_for_backend.sh https://api.parkngo.vn"
+                            def msg = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"OK ${env.BUILD_URL}\\nimage: $IMAGE_NAME:$BUILD_TAG_SECONDLY\"}"
+                            // https://stackoverflow.com/questions/42873285/curl-retry-mechanism
+                            sh "curl --connect-timeout 30 --max-time 30 --retry 10 --retry-delay 6 -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${msg}'"
                         }
                     }
                 }
             }
         }
-        stage('Deploy:prod') {
-            when {
-                branch "main"
-            }
-            steps {
-                script {
-                    withCredentials([file(credentialsId: 'parkngo-devops-ssh-key-file', variable: 'sshKey')]) {
-                        def cmd = 'ssh -q -o "StrictHostKeyChecking accept-new" -i $sshKey techpro@10.10.10.3 /usr/local/bin/rollout_backend.sh $BUILD_TAG_SECONDLY'
-                        sh "${cmd}"
+        stage("Test") {
+            parallel {
+                stage("Test(dev)") {
+                    when {
+                        branch "dev"
+                    }
+                    agent {
+                        docker {
+                            image 'node:20-alpine'
+                            // Run the container on the node specified at the
+                            // top-level of the Pipeline, in the same workspace,
+                            // rather than on a new node entirely:
+                            reuseNode true
+                        }
+                    }
+                    steps {
+                        dir("tests") {
+                            script {
+                                sh "npm install --omit=dev"
+                                withCredentials([file(credentialsId: 'secret_dev_js', variable: 'secret_js')]) {
+                                    sh "cp $secret_js ./secret.dev.js"
+                                    sh "PROFILE=dev npx jest ."
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
     }
     post {
-        always {
+        failure {
             script {
-                def body = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"${currentBuild.result} ${env.BUILD_URL}\\nimage: $IMAGE_NAME\\ntag: $BUILD_TAG_SECONDLY\"}"
+                def msg = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"${currentBuild.result} ${env.BUILD_URL}\"}"
                 // https://stackoverflow.com/questions/42873285/curl-retry-mechanism
-                sh "curl --connect-timeout 30 --max-time 30 --retry 10 --retry-delay 6 -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${body}'"
+                sh "curl --connect-timeout 30 --max-time 30 --retry 10 --retry-delay 6 -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${msg}'"
             }
         }
     }

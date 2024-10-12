@@ -14,7 +14,6 @@ import vn.parkngo.cloud.backend.constants.NS;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.models.*;
-import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleEndUserHasParkingCardRepository;
 
 import java.util.List;
@@ -26,9 +25,6 @@ import static java.util.Objects.isNull;
 @Slf4j
 @Profile("consumer")
 public class EndUserConsumer {
-    @Autowired
-    private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
-
     @Autowired
     private SimpleEndUserHasParkingCardRepository simpleEndUserHasParkingCardRepository;
 

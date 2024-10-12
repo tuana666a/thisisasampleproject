@@ -1,11 +1,10 @@
 package vn.parkngo.cloud.backend.payloads;
 
+import jakarta.validation.constraints.Min;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.validator.constraints.URL;
-
-import javax.validation.constraints.Min;
 
 @Getter
 @Setter

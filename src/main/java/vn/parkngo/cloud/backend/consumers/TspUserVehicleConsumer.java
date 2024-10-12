@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.consumers;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -16,9 +15,6 @@ import vn.parkngo.cloud.backend.payloads.EndUserRegisterParkingStationMessage;
 import vn.parkngo.cloud.backend.payloads.Op;
 import vn.parkngo.cloud.backend.payloads.TspUser;
 import vn.parkngo.cloud.backend.payloads.TspUserVehicle;
-import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingCardRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -27,17 +23,6 @@ import java.util.List;
 @Slf4j
 @Profile("consumer")
 public class TspUserVehicleConsumer {
-    @Autowired
-    private SimpleParkingCardRepository simpleParkingCardRepository;
-
-    @Autowired
-    private SimpleParkingStationRepository simpleParkingStationRepository;
-
-    @Autowired
-    private RabbitTemplate rabbitTemplate;
-
-    @Autowired
-    private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
     private @Autowired MongoTemplate mongoTemplate;
 
     @RabbitListener(queuesToDeclare = @Queue(name = QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION))

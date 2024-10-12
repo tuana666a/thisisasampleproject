@@ -5,6 +5,8 @@ import com.mongodb.client.gridfs.model.GridFSFile;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,11 +35,8 @@ import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 import vn.parkngo.cloud.backend.utils.PasswordUtils;
 import vn.parkngo.cloud.backend.utils.ResourceNamespaceUtils;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Size;
 import java.io.IOException;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static java.util.Objects.isNull;
@@ -497,6 +496,22 @@ public class HeadquarterAccountController {
                 Criteria.where(KRoleAssociation.principal).is(accountNameSpace)
         ), RoleAssociation.class);
         return ResponseEntity.ok(BaseResponse.success(roleAssociations));
+    }
+
+    @GetMapping("/headquarter-accounts/current/allowed-action-names")
+    public ResponseEntity<BaseResponse<Set<String>>> getCurrentAllowedActionNames() throws SafeException {
+        String accountNameSpace = AuthService.getCurrentPrincipal().getAccountNameSpace();
+        List<RoleAssociation> roleAssociations = mongoTemplate.find(new Query(Criteria.where(KRoleAssociation.principal).is(accountNameSpace)), RoleAssociation.class);
+        Set<String> roleNames = new HashSet<>();
+        for (RoleAssociation roleAssociation : roleAssociations) {
+            roleNames.addAll(Arrays.asList(roleAssociation.getRoleNames().split(",")));
+        }
+        List<RoleDefinition> roleDefinitions = mongoTemplate.find(new Query(Criteria.where(KRoleDefinition.id).in(roleNames)), RoleDefinition.class);
+        Set<String> allowedActionNames = new HashSet<>();
+        for (RoleDefinition roleDefinition : roleDefinitions) {
+            allowedActionNames.addAll(Arrays.asList(roleDefinition.getAllowActionNames().split(",")));
+        }
+        return ResponseEntity.ok(BaseResponse.success(allowedActionNames));
     }
 
     @GetMapping("/headquarter-accounts/current/headquarters")

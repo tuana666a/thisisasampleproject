@@ -3,6 +3,7 @@ package vn.parkngo.cloud.backend.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -15,17 +16,16 @@ import vn.parkngo.cloud.backend.configs.Cfg;
 public class WebSecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, Cfg cfg, MongoTemplate mongoTemplate) throws Exception {
-        http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
-                .cors()
-                .and()
-                .csrf().disable()
-                .authorizeRequests()
-                .antMatchers("/api/public/**").permitAll()
-                .antMatchers("/api/test/**").permitAll()
-                .antMatchers("/swagger-resources/**", "/swagger-ui/**", "/v2/api-docs", "/webjars/**").permitAll()
-                .antMatchers("/api/**").authenticated()
-                .and()
-                .exceptionHandling().authenticationEntryPoint(new UnauthorizationEntryPoint()).and()
+        http.authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers("/api/test/**").permitAll()
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll()
+                )
+                .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .cors(Customizer.withDefaults())
+                .csrf(csrf -> csrf.disable())
+                .exceptionHandling(exp -> exp.authenticationEntryPoint(new UnauthorizationEntryPoint()))
                 .addFilterAfter(new JwtHeaderFilter(cfg.JWT_SECRET), BasicAuthenticationFilter.class)
                 .addFilterAfter(new JwtHeaderFilterV2(cfg.JWT_SECRET), JwtHeaderFilter.class)
                 .addFilterAfter(new SoftwareAccountHeaderFilter(mongoTemplate), JwtHeaderFilterV2.class);

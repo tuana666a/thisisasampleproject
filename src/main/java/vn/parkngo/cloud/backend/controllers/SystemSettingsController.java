@@ -1,5 +1,6 @@
 package vn.parkngo.cloud.backend.controllers;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -12,8 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.UpdateVipQrBaseUrlRequest;
 import vn.parkngo.cloud.backend.services.SettingService;
-
-import javax.validation.constraints.NotNull;
 
 @RestController
 @RequestMapping("/api")

@@ -3,13 +3,13 @@ package vn.parkngo.cloud.backend.controllers;
 import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -19,9 +19,7 @@ import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
 import vn.parkngo.cloud.backend.services.AuthService;
-import vn.parkngo.cloud.backend.services.SimpleGridFsService;
 
-import javax.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,8 +31,6 @@ import static java.util.Objects.isNull;
 public class HeadquarterParkingStationParkingGateController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
-    private @Autowired GridFsTemplate gridFsTemplate;
-    private @Autowired SimpleGridFsService simpleGridFsService;
 
     @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/parking-gates")
     public ResponseEntity<BaseResponse<List<ParkingGate>>> findParkingGates(

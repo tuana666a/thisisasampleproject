@@ -1,9 +1,8 @@
 package vn.parkngo.cloud.backend.payloads;
 
+import jakarta.validation.constraints.DecimalMin;
 import lombok.Getter;
 import lombok.Setter;
-
-import javax.validation.constraints.DecimalMin;
 
 @Getter
 @Setter

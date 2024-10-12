@@ -3,7 +3,6 @@ package vn.parkngo.cloud.backend.consumers;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -28,7 +27,6 @@ import static java.util.Objects.isNull;
 @Slf4j
 @Profile("consumer")
 public class ParkingCardConsumer {
-    private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired SimpleParkingCardRepository simpleParkingCardRepository;
     private @Autowired TspUtils tspUtils;

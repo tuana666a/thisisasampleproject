@@ -1,4 +1,4 @@
-FROM amazoncorretto:8-alpine-jre
+FROM amazoncorretto:17-alpine
 WORKDIR /opt/parkngo-cloud-backend
 COPY ./target/libs ./libs
 COPY ./target/backend-1.0.0-SNAPSHOT.jar .

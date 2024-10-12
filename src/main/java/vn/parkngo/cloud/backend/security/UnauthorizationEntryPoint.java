@@ -1,11 +1,11 @@
 package vn.parkngo.cloud.backend.security;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 import static vn.parkngo.cloud.backend.utils.JsonUtils.toJson;

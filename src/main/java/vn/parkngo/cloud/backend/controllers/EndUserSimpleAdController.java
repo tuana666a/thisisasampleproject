@@ -4,7 +4,6 @@ import com.mongodb.client.gridfs.model.GridFSFile;
 import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import org.bson.Document;
 import org.bson.types.ObjectId;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -25,7 +24,6 @@ import vn.parkngo.cloud.backend.models.KEndUserSimpleAd;
 import vn.parkngo.cloud.backend.models.KSimpleAd;
 import vn.parkngo.cloud.backend.models.SimpleAd;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
-import vn.parkngo.cloud.backend.repositories.SimpleEndUserSimpleAdRepository;
 import vn.parkngo.cloud.backend.repositories.SimpleSimpleAdRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
@@ -39,10 +37,8 @@ import static java.util.Objects.isNull;
 @RequestMapping("/api")
 @Validated
 public class EndUserSimpleAdController {
-    private @Autowired SimpleEndUserSimpleAdRepository simpleEndUserSimpleAdRepository;
     private @Autowired SimpleSimpleAdRepository simpleSimpleAdRepository;
     private @Autowired MongoTemplate mongoTemplate;
-    private @Autowired RabbitTemplate rabbitTemplate;
     private @Autowired GridFsTemplate gridFsTemplate;
 
     @GetMapping("/end-users/current/simple-ads")

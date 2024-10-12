@@ -18,7 +18,6 @@ import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.*;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.utils.TspUtils;
 
 import java.util.Optional;
@@ -29,9 +28,6 @@ import static java.util.Objects.isNull;
 @Slf4j
 @Profile("consumer")
 public class TspParkingHistoryConsumerV2 {
-    @Autowired
-    private SimpleParkingStationRepository simpleParkingStationRepository;
-
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired TspUtils tspUtils;
 

@@ -13,7 +13,6 @@ import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateDailyNumVehicleReportRequest;
 import vn.parkngo.cloud.backend.payloads.CreateParkingCardUsageReportRequest;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationDailyNumVehicleReportRepository;
-import vn.parkngo.cloud.backend.repositories.SimpleParkingStationRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 
@@ -23,10 +22,6 @@ import java.util.List;
 @RequestMapping("/api")
 @Validated
 public class ParkingStationReportController {
-
-    @Autowired
-    private SimpleParkingStationRepository simpleParkingStationRepository;
-
     @Autowired
     private SimpleParkingStationDailyNumVehicleReportRepository simpleParkingStationDailyNumVehicleReportRepository;
 

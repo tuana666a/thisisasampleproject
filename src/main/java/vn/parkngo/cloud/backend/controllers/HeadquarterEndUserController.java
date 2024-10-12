@@ -25,7 +25,6 @@ import vn.parkngo.cloud.backend.models.*;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.IntegerStatusRequest;
 import vn.parkngo.cloud.backend.payloads.UpdateEndUserLevelRequest;
-import vn.parkngo.cloud.backend.repositories.SimpleEndUserAccountRepository;
 import vn.parkngo.cloud.backend.services.AuthService;
 import vn.parkngo.cloud.backend.services.QueryExecutor;
 
@@ -37,10 +36,6 @@ import static java.util.Objects.isNull;
 @RequestMapping("/api")
 @Validated
 public class HeadquarterEndUserController {
-
-    @Autowired
-    private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
-
     @Autowired
     private GridFsTemplate gridFsTemplate;
 
