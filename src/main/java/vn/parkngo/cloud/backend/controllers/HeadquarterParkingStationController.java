@@ -459,6 +459,32 @@ public class HeadquarterParkingStationController {
         return ResponseEntity.ok(BaseResponse.success(currentNumVehicles));
     }
 
+    @PutMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/current-num-vehicles")
+    public ResponseEntity<BaseResponse<?>> updateCurrentNumVehicles(
+            @PathVariable("headquarterId") String headquarterId,
+            @PathVariable("parkingStationId") String parkingStationId,
+            @Valid @RequestBody UpdateParkingStationCurrentNumVehiclesRequest body
+    ) throws SafeException {
+        authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
+        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
+        ), ParkingStation.class);
+        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
+
+        Update update = UpdateParkingStation.builder()
+                .currentNumVehiclesIfNotNull(body.getCurrentNumVehicles())
+                .currentNumPetrolCarsIfNotNull(body.getCurrentNumPetrolCars())
+                .currentNumPetrolMotorbikesIfNotNull(body.getCurrentNumPetrolMotorbikes())
+                .currentNumElectricCarsIfNotNull(body.getCurrentNumElectricCars())
+                .currentNumElectricMotorbikesIfNotNull(body.getCurrentNumElectricMotorbikes())
+                .currentNumBikesIfNotNull(body.getCurrentNumBikes())
+                .build();
+
+        UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingStation.id).is(parkingStationId)), update, ParkingStation.class);
+        if (updateResult.getMatchedCount() == 0) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
+        return ResponseEntity.ok(BaseResponse.success());
+    }
+
     @GetMapping("/headquarters/{headquarterId}/parking-stations/{parkingStationId}/current-num-parking-cards")
     public ResponseEntity<BaseResponse<ParkingStationCurrentNumParkingCards>> getCurrentNumParkingCards(
             @PathVariable("headquarterId") String headquarterId,
