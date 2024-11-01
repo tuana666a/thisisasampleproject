@@ -95,7 +95,7 @@ pipeline {
                                 sh "${cmd}"
                             }
                             sh "./scripts/wait_for_backend.sh https://api-dev.parkngo.vn"
-                            def msg = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"OK ${env.BUILD_URL}\\nimage: $IMAGE_NAME:$BUILD_TAG_SECONDLY\"}"
+                            def msg = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"OK: Deploy(dev)\\njob: ${env.BUILD_URL}\\nimage: $IMAGE_NAME:$BUILD_TAG_SECONDLY\"}"
                             // https://stackoverflow.com/questions/42873285/curl-retry-mechanism
                             sh "curl --connect-timeout 30 --max-time 30 --retry 10 --retry-delay 6 -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${msg}'"
                         }
@@ -117,7 +117,7 @@ pipeline {
                                 sh "${cmd}"
                             }
                             sh "./scripts/wait_for_backend.sh https://api.parkngo.vn"
-                            def msg = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"OK ${env.BUILD_URL}\\nimage: $IMAGE_NAME:$BUILD_TAG_SECONDLY\"}"
+                            def msg = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"OK: Deploy(main)\\njob: ${env.BUILD_URL}\\nimage: $IMAGE_NAME:$BUILD_TAG_SECONDLY\"}"
                             // https://stackoverflow.com/questions/42873285/curl-retry-mechanism
                             sh "curl --connect-timeout 30 --max-time 30 --retry 10 --retry-delay 6 -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${msg}'"
                         }
@@ -158,7 +158,7 @@ pipeline {
     post {
         failure {
             script {
-                def msg = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"${currentBuild.result} ${env.BUILD_URL}\"}"
+                def msg = "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"disable_notification\":true,\"text\":\"FUCK\\njob: ${env.BUILD_URL}\"}"
                 // https://stackoverflow.com/questions/42873285/curl-retry-mechanism
                 sh "curl --connect-timeout 30 --max-time 30 --retry 10 --retry-delay 6 -X POST https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage -H 'Content-Type: application/json' -d '${msg}'"
             }

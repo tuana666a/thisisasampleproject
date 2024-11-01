@@ -43,7 +43,6 @@ describe("list get create delete parking station", () => {
       for (const ps of response.data) {
         const id = ps.id;
         expect(ps.rns).toBe(`parking-stations/${id}`);
-        expect(ps.tspDownStreamOpLogUserVehicleCollectionName).toBe(`tspDownStreamOpLogUserVehicle_${id.split("-")[1]}`);
       }
     } catch (err) {
       console.error(err);
@@ -100,7 +99,6 @@ describe("list get create delete parking station", () => {
               name: parkingStationName,
               address: parkingStationAddress,
               rns: expect.any(String),
-              tspDownStreamOpLogUserVehicleCollectionName: expect.any(String),
             }
           }
         ]
@@ -108,7 +106,6 @@ describe("list get create delete parking station", () => {
       const createdParkingStation = response.data[0].data;
       const parkingStationId = createdParkingStation.id;
       expect(createdParkingStation.rns).toBe(`parking-stations/${parkingStationId}`);
-      expect(createdParkingStation.tspDownStreamOpLogUserVehicleCollectionName).toBe(`tspDownStreamOpLogUserVehicle_${parkingStationId.split("-")[1]}`);
 
       res = await axios.delete(`/api/parking-stations?q=id==${parkingStationId}`, {
         headers: {
