@@ -3,7 +3,7 @@ const fs = require("fs");
 const { axios, secret } = require("../setup");
 const { softwareAccounts } = secret;
 
-describe("software account parking station test", () => {
+describe("parking station system log tests", () => {
   test("get parking station info", async () => {
     const account = softwareAccounts[0];
     let res = {};

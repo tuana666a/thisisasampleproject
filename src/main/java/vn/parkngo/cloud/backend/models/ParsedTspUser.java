@@ -1,4 +1,4 @@
-package vn.parkngo.cloud.backend.payloads;
+package vn.parkngo.cloud.backend.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Getter;
@@ -9,7 +9,7 @@ import java.util.List;
 @Getter
 @Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class TspUser {
+public class ParsedTspUser {
     private String fullname;
     private String nearcard;
     private String phone;

@@ -23,7 +23,7 @@ describe("headquarter account tests", () => {
       const jwt = response.data.token;
       const headquarterId = response.data.headquarterId;
       expect(headquarterId).toBeTruthy();
-      res = await axios.get(`/api/headquarter-accounts/current/role-associations`, {
+      res = await axios.get("/api/headquarter-accounts/current/role-associations", {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `JWT ${jwt}`
@@ -33,7 +33,7 @@ describe("headquarter account tests", () => {
       expect(response.success).toBeTruthy();
       expect(response.data).toBeTruthy();
       expect(Array.isArray(response.data)).toBeTruthy();
-      res = await axios.get(`/api/headquarter-accounts/current/allowed-action-names`, {
+      res = await axios.get("/api/headquarter-accounts/current/allowed-action-names", {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `JWT ${jwt}`

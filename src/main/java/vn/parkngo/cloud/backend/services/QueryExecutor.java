@@ -18,13 +18,14 @@ import java.util.*;
 public class QueryExecutor<T> {
     private final MongoTemplate mongoTemplate;
     private final Class<T> klass;
+    private final String collectionName;
     private final Set<String> dropKeys;
     private Collection<String> queries;
     private Collection<String> sorts;
     private int page;
     private int size;
 
-    public QueryExecutor(MongoTemplate mongoTemplate, Class<T> klass) {
+    public QueryExecutor(MongoTemplate mongoTemplate, Class<T> klass, String collectionName) {
         this.mongoTemplate = mongoTemplate;
         this.klass = klass;
         this.queries = new LinkedList<>();
@@ -32,6 +33,11 @@ public class QueryExecutor<T> {
         this.page = 0;
         this.size = 0;
         this.dropKeys = new HashSet<>();
+        this.collectionName = collectionName;
+    }
+
+    public QueryExecutor(MongoTemplate mongoTemplate, Class<T> klass) {
+        this(mongoTemplate, klass, mongoTemplate.getCollectionName(klass));
     }
 
     public static Criteria resolveCriteria(Collection<String> queries) throws SafeException {
@@ -90,13 +96,11 @@ public class QueryExecutor<T> {
         Criteria criteria = resolveCriteria(this.queries);
         Sort sort = resolveSort(this.sorts);
         Pageable pageable = PageableResolver.resolve(page, size);
-        return mongoTemplate.find(new Query(criteria).with(sort).with(pageable), this.klass);
-
-
+        return mongoTemplate.find(new Query(criteria).with(sort).with(pageable), this.klass, this.collectionName);
     }
 
     public DeleteResult delete() throws SafeException {
         Criteria criteria = resolveCriteria(this.queries);
-        return mongoTemplate.remove(new Query(criteria), this.klass);
+        return mongoTemplate.remove(new Query(criteria), this.klass, this.collectionName);
     }
 }

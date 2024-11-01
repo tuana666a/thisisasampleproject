@@ -8,6 +8,7 @@ import com.tuana9a.spring.mongo.qrisolver.configs.SupportedOperator;
 import jakarta.validation.Valid;
 import org.bson.Document;
 import org.bson.types.ObjectId;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import vn.parkngo.cloud.backend.constants.FeeUnit;
 import vn.parkngo.cloud.backend.constants.NS;
+import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.constants.VIP_QRUsingStatus;
 import vn.parkngo.cloud.backend.exceptions.FileIdIsNullException;
 import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
@@ -64,6 +66,7 @@ public class HeadquarterParkingStationController {
     private @Autowired ParkingStationService parkingStationService;
     private @Autowired AuthService authService;
     private @Autowired SettingService settingService;
+    private @Autowired RabbitTemplate rabbitTemplate;
 
     @PostMapping("/headquarters/{headquarterId}/parking-stations")
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyParkingStations(
@@ -75,8 +78,6 @@ public class HeadquarterParkingStationController {
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             ParkingStation parkingStation = new ParkingStation();
             parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
-            parkingStation.setTspDownStreamOpLogUserVehicleCollectionName(ResourceNamespaceUtils.generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(parkingStation.getId()));
-            parkingStation.setTspUpstreamSystemLogCollectionName(ResourceNamespaceUtils.generateParkingStationTspUpstreamSystemLogCollectionName(parkingStation.getId()));
             parkingStation.setCode(UUID.randomUUID().toString());
 
             parkingStation.setName(body.getName());
@@ -125,8 +126,6 @@ public class HeadquarterParkingStationController {
         authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
         ParkingStation parkingStation = new ParkingStation();
         parkingStation.setRns(ResourceNamespaceUtils.generateParkingStationNS(parkingStation.getId()));
-        parkingStation.setTspDownStreamOpLogUserVehicleCollectionName(ResourceNamespaceUtils.generateParkingStationTspDownStreamOpLogUserVehicleCollectionName(parkingStation.getId()));
-        parkingStation.setTspUpstreamSystemLogCollectionName(ResourceNamespaceUtils.generateParkingStationTspUpstreamSystemLogCollectionName(parkingStation.getId()));
         parkingStation.setCode(UUID.randomUUID().toString());
 
         parkingStation.setName(body.getName());
@@ -511,6 +510,7 @@ public class HeadquarterParkingStationController {
         ), ParkingStation.class);
         if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         simpleParkingStationRepository.deleteById(parkingStation.getId());
+        rabbitTemplate.convertAndSend(QueueName.whenParkingStationDeleted, parkingStation);
         return ResponseEntity.ok(BaseResponse.success(parkingStation));
     }
 

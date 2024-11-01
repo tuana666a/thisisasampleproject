@@ -78,7 +78,10 @@ public class ParkingStation {
     private Boolean supportElectricCarCharge = false;
     private Boolean isTspBackSyncEnabled = false;
     private String tspDownStreamOpLogUserVehicleCollectionName;
-    private String tspUpstreamSystemLogCollectionName;
+    private String tspSystemLogCollectionName;
+    private String tspParkingHistoryCollectionName;
+    private String tspAbnormalParkingHistoryCollectionName;
+    private String tspUserVehicleCollectionName;
     private Double rating = 0.0;
     private Integer openTime = 0;
     private Integer closedTime = 0;

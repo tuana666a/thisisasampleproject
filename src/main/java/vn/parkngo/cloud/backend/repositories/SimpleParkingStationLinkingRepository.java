@@ -19,5 +19,4 @@ public interface SimpleParkingStationLinkingRepository extends SimpleRepository<
     List<ParkingStationLinking> findById1(String id1);
 
     List<ParkingStationLinking> findById2(String id2);
-
 }

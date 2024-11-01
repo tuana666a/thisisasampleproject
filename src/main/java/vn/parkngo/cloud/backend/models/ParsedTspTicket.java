@@ -1,4 +1,4 @@
-package vn.parkngo.cloud.backend.payloads;
+package vn.parkngo.cloud.backend.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Getter;
@@ -7,7 +7,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class TspTicket {
+public class ParsedTspTicket {
     private Long start_date = 0L;
     private Long end_date = 0L;
     private Boolean is_disable;

@@ -4,16 +4,14 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
-import vn.parkngo.cloud.code.generator.GenerateFieldName;
-import vn.parkngo.cloud.code.generator.GenerateUpdateTemplate;
 
 @Getter
 @Setter
-@GenerateUpdateTemplate
-@GenerateFieldName
-public class TspUpstreamSystemLog {
+public class TspSystemLog {
+    // TODO: mongodb clustered index: faster write, range query, better for
+    // historical data.
     @Id
-    private String id; // TODO: mongodb clustered index: faster write, range query, better for historical data.
+    private String id;
     private String parkingStationId;
     private String content;
     private ObjectId fileId;
@@ -21,7 +19,7 @@ public class TspUpstreamSystemLog {
     private Long createdAt;
     private String createdBy;
 
-    public TspUpstreamSystemLog() {
+    public TspSystemLog() {
         this.id = genId();
     }
 

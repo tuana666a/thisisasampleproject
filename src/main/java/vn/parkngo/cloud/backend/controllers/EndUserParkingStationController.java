@@ -45,10 +45,9 @@ public class EndUserParkingStationController {
     private RabbitTemplate rabbitTemplate;
     private @Autowired MongoTemplate mongoTemplate;
 
-    @PostMapping("/end-users/current/registered-parking-stations")
-    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> registerMany(
-            @Valid @RequestBody ManyRequest<EndUserRegisterParkingStationRequest> bodies
-    ) throws SafeException {
+    @PostMapping("/end-users/current/parking-stations")
+    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> registerManyParkingStations(
+            @Valid @RequestBody ManyRequest<ParkingStationIdRequest> bodies) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
                 .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
@@ -75,32 +74,26 @@ public class EndUserParkingStationController {
         for (EndUserRegisterParkingStation registration : registrations) {
             EndUserRegisterParkingStationMessage message = new EndUserRegisterParkingStationMessage();
             String parkingStationId = registration.getParkingStationId();
-            ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
             message.setEndUserAccountId(endUserAccount.getId());
-            message.setParkingStationId(parkingStation.getId());
-            if (parkingStation.getIsTspBackSyncEnabled()) {
-                rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_END_USER_REGISTER_PARKING_STATION, message);
-            }
+            message.setEndUserAccount(endUserAccount);
+            message.setParkingStationId(parkingStationId);
+            rabbitTemplate.convertAndSend(QueueName.whenEndUserRegisterParkingStation, message);
         }
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
-    @GetMapping("/end-users/current/registered-parking-stations")
+    @GetMapping("/end-users/current/parking-stations")
     public ResponseEntity<BaseResponse<List<ParkingStation>>> getRegistered() throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
-        List<ParkingStation> parkingStations = simpleEndUserRegisterParkingStationRepository.findByEndUserAccountId(accountId)
-                .stream()
-                .map(x -> x.getParkingStationId())
-                .map(x -> simpleParkingStationRepository.findById(x).orElse(null))
-                .collect(Collectors.toList());
-
+        var ids = simpleEndUserRegisterParkingStationRepository.findByEndUserAccountId(accountId)
+                .stream().map(x -> x.getParkingStationId()).collect(Collectors.toSet());
+        List<ParkingStation> parkingStations = simpleParkingStationRepository.findAllById(ids);
         return ResponseEntity.ok(BaseResponse.success(parkingStations));
     }
 
-    @DeleteMapping("/end-users/current/registered-parking-stations/{parkingStationId}")
-    public ResponseEntity<BaseResponse<?>> deleteRegistered(
-            @PathVariable("parkingStationId") String parkingStationId
-    ) throws SafeException {
+    @DeleteMapping("/end-users/current/parking-stations/{parkingStationId}")
+    public ResponseEntity<BaseResponse<?>> deleteRegisteredParkingStation(
+            @PathVariable("parkingStationId") String parkingStationId) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
         simpleEndUserRegisterParkingStationRepository.deleteByEndUserAccountIdAndParkingStationId(accountId, parkingStationId);
         return ResponseEntity.ok(BaseResponse.success());
@@ -108,14 +101,15 @@ public class EndUserParkingStationController {
 
     @PostMapping("/end-users/current/parking-stations/{parkingStationId}/parking-cards")
     // TODO: rate limit
-    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createMany(
+    public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyParkingCards(
             @PathVariable("parkingStationId") String parkingStationId,
-            @Valid @RequestBody ManyRequest<CreateParkingCardApplicationRequest> bodies
-    ) throws SafeException {
+            @Valid @RequestBody ManyRequest<CreateParkingCardApplicationRequest> bodies) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
-        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId).orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
-        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId).orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
+        EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)
+                .orElseThrow(() -> new NotFoundException(NS.builder().endUsers(accountId)));
+        ParkingStation parkingStation = simpleParkingStationRepository.findById(parkingStationId)
+                .orElseThrow(() -> new NotFoundException(NS.builder().parkingStations(parkingStationId)));
 
         EndUserRules.requireLevel1(endUserAccount);
 
@@ -174,8 +168,7 @@ public class EndUserParkingStationController {
     // TODO: rate limit
     public ResponseEntity<BaseResponse<ParkingCard>> create(
             @PathVariable("parkingStationId") String parkingStationId,
-            @Valid @RequestBody CreateParkingCardApplicationRequest body
-    ) throws SafeException {
+            @Valid @RequestBody CreateParkingCardApplicationRequest body) throws SafeException {
         String accountId = AuthService.getCurrentPrincipal().getAccountId();
 
         EndUserAccount endUserAccount = simpleEndUserAccountRepository.findById(accountId)

@@ -1,4 +1,4 @@
-package vn.parkngo.cloud.backend.payloads;
+package vn.parkngo.cloud.backend.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Getter;
@@ -9,8 +9,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class TspParkingHistory {
-    private String id;
+public class ParsedTspParkingHistory {
+    private String _id;
     private String uv_id;
     private String plate;
 

@@ -57,15 +57,16 @@ public class HeadquarterParkingStationParkingCardController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyCards(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies
-    ) throws SafeException {
+            @Valid @RequestBody ManyRequest<CreateParkingCardRequest> bodies) throws SafeException {
         authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
-        if (isNull(mongoTemplate.findById(headquarterId, Headquarter.class))) throw new NotFoundException(NS.builder().headquarters(headquarterId));
+        if (isNull(mongoTemplate.findById(headquarterId, Headquarter.class)))
+            throw new NotFoundException(NS.builder().headquarters(headquarterId));
 
-        ParkingStation parkingStation = mongoTemplate.findOne(new Query(
-                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
-        ), ParkingStation.class);
-        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
+        ParkingStation parkingStation = mongoTemplate.findOne(
+                new Query(Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)),
+                ParkingStation.class);
+        if (isNull(parkingStation))
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
         List<ParkingCard> parkingCards = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {
@@ -107,10 +108,7 @@ public class HeadquarterParkingStationParkingCardController {
         }).collect(Collectors.toList());
         mongoTemplate.insertAll(parkingCards);
         // TODO: batch message
-        parkingCards.forEach(x -> rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, x.getId()));
-        if (parkingStation.getIsTspBackSyncEnabled()) {
-            parkingCards.forEach(x -> rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, x.getId()));
-        }
+        parkingCards.forEach(x -> rabbitTemplate.convertAndSend(QueueName.whenParkingCardCreated, x));
         return ResponseEntity.ok(BaseResponse.success(responses));
     }
 
@@ -118,13 +116,12 @@ public class HeadquarterParkingStationParkingCardController {
     public ResponseEntity<BaseResponse<ParkingCard>> createOneCard(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @Valid @RequestBody CreateParkingCardRequest body
-    ) throws SafeException {
+            @Valid @RequestBody CreateParkingCardRequest body) throws SafeException {
         authService.hasActionName("Post", NS.builder().headquarters(headquarterId));
         ParkingStation parkingStation = mongoTemplate.findOne(new Query(
-                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
-        ), ParkingStation.class);
-        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)), ParkingStation.class);
+        if (isNull(parkingStation))
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
 
         String code = body.getCode();
         if (nonNull(mongoTemplate.findOne(new Query(Criteria.where(KParkingCard.code).is(code)), ParkingCard.class))) {
@@ -156,10 +153,7 @@ public class HeadquarterParkingStationParkingCardController {
         parkingCard.setUpdatedAt(System.currentTimeMillis());
         parkingCard.setUsingStatus(ParkingCardUsingStatus.IN_PARKING_STATION);
         mongoTemplate.save(parkingCard);
-        rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCard.getId());
-        if (parkingStation.getIsTspBackSyncEnabled()) {
-            rabbitTemplate.convertAndSend(QueueName.CREATE_TSP_USER_VEHICLE_CREATED_OP_LOG_WHEN_CREATE_PARKING_CARD, parkingCard.getId());
-        }
+        rabbitTemplate.convertAndSend(QueueName.whenParkingCardCreated, parkingCard);
         return ResponseEntity.ok(BaseResponse.success(parkingCard));
     }
 
@@ -170,10 +164,8 @@ public class HeadquarterParkingStationParkingCardController {
             @RequestParam(value = "q", required = false, defaultValue = "") List<String> queries,
             @RequestParam(value = "sort", required = false, defaultValue = "") List<String> sorts,
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size
-    ) throws SafeException {
+            @RequestParam(value = "size", required = false, defaultValue = "20") Integer size) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
-
 
         List<ParkingCard> parkingCards = new QueryExecutor<>(mongoTemplate, ParkingCard.class)
 
@@ -192,14 +184,13 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId,
-            @Valid @RequestBody UpdateParkingCardRequest body
-    ) throws SafeException {
+            @Valid @RequestBody UpdateParkingCardRequest body) throws SafeException {
         authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
 
         ParkingStation parkingStation = mongoTemplate.findOne(new Query(
-                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)
-        ), ParkingStation.class);
-        if (isNull(parkingStation)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
+                Criteria.where(KParkingStation.id).is(parkingStationId).and(KParkingStation.headquarterId).is(headquarterId)), ParkingStation.class);
+        if (isNull(parkingStation))
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId));
 
         Update update = UpdateParkingCard.builder()
                 .customerNameIfNotNull(body.getCustomerName())
@@ -219,16 +210,13 @@ public class HeadquarterParkingStationParkingCardController {
         UpdateResult updateResult = mongoTemplate.updateFirst(new Query(
                 Criteria.where(KParkingCard.id).is(parkingCardId)
                         .and(KParkingCard.parkingStationId).is(parkingStationId)
-                        .and(KParkingCard.headquarterId).is(headquarterId)
-        ), update, ParkingCard.class);
+                        .and(KParkingCard.headquarterId).is(headquarterId)),
+                update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
         }
-        rabbitTemplate.convertAndSend(QueueName.CREATE_END_USER_HAS_PARKING_CARD_BY_PHONE_NUMBER, parkingCardId);
-        if (parkingStation.getIsTspBackSyncEnabled()) {
-            rabbitTemplate.convertAndSend(QueueName.CREATE_USER_VEHICLE_UPDATED_OP_LOG_WHEN_UPDATE_PARKING_CARD, parkingCardId);
-        }
-
+        ParkingCard parkingCard = mongoTemplate.findById(parkingCardId, ParkingCard.class);
+        rabbitTemplate.convertAndSend(QueueName.whenParkingCardUpdated, parkingCard);
         return ResponseEntity.ok(BaseResponse.success(updateResult.getMatchedCount()));
     }
 
@@ -237,8 +225,7 @@ public class HeadquarterParkingStationParkingCardController {
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("parkingCardId") String parkingCardId,
-            @Valid @RequestBody ActivateParkingCardRequest body
-    ) throws SafeException {
+            @Valid @RequestBody ActivateParkingCardRequest body) throws SafeException {
         authService.hasActionName("Put", NS.builder().headquarters(headquarterId));
 
         LocalDate startedAt = Instant.ofEpochMilli(body.getStartedAt()).atZone(ZoneId.systemDefault()).toLocalDate();
@@ -253,9 +240,8 @@ public class HeadquarterParkingStationParkingCardController {
                 .build();
 
         UpdateResult updateResult = mongoTemplate.updateFirst(new Query(Criteria.where(KParkingCard.id).is(parkingCardId)
-                        .and(KParkingCard.parkingStationId).is(parkingStationId)
-                        .and(KParkingCard.headquarterId).is(headquarterId))
-                , update, ParkingCard.class);
+                .and(KParkingCard.parkingStationId).is(parkingStationId)
+                .and(KParkingCard.headquarterId).is(headquarterId)), update, ParkingCard.class);
         if (updateResult.getMatchedCount() == 0) {
             throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
         }
@@ -267,16 +253,16 @@ public class HeadquarterParkingStationParkingCardController {
     public ResponseEntity<BaseResponse<ParkingCard>> deleteCardById(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @PathVariable("parkingCardId") String parkingCardId
-    ) throws SafeException {
+            @PathVariable("parkingCardId") String parkingCardId) throws SafeException {
         authService.hasActionName("Delete", NS.builder().headquarters(headquarterId));
 
         ParkingCard parkingCard = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingCard.headquarterId).is(headquarterId)
                         .and(KParkingCard.parkingStationId).is(parkingStationId)
-                        .and(KParkingCard.id).is(parkingCardId)
-        ), ParkingCard.class);
-        if (isNull(parkingCard)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
+                        .and(KParkingCard.id).is(parkingCardId)),
+                ParkingCard.class);
+        if (isNull(parkingCard))
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
 
         mongoTemplate.remove(parkingCard);
 
@@ -287,16 +273,16 @@ public class HeadquarterParkingStationParkingCardController {
     public ResponseEntity<Resource> getImageInFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @PathVariable("parkingCardId") String parkingCardId
-    ) throws SafeException {
+            @PathVariable("parkingCardId") String parkingCardId) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
         ParkingCard parkingCard = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingCard.headquarterId).is(headquarterId)
                         .and(KParkingCard.parkingStationId).is(parkingStationId)
-                        .and(KParkingCard.id).is(parkingCardId)
-        ), ParkingCard.class);
-        if (isNull(parkingCard)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
+                        .and(KParkingCard.id).is(parkingCardId)),
+                ParkingCard.class);
+        if (isNull(parkingCard))
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
 
         ObjectId fileId = parkingCard.getLastImageInFileId();
 
@@ -322,16 +308,16 @@ public class HeadquarterParkingStationParkingCardController {
     public ResponseEntity<Resource> getImageOutFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @PathVariable("parkingCardId") String parkingCardId
-    ) throws SafeException {
+            @PathVariable("parkingCardId") String parkingCardId) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
         ParkingCard parkingCard = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingCard.headquarterId).is(headquarterId)
                         .and(KParkingCard.parkingStationId).is(parkingStationId)
-                        .and(KParkingCard.id).is(parkingCardId)
-        ), ParkingCard.class);
-        if (isNull(parkingCard)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
+                        .and(KParkingCard.id).is(parkingCardId)),
+                ParkingCard.class);
+        if (isNull(parkingCard))
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
 
         ObjectId fileId = parkingCard.getLastImageOutFileId();
 
@@ -357,16 +343,16 @@ public class HeadquarterParkingStationParkingCardController {
     public ResponseEntity<Resource> getOverviewImageInFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @PathVariable("parkingCardId") String parkingCardId
-    ) throws SafeException {
+            @PathVariable("parkingCardId") String parkingCardId) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
         ParkingCard parkingCard = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingCard.headquarterId).is(headquarterId)
                         .and(KParkingCard.parkingStationId).is(parkingStationId)
-                        .and(KParkingCard.id).is(parkingCardId)
-        ), ParkingCard.class);
-        if (isNull(parkingCard)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
+                        .and(KParkingCard.id).is(parkingCardId)),
+                ParkingCard.class);
+        if (isNull(parkingCard))
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
 
         ObjectId fileId = parkingCard.getLastOverviewImageInFileId();
 
@@ -392,16 +378,16 @@ public class HeadquarterParkingStationParkingCardController {
     public ResponseEntity<Resource> getOverviewImageOutFile(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @PathVariable("parkingCardId") String parkingCardId
-    ) throws SafeException {
+            @PathVariable("parkingCardId") String parkingCardId) throws SafeException {
         authService.hasActionName("Get", NS.builder().headquarters(headquarterId));
 
         ParkingCard parkingCard = mongoTemplate.findOne(new Query(
                 Criteria.where(KParkingCard.headquarterId).is(headquarterId)
                         .and(KParkingCard.parkingStationId).is(parkingStationId)
-                        .and(KParkingCard.id).is(parkingCardId)
-        ), ParkingCard.class);
-        if (isNull(parkingCard)) throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
+                        .and(KParkingCard.id).is(parkingCardId)),
+                ParkingCard.class);
+        if (isNull(parkingCard))
+            throw new NotFoundException(NS.builder().headquarters(headquarterId).parkingStations(parkingStationId).parkingCards(parkingCardId));
 
         ObjectId fileId = parkingCard.getLastOverviewImageOutFileId();
 
@@ -427,8 +413,7 @@ public class HeadquarterParkingStationParkingCardController {
     public ResponseEntity<BaseResponse<List<BaseResponse<?>>>> createManyNotifications(
             @PathVariable("headquarterId") String headquarterId,
             @PathVariable("parkingStationId") String parkingStationId,
-            @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies
-    ) throws SafeException {
+            @Valid @RequestBody ManyRequest<CreateNotificationRequest> bodies) throws SafeException {
         List<ParkingStationNotification> notifications = new LinkedList<>();
         List<BaseResponse<?>> responses = bodies.getData().stream().map(body -> {
             try {

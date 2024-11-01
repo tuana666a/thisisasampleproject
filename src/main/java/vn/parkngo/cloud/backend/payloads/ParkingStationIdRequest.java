@@ -6,7 +6,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class EndUserRegisterParkingStationRequest {
+public class ParkingStationIdRequest {
     @NotBlank
     private String parkingStationId;
 }

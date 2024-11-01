@@ -158,3 +158,23 @@ mongorestore -d "$MONGODB_DATABASE_NAME_NEW" -c "fs.files" --authenticationDatab
 ```bash
 node rework_id.js
 ```
+
+## cleanup: unused queue
+
+list all using queues with
+
+```bash
+cat src/main/java/vn/parkngo/cloud/backend/constants/QueueName.java | grep static | grep -oE '".*"' | sed 's/"//g'
+```
+
+list all existing queues with
+
+```bash
+docker exec -it rabbitmq-3.12 rabbitmqctl --vhost parkngocloud list_queues name --silent
+```
+
+compare it your self or using programming to extract unused queues then delete like this
+
+```bash
+docker exec -it rabbitmq-3.12 rabbitmqctl --vhost parkngocloud delete_queue map-tsp-parking-history-to-parking-history-overview-image-in
+```

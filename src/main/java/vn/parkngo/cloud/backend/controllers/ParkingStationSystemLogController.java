@@ -21,11 +21,11 @@ import vn.parkngo.cloud.backend.exceptions.NoFileUploadException;
 import vn.parkngo.cloud.backend.exceptions.NotFoundException;
 import vn.parkngo.cloud.backend.exceptions.SafeException;
 import vn.parkngo.cloud.backend.models.ParkingStation;
-import vn.parkngo.cloud.backend.models.TspUpstreamSystemLog;
+import vn.parkngo.cloud.backend.models.TspSystemLog;
 import vn.parkngo.cloud.backend.payloads.BaseResponse;
 import vn.parkngo.cloud.backend.payloads.CreateParkingStationSystemLogRequest;
 import vn.parkngo.cloud.backend.services.AuthService;
-
+import vn.parkngo.cloud.backend.services.ParkingStationService;
 import java.io.IOException;
 
 import static java.util.Objects.isNull;
@@ -37,28 +37,28 @@ public class ParkingStationSystemLogController {
     private @Autowired MongoTemplate mongoTemplate;
     private @Autowired AuthService authService;
     private @Autowired GridFsTemplate gridFsTemplate;
-
+    private @Autowired ParkingStationService parkingStationService;
 
     @PostMapping("/parking-stations/{parkingStationId}/system-log")
-    public ResponseEntity<BaseResponse<TspUpstreamSystemLog>> createSystemLogText(
+    public ResponseEntity<BaseResponse<TspSystemLog>> createSystemLogText(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestBody CreateParkingStationSystemLogRequest body
     ) throws SafeException {
         authService.hasActionName("Post", NS.builder().parkingStations(parkingStationId));
         ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
         if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
-        TspUpstreamSystemLog systemLog = new TspUpstreamSystemLog();
+        TspSystemLog systemLog = new TspSystemLog();
         systemLog.setParkingStationId(parkingStationId);
         systemLog.setTimestamp(body.getTimestamp());
         systemLog.setContent(body.getContent());
         systemLog.setCreatedAt(System.currentTimeMillis());
 
-        mongoTemplate.save(systemLog, parkingStation.getTspUpstreamSystemLogCollectionName());
+        mongoTemplate.save(systemLog, parkingStationService.getThenCorrectTspSystemLogCollectionName(parkingStation));
         return ResponseEntity.ok(BaseResponse.success(systemLog));
     }
 
     @PostMapping("/parking-stations/{parkingStationId}/system-log/file")
-    public ResponseEntity<BaseResponse<TspUpstreamSystemLog>> createSystemLogFile(
+    public ResponseEntity<BaseResponse<TspSystemLog>> createSystemLogFile(
             @PathVariable("parkingStationId") String parkingStationId,
             @RequestParam("file") MultipartFile file,
             @RequestParam("timestamp") Long timestamp
@@ -77,25 +77,25 @@ public class ParkingStationSystemLogController {
         metadata.append("createdAt", System.currentTimeMillis());
         ObjectId fileId = gridFsTemplate.store(file.getInputStream(), fileName, metadata);
 
-        TspUpstreamSystemLog systemLog = new TspUpstreamSystemLog();
+        TspSystemLog systemLog = new TspSystemLog();
         systemLog.setParkingStationId(parkingStationId);
         systemLog.setTimestamp(timestamp);
         systemLog.setFileId(fileId);
         systemLog.setCreatedAt(System.currentTimeMillis());
 
-        mongoTemplate.save(systemLog, parkingStation.getTspUpstreamSystemLogCollectionName());
+        mongoTemplate.save(systemLog, parkingStationService.getThenCorrectTspSystemLogCollectionName(parkingStation));
         return ResponseEntity.ok(BaseResponse.success(systemLog));
     }
 
     @GetMapping("/parking-stations/{parkingStationId}/system-logs/{systemLogId}")
-    public ResponseEntity<BaseResponse<TspUpstreamSystemLog>> findById(
+    public ResponseEntity<BaseResponse<TspSystemLog>> findById(
             @PathVariable("parkingStationId") String parkingStationId,
             @PathVariable("systemLogId") String systemLogId
     ) throws SafeException {
         authService.hasActionName("Get", NS.builder().parkingStations(parkingStationId));
         ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
         if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
-        TspUpstreamSystemLog systemLog = mongoTemplate.findById(systemLogId, TspUpstreamSystemLog.class, parkingStation.getTspUpstreamSystemLogCollectionName());
+        TspSystemLog systemLog = mongoTemplate.findById(systemLogId, TspSystemLog.class, parkingStationService.getThenCorrectTspSystemLogCollectionName(parkingStation));
         if (isNull(systemLog)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).systemLogs(systemLogId));
         return ResponseEntity.ok(BaseResponse.success(systemLog));
     }
@@ -109,7 +109,7 @@ public class ParkingStationSystemLogController {
         ParkingStation parkingStation = mongoTemplate.findById(parkingStationId, ParkingStation.class);
         if (isNull(parkingStation)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId));
 
-        TspUpstreamSystemLog systemLog = mongoTemplate.findById(systemLogId, TspUpstreamSystemLog.class, parkingStation.getTspUpstreamSystemLogCollectionName());
+        TspSystemLog systemLog = mongoTemplate.findById(systemLogId, TspSystemLog.class, parkingStationService.getThenCorrectTspSystemLogCollectionName(parkingStation));
         if (isNull(systemLog)) throw new NotFoundException(NS.builder().parkingStations(parkingStationId).systemLogs(systemLogId));
 
         ObjectId fileId = systemLog.getFileId();

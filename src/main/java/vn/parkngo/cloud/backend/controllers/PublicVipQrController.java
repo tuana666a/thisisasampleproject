@@ -43,7 +43,7 @@ public class PublicVipQrController {
         vipQr.setUsingStatus(VIP_QRUsingStatus.USED);
         vipQr.setUsedAt(System.currentTimeMillis());
         mongoTemplate.save(vipQr);
-        rabbitTemplate.convertAndSend(QueueName.CREATE_PARKING_HISTORY_WHEN_VIP_QR_CONFIRMED, vipQr);
+        rabbitTemplate.convertAndSend(QueueName.createParkingHistoryWhenVipQrConfirmed, vipQr);
         return ResponseEntity.ok(BaseResponse.success(vipQr));
     }
 }

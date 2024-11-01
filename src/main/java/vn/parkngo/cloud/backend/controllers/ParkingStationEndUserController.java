@@ -26,16 +26,12 @@ public class ParkingStationEndUserController {
     @Autowired
     private SimpleEndUserAccountRepository simpleEndUserAccountRepository;
 
-    @GetMapping("/parking-stations/{parkingStationId}/registered-end-users")
+    @GetMapping("/parking-stations/{parkingStationId}/end-users")
     public ResponseEntity<BaseResponse<List<EndUserAccount>>> find(
-            @PathVariable("parkingStationId") String parkingStationId
-    ) throws SafeException {
-        List<EndUserAccount> accounts = simpleEndUserRegisterParkingStationRepository.findByParkingStationId(parkingStationId)
-                .stream()
-                .map(x -> x.getEndUserAccountId())
-                .map(x -> simpleEndUserAccountRepository.findById(x).orElse(null))
-                .collect(Collectors.toList());
-
+            @PathVariable("parkingStationId") String parkingStationId) throws SafeException {
+        List<String> ids = simpleEndUserRegisterParkingStationRepository.findByParkingStationId(parkingStationId)
+                .stream().map(x -> x.getEndUserAccountId()).collect(Collectors.toList());
+        List<EndUserAccount> accounts = simpleEndUserAccountRepository.findAllById(ids);
         return ResponseEntity.ok(BaseResponse.success(accounts));
     }
 }

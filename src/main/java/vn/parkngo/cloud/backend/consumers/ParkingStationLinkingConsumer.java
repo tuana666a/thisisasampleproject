@@ -11,6 +11,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 import vn.parkngo.cloud.backend.constants.QueueName;
 import vn.parkngo.cloud.backend.models.KParkingStationLinking;
+import vn.parkngo.cloud.backend.models.ParkingStation;
 import vn.parkngo.cloud.backend.models.ParkingStationLinking;
 import vn.parkngo.cloud.backend.repositories.SimpleParkingStationLinkingRepository;
 
@@ -24,15 +25,13 @@ public class ParkingStationLinkingConsumer {
     private SimpleParkingStationLinkingRepository simpleParkingStationLinkingRepository;
     private @Autowired MongoTemplate mongoTemplate;
 
-    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.DELETE_PARKING_STATION_LINKING_BY_PARKING_STATION_ID, autoDelete = "false"))
-    public void deleteByParkingStationId(String parkingStationId) {
-        List<ParkingStationLinking> linkings = mongoTemplate.find(new Query(
-                new Criteria().orOperator(
-                        Criteria.where(KParkingStationLinking.id1).is(parkingStationId),
-                        Criteria.where(KParkingStationLinking.id2).is(parkingStationId)
-                )
-        ), ParkingStationLinking.class);
-        log.info("deleteByParkingStationId {} {}", parkingStationId, linkings);
+    @RabbitListener(queuesToDeclare = @Queue(name = QueueName.deleteParkingStationLinkingWhenParkingStationDeleted, autoDelete = "false"))
+    public void deleteWhenParkingStationDeleted(ParkingStation parkingStation) {
+        var parkingStationId = parkingStation.getId();
+        List<ParkingStationLinking> linkings = mongoTemplate.find(new Query(new Criteria().orOperator(
+                Criteria.where(KParkingStationLinking.id1).is(parkingStationId),
+                Criteria.where(KParkingStationLinking.id2).is(parkingStationId))), ParkingStationLinking.class);
         simpleParkingStationLinkingRepository.deleteAll(linkings);
+        log.info("deleteWhenParkingStationDeleted parkingStation {} linkings {}", parkingStationId, linkings);
     }
 }
